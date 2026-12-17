@@ -37,7 +37,10 @@ type Props = {
   onStop: () => void
 }
 
-/** The message field with attachments. Enter sends, Shift+Enter breaks the line; the one primary action is Send. */
+/**
+ * The message field with attachments, on one row as boards B1 and B2 draw it: attach, the field (one line that grows
+ * with the text), Send. Enter sends, Shift+Enter breaks the line; the one primary action is Send.
+ */
 export function Composer({ busy, disabled, onSend, onStop }: Props) {
   const t = useTranslations("Chat.composer")
   const locale = useLocale()
@@ -126,9 +129,9 @@ export function Composer({ busy, disabled, onSend, onStop }: Props) {
           )}
           <InputGroupTextarea
             ref={field}
+            inline
             aria-label={t("label")}
             placeholder={t("placeholder")}
-            rows={2}
             value={text}
             disabled={disabled}
             onValueChange={setText}
@@ -143,46 +146,47 @@ export function Composer({ busy, disabled, onSend, onStop }: Props) {
               }
             }}
           />
-          <InputGroupAddon align="block-end">
+          <InputGroupAddon align="inline-start">
             <FileInputTrigger
-              variant="outline"
+              variant="ghost"
               size="icon-sm"
               aria-label={t("attach")}
             >
               <Icon name="plus" />
             </FileInputTrigger>
-            {problem && (
+          </InputGroupAddon>
+          <InputGroupAddon align="inline-end">
+            {busy ? (
+              <InputGroupButton
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={onStop}
+              >
+                <Icon name="square" />
+                {t("stop")}
+              </InputGroupButton>
+            ) : (
+              <InputGroupButton
+                type="submit"
+                size="sm"
+                variant="default"
+                disabled={!ready}
+              >
+                {t("send")}
+              </InputGroupButton>
+            )}
+          </InputGroupAddon>
+          {problem && (
+            <InputGroupAddon align="block-end">
               <span role="alert" className="text-caption text-(--destructive)">
                 {t(`problem.${problem}`, {
                   count: MAX_FILES,
                   size: MAX_TOTAL_BYTES / 1024 / 1024,
                 })}
               </span>
-            )}
-            {busy ? (
-              <InputGroupButton
-                type="button"
-                size="icon-sm"
-                variant="outline"
-                aria-label={t("stop")}
-                className="ms-auto"
-                onClick={onStop}
-              >
-                <Icon name="square" />
-              </InputGroupButton>
-            ) : (
-              <InputGroupButton
-                type="submit"
-                size="icon-sm"
-                variant="default"
-                aria-label={t("send")}
-                className="ms-auto"
-                disabled={!ready}
-              >
-                <Icon name="arrow-up" />
-              </InputGroupButton>
-            )}
-          </InputGroupAddon>
+            </InputGroupAddon>
+          )}
         </InputGroup>
       </FileInput>
     </form>

@@ -19,6 +19,7 @@ import {
   EmptyTitle,
 } from "@eve-super-agent/ui/components/empty"
 import { Icon } from "@eve-super-agent/ui/components/icon"
+import { SkeletonGroup } from "@eve-super-agent/ui/components/skeleton"
 import {
   MessageScroller,
   MessageScrollerButton,
@@ -27,17 +28,8 @@ import {
   MessageScrollerProvider,
   MessageScrollerViewport,
 } from "@eve-super-agent/ui/components/message-scroller"
-import {
-  Sheet,
-  SheetBody,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@eve-super-agent/ui/components/sheet"
-import { SidebarTrigger } from "@eve-super-agent/ui/components/sidebar"
 
+import { AppTopBar } from "@/components/app/app-top-bar"
 import { Link } from "@/i18n/navigation"
 import {
   saveChat,
@@ -46,11 +38,20 @@ import {
   useChats,
 } from "@/lib/chat-history"
 
-import { ChatList } from "./chat-list"
 import { Composer } from "./composer"
+import { ConversationSkeleton } from "./conversation-skeleton"
 import { MessageView, type Answer } from "./message-view"
 
 const suggestions = ["summary", "reply", "plan"] as const
+
+/** The conversation's column: 768px at most, centred in the panel, with the page gutter (DESIGN.md, Top bar). */
+const COLUMN = "mx-auto box-border w-full max-w-[768px] px-6 max-md:px-4"
+
+/** Morning until noon, afternoon until six, then evening: the greeting of a new chat, in the person's own time. */
+function partOfDay() {
+  const hour = new Date().getHours()
+  return hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening"
+}
 
 /** A file as eve takes it in a message: inline, as a data: URL. */
 const filePart = (file: File) =>
@@ -85,9 +86,11 @@ const TITLE_LENGTH = 80
 export function ChatScreen({
   sessionId,
   name,
+  workspace,
 }: {
   sessionId?: string
   name?: string | undefined
+  workspace?: string | undefined
 }) {
   const t = useTranslations("Chat")
   const locale = useLocale()
@@ -171,14 +174,13 @@ export function ChatScreen({
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <header className="flex flex-none items-center gap-3 px-4 py-3">
-        <SidebarTrigger aria-label={t("toggleSidebar")} />
-        <ChatsSheet />
-        <h1 className="m-0 min-w-0 flex-1 truncate text-(length:--text-subheading) font-(--font-weight-heading)">
-          {entry?.title || t("title")}
-        </h1>
-        {id && <CopyLink />}
-      </header>
+      <AppTopBar
+        crumbs={[
+          { label: t("crumb"), href: "/chat" },
+          { label: entry?.title || t("title") },
+        ]}
+        actions={id ? <CopyLink /> : undefined}
+      />
       {missing ? (
         <div className="grid flex-1 place-items-center p-6">
           <Empty>
@@ -197,34 +199,49 @@ export function ChatScreen({
             </EmptyContent>
           </Empty>
         </div>
+      ) : resuming && agent.messages.length === 0 ? (
+        <div className="min-h-0 flex-1 overflow-hidden">
+          <div className={`${COLUMN} py-6`}>
+            <SkeletonGroup label={t("loading")}>
+              <ConversationSkeleton />
+            </SkeletonGroup>
+          </div>
+        </div>
       ) : empty ? (
-        <div className="grid flex-1 place-items-center p-6">
-          <Empty>
-            <EmptyHeader>
-              <EmptyTitle render={<h2 />}>{name ? t("greetingNamed", { name }) : t("greeting")}</EmptyTitle>
-              <EmptyDescription>{t("hint")}</EmptyDescription>
-            </EmptyHeader>
-            <EmptyContent>
-              <div className="flex flex-wrap justify-center gap-2">
-                {suggestions.map((key) => (
-                  <Button
-                    key={key}
-                    variant="outline"
-                    size="sm"
-                    onClick={() => void send(t(`suggestions.${key}.prompt`))}
-                  >
-                    {t(`suggestions.${key}.label`)}
-                  </Button>
-                ))}
-              </div>
-            </EmptyContent>
-          </Empty>
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          <div className={`${COLUMN} grid gap-4 pt-10 max-md:pt-6`}>
+            <div className="grid gap-1">
+              <h1
+                className="m-0 text-(length:--text-heading) leading-(--leading-heading) font-(--font-weight-heading) md:text-(length:--text-heading-lg) md:leading-(--leading-heading-lg)"
+                suppressHydrationWarning
+              >
+                {name
+                  ? t(`greetings.${partOfDay()}`, { name })
+                  : t("greeting")}
+              </h1>
+              <p className="m-0 text-muted-foreground">
+                {workspace ? t("workOn", { workspace }) : t("hint")}
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {suggestions.map((key) => (
+                <Button
+                  key={key}
+                  variant="outline"
+                  size="sm"
+                  onClick={() => void send(t(`suggestions.${key}.prompt`))}
+                >
+                  {t(`suggestions.${key}.label`)}
+                </Button>
+              ))}
+            </div>
+          </div>
         </div>
       ) : (
         <MessageScrollerProvider>
           <MessageScroller className="flex-1">
             <MessageScrollerViewport aria-label={t("conversation")}>
-              <div className="mx-auto box-border w-full max-w-[42rem] p-6 max-md:px-4">
+              <div className={`${COLUMN} py-6`}>
                 <MessageScrollerContent>
                   {agent.messages.map((message) => (
                     <MessageScrollerItem
@@ -256,7 +273,7 @@ export function ChatScreen({
           </MessageScroller>
         </MessageScrollerProvider>
       )}
-      <div className="mx-auto box-border grid w-full max-w-[42rem] flex-none gap-3 px-6 pb-6 max-md:px-4 max-md:pb-4">
+      <div className={`${COLUMN} grid flex-none gap-3 pb-6 max-md:pb-4`}>
         {agent.error && (
           <Alert variant="destructive">
             <AlertTitle>{t("error.title")}</AlertTitle>
@@ -271,35 +288,6 @@ export function ChatScreen({
         />
       </div>
     </div>
-  )
-}
-
-/** On a phone the list of chats is a sheet from the header. */
-function ChatsSheet() {
-  const t = useTranslations("Chat.list")
-  const [open, setOpen] = useState(false)
-  return (
-    <Sheet open={open} onOpenChange={setOpen} side="left">
-      <SheetTrigger
-        variant="ghost"
-        size="icon-sm"
-        className="md:hidden"
-        aria-label={t("open")}
-      >
-        <Icon name="menu" />
-      </SheetTrigger>
-      <SheetContent side="left" closeLabel={t("close")}>
-        <SheetHeader>
-          <SheetTitle>{t("title")}</SheetTitle>
-          <SheetDescription className="sr-only">
-            {t("description")}
-          </SheetDescription>
-        </SheetHeader>
-        <SheetBody>
-          <ChatList onNavigate={() => setOpen(false)} />
-        </SheetBody>
-      </SheetContent>
-    </Sheet>
   )
 }
 
@@ -323,9 +311,9 @@ function CopyLink() {
           .catch(() => {})
       }}
     >
-      <Icon name={copied ? "check" : "link"} />
+      <Icon name={copied ? "check" : "share"} />
       <span className="max-sm:sr-only">
-        {copied ? t("linkCopied") : t("copyLink")}
+        {copied ? t("linkCopied") : t("share")}
       </span>
     </Button>
   )

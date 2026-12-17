@@ -22,7 +22,6 @@
   },
   "Chat": {
     "title": "New chat",
-    "toggleSidebar": "Toggle sidebar",
     "conversation": "Conversation",
     "scrollToLatest": "Scroll to the latest message",
     "greeting": "What should Eve work on?",
@@ -57,8 +56,8 @@
     "composer": {
       "label": "Message",
       "placeholder": "Ask Eve anything",
-      "send": "Send message",
-      "stop": "Stop generating",
+      "send": "Send",
+      "stop": "Stop",
       "attach": "Attach files",
       "files": "Files to send",
       "remove": "Remove {name}",
@@ -97,7 +96,6 @@
         "expired": "Expired."
       }
     },
-    "copyLink": "Copy link",
     "linkCopied": "Link copied",
     "list": {
       "label": "Chats",
@@ -105,10 +103,11 @@
       "new": "New chat",
       "untitled": "Untitled chat",
       "emptyTitle": "No chats yet",
-      "emptyHint": "Your conversations show up here.",
-      "open": "Open chats",
-      "close": "Close",
-      "description": "The chats you have opened in this browser."
+      "actions": "Actions for {title}",
+      "delete": "Delete",
+      "deleteTitle": "Delete “{title}”?",
+      "deleteDescription": "It leaves your list on this browser. Anyone who has its link can still open it.",
+      "cancel": "Cancel"
     },
     "markdown": {
       "code": "code",
@@ -120,8 +119,16 @@
       "copied": "Copied",
       "files": "Files in this message"
     },
-    "greetingNamed": "Hi {name}, what should Eve work on?",
-    "catchingUp": "Catching up with the reply"
+    "catchingUp": "Catching up with the reply",
+    "crumb": "Chat",
+    "share": "Share",
+    "greetings": {
+      "morning": "Good morning, {name}",
+      "afternoon": "Good afternoon, {name}",
+      "evening": "Good evening, {name}"
+    },
+    "workOn": "What should Eve work on for {workspace}?",
+    "loading": "Opening the chat"
   },
   "Auth": {
     "brand": "Eve",

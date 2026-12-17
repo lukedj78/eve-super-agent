@@ -80,6 +80,10 @@ const sheetClass =
 
 // After Keyframery's trigger: a press goes to 0.9 in 100ms (the button springs it back in 260ms on the bounce curve).
 // Its panel icon points at the side the sidebar is on, like shadcn's rotate-180.
+// Below 768px the sidebar is a sheet and the trigger is the top bar's one menu button: a 44px target, a 20px icon
+// (DESIGN.md, Shell). Only at the default size: a trigger given its own size keeps it.
+const triggerPhoneClass = 'max-md:size-11 max-md:min-h-11 max-md:[&_svg]:size-5 max-md:[&_svg]:[--icon-size:20px]'
+
 const triggerClass =
   'not-data-disabled:not-data-pending:active:scale-[0.9] not-data-disabled:not-data-pending:active:[--press-time:calc(100ms*var(--motion-speed))] data-[side=right]:[&>svg]:[transform:scaleX(-1)]'
 
@@ -473,7 +477,7 @@ function SidebarTrigger({
     {
       ...props,
             'aria-label': label,
-      className: cn(buttonClass({ variant, size }), triggerClass, className),
+      className: cn(buttonClass({ variant, size }), triggerClass, size === 'icon-sm' && triggerPhoneClass, className),
       children: children ?? <PanelIcon />,
     },
     'button',

@@ -51,7 +51,7 @@ function EmptyContent(props: PartProps) {
 // --icon-size too: the Icon reads it, so a kit Icon takes the size.
 const media = [
   'mb-2 flex items-center justify-center',
-  'data-[variant=icon]:size-11 data-[variant=icon]:rounded-[var(--radius-sm)] data-[variant=icon]:bg-(--brand-soft) data-[variant=icon]:text-foreground data-[variant=icon]:[&_svg]:size-[22px] data-[variant=icon]:[&_svg]:[--icon-size:22px]',
+  'data-[variant=icon]:size-11 data-[variant=icon]:rounded-[var(--radius-sm)] data-[variant=icon]:bg-(--selected) data-[variant=icon]:text-foreground data-[variant=icon]:[&_svg]:size-[22px] data-[variant=icon]:[&_svg]:[--icon-size:22px]',
 ].join(' ')
 
 /** An icon, image or avatar above the title; `variant="icon"` frames an icon. */

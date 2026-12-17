@@ -16,20 +16,30 @@ import {
   SidebarRail,
 } from "@eve-super-agent/ui/components/sidebar"
 
+import { activeNavItem, NAV } from "@/components/app/nav"
 import { Link, useRouter, usePathname } from "@/i18n/navigation"
 import { authClient } from "@/lib/auth-client"
 
-// One entry per screen that exists. The groups of the wireframes (Work, Knowledge, Settings, Admin)
-// fill in as their screens land; an entry that goes nowhere is not shown.
+// The groups and entries come from nav.ts, one entry per screen that exists. Admin entries show only to workspace
+// owners and admins.
 export function AppSidebar({
   user,
+  admin = false,
 }: {
   user: { name: string; email: string }
+  admin?: boolean
 }) {
   const t = useTranslations("App")
   const menu = useTranslations("UserMenu")
   const pathname = usePathname()
   const router = useRouter()
+  const groups = NAV.filter((group) => admin || !group.admin)
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((item) => admin || !item.admin),
+    }))
+    .filter((group) => group.items.length > 0)
+  const active = activeNavItem(pathname, groups)
   return (
     <Sidebar variant="inset" collapsible="icon" aria-label={t("sidebar")}>
       <SidebarHeader>
@@ -47,23 +57,27 @@ export function AppSidebar({
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupLabel>{t("groups.chat")}</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton
-                  render={<Link href="/chat" />}
-                  isActive={pathname.startsWith("/chat")}
-                  tooltip={t("nav.chat")}
-                >
-                  <Icon name="message-square" />
-                  <span>{t("nav.chat")}</span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+        {groups.map((group) => (
+          <SidebarGroup key={group.id}>
+            <SidebarGroupLabel>{t(`groups.${group.id}`)}</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {group.items.map((item) => (
+                  <SidebarMenuItem key={item.id}>
+                    <SidebarMenuButton
+                      render={<Link href={item.href} />}
+                      isActive={active?.id === item.id}
+                      tooltip={t(`nav.${item.id}`)}
+                    >
+                      <Icon name={item.icon} />
+                      <span>{t(`nav.${item.id}`)}</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        ))}
       </SidebarContent>
       <SidebarFooter>
         <SidebarMenu>

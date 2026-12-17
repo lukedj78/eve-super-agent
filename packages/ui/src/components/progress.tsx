@@ -159,9 +159,9 @@ const fillLoops = {
 }
 const fills = [
   // The gradient replaces the fill's colour, as a background shorthand would: its soft start lets the track show through.
-  'data-[fill=gradient]:bg-[linear-gradient(90deg,var(--brand-soft),var(--brand))] data-[fill=gradient]:bg-transparent',
-  'data-[fill=flow]:bg-[linear-gradient(90deg,var(--brand),var(--brand-soft),var(--brand))] data-[fill=flow]:[background-size:200%_100%]',
-  'data-[fill=striped]:[--progress-stripe:color-mix(in_srgb,var(--brand-foreground)_28%,transparent)] data-[fill=striped]:[background-size:16px_16px]',
+  'data-[fill=gradient]:bg-[linear-gradient(90deg,color-mix(in_srgb,var(--foreground)_24%,transparent),var(--foreground))] data-[fill=gradient]:bg-transparent',
+  'data-[fill=flow]:bg-[linear-gradient(90deg,var(--foreground),color-mix(in_srgb,var(--foreground)_24%,transparent),var(--foreground))] data-[fill=flow]:[background-size:200%_100%]',
+  'data-[fill=striped]:[--progress-stripe:color-mix(in_srgb,var(--background)_28%,transparent)] data-[fill=striped]:[background-size:16px_16px]',
   'data-[fill=striped]:bg-[linear-gradient(45deg,var(--progress-stripe)_25%,transparent_25%,transparent_50%,var(--progress-stripe)_50%,var(--progress-stripe)_75%,transparent_75%,transparent)]',
 ].join(' ')
 
@@ -193,7 +193,7 @@ function ProgressIndicator({ className, fill = 'solid', ref, ...props }: Progres
       data-fill={fill}
       className={cn(
         // After Keyframery's: the fill moves to a new value on the glide curve in 700ms, and changes colour in 300ms.
-        'c-progress-indicator h-full rounded-pill bg-(--tint-fill,var(--brand))',
+        'c-progress-indicator h-full rounded-pill bg-(--tint-fill,var(--foreground))',
         shapeEnds,
         completeFill,
         toneFill,
@@ -317,7 +317,7 @@ function ProgressRingCircle({ className, children, ...props }: ProgressRingCircl
                 <circle
                   data-slot="progress-ring-indicator"
                   className={cn(
-                    'fill-none stroke-(--tint-fill,var(--brand)) group-data-[cap=round]/ring:[stroke-linecap:round]',
+                    'fill-none stroke-(--tint-fill,var(--foreground)) group-data-[cap=round]/ring:[stroke-linecap:round]',
                     completeStroke,
                     toneStroke,
                     '[transition:stroke-dasharray_calc(700ms*var(--motion-speed))_var(--ease-glide),stroke_calc(300ms*var(--motion-speed))_var(--ease-out)] motion-reduce:transition-none',

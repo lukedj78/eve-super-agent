@@ -5,28 +5,19 @@ import { useState } from "react"
 import { Badge } from "@eve-super-agent/ui/components/badge"
 import { Button } from "@eve-super-agent/ui/components/button"
 import { SegmentedControl, SegmentedControlIndicator, SegmentedControlItem } from "@eve-super-agent/ui/components/segmented-control"
-import { Toaster } from "@eve-super-agent/ui/components/toast"
 
 import { ModeProvider, type ThemeMode } from "./demo"
-import { Access } from "./sections/access"
-import { Agent } from "./sections/agent"
-import { Feedback } from "./sections/feedback"
-import { Forms } from "./sections/forms"
+import { Chat } from "./sections/chat"
+import { Components } from "./sections/components"
 import { Foundations } from "./sections/foundations"
-import { Overlays } from "./sections/overlays"
-import { ShellSection } from "./sections/shell"
-import { Surfaces } from "./sections/surfaces"
+import { Navigation } from "./sections/navigation"
 
 // One entry per section. A new section is added here and in its file: see rule R-1 in .workflow/tasks.md.
 const sections = [
   { id: "foundations", label: "Foundations" },
-  { id: "forms", label: "Buttons and fields" },
-  { id: "feedback", label: "Status and loading" },
-  { id: "surfaces", label: "Surfaces and tables" },
-  { id: "overlays", label: "Overlays" },
-  { id: "shell", label: "App shell" },
-  { id: "agent", label: "Agent and chat" },
-  { id: "access", label: "Access and settings" },
+  { id: "components", label: "Components" },
+  { id: "navigation", label: "Navigation" },
+  { id: "chat", label: "Chat and agent" },
 ] as const
 
 export function Showcase({ title, intro }: { title: string; intro: string }) {
@@ -56,15 +47,10 @@ export function Showcase({ title, intro }: { title: string; intro: string }) {
           </nav>
         </header>
         <Foundations />
-        <Forms />
-        <Feedback />
-        <Surfaces />
-        <Overlays />
-        <ShellSection />
-        <Agent />
-        <Access />
+        <Components />
+        <Navigation />
+        <Chat />
       </main>
-      <Toaster />
     </ModeProvider>
   )
 }

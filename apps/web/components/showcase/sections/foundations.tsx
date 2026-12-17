@@ -37,9 +37,9 @@ export function Foundations() {
     <Section
       id="foundations"
       title="Foundations"
-      description="Colour roles, type, radii and motion, drawn from the theme variables. The yellow belongs to the main action alone; status has its own colours."
+      description="Colour roles, type and radii, drawn from the theme variables. The yellow belongs to the main action alone; status has its own colours."
     >
-      <Demo title="Colour roles" items={["base"]} wide>
+      <Demo title="Colour roles" wide>
         <div className="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(11rem,1fr))]">
           {roles.map(({ group, names }) => (
             <div key={group} className="flex flex-col gap-2">
@@ -81,7 +81,7 @@ export function Foundations() {
         <p className="m-0 font-mono text-(length:--text-caption)">search_orders · font-mono for identifiers</p>
       </Demo>
 
-      <Demo title="Radii, motion and keys" items={["kbd", "separator"]}>
+      <Demo title="Radii and keys" items={["kbd", "separator"]}>
         <Caption>Radii</Caption>
         <div className="flex flex-wrap items-end gap-3">
           {radii.map(({ name, value, cls }) => (
@@ -92,11 +92,6 @@ export function Foundations() {
             </div>
           ))}
         </div>
-        <Separator />
-        <Caption>Motion</Caption>
-        <p className="m-0 text-(length:--text-caption) text-muted-foreground">
-          160 ms on cubic-bezier(0.2, 0, 0, 1); reduced by the motion speed token and by prefers-reduced-motion.
-        </p>
         <Separator />
         <Caption>Shortcuts</Caption>
         <div className="flex flex-wrap items-center gap-3">

@@ -38,13 +38,37 @@ Paths are relative to the template folder. "Approval" means the call pauses unti
 ## Licences and the no-copy rule
 
 Rule (owner, 17 December): **no code is copied from these templates**. Each module is our own implementation, and the templates are
-a reference for behaviour and structure only. Licences are listed so that nobody has to guess; none has been read yet, because the
-source repos are outside what the cloud session can open (task T-27, to be done where the clones are).
+a reference for behaviour and structure only. Licences are listed so that nobody has to guess.
 
-| Source | Licence |
-|---|---|
-| `vercel/eve` (`apps/templates/*`) | unverified |
-| `eve-tanstack-start-template`, `personal-agent-template`, `eve-memory-agent-template`, `eve-mem0-template`, `eve-vercel-drives-starter`, `eve-software-factory-template`, `kody-eve-template`, `eve-sre-agent-template`, `eve-data-analyst-template`, `eve-agent-python-template`, `eve-content-agent-template`, `marketing-team-eve-template`, `eve-contentful-agent-template`, `sanity-copilot-eve-template`, `bell-stack` | unverified, one row each once read |
+Read from the `LICENSE` files and the `license` field of each root `package.json`, at the commits listed above. This records what the
+files say; it is not legal advice.
+
+| Source | Templates | Licence (`LICENSE` file) | `package.json` field |
+|---|---|---|---|
+| `vercel/eve` (repo root) | T1, T2, T4, T5, T9, T11, T24, T25, T26, T27: no licence file of their own, so the root one is the only one given | Apache-2.0, with a `NOTICE` file | not set (Apache-2.0 in `packages/eve`) |
+| `vercel/eve`, `eve-commerce-platform-template` | T21 | MIT, in its own folder | MIT |
+| `vercel/eve`, `openinstinct` | T28 | MIT, in its own folder (Merit Systems) | MIT |
+| `eve-tanstack-start-template` | T3 | MIT | not set |
+| `personal-agent-template` | T6 | MIT (individual author, not Vercel) | MIT |
+| `eve-memory-agent-template` | T7 | MIT | not set |
+| `eve-mem0-template` | T8 | Apache-2.0 | not set |
+| `eve-vercel-drives-starter` | T10 | MIT | not set |
+| `eve-software-factory-template` | T12 | MIT | MIT |
+| `kody-eve-template` | T13 | MIT | MIT |
+| `eve-sre-agent-template` | T14 | MIT | MIT |
+| `eve-data-analyst-template` | T15 | MIT | not set |
+| `eve-agent-python-template` | T16 | MIT | not set |
+| `eve-content-agent-template` | T17 | MIT | **Apache-2.0: does not match the file** |
+| `marketing-team-eve-template` | T18 | MIT | MIT |
+| `eve-contentful-agent-template` | T19 | MIT | not set |
+| `sanity-copilot-eve-template` | T20 | MIT | MIT |
+| `bell-stack` | T22 | MIT (Browserbase) | MIT |
+
+- T23 is a web page with no repo, so there is no licence to read.
+- The copies of the standalone templates in `vercel/eve` carry the same licence file as their standalone repo. The T17 copy says MIT in both places.
+- Third-party parts inside templates: T26 adapts dbt sample files under Apache-2.0 (`dbt/NOTICE.md`); T28 lists MIT code and a font under the
+  SIL Open Font License (`THIRD_PARTY_NOTICES.md`).
+- If the no-copy rule ever changes: MIT asks to keep the copyright and licence text; Apache-2.0 also asks to mark changed files and carry the `NOTICE` over.
 
 ## At a glance
 

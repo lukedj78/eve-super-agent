@@ -47,6 +47,27 @@ function Skeleton({ shape = 'block', className, ...props }: SkeletonProps) {
 }
 
 /**
+ * A screen's loading state (DESIGN.md, Loading): it appears only after 300ms, so a quick load shows nothing, and it is
+ * busy for assistive technology, with its name read once. With reduced motion it appears at once after the wait.
+ */
+function SkeletonGroup({ className, label = 'Loading', children, ...props }: ComponentProps<'div'> & { label?: string }) {
+  return (
+    <div
+      data-slot="skeleton-group"
+      aria-busy="true"
+      className={cn(
+        'opacity-100 starting:opacity-0 [transition:opacity_calc(160ms*var(--motion-speed))_var(--ease-out)_300ms] motion-reduce:[transition-duration:0s]',
+        className,
+      )}
+      {...props}
+    >
+      <span className="sr-only">{label}</span>
+      {children}
+    </div>
+  )
+}
+
+/**
  * The real content, once loading ends (after Keyframery's): each piece rises 8px out of a 4px blur, 420ms on the glide
  * curve, 40ms after the one before. It adds no box of its own. Content that comes with the page stays still.
  */
@@ -66,5 +87,5 @@ function SkeletonReveal({ className, ...props }: ComponentProps<'div'>) {
   )
 }
 
-export { Skeleton, SkeletonReveal }
+export { Skeleton, SkeletonGroup, SkeletonReveal }
 export type { SkeletonProps, SkeletonShape }

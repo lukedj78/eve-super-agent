@@ -6,7 +6,8 @@ import {
   type Caller,
   type TenantCaller,
 } from "@eve-super-agent/auth"
-import { getDb } from "@eve-super-agent/db"
+import { getDb, schema } from "@eve-super-agent/db"
+import { eq } from "drizzle-orm"
 import { headers } from "next/headers"
 import { cache } from "react"
 
@@ -27,5 +28,19 @@ export const getSessionTenant = cache(
   async (): Promise<TenantCaller | null> => {
     const caller = await getSessionCaller()
     return caller ? tenantOf(getDb(), caller) : null
+  }
+)
+
+/** The name of the caller's workspace, for the user menu and the new chat's greeting. Null without a workspace. */
+export const getSessionWorkspace = cache(
+  async (): Promise<{ id: string; name: string } | null> => {
+    const tenant = await getSessionTenant()
+    if (!tenant) return null
+    const [row] = await getDb()
+      .select({ id: schema.organization.id, name: schema.organization.name })
+      .from(schema.organization)
+      .where(eq(schema.organization.id, tenant.organizationId))
+      .limit(1)
+    return row ?? null
   }
 )

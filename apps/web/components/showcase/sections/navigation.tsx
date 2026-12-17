@@ -8,6 +8,7 @@ import { PageHeader } from "@eve-super-agent/ui/components/page-header"
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
@@ -22,15 +23,16 @@ import {
 } from "@eve-super-agent/ui/components/sidebar"
 
 import { AppTopBar } from "@/components/app/app-top-bar"
+import { UserMenu } from "@/components/app/user-menu"
 
 import { Demo, Section } from "../demo"
 
 // The sidebar sticks to the viewport; inside a panel it is held to the frame's height instead.
-const frame = { "--sidebar-height": "260px" } as CSSProperties
+const frame = { "--sidebar-height": "320px" } as CSSProperties
 
 function Rail({ collapsed, page }: { collapsed?: boolean; page?: boolean }) {
   return (
-    <SidebarProvider defaultOpen={!collapsed} cookie="" style={frame} className="h-65 min-h-0 overflow-hidden">
+    <SidebarProvider defaultOpen={!collapsed} cookie="" style={frame} className="h-80 min-h-0 overflow-hidden">
       <Sidebar variant="inset" collapsible="icon" aria-label="Main navigation">
         <SidebarHeader>
           <SidebarMenu>
@@ -57,6 +59,9 @@ function Rail({ collapsed, page }: { collapsed?: boolean; page?: boolean }) {
             </SidebarGroupContent>
           </SidebarGroup>
         </SidebarContent>
+        <SidebarFooter>
+          <UserMenu user={{ name: "Maya Rossi", email: "maya@example.com", workspace: "Acme Studio" }} />
+        </SidebarFooter>
         <SidebarRail />
       </Sidebar>
       <SidebarInset>
@@ -87,7 +92,7 @@ function Rail({ collapsed, page }: { collapsed?: boolean; page?: boolean }) {
 export function Navigation() {
   return (
     <Section id="navigation" title="Navigation" description="The inset sidebar of the app; the trigger collapses it to icons. Every page has the top bar (path and actions) and, when it is not a conversation, the page header.">
-      <Demo title="Inset sidebar" items={["sidebar"]} wide>
+      <Demo title="Inset sidebar and user menu" items={["sidebar", "avatar", "dropdown-menu"]} wide>
         <Rail />
       </Demo>
       <Demo title="Top bar and page header" items={["breadcrumb", "page-header"]} wide>

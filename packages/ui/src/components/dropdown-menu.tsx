@@ -76,8 +76,11 @@ function DropdownMenuTrigger({
   variant,
   size = 'default',
   tall = false,
+  reveal = false,
   ...props
 }: Styled<ComponentProps<typeof MenuTrigger>> & {
+  /** Hidden until the pointer is over its parent (a list's row) or focus is in it; always shown where nothing hovers. */
+  reveal?: boolean
   variant?: ButtonVariant | null
   size?: ButtonSize
   /** The trigger holds two lines (a name and an email): it grows to fit them instead of keeping the control height. */
@@ -88,6 +91,8 @@ function DropdownMenuTrigger({
       className={cn(
         variant == null ? undefined : buttonClass({ variant, size }),
         tall && 'h-auto py-2',
+        reveal && 'opacity-0 [:is(:hover,:focus-within)>&]:opacity-100 data-popup-open:opacity-100 [@media(hover:none)]:opacity-100',
+
         // Open, an outlined trigger takes the selection colours; a filled one looks pressed.
         variant === 'outline' && 'data-open:not-data-disabled:border-(--brand) data-open:not-data-disabled:bg-selected data-open:not-data-disabled:text-selected-foreground',
         variant === 'default' && 'data-open:not-data-disabled:bg-[color-mix(in_srgb,var(--primary)_86%,var(--background))]',

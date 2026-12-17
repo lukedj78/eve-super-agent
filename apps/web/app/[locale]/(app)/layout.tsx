@@ -9,7 +9,11 @@ import {
 import { AppSidebar } from "@/components/app/app-sidebar"
 import { ChatHistoryScope } from "@/components/chat/chat-history-scope"
 import { redirect } from "@/i18n/navigation"
-import { getSessionCaller, getSessionTenant } from "@/lib/session"
+import {
+  getSessionCaller,
+  getSessionTenant,
+  getSessionWorkspace,
+} from "@/lib/session"
 
 // The signed-in shell: the inset sidebar (B2/B3 wireframes) and the page as a card beside it.
 // The sidebar remembers open or collapsed in a cookie, read here so the first paint is right. The shell is exactly
@@ -26,13 +30,17 @@ export default async function AppLayout({
   // No workspace, or removed from the one the session points at (membership is read again, as the agent does).
   const tenant = await getSessionTenant()
   if (!tenant) return redirect({ href: "/sign-up/workspace", locale })
-  const store = await cookies()
+  const [store, workspace] = await Promise.all([cookies(), getSessionWorkspace()])
   const defaultOpen = store.get(SIDEBAR_COOKIE)?.value !== "false"
   return (
     <ChatHistoryScope owner={`${tenant.organizationId}:${tenant.userId}`}>
       <SidebarProvider defaultOpen={defaultOpen} className="h-svh">
         <AppSidebar
-          user={{ name: tenant.name, email: tenant.email }}
+          user={{
+            name: tenant.name,
+            email: tenant.email,
+            workspace: workspace?.name,
+          }}
           admin={tenant.role === "owner" || tenant.role === "admin"}
         />
         <SidebarInset className="min-h-0">{children}</SidebarInset>

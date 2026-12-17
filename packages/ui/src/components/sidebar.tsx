@@ -49,7 +49,7 @@ const MOBILE_QUERY = '(max-width: 767px)'
 // color, so they part in every design. The tint and the card's fill outweighed the site shell's `background: none`
 // (site/app.css), so they keep `!`. A sidebar that slides off canvas never makes the page scroll sideways.
 const wrapperClass =
-  'c-sidebar-wrapper group/sidebar-wrapper [--sidebar-width-icon:52px] [--sidebar-width-mobile:18rem] flex w-full min-h-[var(--sidebar-height,100svh)] overflow-x-clip bg-(--background) text-foreground has-[>.c-sidebar[data-variant=inset]]:bg-[color-mix(in_srgb,var(--foreground)_4%,var(--background))]!'
+  'c-sidebar-wrapper group/sidebar-wrapper [--sidebar-width-icon:52px] [--sidebar-width-mobile:288px] flex w-full min-h-[var(--sidebar-height,100svh)] overflow-x-clip bg-(--background) text-foreground has-[>.c-sidebar[data-variant=inset]]:bg-[color-mix(in_srgb,var(--foreground)_4%,var(--background))]!'
 
 // The gap the sidebar takes in the layout; its width animates. A header above it (shadcn's sidebar-16) sets
 // --sidebar-top: the sidebar starts under it. The server can't know the screen, so it renders the desktop sidebar;
@@ -126,8 +126,9 @@ const inputClassName = 'min-h-8 text-sm leading-label'
 
 // After Keyframery's: folding to icons, the label slides up and away in 140ms, fading out of a 3px blur 4px to the
 // side; it comes back in 300ms. It no longer catches the pointer while it's gone.
+// Small capitals with 0.05em of spacing (DESIGN.md, Shell), whatever the theme's --label-transform.
 const groupLabelClass = [
-  'flex h-8 flex-none items-center px-(--space-8) py-0 overflow-hidden whitespace-nowrap text-muted-foreground text-caption font-label tracking-(--tracking-label) [text-transform:var(--label-transform)]',
+  'flex h-8 flex-none items-center px-(--space-8) py-0 overflow-hidden whitespace-nowrap text-muted-foreground text-caption font-label uppercase tracking-[0.05em]',
   '[transition:margin_var(--sidebar-move,0s)_var(--ease-out),opacity_calc(300ms*var(--motion-speed))_var(--ease-out),filter_calc(300ms*var(--motion-speed))_var(--ease-out),translate_calc(300ms*var(--motion-speed))_var(--ease-out)] motion-reduce:transition-none!',
   '[.c-sidebar[data-collapsible=icon]_&]:-mt-8 [.c-sidebar[data-collapsible=icon]_&]:opacity-0 [.c-sidebar[data-collapsible=icon]_&]:blur-[3px] [.c-sidebar[data-collapsible=icon]_&]:-translate-x-1 [.c-sidebar[data-collapsible=icon]_&]:pointer-events-none',
   '[.c-sidebar[data-collapsible=icon]_&]:[transition-duration:var(--sidebar-move),calc(140ms*var(--motion-speed)),calc(140ms*var(--motion-speed)),calc(140ms*var(--motion-speed))]',
@@ -155,7 +156,9 @@ const itemBase = [
   'flex items-center gap-(--space-8) box-border w-full px-(--space-8) overflow-hidden border-0 rounded-[var(--radius-sm)] bg-transparent text-foreground',
   '[font-family:inherit] [font-style:inherit] text-sm font-regular leading-label text-start no-underline cursor-pointer outline-none',
   '[&>svg]:flex-none [&>svg]:size-4 [&>svg]:[--icon-size:16px] [&>svg]:text-muted-foreground [&>span:not([aria-hidden=true],.c-avatar)]:flex-1 [&>span:not([aria-hidden=true],.c-avatar)]:min-w-0 [&>span:not([aria-hidden=true],.c-avatar)]:truncate',
-  'not-data-active:hover:bg-accent focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-(--ring) focus-visible:-outline-offset-2',
+  // Hover: a touch darker than the inset rail (the text colour at 6%), where the muted line under a name still reads at
+  // 4.5:1; the kit's accent was a step too dark for it.
+  'not-data-active:hover:bg-[color-mix(in_srgb,var(--foreground)_6%,var(--background))] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-(--ring) focus-visible:-outline-offset-2',
   // The active item is a card on the rail: the card's fill with a hairline, so it shows on the tinted rail of the
   // inset variant in both themes (--selected matches the rail's tint in the light theme and would vanish).
   'data-active:bg-(--card) data-active:shadow-[inset_0_0_0_1px_var(--border-muted)] data-active:text-selected-foreground data-active:font-label data-active:[&>svg]:text-(--selected-icon)',
@@ -452,8 +455,14 @@ function MobileSidebar({
 
 // --- Trigger, rail and inset --------------------------------------------------
 
+// A panel on a desktop; below 768px, where the trigger opens the sidebar as a sheet, the menu glyph (DESIGN.md, Shell).
 function PanelIcon() {
-  return <Icon name="panel-left" />
+  return (
+    <>
+      <Icon name="panel-left" className="max-md:hidden" />
+      <Icon name="menu" className="md:hidden" />
+    </>
+  )
 }
 
 function SidebarTrigger({

@@ -92,7 +92,7 @@ L'item `agent` fornisce bridge, conferma azioni (confirm-store/confirm) e dipend
 - **Una colonna di icone e una di testi**, dal marchio al menu utente, aperta e compressa: icone a 24px dal bordo della finestra, testi a 48px, etichette dei gruppi a 24px. Le righe `lg` sono più alte, non più larghe: icona sempre 16px. L'avatar del menu utente (24px) sporge di 4px per lato, così il suo centro sta sulla colonna delle icone e il nome sulla colonna dei testi. Si misura con `getBoundingClientRect().left`.
 - **Marchio**: icona `sparkles` e "Eve" a 16px, peso 500; compressa resta l'icona.
 - **Etichette dei gruppi**: 12px, maiuscole, spaziatura 0.05em, `muted-foreground`.
-- **Voce**: alta 32px, testo 14px. **Voce attiva**: la carta sul binario (fondo `card` con un filo `border-muted`), testo peso 500, icona `foreground`; si distingue in entrambi i temi. Una voce compare solo quando la sua pagina esiste.
+- **Voce**: alta 32px, testo 14px. **Voce attiva**: la carta sul binario (fondo `card` con un filo `border-muted`), testo peso 500, icona `foreground`; si distingue in entrambi i temi. **Al passaggio**: fondo `foreground` al 6% sul fondo, un passo più scuro del binario, dove la riga `muted-foreground` sotto un nome resta a 4.5:1. Una voce compare solo quando la sua pagina esiste.
 - **Compressa**: binario di 52px, solo icone in quadrati di 36px con il nome in un tooltip.
 - **Telefono** (sotto 768px): niente binario. La barra superiore ha un solo bottone di menu (44px) che apre la sidebar in un `Sheet` da sinistra, largo 288px: il gruppo Chat, subito sotto le chat recenti (gruppo «Chats», la chat aperta come voce attiva), poi gli altri gruppi; il menu utente resta fisso in fondo. Nessuna barra di schede in basso.
 
@@ -104,11 +104,11 @@ L'item `agent` fornisce bridge, conferma azioni (confirm-store/confirm) e dipend
 - **Barra superiore**, uguale in ogni pagina dell'app: alta 56px, padding 16px; bottone della sidebar (`ghost`, icona `panel-left`), un `Separator` verticale, il percorso (`Breadcrumb`: area, poi pagina), le azioni della pagina a destra (al massimo un primario, le altre `outline` o `ghost`). Sul telefono il bottone della sidebar diventa il bottone di menu e il percorso mostra solo la pagina, troncata.
 - **Componenti**: `AppTopBar` (`crumbs`, `actions`) e `AppPage` (`crumbs`, `title` facoltativo, `description`, `actions`, `barActions`) in `apps/web/components/app/`. Senza titolo `AppPage` disegna solo barra, pannello che scorre e contenitore da 1280px, e la vista disegna la sua testata. Le voci della sidebar stanno in `nav.ts`.
 - **Testata di pagina** (`PageHeader`) sotto la barra nelle pagine che non sono una conversazione: titolo `heading-lg` 40px (28px sul telefono), peso 400, interlinea stretta, una riga di descrizione in `muted-foreground`, azioni a destra. Contenuto largo al massimo 1280px con 24px di margine (16px sul telefono).
-- **Chat** (B1, B2): nessuna testata; il titolo della conversazione è l'ultima voce del percorso. La conversazione e il composer stanno in una colonna di 768px al massimo, centrata nel pannello.
+- **Chat** (B1, B2): nessuna testata; il titolo della conversazione è l'ultima voce del percorso. La conversazione e il composer stanno in una colonna di 768px al massimo, centrata nel pannello. **B1**: saluto per l'ora del giorno ("Good morning, Maya") in `heading-lg` (28px sul telefono), sotto "What should Eve work on for <area di lavoro>?" in `muted-foreground`, poi i suggerimenti `outline sm` in riga; tutto in alto nella colonna, non centrato. **Composer** su una riga (`InputGroupTextarea inline`): allega (`ghost`, `plus`), il campo che cresce con il testo fino a 12rem, `Send` primario con l'etichetta; durante la risposta `Stop` `outline`. **Share** (`outline sm`, icona `share`) nella barra superiore copia il link della chat.
 
 ## Elenco delle chat
 - Colonna di 288px tra sidebar e conversazione su desktop, filo `border-muted` a destra, padding 16px. In alto `New chat` (`outline`, tutta la larghezza), poi l'etichetta CHATS come quelle dei gruppi, poi le righe.
-- Riga: `Item size="sm"` a filo del bottone (stesso bordo sinistro), titolo su una riga troncato, data relativa sotto in 12px; la riga attiva ha lo stesso aspetto della voce attiva della sidebar. Menu `more-horizontal` sulla riga al passaggio, con Elimina che chiede conferma in un `AlertDialog`.
+- Riga: `Item size="sm"` a filo del bottone (stesso bordo sinistro), titolo su una riga troncato, data relativa sotto in 12px; la riga attiva ha lo stesso aspetto della voce attiva della sidebar. Menu `more-horizontal` sulla riga al passaggio, con Elimina che chiede conferma in un `AlertDialog` (la chat esce dall'elenco di questo browser; chi ha il link può ancora aprirla). Il menu compare al passaggio (`DropdownMenuTrigger reveal`), sempre visibile dove non c'è passaggio.
 - Sul telefono l'elenco sta nella sidebar, gruppo "Chats".
 
 ## Stati vuoti
@@ -119,7 +119,7 @@ L'item `agent` fornisce bridge, conferma azioni (confirm-store/confirm) e dipend
 ## Caricamento
 - Ogni rotta che legge dati ha un `loading.tsx` dentro la shell, che resta ferma: solo il pannello diventa skeleton.
 - Lo skeleton ha la forma della pagina vera, blocco per blocco, con la stessa misura e lo stesso ritmo (tavola L2): righe di testo alte 14px, titoli 20px, carte con il loro raggio. Si confronta affiancato alla pagina caricata.
-- Compare dopo 300ms (sotto, niente) e il contenitore ha `aria-busy="true"`; con il movimento ridotto non pulsa.
+- Compare dopo 300ms (sotto, niente) e il contenitore ha `aria-busy="true"`; con il movimento ridotto non pulsa. È la primitiva `SkeletonGroup`, che porta anche il nome letto dagli screen reader.
 
 ## Pagine di sistema
 - `not-found` (404), `error` per gruppo di rotte e `global-error`, tradotte e con il tema.

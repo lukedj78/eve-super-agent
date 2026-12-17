@@ -26,7 +26,6 @@
   },
   "Chat": {
     "title": "Nuova chat",
-    "toggleSidebar": "Mostra o nascondi la barra laterale",
     "conversation": "Conversazione",
     "scrollToLatest": "Vai all'ultimo messaggio",
     "greeting": "Su cosa deve lavorare Eve?",
@@ -61,8 +60,8 @@
     "composer": {
       "label": "Messaggio",
       "placeholder": "Chiedi qualcosa a Eve",
-      "send": "Invia messaggio",
-      "stop": "Interrompi la risposta",
+      "send": "Invia",
+      "stop": "Ferma",
       "attach": "Allega file",
       "files": "File da inviare",
       "remove": "Rimuovi {name}",
@@ -101,7 +100,6 @@
         "expired": "Scaduto."
       }
     },
-    "copyLink": "Copia il link",
     "linkCopied": "Link copiato",
     "list": {
       "label": "Chat",
@@ -109,10 +107,11 @@
       "new": "Nuova chat",
       "untitled": "Chat senza titolo",
       "emptyTitle": "Ancora nessuna chat",
-      "emptyHint": "Le tue conversazioni compaiono qui.",
-      "open": "Apri le chat",
-      "close": "Chiudi",
-      "description": "Le chat aperte in questo browser."
+      "actions": "Azioni per {title}",
+      "delete": "Elimina",
+      "deleteTitle": "Eliminare «{title}»?",
+      "deleteDescription": "Sparisce dal tuo elenco in questo browser. Chi ha il link può ancora aprirla.",
+      "cancel": "Annulla"
     },
     "markdown": {
       "code": "codice",
@@ -124,8 +123,16 @@
       "copied": "Copiato",
       "files": "File di questo messaggio"
     },
-    "greetingNamed": "Ciao {name}, su cosa deve lavorare Eve?",
-    "catchingUp": "Recupero la risposta in corso"
+    "catchingUp": "Recupero la risposta in corso",
+    "crumb": "Chat",
+    "share": "Condividi",
+    "greetings": {
+      "morning": "Buongiorno, {name}",
+      "afternoon": "Buon pomeriggio, {name}",
+      "evening": "Buonasera, {name}"
+    },
+    "workOn": "Su cosa deve lavorare Eve per {workspace}?",
+    "loading": "Apertura della chat"
   },
   "Auth": {
     "brand": "Eve",
@@ -208,7 +215,14 @@
   },
   "UserMenu": {
     "signOut": "Esci",
-    "account": "Account"
+    "account": "Account",
+    "theme": "Tema",
+    "themes": {
+      "light": "Chiaro",
+      "dark": "Scuro",
+      "system": "Sistema"
+    },
+    "language": "Lingua"
   },
   "Screens": {
     "loading": "Caricamento",

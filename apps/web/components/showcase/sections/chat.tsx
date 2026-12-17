@@ -21,6 +21,9 @@ import {
 import { Trace, TraceCollapsible, TraceCollapsibleContent, TraceCollapsibleTrigger, TraceIcon, TraceLine, TraceTitle } from "@eve-super-agent/ui/components/trace"
 import { Typeset } from "@eve-super-agent/ui/components/typography"
 
+import { ConversationSkeleton } from "@/components/chat/conversation-skeleton"
+import { SkeletonGroup } from "@eve-super-agent/ui/components/skeleton"
+
 import { Caption, Demo, Section } from "../demo"
 
 export function Chat() {
@@ -129,6 +132,11 @@ export function Chat() {
             <CodeBlockLine variant="added">{"await approve(summary)"}</CodeBlockLine>
           </CodeBlockContent>
         </CodeBlock>
+      </Demo>
+      <Demo title="Conversation loading" items={["skeleton"]}>
+        <SkeletonGroup label="Opening the chat">
+          <ConversationSkeleton />
+        </SkeletonGroup>
       </Demo>
       <Demo title="Conversation scroller" items={["message-scroller"]}>
         <MessageScrollerProvider>

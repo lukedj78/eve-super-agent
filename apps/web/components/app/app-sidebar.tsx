@@ -17,8 +17,9 @@ import {
 } from "@eve-super-agent/ui/components/sidebar"
 
 import { activeNavItem, NAV } from "@/components/app/nav"
-import { Link, useRouter, usePathname } from "@/i18n/navigation"
-import { authClient } from "@/lib/auth-client"
+import { SidebarChats } from "@/components/chat/sidebar-chats"
+import { UserMenu, type UserMenuPerson } from "@/components/app/user-menu"
+import { Link, usePathname } from "@/i18n/navigation"
 
 // The groups and entries come from nav.ts, one entry per screen that exists. Admin entries show only to workspace
 // owners and admins.
@@ -26,13 +27,11 @@ export function AppSidebar({
   user,
   admin = false,
 }: {
-  user: { name: string; email: string }
+  user: UserMenuPerson
   admin?: boolean
 }) {
   const t = useTranslations("App")
-  const menu = useTranslations("UserMenu")
   const pathname = usePathname()
-  const router = useRouter()
   const groups = NAV.filter((group) => admin || !group.admin)
     .map((group) => ({
       ...group,
@@ -77,38 +76,12 @@ export function AppSidebar({
               </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
-        ))}
+        )).flatMap((node, i) =>
+          groups[i]?.id === "chat" ? [node, <SidebarChats key="chats" />] : [node]
+        )}
       </SidebarContent>
       <SidebarFooter>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              size="lg"
-              tooltip={user.email}
-            >
-              <Icon name="user" />
-              <span className="sr-only">{menu("account")}</span>
-              <span className="flex min-w-0 flex-col text-start">
-                <span className="truncate">{user.name}</span>
-                <span className="truncate text-xs text-muted-foreground">
-                  {user.email}
-                </span>
-              </span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              tooltip={menu("signOut")}
-              onClick={async () => {
-                await authClient.signOut()
-                router.replace("/sign-in")
-              }}
-            >
-              <Icon name="log-out" />
-              <span>{menu("signOut")}</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
+        <UserMenu user={user} />
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>

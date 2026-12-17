@@ -20,10 +20,14 @@ const groupClass = [
   'has-[textarea:focus-visible]:[transition:outline-offset_calc(900ms*var(--motion-speed))_var(--ease-glide),outline-width_calc(900ms*var(--motion-speed))_var(--ease-glide),outline-color_calc(700ms*var(--motion-speed))_var(--ease-out),border-color_calc(150ms*var(--motion-speed))_var(--ease-out),background-color_calc(150ms*var(--motion-speed))_var(--ease-out)]',
   'has-[textarea:is([data-invalid],[aria-invalid=true])]:border-(--destructive)! has-[textarea:is([data-invalid],[aria-invalid=true])]:outline-(--destructive)',
   // Addons above or below, and every textarea, stack the group into rows, and the field fills its row.
-  'has-[>[data-align^=block],>.c-textarea]:flex-wrap has-[>[data-align^=block],>.c-textarea]:items-stretch has-[>[data-align^=block],>.c-textarea]:gap-0 has-[>[data-align^=block],>.c-textarea]:p-0 has-[>[data-align^=block],>.c-textarea]:rounded-[min(var(--radius-input),var(--radius-surface))]',
-  'has-[>[data-align^=block],>.c-textarea]:[&>:is(.c-input,.c-textarea)]:w-full has-[>[data-align^=block],>.c-textarea]:[&>:is(.c-input,.c-textarea)]:px-(--space-16)',
+  'has-[>[data-align^=block],>.c-textarea:not([data-inline])]:flex-wrap has-[>[data-align^=block],>.c-textarea:not([data-inline])]:items-stretch has-[>[data-align^=block],>.c-textarea:not([data-inline])]:gap-0 has-[>[data-align^=block],>.c-textarea:not([data-inline])]:p-0 has-[>[data-align^=block],>.c-textarea:not([data-inline])]:rounded-[min(var(--radius-input),var(--radius-surface))]',
+  'has-[>[data-align^=block],>.c-textarea:not([data-inline])]:[&>:is(.c-input,.c-textarea:not([data-inline]))]:w-full has-[>[data-align^=block],>.c-textarea:not([data-inline])]:[&>:is(.c-input,.c-textarea:not([data-inline]))]:px-(--space-16)',
   // The textarea gives its edge and ring to the group; ! as the textarea's own states would win otherwise.
-  '[&>.c-textarea]:min-h-20 [&>.c-textarea]:py-3 [&>.c-textarea]:border-0 [&>.c-textarea]:rounded-none [&>.c-textarea]:bg-transparent! [&>.c-textarea]:outline-none! [&>.c-textarea]:resize-none',
+  '[&>.c-textarea:not([data-inline])]:min-h-20 [&>.c-textarea:not([data-inline])]:py-3 [&>.c-textarea]:border-0 [&>.c-textarea]:rounded-none [&>.c-textarea]:bg-transparent! [&>.c-textarea]:outline-none! [&>.c-textarea]:resize-none',
+  // An inline textarea (a chat's composer) stays in the row between its addons: one line that grows with the text up to
+  // 12rem, then scrolls. Addons above it (attached files) take their own row, first.
+  '[&>.c-textarea[data-inline]]:min-h-0 [&>.c-textarea[data-inline]]:flex-1 [&>.c-textarea[data-inline]]:py-2.5 [&>.c-textarea[data-inline]]:px-1 [&>.c-textarea[data-inline]]:[field-sizing:content] [&>.c-textarea[data-inline]]:max-h-48',
+  'has-[>.c-textarea[data-inline]]:has-[>[data-align^=block]]:[&>[data-align=block-start]]:-order-2',
 ].join(' ')
 
 /** The kit's InputGroup (Input's), able to hold a textarea and addons above or below. */
@@ -144,10 +148,14 @@ function InputGroupInput({ className, ...props }: ComponentProps<typeof Input>) 
 }
 
 /** A textarea field; pair it with block-start or block-end addons. */
-function InputGroupTextarea({ className, ...props }: ComponentProps<typeof Textarea>) {
+/** `inline`: one growing line in the row between inline addons, as a chat's composer; without it the textarea takes
+ *  its own row and the addons go above or below. */
+function InputGroupTextarea({ className, inline = false, ...props }: ComponentProps<typeof Textarea> & { inline?: boolean }) {
   return (
     <Textarea
       data-slot="input-group-control"
+      data-inline={inline || undefined}
+      rows={inline ? 1 : props.rows}
       className={cn('c-input-group-control', className)}
       {...props}
     />

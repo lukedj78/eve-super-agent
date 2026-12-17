@@ -90,6 +90,52 @@ for (const colorScheme of ["light", "dark"] as const) {
       await check(page, "the chat with a conversation")
     })
 
+    test("deleting a chat from the list asks first", async ({ page, isMobile }) => {
+      test.skip(isMobile, "on a phone the list lives in the sidebar sheet")
+      await signUp(page)
+      await page.goto("/en/chat")
+      await send(page, "Plan the spring launch")
+      const list = page.getByRole("navigation", { name: en.Chat.list.label })
+      const row = list.getByRole("link", { name: /Plan the spring launch/ })
+      await expect(row).toBeVisible()
+      await row.hover()
+      await list
+        .getByRole("button", {
+          name: en.Chat.list.actions.replace("{title}", "Plan the spring launch"),
+        })
+        .click()
+      await page.getByRole("menuitem", { name: en.Chat.list.delete }).click()
+      const dialog = page.getByRole("alertdialog")
+      await expect(dialog).toBeVisible()
+      await check(page, "the delete confirmation")
+      await dialog.getByRole("button", { name: en.Chat.list.delete }).click()
+      await expect(list.getByText(en.Chat.list.emptyTitle)).toBeVisible()
+    })
+
+    test("the user menu and the sidebar sheet", async ({ page, isMobile }) => {
+      await signUp(page)
+      await page.goto("/en/chat")
+      if (isMobile) {
+        // One menu button opens the sidebar as a sheet: the Chat group, the recent chats, the user menu at the foot.
+        await page
+          .getByRole("button", { name: en.App.toggleSidebar })
+          .first()
+          .click()
+        await expect(
+          page.getByRole("dialog").getByText(en.Chat.list.emptyTitle)
+        ).toBeVisible()
+        await check(page, "the sidebar sheet")
+      }
+      const account = page.getByRole("button", { name: /Maya Rossi/ })
+      await account.click()
+      await expect(
+        page.getByRole("menuitemradio", { name: en.UserMenu.themes.dark })
+      ).toBeVisible()
+      await check(page, "the user menu")
+      await page.getByRole("menuitem", { name: en.UserMenu.signOut }).click()
+      await expect(page).toHaveURL(/\/sign-in$/)
+    })
+
     test("the settings pages", async ({ page }) => {
       await signUp(page)
       await page.goto("/en/settings/profile")

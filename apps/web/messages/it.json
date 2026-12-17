@@ -16,7 +16,9 @@
     },
     "nav": {
       "chat": "Chat"
-    }
+    },
+    "toggleSidebar": "Mostra o nascondi la barra laterale",
+    "breadcrumb": "Percorso"
   },
   "Chat": {
     "title": "Nuova chat",

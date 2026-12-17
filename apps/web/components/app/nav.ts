@@ -1,0 +1,39 @@
+import type { IconName } from "@eve-super-agent/ui/components/icon"
+
+// The sidebar's groups, in the order of the wireframes (Chat, Work, Knowledge, Settings, Admin). Labels live in
+// messages/: a group's under App.groups.<id>, an item's under App.nav.<id>. An entry is added in the same pull request
+// as its page: an entry that goes nowhere is not shown (DESIGN.md, Shell).
+export type NavItem = {
+  id: string
+  href: string
+  icon: IconName
+  /** Shown only to workspace owners and admins. */
+  admin?: boolean
+}
+
+export type NavGroup = {
+  id: string
+  items: NavItem[]
+  /** The whole group is shown only to workspace owners and admins. */
+  admin?: boolean
+}
+
+export const NAV: NavGroup[] = [
+  {
+    id: "chat",
+    items: [{ id: "chat", href: "/chat", icon: "message-square" }],
+  },
+]
+
+/** The item that owns a path: the longest href that is the path or a parent of it. */
+export function activeNavItem(pathname: string, groups: NavGroup[] = NAV) {
+  let best: NavItem | undefined
+  for (const group of groups)
+    for (const item of group.items)
+      if (
+        (pathname === item.href || pathname.startsWith(`${item.href}/`)) &&
+        item.href.length > (best?.href.length ?? -1)
+      )
+        best = item
+  return best
+}

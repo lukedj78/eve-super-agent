@@ -17,7 +17,7 @@ type PageHeaderProps = {
   /** A mark before the title: an Avatar, a logo, an icon in a square. */
   leading?: ReactNode
   title: ReactNode
-  /** The title's element: h1 on a page, h2 when the head sits inside another page (a pane, a preview). */
+  /** The title's element: h1 on a page (heading-lg, 40px from md, 28px on a phone), h2 when the head sits inside another page (a pane, a preview; 28px). */
   as?: 'h1' | 'h2'
   /** One line under the title: what the page holds, or its key facts. */
   description?: ReactNode
@@ -41,7 +41,7 @@ function PageHeader({ back, backLabel = 'Back', leading, title, as: Title = 'h1'
           <div className="flex min-w-[min(100%,30rem)] max-w-3xl flex-1 items-start gap-4">
             {leading && <div className="flex-none">{leading}</div>}
             <div className="grid min-w-0 gap-1">
-              <Title className="m-0 font-(family-name:--font-display) text-(length:--text-heading) leading-(--leading-heading) tracking-(--tracking-heading) font-(--font-weight-heading) text-balance text-foreground">
+              <Title data-size={Title === 'h1' ? 'lg' : undefined} className="m-0 font-(family-name:--font-display) text-(length:--text-heading) leading-(--leading-heading) data-[size=lg]:md:text-(length:--text-heading-lg) data-[size=lg]:md:leading-(--leading-heading-lg) tracking-(--tracking-heading) font-(--font-weight-heading) text-balance text-foreground">
                 {title}
               </Title>
               {description && <div className="m-0 text-base text-pretty text-muted-foreground">{description}</div>}

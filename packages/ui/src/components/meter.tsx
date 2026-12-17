@@ -73,7 +73,7 @@ function MeterIndicator({
       className={cn(
         // After Keyframery's: a new reading on the glide curve in 700ms, the fill's colour in 300ms. The Meter's `tone`
         // sets the colour; .tone-danger on an ancestor still turns it red.
-        'h-full rounded-pill bg-(--brand) in-[.tone-danger]:bg-(--destructive)',
+        'h-full rounded-pill bg-(--foreground) in-[.tone-danger]:bg-(--destructive)',
         'in-data-[tone=danger]:bg-(--destructive) in-data-[tone=warning]:bg-(--warning) in-data-[tone=success]:bg-(--success)',
         '[transition:width_calc(700ms*var(--motion-speed))_var(--ease-glide),background-color_calc(300ms*var(--motion-speed))_var(--ease-out)] motion-reduce:transition-none',
         className,
@@ -114,7 +114,7 @@ function MeterRing({ size = 96, thickness = 8, className, style, children, ...pr
             <circle className="fill-none stroke-(--track)" cx={center} cy={center} r={radius} strokeWidth={thickness} />
             <circle
               className={cn(
-                'fill-none stroke-(--brand) [stroke-linecap:round] in-[.tone-danger]:stroke-(--destructive)',
+                'fill-none stroke-(--foreground) [stroke-linecap:round] in-[.tone-danger]:stroke-(--destructive)',
                 'in-data-[tone=danger]:stroke-(--destructive) in-data-[tone=warning]:stroke-(--warning) in-data-[tone=success]:stroke-(--success)',
                 '[transition:stroke-dasharray_calc(700ms*var(--motion-speed))_var(--ease-glide),stroke_calc(300ms*var(--motion-speed))_var(--ease-out)] motion-reduce:transition-none',
               )}

@@ -31,7 +31,10 @@ export default async function AppLayout({
   return (
     <ChatHistoryScope owner={`${tenant.organizationId}:${tenant.userId}`}>
       <SidebarProvider defaultOpen={defaultOpen} className="h-svh">
-        <AppSidebar user={{ name: tenant.name, email: tenant.email }} />
+        <AppSidebar
+          user={{ name: tenant.name, email: tenant.email }}
+          admin={tenant.role === "owner" || tenant.role === "admin"}
+        />
         <SidebarInset className="min-h-0">{children}</SidebarInset>
       </SidebarProvider>
     </ChatHistoryScope>

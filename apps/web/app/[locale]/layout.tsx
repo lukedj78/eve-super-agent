@@ -3,6 +3,7 @@ import "@eve-super-agent/ui/globals.css"
 
 import { NextIntlClientProvider } from "next-intl"
 import { getLocale } from "next-intl/server"
+import { IconSetProvider } from "@eve-super-agent/ui/components/icon"
 
 import { ThemeProvider } from "@/components/theme-provider"
 import { routing } from "@/i18n/routing"
@@ -23,8 +24,11 @@ export default async function LocaleLayout({
     <html lang={locale} suppressHydrationWarning>
       <body>
         <NextIntlClientProvider>
-          <ThemeProvider>{children}</ThemeProvider>
-          <AgentHost />
+          {/* Every Icon in the app draws Hugeicons (DESIGN.md, Icone); the kit's default is Lucide. */}
+          <IconSetProvider set="hugeicons" stroke={1.5}>
+            <ThemeProvider>{children}</ThemeProvider>
+            <AgentHost />
+          </IconSetProvider>
         </NextIntlClientProvider>
       </body>
     </html>

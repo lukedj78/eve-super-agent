@@ -152,7 +152,9 @@ const itemBase = [
   '[font-family:inherit] [font-style:inherit] text-sm font-regular leading-label text-start no-underline cursor-pointer outline-none',
   '[&>svg]:flex-none [&>svg]:size-4 [&>svg]:[--icon-size:16px] [&>svg]:text-muted-foreground [&>span:not([aria-hidden=true],.c-avatar)]:flex-1 [&>span:not([aria-hidden=true],.c-avatar)]:min-w-0 [&>span:not([aria-hidden=true],.c-avatar)]:truncate',
   'not-data-active:hover:bg-accent focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-(--ring) focus-visible:-outline-offset-2',
-  'data-active:bg-selected data-active:text-selected-foreground data-active:font-label data-active:[&>svg]:text-(--selected-icon)',
+  // The active item is a card on the rail: the card's fill with a hairline, so it shows on the tinted rail of the
+  // inset variant in both themes (--selected matches the rail's tint in the light theme and would vanish).
+  'data-active:bg-(--card) data-active:shadow-[inset_0_0_0_1px_var(--border-muted)] data-active:text-selected-foreground data-active:font-label data-active:[&>svg]:text-(--selected-icon)',
   'aria-disabled:opacity-50 aria-disabled:pointer-events-none disabled:opacity-50 disabled:pointer-events-none',
   '[--sidebar-press:calc(260ms*var(--motion-speed))] active:[--sidebar-press:calc(100ms*var(--motion-speed))] active:scale-[0.97]',
 ].join(' ')
@@ -164,7 +166,8 @@ const itemBase = [
 const menuButtonClass = [
   `c-sidebar-menu-button peer/menu-button ${itemBase} min-h-8 py-1.5`,
   '[transition:width_var(--sidebar-move,0s)_var(--ease-out),padding_var(--sidebar-move,0s)_var(--ease-out),color_calc(150ms*var(--motion-speed))_var(--ease-out),background-color_calc(150ms*var(--motion-speed))_var(--ease-out),scale_var(--sidebar-press)_var(--ease-bounce)] motion-reduce:transition-none!',
-  'data-[size=sm]:min-h-7 data-[size=sm]:text-caption data-[size=lg]:min-h-12 data-[size=lg]:[&>svg]:size-5 data-[size=lg]:[&>svg]:[--icon-size:20px]',
+  // A large row is taller, not wider: its icon stays 16px, so labels of every size start on the same column.
+  'data-[size=sm]:min-h-7 data-[size=sm]:text-caption data-[size=lg]:min-h-12',
   '[.c-sidebar-menu-item:has(>.c-sidebar-menu-action,>.c-sidebar-menu-badge)>&]:pe-9',
   '[.c-sidebar[data-collapsible=icon]_&.c-sidebar-menu-button]:justify-center [.c-sidebar[data-collapsible=icon]_&.c-sidebar-menu-button]:w-9 [.c-sidebar[data-collapsible=icon]_&.c-sidebar-menu-button]:min-h-9 [.c-sidebar[data-collapsible=icon]_&.c-sidebar-menu-button]:p-2.5',
   '[.c-sidebar[data-collapsible=icon]_&.c-sidebar-menu-button[data-size=lg]]:p-0.5 [.c-sidebar[data-collapsible=icon]_&>svg:not(:first-child)]:hidden',

@@ -50,7 +50,8 @@ const buttonVariants = cva(
         secondary:
           'border-halo bg-popover text-foreground not-data-disabled:hover:bg-[color-mix(in_srgb,var(--popover)_84%,var(--foreground))]',
         outline: [
-          'border-foreground font-regular not-data-disabled:hover:bg-foreground not-data-disabled:hover:text-(--background)',
+          // A hairline edge (--border), so an outline button weighs less than the primary one; it turns over on hover.
+          'border-border font-regular not-data-disabled:hover:border-foreground not-data-disabled:hover:bg-foreground not-data-disabled:hover:text-(--background)',
           // A filled badge inside (a cart's count) is the same ink as the filled button: it turns over with it.
           'not-data-disabled:hover:[&_[data-slot=badge][data-variant=solid]]:bg-(--background) not-data-disabled:hover:[&_[data-slot=badge][data-variant=solid]]:text-foreground',
         ],

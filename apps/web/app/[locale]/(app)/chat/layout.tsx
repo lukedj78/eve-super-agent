@@ -8,7 +8,7 @@ export default function ChatLayout({
   children: React.ReactNode
 }>) {
   return (
-    <div className="flex h-svh min-h-0">
+    <div className="flex min-h-0 flex-1">
       <div className="hidden w-72 flex-none overflow-y-auto border-e border-border-muted md:block">
         <ChatList />
       </div>

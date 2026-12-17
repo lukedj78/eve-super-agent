@@ -1,0 +1,55 @@
+name: CI
+
+# Lint, typecheck, tests and the production build on every pull request and on main. No secret, no provider key and no
+# outside service: databases run in memory and the agent answers with a mock model, so a run costs nothing and works
+# from a fork too.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# A newer push to a pull request replaces the older run; every commit on main keeps its own verdict.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  NEXT_TELEMETRY_DISABLED: 1
+  TURBO_TELEMETRY_DISABLED: 1
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the lint compares the branch with main (lint-changed.mjs)
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Each check runs even when an earlier one failed, so one run shows everything there is to fix.
+      - name: Lint
+        run: pnpm lint
+      - name: Typecheck
+        if: ${{ !cancelled() }}
+        run: pnpm typecheck
+      - name: Test
+        if: ${{ !cancelled() }}
+        run: pnpm test
+      # Builds the real agent on a mock model and tries to read one workspace from another (T-14).
+      - name: Tenant isolation
+        if: ${{ !cancelled() }}
+        run: pnpm --filter @eve-super-agent/agent test:isolation
+      # Without a database or a secret, as a fresh clone has: a page that needs them while building fails here.
+      - name: Build
+        if: ${{ !cancelled() }}
+        run: pnpm build

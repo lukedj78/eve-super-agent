@@ -55,9 +55,14 @@ Source: `.workflow/PRD.md`. Each task is 2-8 hours. Model and effort follow `doc
 - [ ] M-11. US-17 Email digest and reply-to-act (T13, T18)
 - [ ] M-12. One integration test per combination C-1 to C-10
 - [x] M-13. (done on the Mac, `docs/template-matrix.md` v2) Source-level pass over the template repos (routes, components, tools, evals) to confirm this inventory (owner asked); needs a clone of `vercel/eve` and `vercel-labs/kody-eve-template`
-- [ ] M-14. Fix the six template defects in our versions of T6, T8, T11, T13, T18, T19 (listed in the PRD technical constraints)
-- [ ] M-15. Read the five extra `vercel/eve` templates (board factory, computer use, data agent, support agent, openinstinct) if the owner wants them in scope
+- [ ] M-14. Fix the template defects in our versions of T6, T8, T11, T13, T18, T19, T25, T27, T28 (listed in the PRD constraints; T28 needs approvals on email, calendar and purchases) (listed in the PRD technical constraints)
+- [x] M-15. Read the five extra `vercel/eve` templates (board factory, computer use, data agent, support agent, openinstinct) if the owner wants them in scope
 - [ ] M-16. Screens added by the code check: service status page (T16), agent number (T21), external login approval and saved browser identities (T22), asset library, brand context, repository memory, data roles
+- [ ] M-17. US-18 Customer support: queue console, takeover hook, policy-gated tools, order webhook, ticket per case, verification before order access (T27)
+- [ ] M-18. US-19 Computer use: device picker, live view with takeover, per-user isolation (T25)
+- [ ] M-19. US-20 Personal assistant: Gmail, Calendar, Contacts with approvals, vault by link with a wallet, browser runs list, schedules (T28)
+- [ ] M-20. Factory overview and shared board pages (T24)
+- [ ] M-21. Data catalogue and read-only SQL policy for the data agent (T26)
 
 ## Negative tasks
 - Do NOT hand-write UI components the ui-agent catalogue covers.

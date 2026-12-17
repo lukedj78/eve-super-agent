@@ -73,6 +73,13 @@ Each story is a module in `capabilities/`, off by default. "T" numbers are the t
 - **US-17 Digest and reply-to-act.** As a maintainer, I want a weekly email digest I can answer to act. (T13, T18)
   - Acceptance: scheduled digest; reply handled in the same thread; clearing preferences needs approval.
 
+- **US-18 Customer support.** As a support lead, I want the agent to answer customers in their channel under policy, escalate to a person, and let a person take over from a console. (T27)
+  - Acceptance: a queue of escalations with the conversation, a takeover switch that cancels the agent's turn and sends the person's reply word for word, resolve; one ticket per case; cancel and return tools exist only when policy allows and are checked again when they run; an order is shown only after the customer is verified (an order number and an email are not enough); proactive order updates by webhook.
+- **US-19 Computer use.** As an operator, I want the agent to work on a browser or a Linux desktop I can watch, take over and hand back, with approval cards over the live screen. (T25, T22)
+  - Acceptance: device picker (Auto, Browser, Desktop); floating live view with past screenshots; take over and hand back on the same page; each user sees only their own chats and screens.
+- **US-20 Personal assistant.** As a user, I want the agent to use my mail, calendar and contacts and a vault, and to run schedules I create in chat. (T28, T22)
+  - Acceptance: sending email, changing the calendar and buying always need approval in code; secrets are entered through a link and never in chat or seen by the model; a wallet keeps the card, we do not store full card numbers; browser runs are listed with events and outcome; schedules can wait for an answer.
+
 ## Combinations that must work (the point of the super template)
 
 | # | Combination | Templates | Rule |
@@ -86,6 +93,8 @@ Each story is a module in `capabilities/`, off by default. "T" numbers are the t
 | C-7 | Commerce watches with browser handoff and spend approval | T21, T22 | Double approval on the final total. |
 | C-8 | Python service feeding render_ui and the tasks page | T16, T3 | Same endpoints for people and agent. |
 | C-9 | Mem0 or Blob memory behind one interface, shared by every channel | T7, T8 | Provider is a config value. |
+| C-11 | Support agent with memory, approvals and a handoff to a person | T27, T7, T6 | Policy in code, person can take over. |
+| C-12 | Desktop and browser use with vault and human handoff | T25, T22, T28 | Secrets never reach the model. |
 | C-10 | Per-tenant plan, model, tools and connections across all modules | T23 (dynamic) | `defineDynamic` for every module. |
 
 ## Non-goals
@@ -130,6 +139,7 @@ Whose agent: **ours only** (the default). The visitor's browser agent through We
 - Stack (decided by the owner): Next.js 16 App Router, UI SDK with the ui-agent registry (`stack.ui = "ui-sdk"`, `stack.ui_registry.namespace = "@ui-agent"`, exact `@ui-sdk/*` version, beta), eve agent engine.
 - Golden rules of dev-flow: code in English; i18n from day one with next-intl, locales `en` and `it`; UI only from the registry primitives.
 - Defects found in the template code that we must not copy (`docs/template-matrix.md`, "Points to handle"): callers without sign-in share one memory (T8); preferences saved to Blob with public access and email with no sender allowlist (T13); brand context overwritten with no approval and no undo (T18); supporting entries published without approval (T19); iMessage phone number not verified by a code (T6); Slack channel with no trusted-user check (T11).
+- More defects not to copy: email, calendar and purchases without approval in code and full card numbers in the vault (T28); one password gives access to every chat and screen (T25); an order number and email show and cancel an order (T27).
 - Non-negotiable rules from the analysis: identity-derived scopes; approvals on side effects; external content is data; read-only by default for investigation and data; every module ships its evals.
 - eve changes quickly (eve.dev is at 1.18.0): read `node_modules/eve/docs` before writing eve code; never guess the API.
 - Multi-tenancy needs verified identity: auth module (Better Auth is the template's path) and a database before the first tenant-scoped module.
@@ -145,7 +155,7 @@ Whose agent: **ours only** (the default). The visitor's browser agent through We
 - **Wireframes** (blocks the scaffold): the screen inventory and its approval by the owner.
 - **Topology**: decided, monorepo.
 - **Tracker**: decided, GitHub Issues and Projects.
-- **Five more eve templates exist in `vercel/eve` outside the 23** (board factory, computer use built with UI SDK, data agent, support agent, openinstinct): add them to the analysis or leave them out?
+- The five extra templates (T24 to T28) are included, as decided by the owner on 17 December.
 - **Real first audience and 6-month success criteria**: left as TBD in PROJECT.md.
 - **Auth and database defaults**: Better Auth with Neon and Drizzle is the dev-flow bundle for B2B SaaS; not confirmed.
 - **UI SDK beta**: exact version to pin and whether ui-agent-lab's registry stays reachable from the build environment.

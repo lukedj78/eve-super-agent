@@ -5,18 +5,8 @@
     "showcase": "Vetrina"
   },
   "Showcase": {
-    "title": "Vetrina",
-    "colors": "Colori",
-    "buttons": "Pulsanti",
-    "alerts": "Avvisi",
-    "primary": "Principale",
-    "secondary": "Secondario",
-    "outline": "Contorno",
-    "ghost": "Discreto",
-    "destructive": "Distruttivo",
-    "disabled": "Disattivato",
-    "alertTitle": "Attenzione",
-    "alertDescription": "I colori di stato sono propri, mai il giallo."
+    "title": "Design system",
+    "intro": "Ogni componente installato nei due temi: colori, tipografia, bottoni, campi, stati, tabelle, overlay, la shell dell’app e i componenti agente e chat. Un nuovo componente si aggiunge qui quando viene installato."
   },
   "App": {
     "brand": "Eve",

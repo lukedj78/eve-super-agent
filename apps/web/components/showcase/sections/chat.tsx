@@ -1,12 +1,15 @@
 "use client"
 
 import { Attachment, AttachmentContent, AttachmentDescription, AttachmentMedia, AttachmentTitle } from "@eve-super-agent/ui/components/attachment"
+import { AgentExternalLink } from "@eve-super-agent/ui/components/agent-link"
 import { Badge } from "@eve-super-agent/ui/components/badge"
 import { Bubble, BubbleContent } from "@eve-super-agent/ui/components/bubble"
 import { Button } from "@eve-super-agent/ui/components/button"
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@eve-super-agent/ui/components/card"
 import { CodeBlock, CodeBlockActions, CodeBlockContent, CodeBlockCopyButton, CodeBlockHeader, CodeBlockLine, CodeBlockTitle } from "@eve-super-agent/ui/components/code-block"
 import { Icon } from "@eve-super-agent/ui/components/icon"
+import { FileInput, FileInputList, FileInputTrigger } from "@eve-super-agent/ui/components/file-input"
+import { Marker, MarkerContent } from "@eve-super-agent/ui/components/marker"
 import { Message, MessageContent } from "@eve-super-agent/ui/components/message"
 import {
   MessageScroller,
@@ -147,6 +150,25 @@ export function Chat() {
             </MessageScrollerViewport>
           </MessageScroller>
         </MessageScrollerProvider>
+      </Demo>
+      <Demo title="Notes, links and files to send" items={["marker", "agent-link", "file-input"]}>
+        <Marker variant="separator">
+          <MarkerContent>Yesterday</MarkerContent>
+        </Marker>
+        <Marker role="status">
+          <MarkerContent>
+            <span className="c-shimmer">Catching up with the reply</span>
+          </MarkerContent>
+        </Marker>
+        <Typeset preset="chat">
+          <p>
+            Read the <AgentExternalLink href="https://vercel.com/templates/eve">Eve templates</AgentExternalLink> for ideas.
+          </p>
+        </Typeset>
+        <FileInput multiple defaultValue={[new File(["notes"], "notes.txt", { type: "text/plain" })]}>
+          <FileInputTrigger>Attach files</FileInputTrigger>
+          <FileInputList aria-label="Files to send" />
+        </FileInput>
       </Demo>
     </Section>
   )

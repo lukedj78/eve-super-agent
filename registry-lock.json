@@ -10,6 +10,228 @@
       "allowed_at": "2026-12-17T19:49:17+00:00"
     }
   },
-  "items": {},
+  "items": {
+    "@ui-agent/marker": {
+      "source": "https://ui-agent-lab.vercel.app/r/marker.json",
+      "snapshot": "vendor/registry/ui-agent/marker.json",
+      "sha256": "8384e0f656d65080a0204c021287cc3b932cb1763f8c230936aaaa44619650a5",
+      "tier": "low",
+      "reviewed_at": "2026-12-17T21:18:07+00:00",
+      "findings": [
+        "block:C1"
+      ],
+      "accepted": {
+        "C1": "only keyframes already in packages/ui globals.css, and base/button already installed and tuned to DESIGN.md"
+      },
+      "approved_by": "Luca",
+      "approved_at": "2026-12-17T21:18:07+00:00",
+      "note": "Luca chose 'Si, installa i tre' on the decision card, 17 Dec",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "class-variance-authority": {
+          "license": "Apache-2.0",
+          "version": "0.7.1",
+          "created": "2022-01-26T16:09:55.669Z"
+        }
+      },
+      "installed_at": "2026-12-17T21:19:43+00:00"
+    },
+    "@ui-agent/base": {
+      "source": "https://ui-agent-lab.vercel.app/r/base.json",
+      "snapshot": "vendor/registry/ui-agent/base.json",
+      "sha256": "b2fa53d5c2640e7978ede0bf6e173867bd24145868b5fd62d54946c7d955cf74",
+      "tier": "low",
+      "reviewed_at": "2026-12-17T21:18:13+00:00",
+      "findings": [
+        "block:C1"
+      ],
+      "accepted": {
+        "C1": "only keyframes already in packages/ui globals.css, and base/button already installed and tuned to DESIGN.md"
+      },
+      "approved_by": "Luca",
+      "approved_at": "2026-12-17T21:18:13+00:00",
+      "note": "Luca chose 'Si, installa i tre' on the decision card, 17 Dec",
+      "via": "@ui-agent/file-input",
+      "requires": [
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "@fontsource-variable/geist-mono": {
+          "license": "OFL-1.1",
+          "version": "5.3.1",
+          "created": "2024-12-29T11:23:19.424Z"
+        },
+        "@fontsource-variable/geist": {
+          "license": "OFL-1.1",
+          "version": "5.3.1",
+          "created": "2024-12-29T11:23:19.261Z"
+        },
+        "@fontsource-variable/inter": {
+          "license": "OFL-1.1",
+          "version": "5.3.2",
+          "created": "2023-05-21T15:59:14.779Z"
+        }
+      },
+      "installed_at": "2026-12-17T21:19:49+00:00"
+    },
+    "@ui-agent/utils": {
+      "source": "https://ui-agent-lab.vercel.app/r/utils.json",
+      "snapshot": "vendor/registry/ui-agent/utils.json",
+      "sha256": "cf003f3bcd372620d7768e87cc4293af61d2a0519e1bed3e79c43a4c37faf3b9",
+      "tier": "low",
+      "reviewed_at": "2026-12-17T21:18:13+00:00",
+      "findings": [
+        "info:D8"
+      ],
+      "accepted": {},
+      "approved_by": "Luca",
+      "approved_at": "2026-12-17T21:18:13+00:00",
+      "note": "Luca chose 'Si, installa i tre' on the decision card, 17 Dec",
+      "via": "@ui-agent/file-input",
+      "requires": [],
+      "dependencies": {
+        "cn": {
+          "license": "MIT",
+          "version": "0.5.2",
+          "created": "2026-09-01T12:17:43.869Z"
+        }
+      },
+      "installed_at": "2026-12-17T21:19:49+00:00"
+    },
+    "@ui-agent/agent-link": {
+      "source": "https://ui-agent-lab.vercel.app/r/agent-link.json",
+      "snapshot": "vendor/registry/ui-agent/agent-link.json",
+      "sha256": "e38939b374375ff9933af68860aa807d34fef886adfd974a5cc8da528020d0fe",
+      "tier": "low",
+      "reviewed_at": "2026-12-17T21:18:10+00:00",
+      "findings": [],
+      "accepted": {},
+      "approved_by": "Luca",
+      "approved_at": "2026-12-17T21:18:10+00:00",
+      "note": "Luca chose 'Si, installa i tre' on the decision card, 17 Dec",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/button"
+      ],
+      "dependencies": {
+        "@ui-sdk/react": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.25",
+          "created": "2026-11-12T17:06:25.955Z"
+        }
+      },
+      "installed_at": "2026-12-17T21:19:46+00:00"
+    },
+    "@ui-agent/button": {
+      "source": "https://ui-agent-lab.vercel.app/r/button.json",
+      "snapshot": "vendor/registry/ui-agent/button.json",
+      "sha256": "ba9b9a3582d3a793fd2821d7fb5139fd6e41457ec648bf11083afbed59c87977",
+      "tier": "low",
+      "reviewed_at": "2026-12-17T21:18:13+00:00",
+      "findings": [
+        "block:C1"
+      ],
+      "accepted": {
+        "C1": "only keyframes already in packages/ui globals.css, and base/button already installed and tuned to DESIGN.md"
+      },
+      "approved_by": "Luca",
+      "approved_at": "2026-12-17T21:18:13+00:00",
+      "note": "Luca chose 'Si, installa i tre' on the decision card, 17 Dec",
+      "via": "@ui-agent/file-input",
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "@ui-sdk/react": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.25",
+          "created": "2026-11-12T17:06:25.955Z"
+        },
+        "class-variance-authority": {
+          "license": "Apache-2.0",
+          "version": "0.7.1",
+          "created": "2022-01-26T16:09:55.669Z"
+        }
+      },
+      "installed_at": "2026-12-17T21:19:49+00:00"
+    },
+    "@ui-agent/file-input": {
+      "source": "https://ui-agent-lab.vercel.app/r/file-input.json",
+      "snapshot": "vendor/registry/ui-agent/file-input.json",
+      "sha256": "61d1ee65c52068b6d0286b32e1dc6fe51d13f69b294c39cecb202478edec8ec7",
+      "tier": "low",
+      "reviewed_at": "2026-12-17T21:18:13+00:00",
+      "findings": [],
+      "accepted": {},
+      "approved_by": "Luca",
+      "approved_at": "2026-12-17T21:18:13+00:00",
+      "note": "Luca chose 'Si, installa i tre' on the decision card, 17 Dec",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/button",
+        "@ui-agent/icon",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "@ui-sdk/react": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.25",
+          "created": "2026-11-12T17:06:25.955Z"
+        }
+      },
+      "installed_at": "2026-12-17T21:19:49+00:00"
+    },
+    "@ui-agent/icon": {
+      "source": "https://ui-agent-lab.vercel.app/r/icon.json",
+      "snapshot": "vendor/registry/ui-agent/icon.json",
+      "sha256": "f7793882c88d83f302bc2b94a35d833549cdddace5e5eb0a6df342f76ba09345",
+      "tier": "low",
+      "reviewed_at": "2026-12-17T21:18:13+00:00",
+      "findings": [
+        "review:S3"
+      ],
+      "accepted": {
+        "S3": "icon is already installed"
+      },
+      "approved_by": "Luca",
+      "approved_at": "2026-12-17T21:18:13+00:00",
+      "note": "Luca chose 'Si, installa i tre' on the decision card, 17 Dec",
+      "via": "@ui-agent/file-input",
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "@hugeicons/core-free-icons": {
+          "license": "MIT",
+          "version": "4.5.0",
+          "created": "2025-01-25T12:31:16.224Z"
+        },
+        "@hugeicons/react": {
+          "license": "MIT",
+          "version": "1.1.11",
+          "created": "2024-05-09T15:37:05.812Z"
+        },
+        "@phosphor-icons/react": {
+          "license": "MIT",
+          "version": "2.1.10",
+          "created": "2023-01-28T05:49:38.558Z"
+        },
+        "lucide-react": {
+          "license": "ISC",
+          "version": "1.94.0",
+          "created": "2020-10-19T19:44:16.730Z"
+        }
+      },
+      "installed_at": "2026-12-17T21:19:49+00:00"
+    }
+  },
   "design_lint_caps": {}
 }

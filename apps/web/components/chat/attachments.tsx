@@ -3,8 +3,6 @@
 import type { ReactNode } from "react"
 import {
   Attachment,
-  AttachmentAction,
-  AttachmentActions,
   AttachmentContent,
   AttachmentDescription,
   AttachmentGroup,
@@ -16,7 +14,7 @@ import { Icon } from "@eve-super-agent/ui/components/icon"
 export type FileInfo = { name: string; type: string; size?: number }
 
 /** "12 KB", in the page's language; the type when the size is not known. */
-function detail(file: FileInfo, locale: string) {
+export function fileDetail(file: FileInfo, locale: string) {
   if (file.size === undefined) return file.type
   const units = ["byte", "kilobyte", "megabyte"] as const
   let value = file.size
@@ -33,23 +31,19 @@ function detail(file: FileInfo, locale: string) {
   }).format(value)
 }
 
-/** The files of a message, or the ones waiting in the composer (then `onRemove` gives each a Remove button). */
+/** The files of a message. */
 export function Attachments({
   files,
   locale,
-  onRemove,
-  removeLabel,
   label,
 }: {
   files: FileInfo[]
   locale: string
-  onRemove?: (index: number) => void
-  removeLabel?: (name: string) => string
   label: string
 }): ReactNode {
   if (files.length === 0) return null
   return (
-    <AttachmentGroup role="list" aria-label={label}>
+    <AttachmentGroup role="list" aria-label={label} className="max-w-full">
       {files.map((file, index) => (
         <Attachment key={`${file.name}-${index}`} size="sm" role="listitem">
           <AttachmentMedia>
@@ -60,19 +54,9 @@ export function Attachments({
           <AttachmentContent>
             <AttachmentTitle>{file.name}</AttachmentTitle>
             <AttachmentDescription>
-              {detail(file, locale)}
+              {fileDetail(file, locale)}
             </AttachmentDescription>
           </AttachmentContent>
-          {onRemove && removeLabel && (
-            <AttachmentActions>
-              <AttachmentAction
-                aria-label={removeLabel(file.name)}
-                onClick={() => onRemove(index)}
-              >
-                <Icon name="x" />
-              </AttachmentAction>
-            </AttachmentActions>
-          )}
         </Attachment>
       ))}
     </AttachmentGroup>

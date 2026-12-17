@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "agent-link",
+  "type": "registry:ui",
+  "title": "Agent Link",
+  "description": "A link the agent can press: a page of the app, another site in a new tab, a file to download. It keeps the link\u2019s look and role.",
+  "dependencies": [
+    "@ui-sdk/react@0.1.0-beta.25"
+  ],
+  "registryDependencies": [
+    "./vendor/registry/ui-agent/base.json",
+    "./vendor/registry/ui-agent/button.json"
+  ],
+  "files": [
+    {
+      "path": "registry/ui-agent/ui/agent-link.tsx",
+      "type": "registry:ui",
+      "content": "'use client'\n\n// A link the agent bridge sees. createAgent reads ui-sdk's primitives, so a\n// plain <Link> or <a> is out of its reach: an agent can't press \"Edit\", a tab\n// that is a route or \"Download the PDF\". These wrap ui-sdk's Button around the\n// link and render the link itself (its role, href, new tab and prefetch stay):\n// - AgentLink: a page of the app, through next/link (or the `link` you pass,\n//   such as next-intl's Link);\n// - AgentExternalLink: a page of another site, in a new tab;\n// - AgentAnchor: a plain anchor that stays in the tab (a file to download, a\n//   route handler).\n// They look like a link (`variant=\"link\"`) unless told otherwise: any of the\n// Button's variants and sizes (`variant=\"outline\"` for a link that looks like a\n// button), or `bare` for a link that wraps something with a look of its own (a\n// card, a row, a figure).\nimport { Button as ButtonPrimitive } from '@ui-sdk/react/button'\nimport NextLink from 'next/link'\nimport type { ComponentProps, ComponentType } from 'react'\nimport { buttonClass, type ButtonSize, type ButtonVariant } from '@/components/ui/button'\n\ntype AgentLinkLook = {\n  /** The Button's variants, `link` by default; `bare` adds no look of its own. */\n  variant?: ButtonVariant | 'bare'\n  size?: ButtonSize\n}\n\nfunction lookOf({ variant = 'link', size }: AgentLinkLook, className?: string): string | undefined {\n  if (variant === 'bare') return className\n  return buttonClass({ variant, size: size ?? (variant === 'link' ? 'inline' : undefined), className })\n}\n\ntype AgentLinkProps = ComponentProps<typeof NextLink> &\n  AgentLinkLook & {\n    /** The app's Link, when it isn't next/link: next-intl's, which adds the locale. It takes the other props. */\n    link?: ComponentType<ComponentProps<typeof NextLink>>\n  }\n\nfunction AgentLink({ link: Link = NextLink, variant, size, className, children, 'aria-label': label, ...props }: AgentLinkProps) {\n  return (\n    <ButtonPrimitive className={lookOf({ variant, size }, className)} aria-label={label} render={<Link {...props} />}>\n      {children}\n    </ButtonPrimitive>\n  )\n}\n\nfunction AgentExternalLink({ variant, size, className, children, 'aria-label': label, ...props }: ComponentProps<'a'> & AgentLinkLook) {\n  return (\n    <ButtonPrimitive\n      className={lookOf({ variant, size }, className)}\n      aria-label={label}\n      render={<a target=\"_blank\" rel=\"noopener noreferrer\" {...props} />}\n    >\n      {children}\n    </ButtonPrimitive>\n  )\n}\n\nfunction AgentAnchor({ variant, size, className, children, 'aria-label': label, ...props }: ComponentProps<'a'> & AgentLinkLook) {\n  return (\n    <ButtonPrimitive className={lookOf({ variant, size }, className)} aria-label={label} render={<a {...props} />}>\n      {children}\n    </ButtonPrimitive>\n  )\n}\n\nexport { AgentAnchor, AgentExternalLink, AgentLink }\nexport type { AgentLinkLook, AgentLinkProps }\n"
+    }
+  ]
+}

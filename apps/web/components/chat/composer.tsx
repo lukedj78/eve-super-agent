@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, useState, type ClipboardEvent, type FormEvent } from "react"
+import { useRef, useState, type FormEvent } from "react"
 import { useLocale, useTranslations } from "next-intl"
 import { Icon } from "@eve-super-agent/ui/components/icon"
 import {
@@ -10,13 +10,23 @@ import {
   InputGroupTextarea,
 } from "@eve-super-agent/ui/components/input-group"
 
-import { Attachments } from "./attachments"
+import {
+  FileInput,
+  FileInputDropzone,
+  FileInputItem,
+  FileInputItemRemove,
+  FileInputList,
+  FileInputTrigger,
+  type FileRejection,
+} from "@eve-super-agent/ui/components/file-input"
+
+import { fileDetail } from "./attachments"
 
 // The files travel inline in the message (a data: URL each), so the whole message has to fit the request
 // limit of a serverless function (4.5 MB, and base64 adds a third): three megabytes of files at most.
 export const MAX_FILES = 5
 export const MAX_TOTAL_BYTES = 3 * 1024 * 1024
-const ACCEPT = "image/*,application/pdf,text/*,application/json"
+const ACCEPT = ["image/*", "application/pdf", "text/*", "application/json"]
 
 type Props = {
   /** A turn is running: Send becomes Stop. */
@@ -33,18 +43,17 @@ export function Composer({ busy, disabled, onSend, onStop }: Props) {
   const locale = useLocale()
   const [text, setText] = useState("")
   const [files, setFiles] = useState<File[]>([])
-  const [problem, setProblem] = useState<"tooMany" | "tooBig" | null>(null)
+  const [problem, setProblem] = useState<"tooMany" | "tooBig" | "type" | null>(
+    null
+  )
   const [sending, setSending] = useState(false)
-  const picker = useRef<HTMLInputElement>(null)
+  const field = useRef<HTMLTextAreaElement>(null)
 
-  const add = (added: File[]) => {
-    if (added.length === 0) return
-    const next = [...files, ...added]
-    if (next.length > MAX_FILES) return setProblem("tooMany")
-    if (next.reduce((sum, file) => sum + file.size, 0) > MAX_TOTAL_BYTES)
-      return setProblem("tooBig")
-    setProblem(null)
-    setFiles(next)
+  const reject = (rejected: readonly FileRejection[]) => {
+    const reasons = rejected.flatMap((item) => item.reasons)
+    if (reasons.includes("too-many-files")) setProblem("tooMany")
+    else if (reasons.includes("file-too-large")) setProblem("tooBig")
+    else setProblem("type")
   }
 
   const ready =
@@ -68,101 +77,114 @@ export function Composer({ busy, disabled, onSend, onStop }: Props) {
 
   return (
     <form onSubmit={submit}>
-      <input
-        ref={picker}
-        type="file"
+      <FileInput
         multiple
-        hidden
         accept={ACCEPT}
-        onChange={(event) => {
-          add(Array.from(event.target.files ?? []))
-          event.target.value = ""
+        maxFiles={MAX_FILES}
+        maxSize={MAX_TOTAL_BYTES}
+        disabled={disabled}
+        value={files}
+        onValueChange={(value, details) => {
+          if (value.reduce((sum, file) => sum + file.size, 0) > MAX_TOTAL_BYTES) {
+            details.cancel()
+            setProblem("tooBig")
+            return
+          }
+          setProblem(null)
+          setFiles([...value])
         }}
-      />
-      <InputGroup>
-        {files.length > 0 && (
-          <InputGroupAddon align="block-start">
-            <Attachments
-              files={files}
-              locale={locale}
-              label={t("files")}
-              removeLabel={(name) => t("remove", { name })}
-              onRemove={(index) => {
-                setProblem(null)
-                setFiles(files.filter((_, at) => at !== index))
-              }}
-            />
-          </InputGroupAddon>
-        )}
-        <InputGroupTextarea
-          aria-label={t("label")}
-          placeholder={t("placeholder")}
-          rows={2}
-          value={text}
-          disabled={disabled}
-          onValueChange={setText}
-          onPaste={(event: ClipboardEvent) => {
-            const pasted = Array.from(event.clipboardData.files)
-            if (pasted.length > 0) {
-              event.preventDefault()
-              add(pasted)
-            }
-          }}
-          onKeyDown={(event) => {
-            if (
-              event.key === "Enter" &&
-              !event.shiftKey &&
-              !event.nativeEvent.isComposing
-            ) {
-              event.preventDefault()
-              void submit()
-            }
-          }}
-        />
-        <InputGroupAddon align="block-end">
-          <InputGroupButton
-            type="button"
-            size="icon-sm"
-            variant="outline"
-            aria-label={t("attach")}
+        onReject={reject}
+      >
+        <FileInputDropzone
+          target="document"
+          data-variant="overlay"
+          aria-hidden="true"
+        >
+          <Icon name="upload" />
+          <p>{t("drop")}</p>
+        </FileInputDropzone>
+        <InputGroup>
+          {files.length > 0 && (
+            <InputGroupAddon align="block-start">
+              <FileInputList aria-label={t("files")} className="w-full">
+                <FileInputItem>
+                  {({ file }) => (
+                    <>
+                      <Icon name={file.type.startsWith("image/") ? "image" : "file-text"} />
+                      <span data-slot="file-input-item-name" className="min-w-0 flex-1 truncate">
+                        {file.name}
+                      </span>
+                      <span data-slot="file-input-item-size" className="text-muted-foreground">
+                        {fileDetail(file, locale)}
+                      </span>
+                      <FileInputItemRemove aria-label={t("remove", { name: file.name })} />
+                    </>
+                  )}
+                </FileInputItem>
+              </FileInputList>
+            </InputGroupAddon>
+          )}
+          <InputGroupTextarea
+            ref={field}
+            aria-label={t("label")}
+            placeholder={t("placeholder")}
+            rows={2}
+            value={text}
             disabled={disabled}
-            onClick={() => picker.current?.click()}
-          >
-            <Icon name="plus" />
-          </InputGroupButton>
-          {problem && (
-            <span role="alert" className="text-caption text-(--destructive)">
-              {t(`problem.${problem}`, {
-                count: MAX_FILES,
-                size: MAX_TOTAL_BYTES / 1024 / 1024,
-              })}
-            </span>
-          )}
-          {busy ? (
-            <InputGroupButton
-              type="button"
-              size="icon-sm"
+            onValueChange={setText}
+            onKeyDown={(event) => {
+              if (
+                event.key === "Enter" &&
+                !event.shiftKey &&
+                !event.nativeEvent.isComposing
+              ) {
+                event.preventDefault()
+                void submit()
+              }
+            }}
+          />
+          <InputGroupAddon align="block-end">
+            <FileInputTrigger
               variant="outline"
-              aria-label={t("stop")}
-              className="ms-auto"
-              onClick={onStop}
-            >
-              <Icon name="square" />
-            </InputGroupButton>
-          ) : (
-            <InputGroupButton
-              type="submit"
               size="icon-sm"
-              variant="default"
-              aria-label={t("send")}
-              className="ms-auto"
-              disabled={!ready}
+              aria-label={t("attach")}
             >
-              <Icon name="arrow-up" />
-            </InputGroupButton>
-          )}
-        </InputGroupAddon>
-      </InputGroup>
+              <Icon name="plus" />
+            </FileInputTrigger>
+            {problem && (
+              <span role="alert" className="text-caption text-(--destructive)">
+                {t(`problem.${problem}`, {
+                  count: MAX_FILES,
+                  size: MAX_TOTAL_BYTES / 1024 / 1024,
+                })}
+              </span>
+            )}
+            {busy ? (
+              <InputGroupButton
+                type="button"
+                size="icon-sm"
+                variant="outline"
+                aria-label={t("stop")}
+                className="ms-auto"
+                onClick={onStop}
+              >
+                <Icon name="square" />
+              </InputGroupButton>
+            ) : (
+              <InputGroupButton
+                type="submit"
+                size="icon-sm"
+                variant="default"
+                aria-label={t("send")}
+                className="ms-auto"
+                disabled={!ready}
+              >
+                <Icon name="arrow-up" />
+              </InputGroupButton>
+            )}
+          </InputGroupAddon>
+        </InputGroup>
+      </FileInput>
     </form>
   )
 }

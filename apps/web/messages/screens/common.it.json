@@ -1,0 +1,8 @@
+{
+  "common": {
+    "errorTitle": "Questa pagina non si è caricata",
+    "errorDescription": "Qualcosa non ha funzionato da parte nostra. Riprova tra poco; se succede ancora, passa il riferimento qui sotto a chi gestisce l'area di lavoro.",
+    "reference": "Riferimento {digest}",
+    "tryAgain": "Riprova"
+  }
+}

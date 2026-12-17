@@ -1,0 +1,8 @@
+{
+  "common": {
+    "errorTitle": "This page could not load",
+    "errorDescription": "Something went wrong on our side. Try again in a moment; if it keeps happening, pass the reference below to whoever runs your workspace.",
+    "reference": "Reference {digest}",
+    "tryAgain": "Try again"
+  }
+}

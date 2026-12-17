@@ -18,5 +18,6 @@ export { type SendAuthEmail, LOCALE_HEADER, localeOfRequest } from "./emails.ts"
 export {
   createTenantReader,
   getTenantCaller,
+  tenantOf,
   type TenantCaller,
 } from "./tenant-caller.ts"

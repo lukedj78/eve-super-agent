@@ -13,3 +13,6 @@ next-env.d.ts
 
 # PGlite development database (packages/db/scripts/dev-server.ts)
 .pglite/
+
+# The agent assembled and built by the cross-tenant isolation eval (apps/agent/test/e2e)
+.isolation/

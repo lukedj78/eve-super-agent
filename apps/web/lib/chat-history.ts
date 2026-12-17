@@ -1,13 +1,19 @@
 import { useSyncExternalStore } from "react"
 
 // The list of chats this browser has opened (T-11). eve keeps the conversations themselves, and a URL
-// with the session id reopens one; what eve does not hold is "which chats are mine", which needs a
-// database and a signed-in person (T-12). Until then the list lives in this browser's localStorage.
-// It stores an id, a title and a time, never a message.
+// with the session id reopens one; what eve does not hold is "which chats are mine". Until a database
+// lists them, the list lives in this browser's localStorage. It stores an id, a title and a time,
+// never a message; the title is the start of the first message, so it is work data all the same.
+//
+// One list per person and workspace (T-14): the key carries both, set by the signed-in layout through
+// `setChatScope`, so a second person on the same browser, or the same person in another workspace,
+// never sees another list's titles. With no scope nothing is read or written.
 
 export type ChatEntry = { id: string; title: string; updatedAt: number }
 
-const KEY = "eve.chats.v1"
+const KEY = "eve.chats.v2"
+/** The first list had one key for everyone; whose chats it held is unknown, so it is dropped. */
+const LEGACY_KEY = "eve.chats.v1"
 const MAX_CHATS = 100
 
 const listeners = new Set<() => void>()
@@ -20,10 +26,25 @@ const subscribe = (listener: () => void) => {
 // --- Saved chats ------------------------------------------------------------------------------
 
 let cache: ChatEntry[] | null = null
+let scope: string | null = null
+
+const storageKey = () => (scope ? `${KEY}:${scope}` : null)
+
+/**
+ * Whose list this page shows: the signed-in person in their active workspace. Called while rendering, before the list
+ * is read, so it only resets the cache: a reader rendered after it reads the new list, and nothing is told mid-render.
+ */
+export function setChatScope(owner: string) {
+  if (scope === owner) return
+  scope = owner
+  cache = null
+}
 
 function read(): ChatEntry[] {
+  const key = storageKey()
+  if (!key) return []
   try {
-    const parsed: unknown = JSON.parse(window.localStorage.getItem(KEY) ?? "[]")
+    const parsed: unknown = JSON.parse(window.localStorage.getItem(key) ?? "[]")
     if (!Array.isArray(parsed)) return []
     return parsed.filter(
       (item): item is ChatEntry =>
@@ -42,8 +63,9 @@ const chats = () => (cache ??= read())
 
 function write(next: ChatEntry[]) {
   cache = next
+  const key = storageKey()
   try {
-    window.localStorage.setItem(KEY, JSON.stringify(next))
+    if (key) window.localStorage.setItem(key, JSON.stringify(next))
   } catch {
     // Storage full or blocked: the list lasts for this page only.
   }
@@ -51,9 +73,15 @@ function write(next: ChatEntry[]) {
 }
 
 if (typeof window !== "undefined") {
+  try {
+    window.localStorage.removeItem(LEGACY_KEY)
+  } catch {
+    // Storage blocked: there is nothing to drop either.
+  }
   // Another tab changed the list.
   window.addEventListener("storage", (event) => {
-    if (event.key !== KEY) return
+    // null: the other tab cleared all storage.
+    if (event.key !== null && event.key !== storageKey()) return
     cache = null
     emit()
   })

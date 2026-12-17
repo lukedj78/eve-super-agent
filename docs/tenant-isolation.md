@@ -1,0 +1,48 @@
+# Tenant isolation (T-14)
+
+A tenant is a workspace (a Better Auth organization). What keeps one workspace's data from another, where it is
+enforced, and the tests that fail when it breaks.
+
+## The rules and where they live
+
+| Rule | Enforced in |
+|---|---|
+| The tenant comes from the verified session only: the session cookie, its active workspace, and a `member` row read again on every request. Never from a prompt, a tool argument or the client. | `packages/auth/src/tenant-caller.ts` (`getTenantCaller`, `tenantOf`), used by the agent (`apps/agent/agent/lib/app-auth.ts`) and the web app (`apps/web/lib/session.ts`, `(app)/layout.tsx`) |
+| A chat belongs to the person **in the workspace** where it began. eve gives a session to the identity that created it (authenticator, issuer, type, id, subject), not to its attributes, so the subject is `workspace:<org>:user:<user>`. | `appSession()` in `apps/agent/agent/lib/app-auth.ts` |
+| Workspace settings (model, instruction, disabled tools) are read by the verified tenant id, once per turn. | `apps/agent/agent/lib/tenant-settings.ts`, `packages/db/src/tenant-settings.ts` |
+| The chat list in the browser is one list per person and workspace. | `apps/web/lib/chat-history.ts` (`setChatScope`), set by `ChatHistoryScope` in the `(app)` layout |
+| Workspace endpoints (switch, read, members, invitations, update, delete) check membership and role. | Better Auth's organization plugin, pinned at 1.7.30; checked by the tests below |
+
+## Leaks found and fixed by T-14
+
+1. **A chat followed its author into another workspace.** The agent's principal was the user id alone, so a person in
+   two workspaces could open a chat begun in Alpha while working in Beta, and run Beta's turns on Alpha's history.
+   Worse, someone removed from Alpha kept reading Alpha's chats as long as they had any other workspace. Fixed by the
+   workspace in the principal's subject.
+2. **The browser's chat list was shared by everyone on the browser.** Its titles are the start of the first message, so
+   a second person, or the same person in another workspace, saw them. Now keyed by person and workspace; the old
+   shared list is dropped.
+3. **A removed member still got the app shell.** The layout checked that the session named a workspace, not that the
+   person still belonged to it. It now reads the membership, as the agent does, and sends them to the workspace page.
+
+## Behaviour to know
+
+- A chat link opened by a teammate of the same workspace shows "not found": a chat is its author's. Sharing inside a
+  workspace needs a server-side chat index (session id, workspace, author) and eve's `sessionAccess`; it is not built.
+- Better Auth answers a refused workspace switch by clearing the session's active workspace. The person lands on the
+  workspace page instead of in Beta: it fails closed.
+- `GET /api/workspace-slug` and Better Auth's slug check say whether a workspace address is taken, without signing in.
+  Decided in T-12: the address is public anyway.
+- Vercel OIDC callers (the CLI, the deployment itself) have no tenant: they get the product defaults, and a tool that
+  needs a tenant (`requireTenantCaller`) refuses them.
+
+## Tests
+
+| Where | What | Run |
+|---|---|---|
+| `apps/agent/test/e2e/isolation.e2e.ts` | The real agent built and started in production mode (`localDev()` admits nobody), a mock model that repeats what reached it, Postgres in-process (PGlite) with the real migrations, people signed in through the app's Better Auth. Two workspaces and a person in both: no cookie, forged or re-signed cookie, no workspace, sign-out, agent info, another workspace's chat on every session route (stream, send, prewarm, cancel, compact, clear, end), the workspace switch, removal with a second workspace to fall back on, each workspace's instruction reaching only its own model. | `pnpm --filter @eve-super-agent/agent test:isolation` (Node 24; no network, no model, about 20 s) |
+| `packages/auth/test/isolation.test.ts` | Better Auth's workspace endpoints from Alpha against Beta: switch, read by id or slug, members, invitations, update, delete, invite, remove, change role, cancel, accept or reject someone else's invitation; inside a workspace, a member cannot invite, rename, delete or promote themselves. A refusal must name membership or permission, so a malformed request cannot pass for one. | `pnpm --filter @eve-super-agent/auth test` |
+| `apps/agent/test/tenant.test.ts` | The principal's subject per workspace; the tenant from route auth only; settings by tenant. | `pnpm --filter @eve-super-agent/agent test` |
+
+A new tool, connection, memory scope or data table that holds tenant data adds its case to the end-to-end eval: the
+other workspace's request, refused.

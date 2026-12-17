@@ -241,6 +241,7 @@
     }
   },
   "UserMenu": {
+    "profile": "Profile",
     "signOut": "Sign out",
     "account": "Account",
     "theme": "Theme",

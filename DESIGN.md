@@ -98,7 +98,7 @@ L'item `agent` fornisce bridge, conferma azioni (confirm-store/confirm) e dipend
 
 ## Menu utente
 - Un solo bottone in fondo alla sidebar: avatar con le iniziali, nome, email sotto in `muted-foreground` 12px, `chevrons-up-down` a destra. Apre un `DropdownMenu` sopra il bottone, largo quanto la sidebar.
-- Contenuto: intestazione con nome, email e area di lavoro; Tema (chiaro, scuro, sistema, `DropdownMenuRadioGroup`); Lingua (English, Italiano); Cambia area di lavoro solo con più di un'area; separatore; Esci. Profilo e Impostazioni compaiono quando esistono le loro pagine.
+- Contenuto: intestazione con nome, email e area di lavoro; Profilo; Tema (chiaro, scuro, sistema, `DropdownMenuRadioGroup`); Lingua (English, Italiano); Cambia area di lavoro solo con più di un'area; separatore; Esci. Profilo (icona `user`, apre `/settings/profile`) subito sotto l'intestazione; le altre impostazioni stanno nel gruppo Settings della sidebar.
 
 ## Barra superiore e testata di pagina
 - **Barra superiore**, uguale in ogni pagina dell'app: alta 56px, padding 16px; bottone della sidebar (`ghost`, icona `panel-left`), un `Separator` verticale, il percorso (`Breadcrumb`: area, poi pagina), le azioni della pagina a destra (al massimo un primario, le altre `outline` o `ghost`). Sul telefono il bottone della sidebar diventa il bottone di menu e il percorso mostra solo la pagina, troncata.

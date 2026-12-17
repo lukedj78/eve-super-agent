@@ -56,11 +56,20 @@
       "label": "Message",
       "placeholder": "Ask Eve anything",
       "send": "Send message",
-      "stop": "Stop generating"
+      "stop": "Stop generating",
+      "attach": "Attach files",
+      "files": "Files to send",
+      "remove": "Remove {name}",
+      "problem": {
+        "tooMany": "At most {count} files in a message.",
+        "tooBig": "Files can add up to {size} MB at most."
+      }
     },
     "error": {
       "title": "Eve could not answer",
-      "description": "The agent did not respond. Check that it is running, then send your message again."
+      "description": "The agent did not respond. Check that it is running, then send your message again.",
+      "openTitle": "This chat could not be opened",
+      "openDescription": "The agent has no session with this address, or it did not respond. Start a new chat or check that the agent is running."
     },
     "interaction": {
       "approval": {
@@ -83,6 +92,29 @@
         "abandoned": "Abandoned.",
         "expired": "Expired."
       }
+    },
+    "copyLink": "Copy link",
+    "linkCopied": "Link copied",
+    "list": {
+      "label": "Chats",
+      "title": "Chats",
+      "new": "New chat",
+      "untitled": "Untitled chat",
+      "emptyTitle": "No chats yet",
+      "emptyHint": "Your conversations show up here.",
+      "open": "Open chats",
+      "close": "Close",
+      "description": "The chats you have opened in this browser."
+    },
+    "markdown": {
+      "code": "code",
+      "copy": "Copy code",
+      "copied": "Copied"
+    },
+    "message": {
+      "copy": "Copy reply",
+      "copied": "Copied",
+      "files": "Files in this message"
     }
   }
 }

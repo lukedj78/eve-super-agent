@@ -2,7 +2,7 @@
   "project_slug": "eve-super-agent",
   "project_name": "Eve Super Agent",
   "created_at": "2026-12-17T16:18:30Z",
-  "updated_at": "2026-12-17T20:11:40Z",
+  "updated_at": "2026-12-17T20:24:14Z",
   "phase": "scaffolded",
   "contract_version": 1,
   "stack": {
@@ -216,6 +216,22 @@
       ],
       "phase_before": "scaffolded",
       "phase_after": "scaffolded"
+    },
+    {
+      "skill": "design-md-to-app",
+      "ran_at": "2026-12-17T20:24:14Z",
+      "inputs": {
+        "task": "T-11",
+        "resume": "useEveAgent initialSession + resume",
+        "list": "localStorage until T-12"
+      },
+      "outputs": [
+        "apps/web/app/[locale]/(app)/chat",
+        "apps/web/components/chat",
+        "apps/web/lib/chat-history.ts"
+      ],
+      "phase_before": "scaffolded",
+      "phase_after": "scaffolded"
     }
   ],
   "meta_digest": {
@@ -241,9 +257,9 @@
       "produced_at": "2026-12-17T19:56:34Z"
     },
     ".workflow/tasks.md": {
-      "sha256": "682dcaacd0dca08cc1f2dae866db3b83bf550a36e2c2d4d1a60cee506a86451b",
+      "sha256": "00adcc28ac6304efc4aba41a014283458ab8c2e556d0d1f6667f30909ca30a0d",
       "produced_by": "prd-to-tasks",
-      "produced_at": "2026-12-17T20:11:40Z",
+      "produced_at": "2026-12-17T20:24:14Z",
       "derived_from": [
         {
           "path": ".workflow/PRD.md",

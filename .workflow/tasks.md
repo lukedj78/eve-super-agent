@@ -12,8 +12,8 @@ Source: `.workflow/PRD.md`. Each task is 2-8 hours. Model and effort follow `doc
 ## Scaffold
 - [x] T-6. `monorepo-bootstrap`: turborepo with `apps/web`, `apps/agent`, `packages/types`, `packages/ui`, `capabilities/` (Sonnet 5.5 high) (root, `packages/types`, `packages/ui` slot and `capabilities/` done; `apps/web` and `apps/agent` are filled by design-md-to-app and eve-agent)
 - [x] T-7. `registry-intake` for `@ui-agent`, install the catalogue items per screen, design lint and write guard on (Sonnet 5.5 high) (setup done: lock, hook, design lint, write guard; `@ui-agent/base` and `agent` installed; lots A and B of docs/ui-agent-install-plan.md installed after Luca's yes: 42 primitives and 16 MVP items)
-- [ ] T-8. next-intl with `en` and `it` from the first screen (Sonnet 5.5 medium)
-- [ ] T-9. Minimal eve agent with the web channel (`eve-agent`, layout B) (Sonnet 5.5 high)
+- [x] T-8. next-intl with `en` and `it` from the first screen (Sonnet 5.5 medium) (routing with `[locale]` and the `(marketing)` group, root-params form for Next 16.5, `proxy.ts`, `messages/en.json` and `messages/it.json`; `(auth)` and `(app)` groups are created with their first screens)
+- [x] T-9. Minimal eve agent with the web channel (`eve-agent`, layout B) (Sonnet 5.5 high) (agent scaffolded with eve 1.18.0, default tools off, fail-closed channel auth, `packages/types` re-exports eve's types; session ownership and tenant auth land with T-12 to T-14; the baseline eval was run against a mock model because the sandbox cannot reach the AI Gateway)
 
 ## US-1 Web chat
 - [ ] T-10. Chat screen from ui-agent Chat blocks with `useEveAgent`, streaming, approvals in the chat (Sonnet 5.5 medium)

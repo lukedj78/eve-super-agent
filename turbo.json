@@ -45,6 +45,12 @@
       "dependsOn": [
         "^build"
       ]
+    },
+    "eval": {
+      "dependsOn": [
+        "^build"
+      ],
+      "cache": false
     }
   },
   "globalEnv": [

@@ -1,0 +1,21 @@
+{
+  "Home": {
+    "title": "Eve Super Agent",
+    "description": "Scaffold pronto. Le schermate arrivano dal catalogo ui-agent, un lotto approvato alla volta.",
+    "showcase": "Vetrina"
+  },
+  "Showcase": {
+    "title": "Vetrina",
+    "colors": "Colori",
+    "buttons": "Pulsanti",
+    "alerts": "Avvisi",
+    "primary": "Principale",
+    "secondary": "Secondario",
+    "outline": "Contorno",
+    "ghost": "Discreto",
+    "destructive": "Distruttivo",
+    "disabled": "Disattivato",
+    "alertTitle": "Attenzione",
+    "alertDescription": "I colori di stato sono propri, mai il giallo."
+  }
+}

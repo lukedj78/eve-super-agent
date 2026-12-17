@@ -1,0 +1,21 @@
+{
+  "Home": {
+    "title": "Eve Super Agent",
+    "description": "Scaffold ready. Screens come from the ui-agent catalogue, one approved batch at a time.",
+    "showcase": "Showcase"
+  },
+  "Showcase": {
+    "title": "Showcase",
+    "colors": "Colors",
+    "buttons": "Buttons",
+    "alerts": "Alerts",
+    "primary": "Primary",
+    "secondary": "Secondary",
+    "outline": "Outline",
+    "ghost": "Ghost",
+    "destructive": "Destructive",
+    "disabled": "Disabled",
+    "alertTitle": "Heads up",
+    "alertDescription": "Status colors are their own, never the yellow."
+  }
+}

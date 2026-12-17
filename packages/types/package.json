@@ -11,5 +11,8 @@
   },
   "devDependencies": {
     "@eve-super-agent/typescript-config": "workspace:*"
+  },
+  "dependencies": {
+    "eve": "1.18.0"
   }
 }

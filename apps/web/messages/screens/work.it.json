@@ -1,0 +1,22 @@
+{
+  "E1": {
+    "title": "Attività",
+    "description": "Un solo elenco per te, il tuo team ed Eve. Eve aggiunge e chiude le attività qui quando glielo chiedi in chat.",
+    "askEve": "Chiedi a Eve",
+    "filter": "Mostra",
+    "all": "Tutte",
+    "open": "Aperte",
+    "done": "Fatte",
+    "count": "{count, plural, one {# attività} other {# attività}}",
+    "task": "Attività",
+    "owner": "Responsabile",
+    "due": "Scadenza",
+    "status": "Stato",
+    "state": { "open": "Aperta", "done": "Fatta", "overdue": "In ritardo" },
+    "newTask": "Titolo della nuova attività",
+    "add": "Aggiungi",
+    "emptyTitle": "Ancora nessuna attività",
+    "emptyDescription": "Aggiungi la prima qui, o chiedi a Eve in chat di tenere traccia di qualcosa per te.",
+    "errorTitle": "Le attività non si sono caricate"
+  }
+}

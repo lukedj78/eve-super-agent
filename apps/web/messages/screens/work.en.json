@@ -1,0 +1,22 @@
+{
+  "E1": {
+    "title": "Tasks",
+    "description": "One list for you, your team and Eve. Eve adds and closes tasks here when you ask in the chat.",
+    "askEve": "Ask Eve to add",
+    "filter": "Show",
+    "all": "All",
+    "open": "Open",
+    "done": "Done",
+    "count": "{count, plural, one {# task} other {# tasks}}",
+    "task": "Task",
+    "owner": "Owner",
+    "due": "Due",
+    "status": "Status",
+    "state": { "open": "Open", "done": "Done", "overdue": "Overdue" },
+    "newTask": "New task title",
+    "add": "Add task",
+    "emptyTitle": "No tasks yet",
+    "emptyDescription": "Add the first one here, or ask Eve in the chat to keep track of something for you.",
+    "errorTitle": "Tasks could not load"
+  }
+}

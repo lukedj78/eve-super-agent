@@ -1,0 +1,173 @@
+"use client"
+
+import type { ReactNode } from "react"
+import { useTranslations } from "next-intl"
+import {
+  Alert,
+  AlertAction,
+  AlertDescription,
+  AlertTitle,
+} from "@eve-super-agent/ui/components/alert"
+import { Button } from "@eve-super-agent/ui/components/button"
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@eve-super-agent/ui/components/empty"
+import { Icon, type IconName } from "@eve-super-agent/ui/components/icon"
+import { PageHeader } from "@eve-super-agent/ui/components/page-header"
+import { Skeleton } from "@eve-super-agent/ui/components/skeleton"
+import { cn } from "@eve-super-agent/ui/lib/cn"
+
+// The pieces every screen of components/screens shares (DESIGN.md, «Testata di pagina», «Stati vuoti», «Caricamento»,
+// «Messaggi di errore»): the page column under the top bar, the empty state in four parts, the error that blocks a
+// view with its Try again, and the skeleton of the page head. A view takes its data and its state as props; the
+// route (app/[locale]/(app)/…) reads the data, the boards (components/boards) pass sample data.
+
+/** A failure that blocks the view: what happened, in the person's words, and a reference for whoever administers. */
+export type ScreenError = { message?: string; digest?: string }
+
+/** The page under the top bar: content up to 1280px with a 24px gutter (16px on a phone), the head on top. */
+export function ScreenPage({
+  title,
+  description,
+  actions,
+  badges,
+  back,
+  wide,
+  className,
+  children,
+}: {
+  title: ReactNode
+  description?: ReactNode
+  actions?: ReactNode
+  badges?: ReactNode
+  back?: ReactNode
+  /** The page runs to the panel's edges (a board, a graph, a console): no max width. */
+  wide?: boolean
+  className?: string
+  children?: ReactNode
+}) {
+  return (
+    <div
+      className={cn(
+        "mx-auto grid w-full content-start gap-8 px-4 pt-4 pb-10 md:px-6 md:pt-6",
+        !wide && "max-w-(--page-max-width)",
+        className,
+      )}
+    >
+      <PageHeader
+        title={title}
+        description={description}
+        actions={actions}
+        badges={badges}
+        back={back}
+      />
+      {children}
+    </div>
+  )
+}
+
+/** The page head while the page loads: the title and its line at their real height. */
+export function ScreenPageSkeleton({
+  actions = 1,
+  wide,
+  children,
+}: {
+  actions?: number
+  wide?: boolean
+  children?: ReactNode
+}) {
+  return (
+    <div
+      aria-busy="true"
+      className={cn(
+        "mx-auto grid w-full content-start gap-8 px-4 pt-4 pb-10 md:px-6 md:pt-6",
+        !wide && "max-w-(--page-max-width)",
+      )}
+    >
+      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+        <div className="grid flex-1 gap-2">
+          <Skeleton shape="line" className="h-7 w-56" />
+          <Skeleton shape="line" className="h-3.5 w-full max-w-96" />
+        </div>
+        {actions > 0 && (
+          <div className="flex gap-2 sm:pt-1">
+            {Array.from({ length: actions }, (_, i) => (
+              <Skeleton key={i} shape="field" className="w-28" />
+            ))}
+          </div>
+        )}
+      </div>
+      {children}
+    </div>
+  )
+}
+
+/** One empty state per view: the icon, what is missing, the first step, one action. */
+export function ScreenEmpty({
+  icon,
+  title,
+  description,
+  action,
+  className,
+}: {
+  icon: IconName
+  title: ReactNode
+  description: ReactNode
+  action?: ReactNode
+  className?: string
+}) {
+  return (
+    <Empty className={className}>
+      <EmptyHeader>
+        <EmptyMedia variant="icon">
+          <Icon name={icon} />
+        </EmptyMedia>
+        <EmptyTitle render={<h2 />}>{title}</EmptyTitle>
+        <EmptyDescription>{description}</EmptyDescription>
+      </EmptyHeader>
+      {action && <EmptyContent>{action}</EmptyContent>}
+    </Empty>
+  )
+}
+
+/** The error that blocks a view: what happened, what to do, Try again, and the reference to pass on. */
+export function ScreenErrorAlert({
+  error,
+  title,
+  onRetry,
+  className,
+}: {
+  error: ScreenError
+  title?: ReactNode
+  onRetry?: () => void
+  className?: string
+}) {
+  const t = useTranslations("Screens.common")
+  return (
+    <Alert variant="destructive" live className={className}>
+      <Icon name="circle-alert" />
+      <AlertTitle>{title ?? t("errorTitle")}</AlertTitle>
+      <AlertDescription>
+        {error.message ?? t("errorDescription")}
+        {error.digest && (
+          <span className="block text-caption text-muted-foreground">
+            {t("reference", { digest: error.digest })}
+          </span>
+        )}
+      </AlertDescription>
+      {onRetry && (
+        <AlertAction>
+          <Button variant="outline" size="sm" onClick={onRetry}>
+            <Icon name="refresh-cw" />
+            {t("tryAgain")}
+          </Button>
+        </AlertAction>
+      )}
+    </Alert>
+  )
+}

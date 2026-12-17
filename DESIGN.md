@@ -34,10 +34,10 @@ colors:
     border: "#70707d"
     border-muted: "#35354a"
     ring: "#8f9cff"
-    brand: "#5266eb"
-    brand-foreground: "#ffffff"
-    primary: "#5266eb"
-    primary-foreground: "#ffffff"
+    brand: "#e4f222"
+    brand-foreground: "#0c0a08"
+    primary: "#e4f222"
+    primary-foreground: "#0c0a08"
     selected: "#272735"
     selected-foreground: "#ededf3"
     destructive: "#ff6467"
@@ -63,18 +63,18 @@ Stile scelto da Luca: **Ramp** su bianco puro per il tema chiaro, **Mercury** pe
 
 ## Regole di stile
 - **Sfondo chiaro sempre bianco puro** (`#ffffff`). Vietati crema, avorio, pergamena e grigi caldi come fondo (vincolo di Luca).
-- **Il giallo `#e4f222` e' solo per l'azione principale** (un bottone primario per vista: Approva, Invia, Crea). Mai per avvisi, badge o stati.
+- **Il giallo `#e4f222` e' solo per l'azione principale in entrambi i temi** (un bottone primario per vista: Approva, Invia, Crea). Mai per avvisi, badge o stati.
 - **Stati con colori propri**: ok `success`, attesa `warning`, errore `destructive`, info `info`. Niente giallo per "in attesa".
 - Superfici piatte con bordo sottile (1px `border-muted`) al posto delle ombre; carte 12px, controlli 6px.
 - Tipografia a un solo peso (400) con gerarchia data da dimensione e spaziatura; titoli grandi con interlinea stretta; etichette piccole maiuscole con letter-spacing 0.05em.
-- Tema scuro Mercury: tela `#171721`, carte `#1e1e2a`, testo `#ededf3`; l'azione principale e' il cobalto `#5266eb` (il giallo neon resta del tema chiaro per mantenere i contrasti sui fondi scuri).
+- Tema scuro Mercury: tela `#171721`, carte `#1e1e2a`, testo `#ededf3`; l'azione principale resta il giallo neon `#e4f222` con testo `#0c0a08` (scelta di Luca), come nel tema chiaro.
 - Focus ring 2px con offset 2px; densita' con `data-density='compact'`; movimento 160ms, ridotto da `--motion-speed`.
 
 ## Mappa sulle variabili ui-agent
 `--page/--background/--card/--popover/--foreground/--muted-foreground/--border/--border-muted/--ring/--brand/--primary/--selected/--destructive/--success/--warning/--info/--violet` e i loro `-foreground`/`-soft` come da `docs/ui-agent-registry/base.json`. Le varianti `-soft` si ricavano con 12% di opacita' del colore di stato.
 
 ## Contrasto
-Testo `#0c0a08` su `#e4f222` e su bianco supera 15:1; `#6d6c6b` su bianco ~5:1 (AA). Nel tema scuro `#c3c3cc` su `#171721` ~9:1 e bianco su cobalto `#5266eb` ~4.6:1 (AA per testo di controlli a 14px/500).
+Testo `#0c0a08` su `#e4f222` e su bianco supera 15:1; `#6d6c6b` su bianco ~5:1 (AA). Nel tema scuro `#c3c3cc` su `#171721` ~9:1 e `#0c0a08` su giallo `#e4f222` ~17:1.
 
 ## Componenti agente
-L'item `agent` fornisce bridge, conferma azioni (confirm-store/confirm) e dipende da alert, alert-dialog, button e `@ui-sdk/react`. La conferma di azioni sensibili usa il bottone primario (giallo in chiaro, cobalto in scuro).
+L'item `agent` fornisce bridge, conferma azioni (confirm-store/confirm) e dipende da alert, alert-dialog, button e `@ui-sdk/react`. La conferma di azioni sensibili usa il bottone primario (giallo in entrambi i temi).

@@ -15,3 +15,8 @@ export {
   WORKSPACE_NAME_MAX_LENGTH,
 } from "./display-name.ts"
 export { type SendAuthEmail, LOCALE_HEADER, localeOfRequest } from "./emails.ts"
+export {
+  createTenantReader,
+  getTenantCaller,
+  type TenantCaller,
+} from "./tenant-caller.ts"

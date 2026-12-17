@@ -14,21 +14,21 @@ def back(): return mu('← Back to sign in',13,'text-align:center')
 # ---------------- A: Access
 @scr('A2','Password gate (starter mode)','Access',route='/access')
 def a2(m):
-    return center(authcard(col(H2('Acme Studio is private')+mu('Enter the shared password to open this workspace.')+field('Shared password','••••••••••')+btn('Continue','pri',full=True)+banner('That password is not right. Try again, or ask the workspace owner.','err')+mu('Also: locked after 5 wrong tries for 10 minutes.',12),14)),'A2','/access')
+    return split(authcard(col(H2('Acme Studio is private')+mu('Enter the shared password to open this workspace.')+field('Shared password','••••••••••')+btn('Continue','pri',full=True)+banner('That password is not right. Try again, or ask the workspace owner.','err')+mu('Also: locked after 5 wrong tries for 10 minutes.',12),14)),'A2','/access')
 @scr('A3','Sign up and create workspace','Access',route='/sign-up')
 def a3(m):
-    return center(authcard(col(H2('Create your workspace')+mu('You become the owner. Invite your team afterwards.')+field('Your name','Maya Rossi')+field('Email','maya@example.com')+field('Workspace name','Acme Studio',hint='eve.example.com/acme-studio')+check('I accept the terms and privacy notice')+btn('Create workspace','pri',full=True)+mu('Already have an account? Sign in',13,'text-align:center')+banner('That workspace address is taken. Try acme-studio-2.','err'),14)),'A3','/sign-up')
+    return split(authcard(col(H2('Create your workspace')+mu('You become the owner. Invite your team afterwards.')+field('Your name','Maya Rossi')+field('Email','maya@example.com')+field('Workspace name','Acme Studio',hint='eve.example.com/acme-studio')+check('I accept the terms and privacy notice')+btn('Create workspace','pri',full=True)+mu('Already have an account? Sign in',13,'text-align:center')+banner('That workspace address is taken. Try acme-studio-2.','err'),14)),'A3','/sign-up')
 @scr('A4','Phone and OTP sign-in','Access',route='/sign-in/phone')
 def a4(m):
-    return center(authcard(col(H2('Sign in with your phone')+mu('We send a six-digit code by text message.')+row(select('Country','+00')+field('Phone number','000 000 0000',x='flex:2'),8,'align-items:flex-end')+btn('Send code','pri',full=True)+banner('No text arrived? Text "START" to the Eve number first, then try again.','info')+banner('We could not send a code to this number.','err')+back(),14)),'A4','/sign-in/phone')
+    return split(authcard(col(H2('Sign in with your phone')+mu('We send a six-digit code by text message.')+row(select('Country','+00')+field('Phone number','000 000 0000',x='flex:2'),8,'align-items:flex-end')+btn('Send code','pri',full=True)+banner('No text arrived? Text "START" to the Eve number first, then try again.','info')+banner('We could not send a code to this number.','err')+back(),14)),'A4','/sign-in/phone')
 @scr('A5','Accept invite','Access',route='/invite/[token]')
 def a5(m):
     ok=authcard(col(row(avatar('AS',44)+col(T('Acme Studio',16,500)+mu('Maya Rossi invited you as Member'),2),12)+H2('Join Acme Studio')+field('Email','sam@example.com')+btn('Accept invite','pri',full=True)+mu('Already a member? Sign in',13,'text-align:center'),14))
     bad=banner('This invite has expired or was already used. Ask Maya Rossi for a new one.','err')
-    return center(col(ok+bad,16),'A5','/invite/[token]')
+    return split(col(ok+bad,16),'A5','/invite/[token]')
 @scr('A6','Auth error','Access',route='/auth/error')
 def a6(m):
-    return center(authcard(col(chip('error','err')+H2('We could not sign you in')+mu('The sign-in link expired or was already used. Links work once and last 10 minutes.')+kv([('Reference','auth_expired_link'),('Time','17 Dec, 09:41')])+btn('Back to sign in','pri',full=True)+btn('Contact the workspace owner','ghost',full=True),14)),'A6','/auth/error')
+    return split(authcard(col(chip('error','err')+H2('We could not sign you in')+mu('The sign-in link expired or was already used. Links work once and last 10 minutes.')+kv([('Reference','auth_expired_link'),('Time','17 Dec, 09:41')])+btn('Back to sign in','pri',full=True)+btn('Contact the workspace owner','ghost',full=True),14)),'A6','/auth/error')
 @scr('A7','Link Slack and phone by code','Access',route='/settings/channels')
 def a7(m):
     slack=card(col(row(T('Slack',16,500)+spacer()+chip('not linked'),8)+mu('Run /eve link in Slack and enter the code it shows.')+field('Code from Slack','EVE-4F7K')+btn('Link Slack','pri')+banner('Slack linked to workspace Acme Studio.','ok'),12))
@@ -36,11 +36,11 @@ def a7(m):
     return app('Settings','Channels',grid([slack,ph],2,16,1),sid='A7',route='/settings/channels')
 @scr('A8','One-time code entry','Access',route='/sign-in/code')
 def a8(m):
-    return center(authcard(col(H2('Enter your code')+mu('We sent a six-digit code to maya@example.com.')+otp(6,0)+btn('Verify','pri',full=True)+row(mu('Resend code in 0:42')+spacer()+T('Use another email',13,500),8)+banner('Wrong code. 2 tries left.','err')+banner('This code has expired. Request a new one.','warn')+mu('Also: verifying shows a spinner on the button; success goes to the chat.',12),14)),'A8','/sign-in/code')
+    return split(authcard(col(H2('Enter your code')+mu('We sent a six-digit code to maya@example.com.')+otp(6,0)+btn('Verify','pri',full=True)+row(mu('Resend code in 0:42')+spacer()+T('Use another email',13,500),8)+banner('Wrong code. 2 tries left.','err')+banner('This code has expired. Request a new one.','warn')+mu('Also: verifying shows a spinner on the button; success goes to the chat.',12),14)),'A8','/sign-in/code')
 @scr('A9','Create a passkey','Access',route='/sign-in/passkey')
 def a9(m):
     main=authcard(col(f'<div style="width:56px;height:56px;border:1px solid {C["bd"]};border-radius:28px;display:flex;align-items:center;justify-content:center;font-size:24px">🔑</div>'+H2('Sign in faster with a passkey')+mu('Use your fingerprint, face or screen lock instead of a code. Nothing to remember.')+btn('Create passkey','pri',full=True)+btn('Not now','ghost',full=True)+banner('Passkey created. You can sign in with it next time.','ok')+banner('Cancelled on the device. Try again or skip.','err')+banner('This device does not support passkeys. You can keep using email codes.','warn'),14))
-    return center(main,'A9','/sign-in/passkey')
+    return split(main,'A9','/sign-in/passkey')
 @scr('A10','Passkeys and sign-in methods','Access',route='/settings/security')
 def a10(m):
     pk=card(col(row(T('Passkeys',16,500)+spacer()+btn('Add passkey','pri','height:34px'),8)+lst([listrow('MacBook Pro','Added 3 Dec · used today',row(btn('Rename','ghost','height:32px')+btn('Remove','ghost','height:32px'),0)),listrow('Phone','Added 10 Dec · used 2 days ago',row(btn('Rename','ghost','height:32px')+btn('Remove','ghost','height:32px'),0))]),8))
@@ -50,7 +50,7 @@ def a10(m):
     return app('Security','Passkeys and sign-in methods',col(ban+grid([pk,me],2,16,1)+mu('Also: loading shows rows as skeletons; a failed list shows an error banner with Retry.',12),16),sid='A10',route='/settings/security')
 @scr('A11','Lost passkey recovery','Access',route='/sign-in/recover')
 def a11(m):
-    return center(authcard(col(H2('Lost your passkey?')+mu('Confirm your email with a code, then add a new passkey.')+row(chip('1 Email code','ok')+chip('2 New passkey')+'',6,'flex-wrap:wrap')+field('Email','maya@example.com')+btn('Email me a code','pri',full=True)+banner('The code does not match. Request a new one.','err')+banner('Recovered. Add a new passkey to finish.','ok')+back(),14)),'A11','/sign-in/recover')
+    return split(authcard(col(H2('Lost your passkey?')+mu('Confirm your email with a code, then add a new passkey.')+row(chip('1 Email code','ok')+chip('2 New passkey')+'',6,'flex-wrap:wrap')+field('Email','maya@example.com')+btn('Email me a code','pri',full=True)+banner('The code does not match. Request a new one.','err')+banner('Recovered. Add a new passkey to finish.','ok')+back(),14)),'A11','/sign-in/recover')
 
 # ---------------- B: Chat
 @scr('B1','New chat home','Chat',route='/chat')

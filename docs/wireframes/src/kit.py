@@ -137,3 +137,26 @@ def with_theme(theme,fn):
     C.clear();C.update(DARK if theme=='dark' else LIGHT);THEME=theme
     try: return fn()
     finally: C.clear();C.update(saved);THEME=st
+
+def _splash_svg(w,h):
+    import random
+    rnd=random.Random(7); bars=''
+    n=11; bw=w/(n*1.5); gap=bw*0.5
+    for i in range(n):
+        x=gap+i*(bw+gap); bh=h*(0.18+0.5*((i*37%11)/11)+0.02*i)
+        y=h-bh-h*0.12
+        col='#e4f222' if i==7 else '#ffffff'; op=1 if i==7 else (0.10+0.05*(i%3))
+        bars+=f'<rect x="{x:.0f}" y="{y:.0f}" width="{bw:.0f}" height="{bh:.0f}" rx="{bw/2:.0f}" fill="{col}" fill-opacity="{op}"/>'
+    arcs=''.join(f'<circle cx="{w*0.78:.0f}" cy="{h*0.2:.0f}" r="{r}" fill="none" stroke="#ffffff" stroke-opacity="{0.10-0.015*k:.3f}" stroke-width="1"/>' for k,r in enumerate(range(60,60+6*55,55)))
+    dot=f'<circle cx="{w*0.78:.0f}" cy="{h*0.2:.0f}" r="9" fill="#e4f222"/>'
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%">{arcs}{dot}{bars}</svg>'
+def splash(h=None):
+    """Generative splash (own artwork, no third-party image): ink panel, bars and arcs, one neon accent."""
+    if M:
+        return f'<div style="position:relative;height:{h or 168}px;background:#0c0a08;overflow:hidden;flex:none;color:#fff">{_splash_svg(390,168)}<div style="position:absolute;left:20px;top:18px;font-size:20px;font-weight:500;letter-spacing:-0.02em">Eve</div><div style="position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(to bottom,rgba(12,10,8,0),#0c0a08)"></div><div style="position:absolute;left:20px;bottom:16px;font-size:15px;line-height:1.3;max-width:240px">An agent for your team, with approvals you control.</div></div>'
+    return f'<div style="position:relative;width:50%;flex:none;background:#0c0a08;overflow:hidden;color:#fff">{_splash_svg(720,900)}<div style="position:absolute;left:48px;top:40px;font-size:24px;font-weight:500;letter-spacing:-0.02em">Eve</div><div style="position:absolute;left:0;right:0;bottom:0;height:340px;background:linear-gradient(to bottom,rgba(12,10,8,0),#0c0a08 85%)"></div><div style="position:absolute;left:48px;bottom:56px;max-width:420px"><div style="font-size:36px;line-height:1.1;letter-spacing:-0.02em">An agent for your team, with approvals you control.</div><div style="font-size:14px;color:#c3c3cc;margin-top:12px">Chat, memory and tools that ask before they act.</div></div></div>'
+def split(inner,sid='',route='',w=400):
+    """Access pages: splash on the left, form on the right (phone: splash band on top, form below)."""
+    if M:
+        return f'<div style="position:relative;width:390px;height:844px;display:flex;flex-direction:column;background:{C["bg"]};{FONT}color:{C["fg"]};overflow:hidden">{splash()}<div style="flex:1;min-height:0;padding:20px 20px 16px;box-sizing:border-box;overflow:hidden">{inner}</div>{_tag(sid,route)}</div>'
+    return f'<div style="position:relative;width:1440px;height:900px;display:flex;background:{C["bg"]};{FONT}color:{C["fg"]}">{splash()}<div style="flex:1;display:flex;align-items:center;justify-content:center"><div style="width:{w}px">{inner}</div></div>{_tag(sid,route)}</div>'

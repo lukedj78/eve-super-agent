@@ -51,7 +51,7 @@ Personal arrive later as more permissive presets of the same code.
 Each story is a module in `capabilities/`, off by default. "T" numbers are the templates of `docs/template-matrix.md`.
 
 - **US-7 Channels and identity.** As a user, I want to talk to the same agent on Slack, Discord, email, iMessage, GitHub, Linear and webhooks, with my account linked across them, so that the channel changes and the agent does not. (T1, T5, T6, T13, T14, T21)
-  - Acceptance: one channel file per surface; link by one-time code; unlinked senders get a prompt; admin chooses who may trigger (owner, member, collaborator); webhook has a secret; approval prompts fall back to a web link where a channel cannot render them.
+  - Acceptance: a caller with no verified identity never reads or writes a shared memory; email has a sender allowlist; a phone number is verified by a code; every channel applies the same trusted-user check; one channel file per surface; link by one-time code; unlinked senders get a prompt; admin chooses who may trigger (owner, member, collaborator); webhook has a secret; approval prompts fall back to a web link where a channel cannot render them.
 - **US-8 Knowledge, connections and schedules.** As a member, I want cited answers from company sources, reusable skills and runbooks, and schedules I create in chat that run with my permissions. (T2, T9, T10, T14, T19, T20)
   - Acceptance: answers cite sources; connections use the member's own identity; per-connection approval lists; skills and runbooks are versioned and their save, publish and rollback need approval; files use a read-only snapshot per session with one writer and a busy retry; the agent can stay silent (`no_reply`).
 - **US-9 Generative UI and UI bridge.** As a user, I want the agent to show cards, tables and forms from a closed catalogue and to act on the page I have open. (T3, T16)
@@ -67,7 +67,7 @@ Each story is a module in `capabilities/`, off by default. "T" numbers are the t
 - **US-14 Browser agent.** As a trusted operator, I want the agent to use a persistent browser and hand control to me when needed. (T22)
   - Acceptance: capture panel; handoff link with live view; double approval for spending; isolated before it is multi-user.
 - **US-15 Content and marketing.** As a writer, I want drafts in the house style with a fresh-context reviewer and a lead that routes to specialists, with approval before anything is created or published in Notion, a CMS or email. (T17, T18, T19, T20)
-  - Acceptance: style rules as skills and a deterministic `check_style`; lead routes and does not write; artifacts passed by id; CMS copy indexed for SQL with a live re-read before writing.
+  - Acceptance: brand context is saved with approval and can be undone; new supporting CMS entries need the same approval as pages; style rules as skills and a deterministic `check_style`; lead routes and does not write; artifacts passed by id; CMS copy indexed for SQL with a live re-read before writing.
 - **US-16 Commerce and watches.** As a customer, I want the agent to search, track prices and stock, and buy only after I confirm the final total. (T21, T22)
   - Acceptance: verified identity per phone; signed webhooks return to the right conversation; watches never act alone; sandbox and production kept apart.
 - **US-17 Digest and reply-to-act.** As a maintainer, I want a weekly email digest I can answer to act. (T13, T18)
@@ -129,6 +129,7 @@ Whose agent: **ours only** (the default). The visitor's browser agent through We
 
 - Stack (decided by the owner): Next.js 16 App Router, UI SDK with the ui-agent registry (`stack.ui = "ui-sdk"`, `stack.ui_registry.namespace = "@ui-agent"`, exact `@ui-sdk/*` version, beta), eve agent engine.
 - Golden rules of dev-flow: code in English; i18n from day one with next-intl, locales `en` and `it`; UI only from the registry primitives.
+- Defects found in the template code that we must not copy (`docs/template-matrix.md`, "Points to handle"): callers without sign-in share one memory (T8); preferences saved to Blob with public access and email with no sender allowlist (T13); brand context overwritten with no approval and no undo (T18); supporting entries published without approval (T19); iMessage phone number not verified by a code (T6); Slack channel with no trusted-user check (T11).
 - Non-negotiable rules from the analysis: identity-derived scopes; approvals on side effects; external content is data; read-only by default for investigation and data; every module ships its evals.
 - eve changes quickly (eve.dev is at 1.18.0): read `node_modules/eve/docs` before writing eve code; never guess the API.
 - Multi-tenancy needs verified identity: auth module (Better Auth is the template's path) and a database before the first tenant-scoped module.
@@ -144,6 +145,7 @@ Whose agent: **ours only** (the default). The visitor's browser agent through We
 - **Wireframes** (blocks the scaffold): the screen inventory and its approval by the owner.
 - **Topology**: decided, monorepo.
 - **Tracker**: decided, GitHub Issues and Projects.
+- **Five more eve templates exist in `vercel/eve` outside the 23** (board factory, computer use built with UI SDK, data agent, support agent, openinstinct): add them to the analysis or leave them out?
 - **Real first audience and 6-month success criteria**: left as TBD in PROJECT.md.
 - **Auth and database defaults**: Better Auth with Neon and Drizzle is the dev-flow bundle for B2B SaaS; not confirmed.
 - **UI SDK beta**: exact version to pin and whether ui-agent-lab's registry stays reachable from the build environment.

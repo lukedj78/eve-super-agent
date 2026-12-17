@@ -54,7 +54,10 @@ Source: `.workflow/PRD.md`. Each task is 2-8 hours. Model and effort follow `doc
 - [ ] M-10. US-16 Commerce and watches (T21)
 - [ ] M-11. US-17 Email digest and reply-to-act (T13, T18)
 - [ ] M-12. One integration test per combination C-1 to C-10
-- [ ] M-13. Source-level pass over the template repos (routes, components, tools, evals) to confirm this inventory (owner asked); needs a clone of `vercel/eve` and `vercel-labs/kody-eve-template`
+- [x] M-13. (done on the Mac, `docs/template-matrix.md` v2) Source-level pass over the template repos (routes, components, tools, evals) to confirm this inventory (owner asked); needs a clone of `vercel/eve` and `vercel-labs/kody-eve-template`
+- [ ] M-14. Fix the six template defects in our versions of T6, T8, T11, T13, T18, T19 (listed in the PRD technical constraints)
+- [ ] M-15. Read the five extra `vercel/eve` templates (board factory, computer use, data agent, support agent, openinstinct) if the owner wants them in scope
+- [ ] M-16. Screens added by the code check: service status page (T16), agent number (T21), external login approval and saved browser identities (T22), asset library, brand context, repository memory, data roles
 
 ## Negative tasks
 - Do NOT hand-write UI components the ui-agent catalogue covers.

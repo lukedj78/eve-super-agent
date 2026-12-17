@@ -7,7 +7,7 @@ import { Icon } from "@eve-super-agent/ui/components/icon"
 
 /** The settings column: 768px at most, the head and the cards 24px apart. */
 export function SettingsColumn({ children }: { children: ReactNode }) {
-  return <div className="grid max-w-3xl gap-6">{children}</div>
+  return <div className="grid max-w-[768px] gap-6">{children}</div>
 }
 
 /** "Saved", beside the Save button once the last save went through; read out by screen readers. */

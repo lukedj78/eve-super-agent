@@ -145,7 +145,7 @@ L'item `agent` fornisce bridge, conferma azioni (confirm-store/confirm) e dipend
 - **Errore di accesso (A6)**: titolo che dice cosa è successo, `Alert destructive` con il motivo nella lingua della pagina, riferimento (il codice) e ora in una `Table appearance="inset"`, un solo primario "Back to sign in".
 
 ## Pagine di impostazioni (G1, G4, A10)
-- **Colonna di 768px** (`max-w-3xl`) sotto la barra superiore, allineata a sinistra nel contenitore della pagina: testata di pagina, poi una `Card` per argomento, 24px tra l'una e l'altra.
+- **Colonna di 768px** (`max-w-[768px]`, come la chat: con la radice a 14px `max-w-3xl` vale 672px) sotto la barra superiore, allineata a sinistra nel contenitore della pagina: testata di pagina, poi una `Card` per argomento, 24px tra l'una e l'altra.
 - **Card**: titolo (`CardTitle`) e una riga che dice a cosa serve (`CardDescription`); i campi in un `FieldGroup`; il salvataggio nel `CardFooter` (bottone primario "Save changes", sempre attivo, `pending` mentre salva) con "Saved" in `success` accanto, annunciato (`role="status"`). Un errore di un campo sotto il campo; gli altri in un `Alert` dentro la card.
 - **Una sola azione primaria per vista**: nella pagina sicurezza è "Add passkey" (nella `CardAction`, o nello stato vuoto quando non ce n'è nessuna); le azioni sulle righe sono `ghost` (menu `more-horizontal`) o `outline` `sm`.
 - **Righe** (passkey, sessioni, metodi): `Item variant="outline" size="sm"` con `ItemMedia variant="icon"`, titolo, una riga in `muted-foreground`, azioni a destra. Rimuovere chiede conferma in un `AlertDialog` con il bottone `destructive`; rinominare apre un `Dialog` con un campo.

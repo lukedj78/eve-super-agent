@@ -1,1 +1,78 @@
-{}
+{
+  "capture": {
+    "address": "Indirizzo della pagina",
+    "window": "Finestra aperta",
+    "history": "Schermate finora",
+    "shot": "Schermata delle {time}: {label}"
+  },
+  "D1": {
+    "conversation": "Conversazione",
+    "panel": "Lo schermo di Eve",
+    "message": "Messaggio",
+    "placeholder": "Guida Eve o chiedile qualcosa…",
+    "placeholderFirst": "Descrivi un compito sul web, per esempio controllare un ordine sul sito di un fornitore…",
+    "send": "Invia il messaggio",
+    "stop": "Ferma Eve",
+    "browser": "Browser",
+    "desktop": "Desktop",
+    "auto": "Automatico",
+    "device": "Dove lavora Eve",
+    "status": {
+      "working": "Al lavoro",
+      "waiting": "Aspetta te",
+      "done": "Fatto",
+      "stopped": "Fermato"
+    },
+    "step": {
+      "done": "fatto",
+      "running": "in corso",
+      "error": "non riuscito"
+    },
+    "past": "{time} · {index} di {total}",
+    "float": "Stacca lo schermo sopra la chat",
+    "dock": "Aggancia lo schermo accanto alla chat",
+    "takeOver": "Prendi il controllo",
+    "backToLive": "Torna alla diretta",
+    "shots": "{count, plural, one {# schermata} other {# schermate}}",
+    "earlier": "Prima",
+    "screenLive": "Schermo in diretta: {location}",
+    "screenPast": "Schermata delle {time}: {location}",
+    "emptyTitle": "Ancora nessuno schermo",
+    "emptyDescription": "Scegli dove lavora Eve, poi descrivi il compito qui sotto. Vedrai ogni passo qui.",
+    "errorTitle": "Non è stato possibile aprire la sessione"
+  },
+  "D2": {
+    "title": "Prendi il posto di Eve",
+    "description": "Eve si è fermata a un passo che spetta a te. Prendi il controllo, fallo su questa pagina e poi restituiscilo.",
+    "status": {
+      "waiting": "Aspetta te",
+      "inControl": "Hai il controllo",
+      "handedBack": "Eve è al lavoro"
+    },
+    "screen": "Schermo in diretta: {location}",
+    "driveHint": "Fai clic e scrivi sullo schermo come nel tuo browser.",
+    "needTitle": "Cosa serve a Eve",
+    "privacyNote": "Mentre hai il controllo Eve è in pausa e non vede ciò che scrivi.",
+    "pausedNote": "Eve è in pausa. Quando le restituisci il controllo, riguarda la pagina e prosegue.",
+    "takeOver": "Prendi il controllo",
+    "handBack": "Restituisci a Eve",
+    "cancel": "Annulla il compito",
+    "openChat": "Apri la chat",
+    "handedBackTitle": "Controllo restituito",
+    "handedBackDescription": "Eve sta riguardando la pagina e proseguirà. Puoi seguirla in chat.",
+    "expiredTitle": "Questo link è scaduto",
+    "expiredDescription": "I link per prendere il controllo durano poco e valgono una volta sola. Chiedine uno nuovo a Eve in chat.",
+    "errorTitle": "Lo schermo in diretta ha perso il collegamento"
+  },
+  "D3": {
+    "asks": "Eve chiede",
+    "label": "Domanda di Eve",
+    "other": "Un'altra risposta",
+    "otherPlaceholder": "Altro…",
+    "skip": "Salta",
+    "send": "Invia la risposta",
+    "answered": "Risposto",
+    "youAnswered": "Hai risposto: {answer}",
+    "youSkipped": "Hai saltato la domanda. Eve è andata avanti senza."
+  }
+}

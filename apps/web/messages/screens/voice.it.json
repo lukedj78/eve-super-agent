@@ -1,1 +1,64 @@
-{}
+{
+  "C1": {
+    "startTitle": "Chiama Eve",
+    "startDescription": "Parla invece di scrivere. Il browser ti chiederà il microfono; una chiamata dura al massimo {minutes} minuti.",
+    "start": "Avvia chiamata",
+    "headTitle": "Chiamata con Eve",
+    "headTime": "{elapsed} su {limit}",
+    "headCapReached": "Terminata al limite di {limit}",
+    "timeUsed": "Tempo di chiamata usato",
+    "status": {
+      "connecting": "In collegamento",
+      "live": "In corso",
+      "muted": "Microfono spento",
+      "ended": "Terminata"
+    },
+    "transcript": "Trascrizione in diretta",
+    "you": "Tu",
+    "eve": "Eve",
+    "connectingWave": "Collegamento in corso",
+    "connectingNote": "Ti sto collegando con Eve…",
+    "blockedTitle": "Eve non ti sente",
+    "blockedDescription": "Il browser ha bloccato il microfono. Consentilo dall'icona nella barra degli indirizzi e riprova.",
+    "tryAgain": "Riprova",
+    "mutedTitle": "Hai spento il microfono",
+    "mutedDescription": "Eve non ti sente finché non lo riaccendi. Puoi comunque scriverle.",
+    "capTitle": "La chiamata è finita dopo {minutes} minuti",
+    "capDescription": "Le chiamate hanno un limite di tempo. Avviane un'altra per continuare: la trascrizione resta qui.",
+    "errorTitle": "La chiamata si è interrotta",
+    "notConfiguredTitle": "Le chiamate vocali non sono ancora attive",
+    "notConfiguredDescription": "Chiedi a chi gestisce il tuo spazio di lavoro di attivarle. Nel frattempo puoi chiedere le stesse cose a Eve in chat.",
+    "openChat": "Apri la chat",
+    "bar": {
+      "idle": "Pronta a chiamare",
+      "ended": "Chiamata terminata",
+      "connecting": "Collegamento…",
+      "listening": "In ascolto",
+      "thinking": "Sta pensando",
+      "talking": "Parla Eve",
+      "mute": "Spegni il microfono",
+      "keyboard": "Scrivi un messaggio",
+      "start": "Richiama",
+      "end": "Chiudi",
+      "message": "Il tuo messaggio",
+      "messagePlaceholder": "Scrivi a Eve…",
+      "send": "Invia",
+      "waveLive": "La tua voce",
+      "waveProcessing": "In attesa di Eve",
+      "waveIdle": "Microfono spento"
+    }
+  },
+  "C2": {
+    "waiting": "Aspetta la tua risposta",
+    "approved": "Approvato",
+    "rejected": "Rifiutato",
+    "listening": "Di' «approva» o «rifiuta», oppure tocca un pulsante.",
+    "unclear": "Eve ha sentito «{heard}». Di' «approva» o «rifiuta», oppure tocca un pulsante.",
+    "approvedByVoice": "Hai detto «approva». Eve ha inviato il messaggio.",
+    "approvedByTap": "Hai toccato Approva. Eve ha inviato il messaggio.",
+    "rejectedByVoice": "Hai detto «rifiuta». Non è stato inviato nulla.",
+    "rejectedByTap": "Hai toccato Rifiuta. Non è stato inviato nulla.",
+    "approve": "Approva",
+    "reject": "Rifiuta"
+  }
+}

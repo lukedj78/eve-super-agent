@@ -1,6 +1,6 @@
 # Screen inventory (version 4: 23 templates plus the five extra ones)
 
-> Status: version 3 approved by the owner on 17 December. Version 4 adds the five extra templates (T24 to T28, see `docs/template-matrix.md`) and is shown for approval together with the wireframes.
+> Status: version 5 adds the owner's request of 17 December (passkey and one-time code pages A8 to A11, empty-state board L1, skeleton board L2, design system sheet M1: 98 screens). Version 3 approved by the owner on 17 December. Version 4 adds the five extra templates (T24 to T28, see `docs/template-matrix.md`) and is shown for approval together with the wireframes.
 
 Origin uses the numbers of `docs/template-matrix.md`. "ours" means no template has it: it comes from the analysis rules or an owner decision.
 States: L loading, E empty, Er error, S success. Routes are under `[locale]` (en, it).
@@ -9,13 +9,17 @@ States: L loading, E empty, Er error, S success. Routes are under `[locale]` (en
 
 | ID | Screen | Route | Roles | Stories | States | Origin |
 |---|---|---|---|---|---|---|
-| A1 | Sign in and sign up (email, phone code, Sign in with Vercel) | /sign-in | visitor | US-2 | Er | T6 (one page for both), T21 (phone code), T2 (modal over the chat) |
+| A1 | Sign in and sign up: passkey first, email one-time code, phone code, Sign in with Vercel | /sign-in | visitor | US-2, US-21 | L, Er | T6 (one page for both), T21 (phone code), T2 (modal over the chat); passkey and email code are owner additions |
 | A2 | Password gate (starter mode) | /access | visitor | US-2 | Er | T3, T4, T16 (password only), T2 (shared password), T25 |
 | A3 | Sign up and create workspace | /sign-up | visitor | US-2 | Er | T6 (workspace is ours) |
 | A4 | Phone and OTP sign-in | /sign-in/phone | visitor | US-2 | Er, "text us first" | T21, T28 |
 | A5 | Accept invite | /invite/[token] | visitor | US-2 | Er | ours (multi-tenant) |
 | A6 | Auth error | /auth/error | visitor | US-2 | — | T2 |
 | A7 | Link Slack by code; link phone with a code (verified) | /settings/channels | member | US-2, US-7 | Er, S | T6 (Slack code), T21 (sign-in code); phone verification is ours because T6 does not verify; Discord has no linking in any template |
+| A8 | One-time code entry (email or phone): six boxes, resend timer, wrong or expired code | /sign-in/code | visitor | US-21 | L, Er, S | owner request; phone side T21, T28 |
+| A9 | Create a passkey (offered after first sign-in, can be skipped) | /sign-in/passkey | member | US-21 | L, Er, S, device not supported | owner request |
+| A10 | Passkeys and sign-in methods: list, add, rename, remove, last-method guard | /settings/security | member | US-21 | L, E, Er | owner request |
+| A11 | Lost passkey: recover with a one-time code, then add a new passkey | /sign-in/recover | visitor | US-21 | Er, S | owner request |
 
 ## B — Chat
 
@@ -156,3 +160,17 @@ States: L loading, E empty, Er error, S success. Routes are under `[locale]` (en
 |---|---|---|---|---|---|---|
 | I9 | Customer channel: order update and specialist reply | channel | member | US-18 | — | T27 |
 | I10 | Pull request with screenshot or narrated video | github | member | US-11 | — | T24 |
+
+
+## L — System states (owner request, drawn as boards with both themes)
+
+| ID | Screen | Route | Roles | Stories | States | Origin |
+|---|---|---|---|---|---|---|
+| L1 | Empty-state catalogue: one empty state for every data view (no chats, no memory, no knowledge, no tasks, no connections, no schedules, no approvals, no results, no access, offline), each with a reason and one action | component board | all | US-1 | E | owner request; empty states seen in T2, T3, T6, T16 |
+| L2 | Skeleton catalogue: loading placeholders for chat stream, history list, table, card grid, detail page, form, sidebar, chart; same size as the real content | component board | all | US-1 | L | owner request |
+
+## M — Design system showcase (owner request)
+
+| ID | Screen | Route | Roles | Stories | States | Origin |
+|---|---|---|---|---|---|---|
+| M1 | Design system sheet: both themes, colour roles, type scale, radii, buttons (yellow main action), forms, badges for states, cards, tables, dialogs, approval card, agent components from ui-agent, density, motion | /design (internal, admin only) | admin | US-5 | — | owner request; DESIGN.md |

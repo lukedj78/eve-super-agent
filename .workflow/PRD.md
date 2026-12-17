@@ -38,6 +38,7 @@ Personal arrive later as more permissive presets of the same code.
   - Acceptance: every non-idempotent tool is behind an `approval`; the approval card shows a sentence written from app state; the UI uses `data-agent-confirm` for irreversible actions; an audit trail records agent, user and app changes.
 - **US-4.** As a user, I want the agent to remember me and my team across conversations, so that I do not repeat myself.
   - Acceptance: two scopes (person, team) with person precedence; provider switchable between Blob and Mem0 behind one interface; recall before each turn.
+- **US-21.** As a member, I want to sign in with a passkey or a one-time code sent by email or phone, and to recover access if I lose the passkey, so that I never need a password. (owner request; T21, T28 for the phone code; a passkey is never the only method without a recovery path)
 - **US-5.** As a product builder, I want to switch capabilities on from a manifest, so that a new product starts from the modules it needs.
   - Acceptance: every module lives in `capabilities/<name>/` with a manifest and its own evals; a module that is off adds no tools, channels or routes; turning one on needs no edits outside its folder and the manifest.
 
@@ -137,6 +138,7 @@ Whose agent: **ours only** (the default). The visitor's browser agent through We
 - Model providers: Anthropic direct with the owner's key (credit of about $200 per month), Vercel AI Gateway, optional OpenCode Go. Secrets only in environment variables.
 
 - Stack (decided by the owner): Next.js 16 App Router, UI SDK with the ui-agent registry (`stack.ui = "ui-sdk"`, `stack.ui_registry.namespace = "@ui-agent"`, exact `@ui-sdk/*` version, beta), eve agent engine.
+- Sign-in (owner request): passkeys (WebAuthn) and one-time codes by email and phone, no passwords; codes expire, are rate limited and single use; removing the last method is blocked; every data view has an empty state and every loading view has a skeleton of the same shape; the design system sheet (`/design`, admin only) shows both themes.
 - Golden rules of dev-flow: code in English; i18n from day one with next-intl, locales `en` and `it`; UI only from the registry primitives.
 - Defects found in the template code that we must not copy (`docs/template-matrix.md`, "Points to handle"): callers without sign-in share one memory (T8); preferences saved to Blob with public access and email with no sender allowlist (T13); brand context overwritten with no approval and no undo (T18); supporting entries published without approval (T19); iMessage phone number not verified by a code (T6); Slack channel with no trusted-user check (T11).
 - More defects not to copy: email, calendar and purchases without approval in code and full card numbers in the vault (T28); one password gives access to every chat and screen (T25); an order number and email show and cancel an order (T27).

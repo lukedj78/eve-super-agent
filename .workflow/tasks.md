@@ -39,6 +39,9 @@ Source: `.workflow/PRD.md`. Each task is 2-8 hours. Model and effort follow `doc
 ## US-6 Model providers
 - [ ] T-21. Provider config: Anthropic key if present, else AI Gateway, optional OpenCode Go; resolved in `agent.ts` with `defineDynamic` (Sonnet 5.5 high)
 - [ ] T-22. `.env.example` with names only, key-leak check in CI, fallback with a visible notice (Sonnet 5.5 medium)
+- [ ] T-24. Sign-in pages A1, A8 to A11: passkey (WebAuthn) first, email and phone one-time codes, recovery, passkey management in settings; rate limits and last-method guard (Sonnet 5.5 high)
+- [ ] T-25. Empty-state and skeleton components for every data view (boards L1, L2), taken from ui-agent items, with one shape check per skeleton (Sonnet 5.5 medium)
+- [ ] T-26. Design system sheet at `/design` (board M1): both themes, tokens, states, agent components (Sonnet 5.5 low)
 - [ ] T-23. Verify OpenCode Go's API in its official docs before wiring it (Sonnet 5.5 low)
 
 ## Module epics (after the MVP; one thread per module, each with evals)

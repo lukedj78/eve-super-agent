@@ -4,12 +4,14 @@ import { notFound } from "next/navigation"
 import * as rootParams from "next/root-params"
 
 import { routing } from "./routing"
+import { screenMessages } from "./screens"
 
 export default getRequestConfig(async () => {
   const locale = await rootParams.locale()
   if (!hasLocale(routing.locales, locale)) notFound()
-  return {
-    locale,
-    messages: (await import(`../messages/${locale}.json`)).default,
-  }
+  const [base, screens] = await Promise.all([
+    import(`../messages/${locale}.json`).then((m) => m.default),
+    screenMessages(locale),
+  ])
+  return { locale, messages: { ...base, Screens: screens } }
 })

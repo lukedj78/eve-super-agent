@@ -19,7 +19,8 @@
         "dist/**"
       ],
       "env": [
-        "NODE_ENV"
+        "NODE_ENV",
+        "EVE_BOARDS"
       ]
     },
     "dev": {

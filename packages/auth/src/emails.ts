@@ -23,7 +23,9 @@ export const LOCALE_HEADER = "x-eve-locale"
  * The language of an email: the page's own locale (LOCALE_HEADER), else the path of the page that asked (Referer,
  * `/it/sign-in`), else English.
  */
-export function localeOfRequest(headers: Headers | undefined | null): EmailLocale {
+export function localeOfRequest(
+  headers: Headers | undefined | null
+): EmailLocale {
   const explicit = headers?.get(LOCALE_HEADER)
   if (explicit === "it" || explicit === "en") return explicit
   try {
@@ -35,32 +37,46 @@ export function localeOfRequest(headers: Headers | undefined | null): EmailLocal
   return "en"
 }
 
-const safeName = (name: string | null | undefined) => (name && isSafeDisplayName(name) ? name.trim() : null)
+const safeName = (name: string | null | undefined) =>
+  name && isSafeDisplayName(name) ? name.trim() : null
 
 /** The access-code email. A name is printed only when it passed the display-name check. */
 export function accessCodeEmail(
   to: { email: string; name: string | null | undefined },
   code: string,
-  locale: EmailLocale,
+  locale: EmailLocale
 ) {
-  return renderAccessCodeEmail(locale, { email: to.email, name: safeName(to.name) }, code)
+  return renderAccessCodeEmail(
+    locale,
+    { email: to.email, name: safeName(to.name) },
+    code
+  )
 }
 
 /** The welcome email of a new account, with a link to the chat on this app's origin. */
 export function welcomeEmail(
   to: { email: string; name: string | null | undefined },
   origin: string,
-  locale: EmailLocale,
+  locale: EmailLocale
 ) {
-  return renderWelcomeEmail(locale, { email: to.email, name: safeName(to.name) }, `${origin.replace(/\/$/, "")}/${locale}/chat`)
+  return renderWelcomeEmail(
+    locale,
+    { email: to.email, name: safeName(to.name) },
+    `${origin.replace(/\/$/, "")}/${locale}/chat`
+  )
 }
 
 /** The invitation to a workspace, with the accept link on this app's origin. */
 export function workspaceInviteEmail(
   to: { email: string },
-  invite: { workspace: string; inviter: string; invitationId: string; days: number },
+  invite: {
+    workspace: string
+    inviter: string
+    invitationId: string
+    days: number
+  },
   origin: string,
-  locale: EmailLocale,
+  locale: EmailLocale
 ) {
   return renderWorkspaceInviteEmail(locale, to, {
     workspace: invite.workspace,

@@ -167,7 +167,9 @@
       "tooManyRequests": "Troppe richieste. Attendi un momento e riprova.",
       "noPasskey": "Su questo dispositivo non c’è nessuna passkey. Usa un codice via email.",
       "passkeyFailed": "Non è stato possibile usare la passkey. Usa un codice via email.",
-      "noPending": "L’accesso è scaduto. Ricomincia."
+      "noPending": "L’accesso è scaduto. Ricomincia.",
+      "invalidWorkspaceName": "Usa solo lettere, cifre, spazi e i segni . & _ -, fino a 60 caratteri, senza indirizzi web.",
+      "codeAlreadySent": "Un codice è appena stato inviato a questo indirizzo. Attendi un momento prima di chiederne un altro."
     }
   },
   "UserMenu": {

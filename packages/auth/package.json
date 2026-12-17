@@ -5,7 +5,8 @@
   "type": "module",
   "description": "Better Auth: passkey and email one-time code, no passwords, organizations as tenants",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./names": "./src/display-name.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

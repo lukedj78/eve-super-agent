@@ -2,6 +2,10 @@
 
 import { useLocale, useTranslations } from "next-intl"
 import { useState } from "react"
+import {
+  isSafeDisplayName,
+  isSafeWorkspaceName,
+} from "@eve-super-agent/auth/names"
 import { Alert, AlertDescription } from "@eve-super-agent/ui/components/alert"
 import { Button } from "@eve-super-agent/ui/components/button"
 import {
@@ -51,6 +55,9 @@ export function SignUpForm() {
     if (!name.trim() || !workspace.trim() || !address)
       return setFailure({ key: "emptyEmail" })
     if (!EMAIL.test(address)) return setFailure({ key: "invalidEmail" })
+    if (!isSafeDisplayName(name)) return setFailure({ key: "invalidName" })
+    if (!isSafeWorkspaceName(workspace))
+      return setFailure({ key: "invalidWorkspaceName" })
     if (slug.length < 2) return setFailure({ key: "slugInvalid" })
     if (!accepted) return setFailure({ key: "terms" })
 

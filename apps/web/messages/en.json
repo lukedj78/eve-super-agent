@@ -167,7 +167,9 @@
       "tooManyRequests": "Too many requests. Wait a moment and try again.",
       "noPasskey": "No passkey was found on this device. Use an email code instead.",
       "passkeyFailed": "The passkey could not be used. Use an email code instead.",
-      "noPending": "Your sign-in expired. Start again."
+      "noPending": "Your sign-in expired. Start again.",
+      "invalidWorkspaceName": "Use letters, digits, spaces and . & _ - marks only, up to 60 characters, and no web address.",
+      "codeAlreadySent": "A code was just sent to this address. Wait a moment before asking for another."
     }
   },
   "UserMenu": {

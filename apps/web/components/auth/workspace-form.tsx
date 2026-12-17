@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl"
 import { useState } from "react"
+import { isSafeWorkspaceName } from "@eve-super-agent/auth/names"
 import { Alert, AlertDescription } from "@eve-super-agent/ui/components/alert"
 import { Button } from "@eve-super-agent/ui/components/button"
 import {
@@ -38,6 +39,8 @@ export function WorkspaceForm() {
 
   async function create() {
     setFailure(null)
+    if (!isSafeWorkspaceName(name))
+      return setFailure({ key: "invalidWorkspaceName" })
     if (slug.length < 2) return setFailure({ key: "slugInvalid" })
     const check = await fetch(
       `/api/workspace-slug?name=${encodeURIComponent(name)}`

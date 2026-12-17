@@ -23,6 +23,10 @@ export function errorKey(error: AuthError): string {
       return "invalidName"
     case "INVALID_EMAIL":
       return "invalidEmail"
+    case "INVALID_WORKSPACE_NAME":
+      return "invalidWorkspaceName"
+    case "CODE_ALREADY_SENT":
+      return "codeAlreadySent"
     case "ORGANIZATION_SLUG_ALREADY_TAKEN":
       return "slugTaken"
   }

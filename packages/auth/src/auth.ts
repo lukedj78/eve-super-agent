@@ -6,8 +6,19 @@ import { APIError, createAuthMiddleware } from "better-auth/api"
 import { emailOTP, organization } from "better-auth/plugins"
 import { and, asc, eq, gt } from "drizzle-orm"
 
-import { DISPLAY_NAME_MAX_LENGTH, isSafeDisplayName } from "./display-name.ts"
-import { accessCodeEmail, localeOfRequest, type SendAuthEmail, welcomeEmail, workspaceInviteEmail } from "./emails.ts"
+import {
+  DISPLAY_NAME_MAX_LENGTH,
+  isSafeDisplayName,
+  isSafeWorkspaceName,
+  WORKSPACE_NAME_MAX_LENGTH,
+} from "./display-name.ts"
+import {
+  accessCodeEmail,
+  localeOfRequest,
+  type SendAuthEmail,
+  welcomeEmail,
+  workspaceInviteEmail,
+} from "./emails.ts"
 
 export type CreateAuthOptions = {
   /** The application database (DATABASE_URL). The auth tables have no row-level security: see db/schema/auth.ts. */
@@ -32,6 +43,12 @@ export type CreateAuthOptions = {
   signupMode?: (() => "open" | "invite") | undefined
   /** Addresses (lower case) always admitted in `invite` mode: ADMIN_EMAILS. */
   rootAdmins?: (() => readonly string[]) | undefined
+  /**
+   * Seconds before the same address may be sent another code, on top of the per-IP limit: the IP header can be absent or
+   * shared (one office, one proxy), and every code is an email against the Resend quota, so an address is also limited
+   * by itself. Default 30; tests set 0.
+   */
+  codeCooldownSeconds?: number | undefined
 }
 
 /** The error code of a sign-up that is not allowed: the screens show "Eve is by invitation only". */
@@ -44,7 +61,16 @@ export const CODE_TTL_SECONDS = 10 * 60
 export const INVITATION_DAYS = 7
 
 /** The email-code endpoints that can end in a new account (or send a code to a stranger): checked for a new address. */
-const CODE_PATHS = new Set(["/email-otp/send-verification-otp", "/sign-in/email-otp", "/email-otp/verify-email"])
+const CODE_PATHS = new Set([
+  "/email-otp/send-verification-otp",
+  "/sign-in/email-otp",
+  "/email-otp/verify-email",
+])
+
+const INVALID_WORKSPACE_NAME = {
+  code: "INVALID_WORKSPACE_NAME",
+  message: `A workspace name holds letters, digits, spaces and . & _ - ' marks, up to ${WORKSPACE_NAME_MAX_LENGTH} characters, and no web address.`,
+}
 
 const INVALID_NAME = {
   code: "INVALID_NAME",
@@ -69,6 +95,7 @@ export function createAuth({
   rateLimit,
   signupMode = () => "open",
   rootAdmins = () => [],
+  codeCooldownSeconds = 30,
 }: CreateAuthOptions) {
   const findUserByEmail = async (email: unknown) => {
     if (typeof email !== "string" || !email.trim()) return undefined
@@ -92,8 +119,8 @@ export function createAuth({
         and(
           eq(schema.invitation.email, address),
           eq(schema.invitation.status, "pending"),
-          gt(schema.invitation.expiresAt, new Date()),
-        ),
+          gt(schema.invitation.expiresAt, new Date())
+        )
       )
       .limit(1)
     return Boolean(pending)
@@ -102,23 +129,81 @@ export function createAuth({
   const inviteOnly = () =>
     APIError.from("FORBIDDEN", {
       code: INVITE_ONLY,
-      message: "Eve is by invitation only. Ask for an invitation, or use the one you were sent.",
+      message:
+        "Eve is by invitation only. Ask for an invitation, or use the one you were sent.",
     })
+
+  /** Whether a sign-in code for this address was already stored in the last `codeCooldownSeconds`. */
+  const askedRecently = async (email: unknown) => {
+    if (codeCooldownSeconds <= 0 || typeof email !== "string") return false
+    const [row] = await db
+      .select({ id: schema.verification.id })
+      .from(schema.verification)
+      .where(
+        and(
+          eq(
+            schema.verification.identifier,
+            `sign-in-otp-${email.trim().toLowerCase()}`
+          ),
+          gt(
+            schema.verification.createdAt,
+            new Date(Date.now() - codeCooldownSeconds * 1000)
+          )
+        )
+      )
+      .limit(1)
+    return Boolean(row)
+  }
 
   const beforeHook = createAuthMiddleware(async (ctx) => {
     const body = (ctx.body ?? {}) as { name?: unknown; email?: unknown }
 
+    // A workspace name is printed in the invitation emails: a plain name only.
+    if (
+      ctx.path === "/organization/create" ||
+      ctx.path === "/organization/update"
+    ) {
+      const data =
+        (ctx.path === "/organization/update"
+          ? (ctx.body as { data?: { name?: unknown } })?.data
+          : body) ?? {}
+      if (
+        data.name !== undefined &&
+        (typeof data.name !== "string" || !isSafeWorkspaceName(data.name))
+      ) {
+        throw APIError.from("BAD_REQUEST", INVALID_WORKSPACE_NAME)
+      }
+    }
+
     // The name typed at sign-up is printed in the greeting of the code email: a plain name only.
     if (ctx.path === "/sign-in/email-otp" || ctx.path === "/update-user") {
-      if (body.name !== undefined && (typeof body.name !== "string" || !isSafeDisplayName(body.name))) {
+      if (
+        body.name !== undefined &&
+        (typeof body.name !== "string" || !isSafeDisplayName(body.name))
+      ) {
         throw APIError.from("BAD_REQUEST", INVALID_NAME)
       }
     }
 
     // Someone who has an account is never asked; a new address needs to be admitted. The page says so before a code is
     // sent, instead of mailing one that cannot be used.
-    if (CODE_PATHS.has(ctx.path) && !(await findUserByEmail(body.email)) && !(await mayJoin(body.email))) {
+    if (
+      CODE_PATHS.has(ctx.path) &&
+      !(await findUserByEmail(body.email)) &&
+      !(await mayJoin(body.email))
+    ) {
       throw inviteOnly()
+    }
+
+    if (
+      ctx.path === "/email-otp/send-verification-otp" &&
+      (await askedRecently(body.email))
+    ) {
+      throw APIError.from("TOO_MANY_REQUESTS", {
+        code: "CODE_ALREADY_SENT",
+        message:
+          "A code was just sent to this address. Wait a moment before asking for another.",
+      })
     }
   })
 
@@ -142,10 +227,15 @@ export function createAuth({
     }),
     // One count for all instances: in memory, each Vercel instance would count on its own and the code-by-email
     // endpoints (spam, Resend quota) would be barely limited. The special rules (sign-in, codes: 3 per 10 s) stay.
-    rateLimit: { enabled: rateLimit, storage: "database", modelName: "rateLimit" },
-    // The client's address on Vercel: x-vercel-forwarded-for is set by Vercel's edge and cannot be forged from outside;
-    // x-forwarded-for is the fallback for `next start` behind another proxy.
-    advanced: { ipAddress: { ipAddressHeaders: ["x-vercel-forwarded-for", "x-forwarded-for"] } },
+    rateLimit: {
+      enabled: rateLimit,
+      storage: "database",
+      modelName: "rateLimit",
+    },
+    // The client's address on Vercel: x-vercel-forwarded-for is set by Vercel's edge and cannot be forged from outside.
+    // x-forwarded-for is not trusted: behind no proxy any caller could write it and dodge the limit (the per-address
+    // cooldown above still holds).
+    advanced: { ipAddress: { ipAddressHeaders: ["x-vercel-forwarded-for"] } },
     emailAndPassword: { enabled: false },
     hooks: { before: beforeHook },
     databaseHooks: {
@@ -158,16 +248,21 @@ export function createAuth({
           // The welcome goes once, when the account is made. A failed send never undoes the sign-up.
           async after(user, ctx) {
             try {
-              const origin = new URL(ctx?.context.baseURL ?? baseURL ?? "").origin
+              // The configured URL first: a request's own Host header is the caller's to choose.
+              const origin = new URL(baseURL ?? ctx?.context.baseURL ?? "")
+                .origin
               await sendEmail(
                 await welcomeEmail(
                   { email: user.email, name: user.name },
                   origin,
-                  localeOfRequest(ctx?.request?.headers ?? ctx?.headers),
-                ),
+                  localeOfRequest(ctx?.request?.headers ?? ctx?.headers)
+                )
               )
             } catch (error) {
-              console.error("[auth] welcome email not sent", error instanceof Error ? error.message : error)
+              console.error(
+                "[auth] welcome email not sent",
+                error instanceof Error ? error.message : error
+              )
             }
           },
         },
@@ -182,7 +277,12 @@ export function createAuth({
               .where(eq(schema.member.userId, session.userId))
               .orderBy(asc(schema.member.createdAt))
               .limit(1)
-            return { data: { ...session, activeOrganizationId: first?.organizationId ?? null } }
+            return {
+              data: {
+                ...session,
+                activeOrganizationId: first?.organizationId ?? null,
+              },
+            }
           },
         },
       },
@@ -198,13 +298,14 @@ export function createAuth({
         allowedAttempts: 3,
         storeOTP: "hashed",
         async sendVerificationOTP({ email, otp }, ctx) {
-          const known = await ctx?.context.internalAdapter.findUserByEmail(email)
+          const known =
+            await ctx?.context.internalAdapter.findUserByEmail(email)
           await sendEmail(
             await accessCodeEmail(
               { email, name: known?.user.name },
               otp,
-              localeOfRequest(ctx?.request?.headers ?? ctx?.headers),
-            ),
+              localeOfRequest(ctx?.request?.headers ?? ctx?.headers)
+            )
           )
         },
       }),
@@ -213,15 +314,25 @@ export function createAuth({
         allowUserToCreateOrganization: true,
         creatorRole: "owner",
         invitationExpiresIn: INVITATION_DAYS * 24 * 60 * 60,
-        async sendInvitationEmail({ id, email, organization: org, inviter }, request) {
-          const origin = new URL(request?.url ?? baseURL ?? "").origin
+        async sendInvitationEmail(
+          { id, email, organization: org, inviter },
+          request
+        ) {
+          // The configured URL first: a request's own Host header is the caller's to choose, and this link is mailed to a
+          // third party under our name.
+          const origin = new URL(baseURL ?? request?.url ?? "").origin
           await sendEmail(
             await workspaceInviteEmail(
               { email },
-              { workspace: org.name, inviter: inviter.user.name, invitationId: id, days: INVITATION_DAYS },
+              {
+                workspace: org.name,
+                inviter: inviter.user.name,
+                invitationId: id,
+                days: INVITATION_DAYS,
+              },
               origin,
-              localeOfRequest(request?.headers),
-            ),
+              localeOfRequest(request?.headers)
+            )
           )
         },
       }),
@@ -241,7 +352,10 @@ export type Caller = {
 }
 
 /** The verified caller for a request, or null when there is no valid session. One session read. */
-export async function getCaller(auth: Auth, headers: Headers): Promise<Caller | null> {
+export async function getCaller(
+  auth: Auth,
+  headers: Headers
+): Promise<Caller | null> {
   const session = await auth.api.getSession({ headers })
   if (!session) return null
   return {

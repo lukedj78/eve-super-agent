@@ -62,8 +62,10 @@
       "remove": "Rimuovi {name}",
       "problem": {
         "tooMany": "Al massimo {count} file per messaggio.",
-        "tooBig": "I file possono pesare al massimo {size} MB in tutto."
-      }
+        "tooBig": "I file possono pesare al massimo {size} MB in tutto.",
+        "type": "Si possono allegare solo immagini, PDF e file di testo."
+      },
+      "drop": "Rilascia i file per allegarli"
     },
     "error": {
       "title": "Eve non ha potuto rispondere",
@@ -116,7 +118,8 @@
       "copied": "Copiato",
       "files": "File di questo messaggio"
     },
-    "greetingNamed": "Ciao {name}, su cosa deve lavorare Eve?"
+    "greetingNamed": "Ciao {name}, su cosa deve lavorare Eve?",
+    "catchingUp": "Recupero la risposta in corso"
   },
   "Auth": {
     "brand": "Eve",

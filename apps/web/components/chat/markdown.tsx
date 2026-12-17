@@ -4,7 +4,7 @@ import { isValidElement, type ReactElement, type ReactNode } from "react"
 import ReactMarkdown, { type Components } from "react-markdown"
 import remarkGfm from "remark-gfm"
 import { useTranslations } from "next-intl"
-import { Button } from "@eve-super-agent/ui/components/button"
+import { AgentExternalLink } from "@eve-super-agent/ui/components/agent-link"
 import {
   CodeBlock,
   CodeBlockActions,
@@ -74,12 +74,7 @@ export function Markdown({ text }: { text: string }) {
     ),
     ol: ({ children }) => <ol className="list-decimal">{children}</ol>,
     a: ({ href, children }) => (
-      <Button
-        variant="link"
-        render={<a href={href} target="_blank" rel="noopener noreferrer" />}
-      >
-        {children}
-      </Button>
+      <AgentExternalLink href={href}>{children}</AgentExternalLink>
     ),
     img: ({ alt }) => <span>{alt}</span>,
   }

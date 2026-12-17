@@ -209,6 +209,12 @@ importers:
 
   apps/agent:
     dependencies:
+      '@eve-super-agent/auth':
+        specifier: workspace:*
+        version: link:../../packages/auth
+      '@eve-super-agent/db':
+        specifier: workspace:*
+        version: link:../../packages/db
       ai:
         specifier: 7.1.4
         version: 7.1.4(zod@4.6.7)
@@ -231,6 +237,9 @@ importers:
       eslint:
         specifier: ^10
         version: 10.17.0(jiti@2.7.0)
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@24.19.5)(vite@8.4.4(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
 
   apps/web:
     dependencies:
@@ -499,6 +508,9 @@ importers:
       lucide-react:
         specifier: 1.77.0
         version: 1.77.0(@types/react@19.3.4)(react@19.3.1)
+      next:
+        specifier: 16.5.1
+        version: 16.5.1(@babel/core@7.29.20)(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       next-themes:
         specifier: ^0.4.6
         version: 0.4.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1)

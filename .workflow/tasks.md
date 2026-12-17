@@ -42,7 +42,7 @@ Source: `.workflow/PRD.md`. Each task is 2-8 hours. Model and effort follow `doc
 - [ ] T-24. Sign-in pages A1, A8 to A11: passkey (WebAuthn) first, email and phone one-time codes, recovery, passkey management in settings; rate limits and last-method guard (Sonnet 5.5 high)
 - [ ] T-25. Empty-state and skeleton components for every data view (boards L1, L2), taken from ui-agent items, with one shape check per skeleton (Sonnet 5.5 medium)
 - [ ] T-26. Design system sheet at `/design` (board M1): both themes, tokens, states, agent components (Sonnet 5.5 low)
-- [ ] T-27. Read the licence of every template source repo and fill the licence column of `docs/template-matrix.md` (needs the clones on the Mac) (Haiku 5.5 low)
+- [x] T-27. Read the licence of every template source repo and fill the licence column of `docs/template-matrix.md` (needs the clones on the Mac) (Haiku 5.5 low)
 - [ ] T-23. Verify OpenCode Go's API in its official docs before wiring it (Sonnet 5.5 low)
 
 ## Module epics (after the MVP; one thread per module, each with evals)

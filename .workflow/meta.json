@@ -2,7 +2,7 @@
   "project_slug": "eve-super-agent",
   "project_name": "Eve Super Agent",
   "created_at": "2026-12-17T16:18:30Z",
-  "updated_at": "2026-12-17T19:56:40Z",
+  "updated_at": "2026-12-17T19:57:56Z",
   "phase": "scaffolded",
   "contract_version": 1,
   "stack": {
@@ -170,7 +170,7 @@
     }
   ],
   "meta_digest": {
-    "sha256": "9a8e358926bd41c2",
+    "sha256": "e1e86e51229954b6",
     "checked_phase": "scaffolded"
   },
   "inventory": {
@@ -192,9 +192,9 @@
       "produced_at": "2026-12-17T19:56:34Z"
     },
     ".workflow/tasks.md": {
-      "sha256": "fd7a90e0871168f9560f1bc6e4111d0347271423d43ab37242e6a473d942b123",
+      "sha256": "d3d552be8b939e88af4a9f76ba1b1131fd5da6bf777f5756e1072104b12898bc",
       "produced_by": "prd-to-tasks",
-      "produced_at": "2026-12-17T19:56:40Z",
+      "produced_at": "2026-12-17T19:57:56Z",
       "derived_from": [
         {
           "path": ".workflow/PRD.md",

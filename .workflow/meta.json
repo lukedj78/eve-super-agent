@@ -1,0 +1,109 @@
+{
+  "project_slug": "eve-super-agent",
+  "project_name": "Eve Super Agent",
+  "created_at": "2026-12-17T16:18:30Z",
+  "updated_at": "2026-12-17T16:19:57Z",
+  "phase": "tasks_split",
+  "contract_version": 1,
+  "stack": {
+    "framework": "monorepo",
+    "ui": "ui-sdk",
+    "auth": null,
+    "db": null,
+    "payments": null,
+    "deploy": null,
+    "monorepo": {
+      "web": {
+        "framework": "next",
+        "ui": "ui-sdk",
+        "forms": "tanstack-form"
+      }
+    },
+    "ui_registry": {
+      "namespace": "@ui-agent",
+      "url": "https://ui-agent-lab.vercel.app/r/{name}.json",
+      "ui_sdk_version": null
+    },
+    "i18n": "next-intl",
+    "locales": [
+      "en",
+      "it"
+    ],
+    "nextjs_version": "16",
+    "route_groups": [
+      "(marketing)",
+      "(auth)",
+      "(app)"
+    ],
+    "agent": "eve",
+    "data_residency": null
+  },
+  "history": [
+    {
+      "skill": "dev-flow",
+      "action": "inventory",
+      "inputs": {
+        "searched": [
+          "installed skills, plugins, dev-flow resources.md, 23 eve templates (docs/analysis.md)"
+        ],
+        "not_covered": [
+          "other projects on this machine (cloud container)"
+        ]
+      },
+      "outputs": {
+        "verdict": "adapts"
+      },
+      "phase_after": "empty",
+      "ran_at": "2026-12-17T16:19:16Z"
+    },
+    {
+      "skill": "prd-from-idea",
+      "action": "set-phase",
+      "ran_at": "2026-12-17T16:19:16Z",
+      "phase_before": "empty",
+      "phase_after": "idea_captured"
+    },
+    {
+      "skill": "prd-from-idea",
+      "action": "set-phase",
+      "ran_at": "2026-12-17T16:19:33Z",
+      "phase_before": "idea_captured",
+      "phase_after": "prd_drafted"
+    },
+    {
+      "skill": "prd-to-tasks",
+      "action": "set-phase",
+      "ran_at": "2026-12-17T16:19:57Z",
+      "phase_before": "prd_drafted",
+      "phase_after": "tasks_split"
+    }
+  ],
+  "meta_digest": {
+    "sha256": "f88b2f538ac011a5",
+    "checked_phase": "tasks_split"
+  },
+  "inventory": {
+    "verdict": "adapts",
+    "summary": "No existing template combines the 23 eve templates; dev-flow eve-agent and eve-registry-porting adapt as the build method",
+    "searched": [
+      "installed skills, plugins, dev-flow resources.md, 23 eve templates (docs/analysis.md)"
+    ],
+    "not_covered": [
+      "other projects on this machine (cloud container)"
+    ],
+    "reason": "",
+    "ran_at": "2026-12-17T16:19:16Z"
+  },
+  "artifacts": {
+    ".workflow/PRD.md": {
+      "sha256": "a1c140f73553984dd0fd39a5b719c2424f2908a2b6f7f5530752c8b8f8131228",
+      "produced_by": "prd-from-idea",
+      "produced_at": "2026-12-17T16:19:57Z"
+    },
+    ".workflow/tasks.md": {
+      "sha256": "ac737c26778b9735a9ab6c5eb058bac89c887101fb31531f45b0fb7a83d4dd1c",
+      "produced_by": "prd-to-tasks",
+      "produced_at": "2026-12-17T16:19:57Z"
+    }
+  }
+}

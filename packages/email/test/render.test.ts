@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest"
 
-import { EMAIL_LOCALES, emailMessages, emailPreviews, renderAccessCodeEmail, renderWorkspaceInviteEmail } from "../src/index.ts"
+import {
+  EMAIL_LOCALES,
+  emailMessages,
+  emailPreviews,
+  renderAccessCodeEmail,
+  renderWorkspaceInviteEmail,
+} from "../src/index.ts"
 
 describe("every template", () => {
   for (const locale of EMAIL_LOCALES) {
@@ -12,7 +18,11 @@ describe("every template", () => {
         expect(message.html).toContain(`lang="${locale}"`)
         expect(message.html).not.toMatch(/<img/)
         // Tailwind inlined every class into style="": only the phone media queries stay as classes.
-        expect(message.html.match(/class="[^"]*"/g)?.every((c) => /^class="(max-sm_[\w-]+ ?)+"$/.test(c)) ?? true).toBe(true)
+        expect(
+          message.html
+            .match(/class="[^"]*"/g)
+            ?.every((c) => /^class="(max-sm_[\w-]+ ?)+"$/.test(c)) ?? true
+        ).toBe(true)
         expect(message.text).toContain("maya@example.com")
       }
     })
@@ -29,7 +39,11 @@ describe("every template", () => {
 
 describe("renderAccessCodeEmail", () => {
   it("puts the code in the subject, the email and the text, in the recipient's language", async () => {
-    const m = await renderAccessCodeEmail("it", { email: "a@b.it", name: "Maya" }, "123456")
+    const m = await renderAccessCodeEmail(
+      "it",
+      { email: "a@b.it", name: "Maya" },
+      "123456"
+    )
     expect(m.to).toBe("a@b.it")
     expect(m.subject).toBe("123456 è il tuo codice per Eve")
     expect(m.text.startsWith("Ciao Maya,\n")).toBe(true)
@@ -38,7 +52,11 @@ describe("renderAccessCodeEmail", () => {
   })
 
   it("has no link or button: the code is typed on the page that asked for it", async () => {
-    const m = await renderAccessCodeEmail("en", { email: "a@b.it", name: null }, "123456")
+    const m = await renderAccessCodeEmail(
+      "en",
+      { email: "a@b.it", name: null },
+      "123456"
+    )
     expect(m.subject).toBe("123456 is your Eve code")
     expect(m.html).not.toMatch(/<a\s/)
     expect(m.text.startsWith("Hi,\n")).toBe(true)
@@ -48,7 +66,11 @@ describe("renderAccessCodeEmail", () => {
 describe("renderWorkspaceInviteEmail", () => {
   it("names the workspace and the inviter and carries the accept link", async () => {
     const url = "https://eve.example.com/en/invite/abc"
-    const m = await renderWorkspaceInviteEmail("en", { email: "a@b.it" }, { workspace: "Acme", inviter: "Maya", url, days: 7 })
+    const m = await renderWorkspaceInviteEmail(
+      "en",
+      { email: "a@b.it" },
+      { workspace: "Acme", inviter: "Maya", url, days: 7 }
+    )
     expect(m.subject).toBe("You are invited to Acme on Eve")
     expect(m.text).toContain(`\n${url}\n`)
     expect(m.html).toContain(`href="${url}"`)

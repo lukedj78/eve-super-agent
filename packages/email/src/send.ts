@@ -9,6 +9,12 @@ export type EmailEnv = {
   EMAIL_FROM?: string | undefined
   /** Outside production every email goes here instead of the real recipient; empty: the console. */
   RESEND_DEV_TO?: string | undefined
+  /**
+   * Every email goes to this address instead of the real recipient, in any environment, with the real recipient in the
+   * subject and at the top of the text. For the time being with no verified domain: Resend's test sender delivers to the
+   * account owner only. Never committed; set on the host.
+   */
+  EMAIL_REDIRECT_TO?: string | undefined
   NODE_ENV?: string | undefined
 }
 
@@ -25,19 +31,29 @@ export function createEmailSender(env: EmailEnv = process.env): SendEmail {
   const production = env.NODE_ENV === "production"
 
   return async (email) => {
-    const to = production ? email.to : env.RESEND_DEV_TO || null
+    const redirect = env.EMAIL_REDIRECT_TO || null
+    const to = redirect ?? (production ? email.to : env.RESEND_DEV_TO || null)
     if (!resend || !env.EMAIL_FROM || !to) {
-      if (production) throw new Error("Email is not configured: RESEND_API_KEY and EMAIL_FROM are required")
+      if (production)
+        throw new Error(
+          "Email is not configured: RESEND_API_KEY and EMAIL_FROM are required"
+        )
       console.info(`[email] to ${email.to}: ${email.subject}\n${email.text}`)
       return
     }
     const { error } = await resend.emails.send({
       from: env.EMAIL_FROM,
       to,
-      subject: email.subject,
-      text: email.text,
-      html: email.html,
+      subject: redirect ? `[to ${email.to}] ${email.subject}` : email.subject,
+      text: redirect ? `To: ${email.to}\n\n${email.text}` : email.text,
+      html: redirect
+        ? `<p style="font:12px sans-serif;color:#6b6b6b">To: ${escapeHtml(email.to)}</p>${email.html}`
+        : email.html,
     })
     if (error) throw new Error(`Resend refused the email: ${error.name}`)
   }
+}
+
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 }

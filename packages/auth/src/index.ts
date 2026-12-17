@@ -12,6 +12,7 @@ export {
   DISPLAY_NAME_MAX_LENGTH,
   isSafeDisplayName,
   isSafeWorkspaceName,
+  isTimeZone,
   WORKSPACE_NAME_MAX_LENGTH,
 } from "./display-name.ts"
 export { type SendAuthEmail, LOCALE_HEADER, localeOfRequest } from "./emails.ts"

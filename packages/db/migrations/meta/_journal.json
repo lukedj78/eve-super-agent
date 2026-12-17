@@ -15,6 +15,13 @@
       "when": 1797541976388,
       "tag": "0001_tenant_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797545164132,
+      "tag": "0002_user_timezone",
+      "breakpoints": true
     }
   ]
 }

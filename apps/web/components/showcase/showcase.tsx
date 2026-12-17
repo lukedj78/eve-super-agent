@@ -11,12 +11,14 @@ import { Chat } from "./sections/chat"
 import { Components } from "./sections/components"
 import { Foundations } from "./sections/foundations"
 import { Navigation } from "./sections/navigation"
+import { Settings } from "./sections/settings"
 
 // One entry per section. A new section is added here and in its file: see rule R-1 in .workflow/tasks.md.
 const sections = [
   { id: "foundations", label: "Foundations" },
   { id: "components", label: "Components" },
   { id: "navigation", label: "Navigation" },
+  { id: "settings", label: "Settings parts" },
   { id: "chat", label: "Chat and agent" },
 ] as const
 
@@ -49,6 +51,7 @@ export function Showcase({ title, intro }: { title: string; intro: string }) {
         <Foundations />
         <Components />
         <Navigation />
+        <Settings />
         <Chat />
       </main>
     </ModeProvider>

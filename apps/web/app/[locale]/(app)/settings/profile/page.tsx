@@ -1,15 +1,12 @@
-import type { Metadata } from "next"
 import { getTranslations } from "next-intl/server"
 
-import { PageFrame } from "@/components/screens/page-frame"
+import { AppPage } from "@/components/app/app-page"
+import { pageTitle } from "@/lib/page-title"
 import { ProfileView } from "@/components/screens/settings/g1-profile"
 import { saveProfile } from "@/lib/settings/actions"
 import { getProfile } from "@/lib/settings/data"
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("Settings")
-  return { title: t("profile.title") }
-}
+export const generateMetadata = pageTitle("Settings", "profile.title")
 
 // G1: read on the server for the signed-in person; saved by a server action that checks the session again.
 export default async function ProfilePage() {
@@ -18,8 +15,8 @@ export default async function ProfilePage() {
     getProfile(),
   ])
   return (
-    <PageFrame crumbs={[t("area"), t("profile.title")]}>
+    <AppPage crumbs={[{ label: t("area") }, { label: t("profile.title") }]}>
       <ProfileView profile={profile} onSave={saveProfile} />
-    </PageFrame>
+    </AppPage>
   )
 }

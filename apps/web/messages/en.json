@@ -12,10 +12,14 @@
     "brand": "Eve",
     "sidebar": "Main navigation",
     "groups": {
-      "chat": "Chat"
+      "chat": "Chat",
+      "settings": "Settings"
     },
     "nav": {
-      "chat": "Chat"
+      "chat": "Chat",
+      "profile": "Profile",
+      "appearance": "Appearance",
+      "security": "Security"
     },
     "toggleSidebar": "Toggle sidebar",
     "breadcrumb": "Breadcrumb"

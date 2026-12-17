@@ -25,6 +25,7 @@ export const BOARD_NAV = [
   {
     label: "Knowledge",
     items: [
+      { key: "memory", label: "Memory", icon: "bookmark" },
       { key: "documents", label: "Documents", icon: "file-text" },
       { key: "wiki", label: "Wiki", icon: "book-open" },
       { key: "skills", label: "Skills", icon: "book-marked" },
@@ -44,6 +45,7 @@ export const BOARD_NAV = [
     items: [
       { key: "members", label: "Members", icon: "users" },
       { key: "admin", label: "Workspace", icon: "shield-check" },
+      { key: "channels", label: "Channels", icon: "message-square-text" },
       { key: "audit", label: "Audit", icon: "rows-3" },
     ],
   },

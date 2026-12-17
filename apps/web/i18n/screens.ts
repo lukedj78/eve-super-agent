@@ -1,6 +1,18 @@
 // The words of the screens (components/screens/<area>), one file per area and locale in messages/screens, read under
 // the "Screens" key: `useTranslations("Screens.E1")`. One file per area keeps the threads that build them apart.
-export const SCREEN_AREAS = ["common", "work"] as const
+export const SCREEN_AREAS = [
+  "common",
+  "work",
+  "workruns",
+  "chat",
+  "voice",
+  "browser",
+  "memory",
+  "settings",
+  "admin",
+  "channels",
+  "support",
+] as const
 
 export async function screenMessages(locale: string) {
   const parts = await Promise.all(

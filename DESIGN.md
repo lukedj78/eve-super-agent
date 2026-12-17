@@ -93,7 +93,7 @@ L'item `agent` fornisce bridge, conferma azioni (confirm-store/confirm) e dipend
 - **Etichette dei gruppi**: 12px, maiuscole, spaziatura 0.05em, `muted-foreground`.
 - **Voce**: alta 32px, testo 14px. **Voce attiva**: la carta sul binario (fondo `card` con un filo `border-muted`), testo peso 500, icona `foreground`; si distingue in entrambi i temi. Una voce compare solo quando la sua pagina esiste.
 - **Compressa**: binario di 52px, solo icone in quadrati di 36px con il nome in un tooltip.
-- **Telefono** (sotto 768px): niente binario. La barra superiore ha un solo bottone di menu (44px) che apre la sidebar in un `Sheet` da sinistra: gruppi, poi le chat recenti, poi il menu utente. Nessuna barra di schede in basso.
+- **Telefono** (sotto 768px): niente binario. La barra superiore ha un solo bottone di menu (44px) che apre la sidebar in un `Sheet` da sinistra, largo 288px: il gruppo Chat, subito sotto le chat recenti (gruppo «Chats», la chat aperta come voce attiva), poi gli altri gruppi; il menu utente resta fisso in fondo. Nessuna barra di schede in basso.
 
 ## Menu utente
 - Un solo bottone in fondo alla sidebar: avatar con le iniziali, nome, email sotto in `muted-foreground` 12px, `chevrons-up-down` a destra. Apre un `DropdownMenu` sopra il bottone, largo quanto la sidebar.

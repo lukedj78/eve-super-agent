@@ -9,7 +9,7 @@ def chatpage(sid,route,title,body,actions='',comp=None,aside=''):
 def hist_aside(active=0):
     items=[('Q3 launch plan','Today'),('Customer email draft','Yesterday'),('Metrics definitions','Mon'),('Invoice reconciliation','Last week')]
     return f'<div style="width:300px;flex:none;border-right:1px solid {C["bm"]};padding:20px 14px;box-sizing:border-box">{btn("New chat","sec",full=True)}<div style="height:12px"></div>{label("Chats")}{lst([listrow(a,b) for a,b in items])}</div>'
-def back(): return mu('← Back to sign in',13,'text-align:center')
+def back(): return row(icon('arrow-left',14,C['mu'])+mu('Back to sign in',13),6,'justify-content:center')
 
 # ---------------- A: Access
 @scr('A2','Password gate (starter mode)','Access',route='/access')
@@ -39,7 +39,7 @@ def a8(m):
     return split(authcard(col(H2('Enter your code')+mu('We sent a six-digit code to maya@example.com.')+otp(6,0)+btn('Verify','pri',full=True)+row(mu('Resend code in 0:42')+spacer()+T('Use another email',13,500),8)+banner('Wrong code. 2 tries left.','err')+banner('This code has expired. Request a new one.','warn')+mu('Also: verifying shows a spinner on the button; success goes to the chat.',12),14)),'A8','/sign-in/code')
 @scr('A9','Create a passkey','Access',route='/sign-in/passkey')
 def a9(m):
-    main=authcard(col(f'<div style="width:56px;height:56px;border:1px solid {C["bd"]};border-radius:28px;display:flex;align-items:center;justify-content:center;font-size:24px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></svg></div>'+H2('Sign in faster with a passkey')+mu('Use your fingerprint, face or screen lock instead of a code. Nothing to remember.')+btn('Create passkey','pri',full=True)+btn('Not now','ghost',full=True)+banner('Passkey created. You can sign in with it next time.','ok')+banner('Cancelled on the device. Try again or skip.','err')+banner('This device does not support passkeys. You can keep using email codes.','warn'),14))
+    main=authcard(col(f'<div style="width:56px;height:56px;border:1px solid {C["bd"]};border-radius:28px;display:flex;align-items:center;justify-content:center;font-size:24px">{icon("key",26)}</div>'+H2('Sign in faster with a passkey')+mu('Use your fingerprint, face or screen lock instead of a code. Nothing to remember.')+btn('Create passkey','pri',full=True)+btn('Not now','ghost',full=True)+banner('Passkey created. You can sign in with it next time.','ok')+banner('Cancelled on the device. Try again or skip.','err')+banner('This device does not support passkeys. You can keep using email codes.','warn'),14))
     return split(main,'A9','/sign-in/passkey')
 @scr('A10','Passkeys and sign-in methods','Access',route='/settings/security')
 def a10(m):
@@ -55,23 +55,28 @@ def a11(m):
 # ---------------- B: Chat
 @scr('B1','New chat home','Chat',route='/chat')
 def b1(m):
-    body=col(col(H2('Good morning, Maya')+mu('What should Eve work on for Acme Studio?'),6)+suggestions(['Summarise this week\'s orders','Draft a reply to a customer','Plan the Q3 launch'])+row(btn('Attach file','sec','height:34px')+btn('Run a task','sec','height:34px'),8,'flex-wrap:wrap')+mu('Also: loading shows skeleton prompts; with no history the sidebar says "No chats yet".',12),16,'flex:1')
-    dev=row(chip('Device: Auto','info')+chip('Browser')+chip('Desktop'),6,'flex-wrap:wrap')
-    return app('Chat','New chat',body+dev+composer('Ask Eve anything'),sid='B1',route='/chat',aside='' if m else hist_aside())
-@scr('B3','History sidebar (collapsed rail) and delete','Chat',route='layout')
+    hello=col(H2('Good morning, Maya',28)+mu('What should Eve work on for Acme Studio?',14),6,'margin-top:24px')
+    sug=suggestions(['Summarise this week\'s orders','Draft a reply to a customer','Plan the Q3 launch'])
+    dev=row(icon('monitor',14,C['mu'])+mu('Auto',13)+icon('chevron-down',14,C['mu']),4,'padding:0 8px;height:32px')
+    return app('Chat','New chat',hello+sug+'<div style="flex:1"></div>'+composer('Ask Eve anything',dev),sid='B1',route='/chat',aside='' if m else chatlist())
+@scr('B3','History, collapsed rail and delete','Chat',route='layout')
 def b3(m):
-    items=[('Q3 launch plan','Today'),('Customer email draft','Yesterday'),('Metrics definitions','Mon')]
-    lst_=col(btn('New chat','sec',full=True)+label('Chats')+lst([listrow(a,b,'⋯') for a,b in items])+empty('No chats yet','Start a chat and it appears here.'),8)
-    dlg=col(H2('Delete this chat?')+mu('"Customer email draft" and its files will be removed. This cannot be undone.')+row(spacer()+btn('Cancel','sec')+btn('Delete','des'),8),14)
-    base=app('Chat','Customer email draft',col(bubble('u','Draft a reply to the customer.')+bubble('a','Here is a draft reply.'),12,'flex:1')+composer(),collapsed=True,aside='' if m else f'<div style="width:300px;flex:none;border-right:1px solid {C["bm"]};padding:20px 14px;box-sizing:border-box">{lst_}</div>',sid='B3',route='layout')
+    dlg=col(H2('Delete this chat?')+mu('"Customer email draft" and its files will be removed. This cannot be undone.',14)+row(spacer()+btn('Cancel','sec')+btn('Delete','des'),8),14)
+    convo=col(bubble('u','Draft a reply to the customer.')+bubble('a','Here is a draft reply.'),12,'flex:1')+composer()
+    if m:
+        # Phone: the history is in the sidebar sheet, opened from the one menu button.
+        base=app('Chat','Customer email draft',convo,sid='B3',route='layout')
+        sheet=f'<div style="position:absolute;inset:0;background:{C["scrim"]}"></div><div style="position:absolute;left:0;top:0;bottom:0;display:flex">{side("Chat",chats=[t for t,_ in CHATS],sheet=True,chat="Customer email draft")}</div>'
+        return base.replace(f'<div style="position:absolute;right:10px;bottom:6px',sheet+f'<div style="position:absolute;right:10px;bottom:6px',1)
+    base=app('Chat','Customer email draft',convo,collapsed=True,aside=chatlist(active='Customer email draft',menu='Customer email draft'),sid='B3',route='layout')
     return overlay(base,dlg,'B3','layout')
 @scr('B4','Shared link resumes the session','Chat',route='/s/[id]')
 def b4(m):
-    body=banner('Resuming the shared session from Noah B. You can continue it.','info')+bubble('u','Compare supplier quotes for the studio lights.')+bubble('a','I found three quotes. Quote B is cheapest at 1,240 EUR.')+skel('60%')+banner('This link is no longer valid.','err')
+    body=banner('Resuming the shared session from Noah B. You can continue it.','info')+bubble('u','Compare supplier quotes for the studio lights.')+bubble('a','I found three quotes. Quote B is cheapest at 1,240 EUR.')
     return chatpage('B4','/s/[id]','Supplier quotes',body)
 @scr('B14','Read-only shared copy','Chat',route='/share/[id]')
 def b14(m):
-    body=banner('Read-only copy shared by Maya Rossi on 15 Dec. You cannot reply.','info')+bubble('u','Summarise the Q3 launch plan.')+bubble('a','Launch is set for 14 Oct. Three open risks: lead time, copy review, pricing sign-off.')+evidence(['Launch plan v3','Risk register'])+banner('This shared copy was removed by its owner.','err')
+    body=banner('Read-only copy shared by Maya Rossi on 15 Dec. You cannot reply.','info')+bubble('u','Summarise the Q3 launch plan.')+bubble('a','Launch is set for 14 Oct. Three open risks: lead time, copy review, pricing sign-off.')+evidence(['Launch plan v3','Risk register'])
     return chatpage('B14','/share/[id]','Q3 launch plan (shared)',body,comp=btn('Start your own chat from this','pri',full=True)+'')
 @scr('B5','Message parts','Chat',route='component')
 def b5(m):
@@ -132,7 +137,7 @@ def b16(m):
 @scr('B17','All conversations with usage','Chat',route='/chat/history')
 def b17(m):
     t=table(['Conversation','Channel','Messages','Usage'],[['Q3 launch plan','Web','42','18k tokens'],['Customer email draft','Slack','12','4k tokens'],['Refund call recap','Voice','27','9k tokens'],['Invoice check','Browser','9','6k tokens']],[3,1,1,1])
-    return app('Chat','All conversations',row(field('','Search conversations',True,x='flex:1')+select('','All channels'),8)+t+skel('100%',44)+mu('Also: empty shows "No conversations yet".',12),sid='B17',route='/chat/history')
+    return app('Chat','All conversations',row(field('','Search conversations',True,x='flex:1')+select('','All channels'),8)+t,sid='B17',route='/chat/history')
 
 # ---------------- C: Voice
 def wave(n=24,h=40): 

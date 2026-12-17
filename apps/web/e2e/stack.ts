@@ -1,0 +1,65 @@
+// Everything the browser tests run against, in one process: the database, the agent, the app. Stops with it.
+//   node e2e/stack.ts   (the app has to be built: pnpm build)
+import { spawn } from "node:child_process"
+import { createWriteStream } from "node:fs"
+import { fileURLToPath } from "node:url"
+
+import { startAgent, startDatabase } from "../../agent/test/e2e/stack.ts"
+import { agentPort, appLog, baseURL, port } from "./env.ts"
+
+const secret = "browser-tests-only-secret-browser-tests-only"
+
+const database = await startDatabase()
+const agent = await startAgent({
+  name: "browser-tests",
+  fixture: new URL(
+    "../../agent/test/e2e/browser-agent.ts",
+    import.meta.url
+  ),
+  databaseUrl: database.url,
+  secret,
+  appUrl: baseURL,
+  port: agentPort,
+})
+
+const log = createWriteStream(appLog)
+const app = spawn(
+  fileURLToPath(new URL("../node_modules/.bin/next", import.meta.url)),
+  ["start", "--port", String(port)],
+  {
+    cwd: fileURLToPath(new URL("../", import.meta.url)),
+    stdio: ["ignore", "pipe", "pipe"],
+    env: {
+      ...process.env,
+      // The build is the production one; "test" makes the email sender print instead of asking for a provider.
+      NODE_ENV: "test",
+      DATABASE_URL: database.url,
+      BETTER_AUTH_SECRET: secret,
+      BETTER_AUTH_URL: baseURL,
+      SIGNUP_MODE: "open",
+      // Empty, whatever the shell has: no email ever leaves a test.
+      RESEND_API_KEY: "",
+      EMAIL_REDIRECT_TO: "",
+      RESEND_DEV_TO: "",
+      // The agent is already up: any value keeps `next start` from starting apps/agent itself.
+      EVE_NEXT_PRODUCTION_ORIGIN: `http://127.0.0.1:${agentPort}`,
+    },
+  }
+)
+for (const stream of [app.stdout, app.stderr]) {
+  stream.pipe(log, { end: false })
+  stream.pipe(process.stdout, { end: false })
+}
+
+let stopping = false
+async function stop(code: number) {
+  if (stopping) return
+  stopping = true
+  app.kill("SIGTERM")
+  await agent.stop()
+  await database.stop()
+  process.exit(code)
+}
+app.once("exit", (code) => void stop(code ?? 1))
+for (const signal of ["SIGINT", "SIGTERM"] as const)
+  process.on(signal, () => void stop(0))

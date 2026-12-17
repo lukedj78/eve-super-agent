@@ -2,13 +2,14 @@ import { saveTenantSettings } from "@eve-super-agent/db"
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
 
 import {
+  APP_URL,
   asCaller,
   createPeople,
   type Person,
-  startAgent,
-  startDatabase,
+  SECRET,
   waitForTurns,
 } from "./harness.ts"
+import { startAgent, startDatabase } from "./stack.ts"
 
 // T-14: the agent's channel, end to end, with two workspaces on one deployment. Every case is a request a person of
 // one workspace could really send; each must be refused, or must see only their own workspace. The model is a mock
@@ -53,7 +54,13 @@ beforeAll(async () => {
   await saveTenantSettings(database.db, beta, bob.userId, {
     instructions: BETA_RULE,
   })
-  agent = await startAgent(database.url)
+  agent = await startAgent({
+    name: "isolation-eval",
+    fixture: new URL("./fixture-agent.ts", import.meta.url),
+    databaseUrl: database.url,
+    secret: SECRET,
+    appUrl: APP_URL,
+  })
 }, 180_000)
 
 afterAll(async () => {

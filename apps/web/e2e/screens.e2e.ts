@@ -141,6 +141,15 @@ for (const colorScheme of ["light", "dark"] as const) {
         page.getByRole("menuitemradio", { name: en.UserMenu.themes.dark })
       ).toBeVisible()
       await check(page, "the user menu")
+      await page.getByRole("menuitem", { name: en.UserMenu.profile }).click()
+      await expect(page).toHaveURL(/\/settings\/profile$/)
+      if (isMobile && !(await account.isVisible())) {
+        await page
+          .getByRole("button", { name: en.App.toggleSidebar })
+          .first()
+          .click()
+      }
+      await account.click()
       await page.getByRole("menuitem", { name: en.UserMenu.signOut }).click()
       await expect(page).toHaveURL(/\/sign-in$/)
     })

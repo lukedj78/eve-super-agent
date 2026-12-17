@@ -214,6 +214,7 @@
     }
   },
   "UserMenu": {
+    "profile": "Profilo",
     "signOut": "Esci",
     "account": "Account",
     "theme": "Tema",

@@ -41,8 +41,8 @@ function initials(name: string) {
 export type UserMenuPerson = { name: string; email: string; workspace?: string }
 
 // The one button at the foot of the sidebar (DESIGN.md, User menu): avatar, name, email under it, chevrons. It opens
-// a menu above itself, as wide as the sidebar: who and where, the theme, the language, then Sign out. Profile and
-// Settings join when their pages exist.
+// a menu above itself, as wide as the sidebar: who and where, Profile, the theme, the language, then Sign out. The
+// other settings pages are in the sidebar's Settings group.
 export function UserMenu({ user }: { user: UserMenuPerson }) {
   const t = useTranslations("UserMenu")
   const { theme = "system", setTheme } = useTheme()
@@ -86,6 +86,15 @@ export function UserMenu({ user }: { user: UserMenuPerson }) {
                   )}
                 </span>
               </DropdownMenuLabel>
+            </DropdownMenuGroup>
+            <DropdownMenuSeparator />
+            <DropdownMenuGroup>
+              <DropdownMenuItem onClick={() => router.push("/settings/profile")}>
+                <DropdownMenuItemIcon>
+                  <Icon name="user" />
+                </DropdownMenuItemIcon>
+                {t("profile")}
+              </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>

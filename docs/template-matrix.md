@@ -1,6 +1,7 @@
-# Template matrix: what each of the 23 eve templates contains
+# Template matrix: what the 23 eve templates and five more contain
 
-Version 2, from the source code. Version 1 was built from READMEs only. Numbers follow `docs/analysis.md`.
+Version 3, from the source code. Version 2 covered the 23 templates of `docs/analysis.md`, whose numbers are kept. Version 3 adds the
+five other templates in `vercel/eve`, numbered T24 to T28.
 
 **How this was read.** Every repo linked from the template pages on vercel.com was cloned and its routes, components, agent
 folders, channels, memory, approvals and config were read. Nothing was installed, run or rendered, so behaviour is what the code
@@ -17,7 +18,7 @@ Paths are relative to the template folder. "Approval" means the call pauses unti
 
 | Source | Commit | Templates |
 |---|---|---|
-| `vercel/eve` (`apps/templates/*`) | `ca19483` | T1, T2, T4, T5, T9, T11, T21, plus copies of the others |
+| `vercel/eve` (`apps/templates/*`) | `ca19483` | T1, T2, T4, T5, T9, T11, T21, T24 to T28, plus copies of the others |
 | `eve-tanstack-start-template` | `58e6493` | T3 |
 | `personal-agent-template` | `c6e9778` | T6 |
 | `eve-memory-agent-template` | `88cb375` | T7 |
@@ -61,8 +62,14 @@ Paths are relative to the template folder. "Approval" means the call pauses unti
 | 21 | Commerce Platform | 5 | iMessage | profile, personal info, workstreams | on the payment provider's page |
 | 22 | BELL Stack | 2, plus handoff pages | iMessage | browser contexts, watches | spend, disconnects, sign-ins |
 | 23 | eve.dev home | showcase | none | none | showcase only |
+| 24 | Board Factory | 2 | GitHub, Slack | none (the board keeps the threads) | none |
+| 25 | Computer Use | 1 | none | none | card ready, left to the tool's own policy |
+| 26 | Data Agent | none | Slack | none | none (read-only SQL) |
+| 27 | Support Agent | 1 | any eve channel, order webhook | none (tickets and orders in a store) | none (tools appear only when policy allows) |
+| 28 | OpenInstinct | 10 | iMessage | profile, personal info, workstreams | in the instructions only, not in code |
 
-Only T2, T3, T4, T6, T16, T21 and T22 have a web interface. The other 15 repos have no web page at all.
+Of the 23, only T2, T3, T4, T6, T16, T21 and T22 have a web interface; the other 15 repos have no web page at all. Of the five more,
+only T26 has none.
 
 ## Templates with a web interface
 
@@ -159,9 +166,102 @@ Only T2, T3, T4, T6, T16, T21 and T22 have a web interface. The other 15 repos h
 
 T23 (eve.dev home) has not been read again: there is no template repo behind it. Its showcase cards are as listed in `docs/analysis.md`.
 
+## Five more templates in `vercel/eve`
+
+### T24 Board Factory (`eve-board-factory-template`)
+A factory that works from a shared board: GitHub issues and pull requests and Slack threads arrive as threads on one board, and the agent
+decides whether to answer, reproduce, open a pull request, review or stay silent. It differs from T12, which runs fixed stations.
+- **Page `/`** (`app/page.tsx`, `components/launcher.tsx`) has three states: not protected yet, **setup in four checked steps** (Vercel,
+  GitHub, Slack, first task; `components/stepper.tsx`, `lib/setup.ts`), and running.
+- **Running state** (`components/overview.tsx`): the week (threads, messages, answered, first reply time), pull requests (open, merged, closed),
+  repos, and a field that **onboards a repo** by asking the agent for a pull request (`components/onboard.tsx`).
+- **Page `/board`** (`app/board/[[...path]]/route.ts`): all threads, read and reply. Its interface comes from the `@vercel/board` package, so
+  its layout is not in this code.
+- **Skills** (`agent/skills/`): reproduce a bug, review a pull request, follow it until it closes, come back on a schedule (`check-ins/SKILL.md`),
+  record a narrated video of the change (`ui-demo/SKILL.md`), add a service, give feedback on itself.
+- **Credentials**: a GitHub token per thread, added by the sandbox network rules and never placed in the sandbox (`agent/lib/credentials.ts`, `agent/lib/policy.ts`).
+
+### T25 Computer Use (`eve-computer-use-template`)
+Built with **`@ui-sdk/react`**, like T21.
+- **One page** (`apps/web/app/page.tsx`): password sign-in, "Not configured" with the reason, or the chat (`apps/web/app/app.tsx`).
+- **Device picker** in the composer: Auto, Browser or Desktop, fixed after the first message (`apps/web/app/chat.tsx`, `agent/lib/devices.ts`). Auto
+  asks a decision model (`apps/web/app/api/device/route.ts`).
+- **Live screen** (`apps/web/app/live-view.tsx`): a floating window that can be dragged or expanded, with address bar, past screenshots and Back to Live.
+- **Take Over and Hand Back**: the person drives with mouse and keyboard on the same page; the agent stops, then resumes and is told to look again.
+- **Approval card** over the screen and above the composer (`apps/web/app/approval.tsx`); stop and steer while it works.
+- **Desktop**: a Linux desktop with Firefox, terminal, calculator and text editor (`agent/extensions/computer/`, `agent/sandbox.ts`).
+
+### T26 Data Agent (`eve-data-agent-template`)
+- **Slack only**, limited to listed people and channels (`agent/lib/access.ts`, `agent/channels/slack.ts`).
+- Reads the **dbt documentation of the models before querying** (`agent/tools/list_models.ts`, `agent/tools/get_model.ts`, `agent/lib/catalog.ts`).
+- `agent/tools/query_sql.ts`: one read-only SELECT, with an allowlist of functions and tables, 200 rows and 15 seconds
+  (`agent/lib/sql-policy.ts`, `agent/lib/query.ts`). DuckDB or MotherDuck. No charts, no cost approval, unlike T15.
+
+### T27 Support Agent (`eve-support-agent-template`)
+Customer support, which none of the first 22 repos has; T23 only shows it.
+- **Page `/dashboard`** (`agent/lib/dashboard.ts`, served by `agent/channels/home.ts`, protected by one secret): orders table with cancel and return
+  eligibility, **escalation queue**, and a side panel with the conversation, a reply box, a takeover switch and resolve.
+- **Human takeover**: while it is on, the agent's turn is cancelled and the specialist's reply goes to the customer word for word (`agent/hooks/human-takeover.ts`).
+- **Policy instead of approval**: cancel and return tools exist only for a verified order that qualifies, and are checked again when they run
+  (`agent/tools/cancel_order.ts`, `agent/tools/request_return.ts`, `agent/lib/policy.ts`).
+- **Proactive updates**: an order webhook messages the customer (`agent/channels/orders.ts`). Escalation opens one ticket per case (`agent/tools/escalate_to_human.ts`).
+- Orders and tickets are demo data, behind files meant to be replaced (`agent/lib/orders.ts`, `agent/lib/helpdesk.ts`).
+
+### T28 OpenInstinct (`openinstinct`)
+A personal assistant in iMessage with a full web app, the widest interface of all the templates. Base UI components, not UI SDK.
+- **Pages** (`app/`): `sign-in/page.tsx` (phone and code, "text first" help) and, under `(authenticated)/`, the ones below.
+
+| Page | What it has |
+|---|---|
+| `(workspace)/page.tsx` | Channel, connections and infrastructure with their status, model picker |
+| `vault/page.tsx` | Encrypted **logins, cards, addresses, contacts**; import of Chrome passwords |
+| `link/page.tsx` | Payment wallet: set up, connect, sign in again, disconnect |
+| `personal-info/page.tsx` | Personal information form |
+| `chat/(new)/page.tsx`, `chat/[sessionId]/page.tsx` | Chat with an **activity panel**: subtasks, trace, usage |
+| `chat/history/page.tsx` | All chats, the iMessage one included, with total usage |
+| `tasks/(overview)/page.tsx`, `tasks/[sessionId]/page.tsx` | **Browser runs**: outcome, duration, sites visited, then every event |
+
+- **Vault by link**: the agent never asks for a secret in chat, it sends a link to the right form (`agent/tools/vault.ts`), and a browser subagent
+  fills the page without showing the password to the model (`agent/subagents/browser-agent/tools/fill_from_vault.ts`).
+- **Google Workspace**: Gmail, Calendar and read-only Contacts (`agent/tools/gmail.ts`, `agent/tools/calendar.ts`, `agent/tools/contacts.ts`).
+- **Schedules**: created, paused, resumed and deleted in chat; a run can wait for an answer (`agent/tools/schedules.ts`, `agent/schedules/dynamic.ts`). No page.
+- **Workstreams**: memory of ongoing work, searchable and forgettable (`agent/memory/workstreams.ts`). No page.
+- **Evals**: a separate local dashboard compares browser runs (`evals/browser/dashboard/app/(overview)/page.tsx`).
+
+### New compared with inventory version 3
+
+| Proposed | What | Origin |
+|---|---|---|
+| Page | **Support console**: escalation queue, conversation, takeover, reply, resolve | T27 |
+| Page | Orders, or any customer record, with what policy allows and why | T27 |
+| Page | **Vault**: logins, cards, addresses, contacts, import. Could be split out of G8 | T28 |
+| Page | **Agent runs**: list and detail with events, duration and outcome | T28 (browser runs only) |
+| Page | All conversations across channels, with usage | T28 |
+| Page | Factory overview: week, pull requests, repos, onboard a repo | T24 |
+| Page | Shared board of threads from GitHub and Slack | T24 (interface from a package) |
+| Page | Data catalogue: documented models the agent may query | ours (T26 has only the tools) |
+| Page | Ongoing work the agent remembers | ours (T21 and T28 have only the memory) |
+| State of B1 | Device picker: Auto, Browser, Desktop | T25 |
+| State of B2 | Activity panel: subtasks, trace, usage | T28 |
+| State of D1 | Live floating screen, expandable, with past screenshots; desktop as well as browser | T25 |
+| State of D2 | Take over and hand back on the same page, without a separate link | T25 |
+| State of F5 | Run waiting for an answer | T28 |
+| State of G5 | Setup as steps that check themselves, ending in a first task | T24 |
+| Connection in G2 | Gmail, Calendar, Contacts | T28 |
+| Surface in I | Order update and specialist reply in the customer's channel | T27 |
+| Surface in I | Pull request with a screenshot or narrated video | T24 |
+
+Functions with no screen: hide a tool until policy allows it (T27), read the model documentation before querying (T26), check-ins on open
+work (T24), tokens that never enter the sandbox (T24).
+
+Origins to add to existing rows: A2 (T25), A4 (T28), B3 (T28, as a page), B8 (T28), B11 (T25), D1 and D2 (T25), E5 (T24 has a web page, with different
+content), E7 (T26, Slack), F5 (T28), G3 and G4 (T28), G5 (T24, T28), G8 (T28 has the web pages that T22 lacks), H8 (T26), H11 (T28, local dashboard), J2 (T28).
+
+The PRD has **no user story for customer support**, for the desktop, or for email and calendar. The first is the largest gap.
+
 ## Differences from `docs/wireframes/screen-inventory.md`
 
-The inventory and the wireframes were not changed. These are proposals for the next version.
+Written against inventory version 2, for the 23 templates. Inventory version 3 was then aligned with it.
 
 ### Missing from the inventory
 
@@ -233,9 +333,13 @@ Nothing needs to be removed. The closest to superfluous is **F3** as a page of i
 - T19: new supporting entries are published at once, without the approval that pages need (`agent/tools/create_contentful_entry.ts`).
 - T6: the phone number that identifies a person on iMessage is not verified with a code.
 - T11: the Slack channel has no trusted-user check, while GitHub has one.
+- T28: sending email, changing the calendar and buying rely on the model following its instructions; no tool has an approval in code
+  (`agent/tools/gmail.ts`, `agent/instructions/content/execution-safety.md`). We would add approvals.
+- T28: the vault stores full card numbers with the security code, encrypted (`shared/vault/schema.ts`). Prefer a wallet that keeps the card, as T22 does.
+- T25: everyone with the password sees all chats and can drive all screens. Fine for a demo, not for several customers.
+- T27: an order number and an email address are enough to see and cancel an order (`agent/tools/lookup_order.ts`).
 
 ## Not covered
 
 - Nothing was run or rendered: the layout of pages, Slack cards and the call screen is unseen.
-- `vercel/eve` also holds five templates outside our list of 23, not analysed: `eve-board-factory-template`, `eve-computer-use-template`
-  (built with UI SDK), `eve-data-agent-template`, `eve-support-agent-template`, `openinstinct`.
+- The board at `/board` in T24 comes from a package that was not read.

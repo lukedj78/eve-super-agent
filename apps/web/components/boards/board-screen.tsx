@@ -14,7 +14,12 @@ export function BoardScreen({ id, state }: { id: string; state: BoardState }) {
   const body = entry.render(state)
   if (entry.frame === "bare") return <div className="min-h-svh">{body}</div>
   return (
-    <BoardFrame active={entry.nav} crumbs={entry.crumbs}>
+    <BoardFrame
+      active={entry.nav}
+      crumbs={entry.crumbs}
+      wide={entry.wide}
+      panel={entry.panel}
+    >
       {body}
     </BoardFrame>
   )

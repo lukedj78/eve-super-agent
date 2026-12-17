@@ -30,7 +30,11 @@ import { cn } from "@eve-super-agent/ui/lib/cn"
 /** A failure that blocks the view: what happened, in the person's words, and a reference for whoever administers. */
 export type ScreenError = { message?: string; digest?: string }
 
-/** The page under the top bar: content up to 1280px with a 24px gutter (16px on a phone), the head on top. */
+/**
+ * The page under the top bar: the head, then the body, 32px apart. The column (1280px, the gutter, the scrolling
+ * panel) is the route's `AppPage` (components/app/app-page.tsx), which the boards use too; `wide` is a note for the
+ * route to pass `wide` to `AppPage`.
+ */
 export function ScreenPage({
   title,
   description,
@@ -53,11 +57,8 @@ export function ScreenPage({
 }) {
   return (
     <div
-      className={cn(
-        "mx-auto grid w-full content-start gap-8 px-4 pt-4 pb-10 md:px-6 md:pt-6",
-        !wide && "max-w-(--page-max-width)",
-        className,
-      )}
+      data-wide={wide ? "" : undefined}
+      className={cn("grid min-w-0 content-start gap-8", className)}
     >
       <PageHeader
         title={title}
@@ -84,10 +85,8 @@ export function ScreenPageSkeleton({
   return (
     <div
       aria-busy="true"
-      className={cn(
-        "mx-auto grid w-full content-start gap-8 px-4 pt-4 pb-10 md:px-6 md:pt-6",
-        !wide && "max-w-(--page-max-width)",
-      )}
+      data-wide={wide ? "" : undefined}
+      className="grid min-w-0 content-start gap-8"
     >
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
         <div className="grid flex-1 gap-2">

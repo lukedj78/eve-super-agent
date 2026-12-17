@@ -60,7 +60,7 @@ for (const area of manifest) {
       for (const entry of area.entries) {
         if (only && !only.includes(entry.id)) continue
         for (const state of entry.states) {
-          await page.goto(`${base}/${locale}/boards/${entry.id}?state=${state}`, { waitUntil: "networkidle" })
+          await page.goto(`${base}/${locale}/boards/${entry.id}?state=${state}`, { waitUntil: "load" })
           await page.evaluate(() => document.fonts.ready)
           await page.waitForTimeout(250)
           const file = path.join(dir, `${entry.id}-${state}-${vp.device}-${theme}.png`)

@@ -22,10 +22,9 @@ await mkdir(out, { recursive: true })
 const boards = []
 for (const area of (await readdir(dir)).sort()) {
   if (area === "system") continue
-  try {
-    const manifest = JSON.parse(await readFile(path.join(dir, area, "manifest.json"), "utf8"))
-    for (const entry of manifest.entries) boards.push({ area, ...entry })
-  } catch {}
+  const file = path.join(dir, area, "manifest.json")
+  const manifest = JSON.parse(await readFile(file, "utf8").catch(() => '{"entries":[]}'))
+  for (const entry of manifest.entries) boards.push({ area, ...entry })
 }
 
 const browser = await chromium.launch()

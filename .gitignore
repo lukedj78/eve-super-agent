@@ -14,7 +14,10 @@ next-env.d.ts
 # PGlite development database (packages/db/scripts/dev-server.ts)
 .pglite/
 
-# The agent assembled and built by the cross-tenant isolation eval (apps/agent/test/e2e)
+# The agents assembled and built by the isolation eval and the browser tests (apps/agent/test/e2e/stack.ts)
 .isolation/
 
 __pycache__/
+# Playwright (apps/web/e2e)
+playwright-report/
+test-results/

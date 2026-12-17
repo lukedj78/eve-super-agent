@@ -2,18 +2,9 @@
 
 import { useLocale, useTranslations } from "next-intl"
 import { useState } from "react"
-import { Alert, AlertDescription } from "@eve-super-agent/ui/components/alert"
 import { Button } from "@eve-super-agent/ui/components/button"
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@eve-super-agent/ui/components/card"
-import {
   Field,
-  FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
@@ -22,10 +13,11 @@ import {
 import { Icon } from "@eve-super-agent/ui/components/icon"
 import { Input } from "@eve-super-agent/ui/components/input"
 
-import { Link, useRouter } from "@/i18n/navigation"
+import { useRouter } from "@/i18n/navigation"
 import { authClient, passkeysSupported, sendCode } from "@/lib/auth-client"
 
 import { errorKey } from "./auth-errors"
+import { AuthCard, AuthNotice, AuthSwitch } from "./auth-parts"
 import { savePending } from "./pending-sign-in"
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -76,73 +68,63 @@ export function SignInForm() {
   const emailError = error !== null && EMAIL_ERRORS.has(error)
 
   return (
-    <Card size="lg" phone="bare">
-      <CardHeader>
-        <CardTitle render={<h1 />}>{t("signIn.title")}</CardTitle>
-        <CardDescription>{t("signIn.description")}</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <form
-          noValidate
-          onSubmit={(event) => {
-            event.preventDefault()
-            if (!busy) void emailCode()
-          }}
-        >
-          <FieldGroup>
-            {error && !emailError && (
-              <Alert variant="destructive" inset live>
-                <Icon name="circle-alert" />
-                <AlertDescription>{t(`errors.${error}`)}</AlertDescription>
-              </Alert>
-            )}
-            <Button
-              type="button"
+    <AuthCard title={t("signIn.title")} description={t("signIn.description")}>
+      <form
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault()
+          if (!busy) void emailCode()
+        }}
+      >
+        <FieldGroup>
+          {error && !emailError && (
+            <AuthNotice tone="error">{t(`errors.${error}`)}</AuthNotice>
+          )}
+          <Button
+            type="button"
+            size="lg"
+            pending={busy === "passkey"}
+            disabled={busy === "code"}
+            onClick={() => void signInWithPasskey()}
+          >
+            <Icon name="key" />
+            {t("signIn.passkey")}
+          </Button>
+          <FieldSeparator>{t("signIn.or")}</FieldSeparator>
+          <Field invalid={emailError}>
+            <FieldLabel>{t("signIn.email")}</FieldLabel>
+            <Input
+              type="email"
+              name="email"
               size="lg"
-              pending={busy === "passkey"}
-              disabled={busy === "code"}
-              onClick={() => void signInWithPasskey()}
-            >
-              <Icon name="key" />
-              {t("signIn.passkey")}
-            </Button>
-            <FieldSeparator>{t("signIn.or")}</FieldSeparator>
-            <Field invalid={emailError}>
-              <FieldLabel>{t("signIn.email")}</FieldLabel>
-              <Input
-                type="email"
-                name="email"
-                size="lg"
-                autoComplete="username webauthn"
-                inputMode="email"
-                placeholder={t("signIn.emailPlaceholder")}
-                value={email}
-                onValueChange={(value) => {
-                  setEmail(value)
-                  if (emailError) setError(null)
-                }}
-              />
-              {emailError && <FieldError>{t(`errors.${error}`)}</FieldError>}
-            </Field>
-            <Button
-              type="submit"
-              size="lg"
-              variant="outline"
-              pending={busy === "code"}
-              disabled={busy === "passkey"}
-            >
-              <Icon name="mail" />
-              {t("signIn.sendCode")}
-            </Button>
-            <FieldDescription className="text-center">
-              {t("signIn.noAccount")}{" "}
-              <Link href="/sign-up" className="underline underline-offset-4">
-                {t("signIn.signUp")}
-              </Link>
-            </FieldDescription>
-          </FieldGroup>
-        </form>
-      </CardContent>
-    </Card>
+              autoComplete="username webauthn"
+              inputMode="email"
+              placeholder={t("signIn.emailPlaceholder")}
+              value={email}
+              onValueChange={(value) => {
+                setEmail(value)
+                if (emailError) setError(null)
+              }}
+            />
+            {emailError && <FieldError>{t(`errors.${error}`)}</FieldError>}
+          </Field>
+          <Button
+            type="submit"
+            size="lg"
+            variant="outline"
+            pending={busy === "code"}
+            disabled={busy === "passkey"}
+          >
+            <Icon name="mail" />
+            {t("signIn.sendCode")}
+          </Button>
+          <AuthSwitch
+            question={t("signIn.noAccount")}
+            action={t("signIn.signUp")}
+            href="/sign-up"
+          />
+        </FieldGroup>
+      </form>
+    </AuthCard>
   )
 }

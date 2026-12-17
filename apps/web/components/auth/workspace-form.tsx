@@ -3,15 +3,7 @@
 import { useTranslations } from "next-intl"
 import { useState } from "react"
 import { isSafeWorkspaceName } from "@eve-super-agent/auth/names"
-import { Alert, AlertDescription } from "@eve-super-agent/ui/components/alert"
 import { Button } from "@eve-super-agent/ui/components/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@eve-super-agent/ui/components/card"
 import {
   Field,
   FieldDescription,
@@ -19,7 +11,6 @@ import {
   FieldGroup,
   FieldLabel,
 } from "@eve-super-agent/ui/components/field"
-import { Icon } from "@eve-super-agent/ui/components/icon"
 import { Input } from "@eve-super-agent/ui/components/input"
 
 import { useRouter } from "@/i18n/navigation"
@@ -27,6 +18,7 @@ import { authClient } from "@/lib/auth-client"
 import { slugify } from "@/lib/slug"
 
 import { errorKey } from "./auth-errors"
+import { AuthCard, AuthNotice } from "./auth-parts"
 
 type Failure = { key: string; vars?: Record<string, string> }
 
@@ -92,55 +84,49 @@ export function WorkspaceForm() {
   const message = failure ? t(`errors.${failure.key}`, failure.vars) : null
 
   return (
-    <Card size="lg" phone="bare">
-      <CardHeader>
-        <CardTitle render={<h1 />}>{t("workspace.title")}</CardTitle>
-        <CardDescription>{t("workspace.description")}</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <form
-          noValidate
-          onSubmit={(event) => {
-            event.preventDefault()
-            if (!busy) void create()
-          }}
-        >
-          <FieldGroup>
-            {failure && !fieldError && (
-              <Alert variant="destructive" inset live>
-                <Icon name="circle-alert" />
-                <AlertDescription>{message}</AlertDescription>
-              </Alert>
+    <AuthCard
+      title={t("workspace.title")}
+      description={t("workspace.description")}
+    >
+      <form
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault()
+          if (!busy) void create()
+        }}
+      >
+        <FieldGroup>
+          {failure && !fieldError && (
+            <AuthNotice tone="error">{message}</AuthNotice>
+          )}
+          <Field invalid={fieldError}>
+            <FieldLabel>{t("workspace.name")}</FieldLabel>
+            <Input
+              name="workspace"
+              size="lg"
+              autoComplete="organization"
+              placeholder={t("signUp.workspacePlaceholder")}
+              value={name}
+              onValueChange={(value) => {
+                setName(value)
+                if (fieldError) setFailure(null)
+              }}
+            />
+            {fieldError ? (
+              <FieldError>{message}</FieldError>
+            ) : (
+              slug && (
+                <FieldDescription>
+                  {t("signUp.address", { slug })}
+                </FieldDescription>
+              )
             )}
-            <Field invalid={fieldError}>
-              <FieldLabel>{t("workspace.name")}</FieldLabel>
-              <Input
-                name="workspace"
-                size="lg"
-                autoComplete="organization"
-                placeholder={t("signUp.workspacePlaceholder")}
-                value={name}
-                onValueChange={(value) => {
-                  setName(value)
-                  if (fieldError) setFailure(null)
-                }}
-              />
-              {fieldError ? (
-                <FieldError>{message}</FieldError>
-              ) : (
-                slug && (
-                  <FieldDescription>
-                    {t("signUp.address", { slug })}
-                  </FieldDescription>
-                )
-              )}
-            </Field>
-            <Button type="submit" size="lg" pending={busy}>
-              {t("workspace.create")}
-            </Button>
-          </FieldGroup>
-        </form>
-      </CardContent>
-    </Card>
+          </Field>
+          <Button type="submit" size="lg" pending={busy}>
+            {t("workspace.create")}
+          </Button>
+        </FieldGroup>
+      </form>
+    </AuthCard>
   )
 }

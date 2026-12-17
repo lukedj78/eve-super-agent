@@ -21,6 +21,18 @@ pnpm dev         # avvia web e agente (serve Node 24 o superiore)
 pnpm typecheck   # tsc su ogni pacchetto
 pnpm lint        # lint su ogni pacchetto
 pnpm test        # test su ogni pacchetto
+pnpm build       # build di produzione, senza chiavi né database
 ```
+
+Dopo il build, i test nel browser (accesso, chat, accessibilità di ogni schermata nei due temi, desktop e telefono):
+
+```bash
+pnpm --filter @eve-super-agent/web exec playwright install chromium   # solo la prima volta
+pnpm --filter @eve-super-agent/web e2e
+```
+
+Gli stessi controlli, più l'isolamento tra aree di lavoro (`pnpm --filter @eve-super-agent/agent test:isolation`),
+girano su ogni PR con GitHub Actions (`.github/workflows/ci.yml`) e devono essere verdi per mergiare. Una schermata nuova
+si aggiunge a `apps/web/e2e/screens.e2e.ts`.
 
 Le chiavi dei provider dei modelli si impostano solo con variabili d'ambiente (mai nel repo).

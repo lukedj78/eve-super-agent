@@ -1,0 +1,93 @@
+import AxeBuilder from "@axe-core/playwright"
+import type { Page } from "@playwright/test"
+
+import { codeFor, en, expect, newEmail, send, signUp, test } from "./people.ts"
+
+/**
+ * Every screen, in both themes and at both widths (the two projects of playwright.config.ts): axe finds no WCAG 2.1 AA
+ * violation, and nothing sticks out of the window sideways. A new screen is one more line here.
+ */
+const PUBLIC = ["/en", "/it", "/en/sign-in", "/it/sign-in", "/en/sign-up"]
+
+async function check(page: Page, name: string) {
+  // A fade in progress is measured half transparent, and fails on contrast for no reason.
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every(
+        (a) =>
+          a.playState !== "running" ||
+          a.effect?.getComputedTiming().endTime === Infinity
+      )
+  )
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze()
+  const found = violations.flatMap(({ id, nodes }) =>
+    nodes.map(
+      (node) => `${id}: ${node.target.join(" ")} ${node.any[0]?.message ?? ""}`
+    )
+  )
+  expect.soft(found, `axe on ${name}`).toEqual([])
+  const sideways = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth
+  )
+  expect.soft(sideways, `${name} is wider than the window`).toBeLessThan(1)
+}
+
+for (const colorScheme of ["light", "dark"] as const) {
+  test.describe(colorScheme, () => {
+    test.use({ colorScheme })
+
+    test("the public pages", async ({ page }) => {
+      for (const path of PUBLIC) {
+        await page.goto(path)
+        await expect(page.locator("html")).toHaveClass(new RegExp(colorScheme))
+        await check(page, path)
+      }
+    })
+
+    test("the showcase", async ({ page }) => {
+      await page.goto("/en/showcase")
+      await check(page, "/en/showcase")
+    })
+
+    test("the code, passkey and workspace pages", async ({ page }) => {
+      const email = newEmail()
+      await page.goto("/en/sign-in")
+      await page.getByLabel(en.Auth.signIn.email).fill(email)
+      await page.getByRole("button", { name: en.Auth.signIn.sendCode }).click()
+      await expect(
+        page.getByRole("heading", { name: en.Auth.code.title })
+      ).toBeVisible()
+      await codeFor(email)
+      await check(page, "the code page")
+      await page.getByRole("button", { name: en.Auth.code.verify }).click()
+      await expect(page.getByText(en.Auth.errors.incompleteCode)).toBeVisible()
+      await check(page, "the code page with an error")
+      await page.goto("/en/sign-in/passkey")
+      await check(page, "the passkey page")
+      await page.goto("/en/sign-up/workspace")
+      await check(page, "the workspace page")
+    })
+
+    test("the chat, empty and with a conversation", async ({ page }) => {
+      await signUp(page)
+      await page.goto("/en/chat")
+      await expect(
+        page.getByRole("textbox", { name: en.Chat.composer.label })
+      ).toBeVisible()
+      await check(page, "the empty chat")
+      // The shell is exactly as tall as the window: the page itself never scrolls.
+      const tall = await page.evaluate(
+        () => document.documentElement.scrollHeight - window.innerHeight
+      )
+      expect.soft(tall, "the shell is taller than the window").toBeLessThan(1)
+      await send(page, "Plan the spring launch")
+      await expect(
+        page.getByText("You asked: Plan the spring launch")
+      ).toBeVisible()
+      await check(page, "the chat with a conversation")
+    })
+  })
+}

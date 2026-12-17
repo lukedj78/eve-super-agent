@@ -108,7 +108,7 @@ def e6(m):
 def e7(m):
     ch=card(col(label('Revenue by month, 2026')+bars([32,38,35,44,52,61,58],110)+row(''.join(mu(x,11,'flex:1') for x in ['Jun','Jul','Aug','Sep','Oct','Nov','Dec']),6),10),16)
     tb=table(['Month','Revenue','Orders'],[['October','$52,400','812'],['November','$61,100','948'],['December','$58,300','901']],[2,2,1])
-    sql=card(row(mu('▸ SQL (collapsed)',13)+spacer()+chip('read only'),8),12)
+    sql=card(row(row(icon('chevron-right',14,C['mu'])+mu('SQL (collapsed)',13),6)+spacer()+chip('read only'),8),12)
     ap=approval('This query scans the full orders table and is estimated to cost $0.42. Run it?','Run query','Cancel','cost approval','warn')
     body=col(bubble('u','Show monthly revenue for the last 6 months.')+bubble('a','Revenue grew 76% since June, with a small dip in December.')+ch+tb+sql+ap,12,'flex:1;overflow:hidden')
     return app('Chat','Revenue analysis',body+composer(),'','',sid='E7',route='component')
@@ -240,7 +240,7 @@ def g5(m):
     steps=''
     for i,(t,d,s) in enumerate(sts):
         ch={'ok':chip('passed','ok'),'run':chip('checking','info'),'wait':chip('not started')}[s]
-        steps+=card(row(avatar('✓' if s=='ok' else str(i+1),32)+col(T(t,14,500)+mu(d,12),2,'flex:1')+ch,12),14)
+        steps+=card(row(avatar(icon('check',16) if s=='ok' else str(i+1),32)+col(T(t,14,500)+mu(d,12),2,'flex:1')+ch,12),14)
     body=progress(50)+col(steps,10)+banner('Error state: Slack check failed: missing permission channels:read. Fix it in Slack, then re-check.','err')+row(btn('Re-check','sec')+btn('Run first task','pri','opacity:.5'),8)
     return sa('Integrations','Setup',body,'G5','/admin/setup')
 

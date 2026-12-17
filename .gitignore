@@ -17,6 +17,7 @@ next-env.d.ts
 # The agents assembled and built by the isolation eval and the browser tests (apps/agent/test/e2e/stack.ts)
 .isolation/
 
+__pycache__/
 # Playwright (apps/web/e2e)
 playwright-report/
 test-results/

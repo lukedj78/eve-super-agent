@@ -27,14 +27,32 @@ class Component extends DCLogic {{
 </body>
 </html>
 '''
+from states import KIND, EMPTY, DARK
+def variants(sid):
+    """States drawn beside the page: every page that loads data (KIND) gets loading and error, and empty when
+    states.EMPTY has one. The normal state is None."""
+    if sid not in KIND: return [None]
+    return [None,'loading']+(['empty'] if sid in EMPTY else [])+['error']
 done={}
 for sid,s in REG.items():
-    for mob in (False,True):
-        theme=s['theme']
-        body=kit.render(s['fn'],mob,theme)
-        w,h=(390,844) if mob else (1440,900)
-        fn=f"{sid}-{'phone' if mob else 'desktop'}.dc.html"
-        open(f'{OUT}/{fn}','w').write(HEAD.format(t=f"{sid} {s['name']}",b=body,w=w,h=h))
-        done[fn]=(sid,s,mob)
-json.dump({k:[v[0],v[1]['name'],v[1]['area'],v[2],v[1]['theme']] for k,v in done.items()},open(OUT+'/built.json','w'))
+    normal={}
+    for var in variants(sid):
+        kit.VARIANT=var
+        for mob in (False,True):
+            body=kit.render(s['fn'],mob,s['theme'])
+            if var and body==normal[mob]: print('no variant drawn:',sid,var,'phone' if mob else 'desktop'); continue
+            if not var: normal[mob]=body
+            w,h=(390,844) if mob else (1440,900)
+            fn=f"{sid}-{'phone' if mob else 'desktop'}{'-'+var if var else ''}.dc.html"
+            name=s['name']+(f' ({var})' if var else '')
+            open(f'{OUT}/{fn}','w').write(HEAD.format(t=f"{sid} {name}",b=body,w=w,h=h))
+            done[fn]=[sid,s['name'],s['area'],mob,s['theme'],var]
+    kit.VARIANT=None
+    if sid in DARK:  # the normal state again in the dark theme, for the screens being built now
+        for mob in (False,True):
+            w,h=(390,844) if mob else (1440,900)
+            fn=f"{sid}-{'phone' if mob else 'desktop'}-dark.dc.html"
+            open(f'{OUT}/{fn}','w').write(HEAD.format(t=f"{sid} {s['name']} (dark)",b=kit.render(s['fn'],mob,'dark'),w=w,h=h))
+            done[fn]=[sid,s['name'],s['area'],mob,'dark',None]
+json.dump(done,open(OUT+'/built.json','w'))
 print(len(done),'artboards')

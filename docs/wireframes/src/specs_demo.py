@@ -7,7 +7,8 @@ def a1(m):
 @scr('B2','Conversation','Chat',route='/chat/[id]')
 def b2(m):
     msgs=col(bubble('u','Draft a reply to the customer asking for a refund.')+reasoning()+tool('search_orders','done','order 4471')+bubble('a','The order was paid 14 days ago, inside the refund window. Here is a draft.')+evidence(['Order 4471, paid 3 Dec','Refund policy, section 2'])+approval('Sends this message to client@example.com from your workspace. It cannot be recalled.'),14,'flex:1;overflow:hidden')
-    return app('Chat','Customer email draft',msgs+composer(),row(btn('Share','sec','height:32px'),8),'' if M else f'<div style="width:300px;border-right:1px solid {C["bm"]};padding:20px 14px;box-sizing:border-box">{label("Chats")}{lst([listrow("Q3 launch plan","Today"),listrow("Customer email draft","Yesterday"),listrow("Metrics definitions","Mon")])}</div>',sid='B2',route='/chat/[id]')
+    share=btn(row(icon('share',14)+'<span>Share</span>',6),'sec','height:32px;padding:0 12px')
+    return app('Chat','Customer email draft',msgs+composer(),share,'' if M else chatlist(active='Customer email draft'),sid='B2',route='/chat/[id]')
 @scr('H1','Members and invites','Admin',route='/admin/members')
 def h1(m):
     t=table(['Member','Role','Last active','Status'],[['Maya Rossi','Owner','Today',chip('active','ok')],['Noah B.','Member','Yesterday',chip('active','ok')],['sam@example.com','Member','—',chip('invited','warn')]],[3,1,1,1])

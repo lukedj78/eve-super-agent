@@ -10,7 +10,7 @@ Source: `.workflow/PRD.md`. Each task is 2-8 hours. Model and effort follow `doc
 - [x] T-5. Pin the exact `@ui-sdk/*` beta version in `stack.ui_registry.ui_sdk_version` (Haiku 5.5 low)
 
 ## Scaffold
-- [ ] T-6. `monorepo-bootstrap`: turborepo with `apps/web`, `apps/agent`, `packages/types`, `packages/ui`, `capabilities/` (Sonnet 5.5 high)
+- [x] T-6. `monorepo-bootstrap`: turborepo with `apps/web`, `apps/agent`, `packages/types`, `packages/ui`, `capabilities/` (Sonnet 5.5 high) (root, `packages/types`, `packages/ui` slot and `capabilities/` done; `apps/web` and `apps/agent` are filled by design-md-to-app and eve-agent)
 - [ ] T-7. `registry-intake` for `@ui-agent`, install the catalogue items per screen, design lint and write guard on (Sonnet 5.5 high)
 - [ ] T-8. next-intl with `en` and `it` from the first screen (Sonnet 5.5 medium)
 - [ ] T-9. Minimal eve agent with the web channel (`eve-agent`, layout B) (Sonnet 5.5 high)

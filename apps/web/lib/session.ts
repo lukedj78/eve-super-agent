@@ -14,7 +14,9 @@ import { getAuth } from "@/lib/auth"
 
 /** The verified caller of this request (never a cookie's presence alone), or null when nobody is signed in. */
 export const getSessionCaller = cache(async (): Promise<Caller | null> => {
-  return getCaller(getAuth(), await headers())
+  // The request first: it marks the page as dynamic, so `next build` stops here and never needs a secret or a database.
+  const requestHeaders = await headers()
+  return getCaller(getAuth(), requestHeaders)
 })
 
 /**

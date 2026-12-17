@@ -26,7 +26,7 @@ const suggestions = ["summary", "reply", "plan"] as const
  * questions drawn in the conversation where the turn asked them. The browser talks to /eve/v1 on
  * this origin; `withEve` forwards that to apps/agent.
  */
-export function ChatScreen() {
+export function ChatScreen({ name }: { name?: string | undefined }) {
   const t = useTranslations("Chat")
   const agent = useEveAgent()
   const turn = activeTurn(agent.view)
@@ -46,7 +46,7 @@ export function ChatScreen() {
         <div className="grid flex-1 place-items-center p-6">
           <Empty>
             <EmptyHeader>
-              <EmptyTitle render={<h2 />}>{t("greeting")}</EmptyTitle>
+              <EmptyTitle render={<h2 />}>{name ? t("greetingNamed", { name }) : t("greeting")}</EmptyTitle>
               <EmptyDescription>{t("hint")}</EmptyDescription>
             </EmptyHeader>
             <EmptyContent>

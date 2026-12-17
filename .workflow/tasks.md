@@ -20,7 +20,7 @@ Source: `.workflow/PRD.md`. Each task is 2-8 hours. Model and effort follow `doc
 - [ ] T-11. Conversation list, shareable URLs, resume with session cursors (Sonnet 5.5 medium)
 
 ## US-2 Multi-tenancy
-- [ ] T-12. Auth (Better Auth) and database (Neon, Drizzle) through `module-add` (Sonnet 5.5 high)
+- [x] T-12. Auth (Better Auth) and database (Neon, Drizzle) through `module-add` (Sonnet 5.5 high) (`packages/db` Drizzle schema and migration `0000` for Better Auth, passkey, rate limit and the tenant tables organization, member, invitation; `packages/email` React Email + Tailwind templates in en and it (code, welcome, workspace invite) and the Resend sender; `packages/auth` Better Auth with passkey, six-digit email code and the organization plugin, sign-up open or by invitation (`SIGNUP_MODE`); `/api/auth`, A1 sign in, A3 sign up with workspace, A8 code, A9 passkey offer, a workspace fallback, the `(app)` layout refuses anyone without a session and a workspace, greeting by name, sign out. Vercel project and Neon database created, see `docs/infrastructure.md`. Not yet: A4 phone, A5 accept invite, A6 auth error, A7 and A10 settings, A11 as its own page (a lost passkey signs in with the code), Sign in with Vercel. The migration reaches Neon with `scripts/setup-env.sh`)
 - [ ] T-13. Tenant model and `defineDynamic` for model, instructions, tools, connections (Opus 5.5 high)
 - [ ] T-14. Cross-tenant isolation evals that fail closed (Opus 5.5 xhigh)
 

@@ -1,0 +1,28 @@
+{
+  "name": "@eve-super-agent/auth",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Better Auth: passkey and email one-time code, no passwords, organizations as tenants",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@better-auth/passkey": "1.7.30",
+    "@eve-super-agent/db": "workspace:*",
+    "@eve-super-agent/email": "workspace:*",
+    "better-auth": "1.7.30",
+    "drizzle-orm": "0.45.4"
+  },
+  "devDependencies": {
+    "@eve-super-agent/typescript-config": "workspace:*",
+    "@electric-sql/pglite": "0.6.3",
+    "@types/node": "24.x",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}

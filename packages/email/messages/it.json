@@ -1,0 +1,40 @@
+{
+  "Brand": {
+    "name": "Eve",
+    "tagline": "Eve · un agente per il tuo team, con approvazioni che controlli tu"
+  },
+  "Email": {
+    "common": {
+      "greeting": "Ciao {name},",
+      "greetingAnonymous": "Ciao,"
+    },
+    "code": {
+      "subject": "{code} è il tuo codice per Eve",
+      "preview": "Il tuo codice di accesso. Vale 10 minuti.",
+      "heading": "Il tuo codice di accesso",
+      "intro": "Scrivilo nella pagina di accesso di Eve. Vale una volta sola.",
+      "validity": "Vale 10 minuti",
+      "ignore": "Se non hai chiesto tu di accedere, ignora questa email: senza il codice nessuno entra nel tuo account.",
+      "footer": "Hai ricevuto questa email perché è stato chiesto un codice di accesso a Eve per {email}."
+    },
+    "welcome": {
+      "subject": "Benvenuto in Eve",
+      "preview": "Il tuo spazio di lavoro è pronto.",
+      "heading": "Benvenuto in Eve",
+      "intro": "Il tuo account è pronto. Eve è un agente che chiede prima di agire: approvi tu ciò che conta.",
+      "workspace": "Puoi invitare il tuo team dalle impostazioni dello spazio di lavoro.",
+      "cta": "Apri la chat",
+      "footer": "Hai ricevuto questa email perché hai creato un account Eve con {email}."
+    },
+    "invite": {
+      "subject": "Sei invitato in {workspace} su Eve",
+      "preview": "{inviter} ti ha invitato in {workspace}.",
+      "heading": "Sei invitato in {workspace}",
+      "intro": "{inviter} ti ha invitato a entrare nello spazio di lavoro {workspace} su Eve.",
+      "cta": "Accetta l’invito",
+      "validity": "Il link vale {days} giorni. Accedi con la tua email e un codice, senza password.",
+      "fallback": "Se il pulsante non funziona, copia questo indirizzo nel browser:",
+      "footer": "Hai ricevuto questa email perché {inviter} ha invitato {email} in {workspace}. Se non lo conosci, ignorala: l’invito scade da solo."
+    }
+  }
+}

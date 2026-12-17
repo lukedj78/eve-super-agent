@@ -93,6 +93,85 @@
         "abandoned": "Abbandonato.",
         "expired": "Scaduto."
       }
+    },
+    "greetingNamed": "Ciao {name}, su cosa deve lavorare Eve?"
+  },
+  "Auth": {
+    "brand": "Eve",
+    "hero": {
+      "title": "Un agente per il tuo team, con approvazioni che controlli tu.",
+      "subtitle": "Chat, memoria e strumenti che chiedono prima di agire."
+    },
+    "signIn": {
+      "title": "Accedi a Eve",
+      "description": "Usa una passkey, oppure ricevi un codice monouso via email.",
+      "passkey": "Continua con la passkey",
+      "or": "oppure",
+      "email": "Email",
+      "emailPlaceholder": "maya@example.com",
+      "sendCode": "Inviami un codice",
+      "noAccount": "Non hai ancora un account?",
+      "signUp": "Registrati"
+    },
+    "signUp": {
+      "title": "Crea il tuo spazio di lavoro",
+      "description": "Ne diventi il proprietario. Inviti il team dopo.",
+      "name": "Il tuo nome",
+      "namePlaceholder": "Maya Rossi",
+      "email": "Email",
+      "workspace": "Nome dello spazio di lavoro",
+      "workspacePlaceholder": "Acme Studio",
+      "address": "Indirizzo dello spazio di lavoro: {slug}",
+      "terms": "Accetto i termini e l’informativa sulla privacy",
+      "create": "Crea lo spazio di lavoro",
+      "haveAccount": "Hai già un account?",
+      "signIn": "Accedi"
+    },
+    "code": {
+      "title": "Inserisci il codice",
+      "description": "Abbiamo inviato un codice di sei cifre a {email}.",
+      "label": "Codice di sei cifre",
+      "verify": "Verifica",
+      "resendIn": "Rinvia il codice tra {time}",
+      "resend": "Rinvia il codice",
+      "other": "Usa un’altra email",
+      "resent": "Un nuovo codice è in arrivo."
+    },
+    "passkey": {
+      "title": "Accedi più in fretta con una passkey",
+      "description": "Usa l’impronta, il volto o il blocco schermo al posto di un codice. Niente da ricordare.",
+      "create": "Crea la passkey",
+      "skip": "Non ora",
+      "success": "Passkey creata. La prossima volta puoi accedere con quella.",
+      "cancelled": "Annullato sul dispositivo. Riprova oppure salta.",
+      "unsupported": "Questo dispositivo non supporta le passkey. Puoi continuare con i codici via email."
+    },
+    "workspace": {
+      "title": "Dai un nome al tuo spazio di lavoro",
+      "description": "Conversazioni, memoria e approvazioni vivono in uno spazio di lavoro. Ne diventi il proprietario.",
+      "name": "Nome dello spazio di lavoro",
+      "create": "Crea lo spazio di lavoro"
+    },
+    "errors": {
+      "generic": "Qualcosa è andato storto. Riprova tra un momento.",
+      "invalidEmail": "Inserisci un indirizzo email valido.",
+      "emptyEmail": "Inserisci il tuo indirizzo email.",
+      "invalidName": "Usa solo lettere, spazi, apostrofi, trattini e punti, fino a 60 caratteri.",
+      "slugTaken": "Questo indirizzo è già preso. Prova {suggestion}.",
+      "slugInvalid": "Usa un nome con almeno due lettere o cifre.",
+      "inviteOnly": "Eve è solo su invito. Chiedi un invito, oppure usa quello che hai ricevuto.",
+      "terms": "Accetta i termini per continuare.",
+      "wrongCode": "Codice sbagliato. Controllalo e riprova.",
+      "expiredCode": "Questo codice è scaduto. Richiedine uno nuovo.",
+      "tooMany": "Troppi tentativi sbagliati. Richiedi un nuovo codice.",
+      "tooManyRequests": "Troppe richieste. Attendi un momento e riprova.",
+      "noPasskey": "Su questo dispositivo non c’è nessuna passkey. Usa un codice via email.",
+      "passkeyFailed": "Non è stato possibile usare la passkey. Usa un codice via email.",
+      "noPending": "L’accesso è scaduto. Ricomincia."
     }
+  },
+  "UserMenu": {
+    "signOut": "Esci",
+    "account": "Account"
   }
 }

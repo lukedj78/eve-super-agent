@@ -55,5 +55,17 @@
   },
   "globalEnv": [
     "LINT_BASE"
+  ],
+  "globalPassThroughEnv": [
+    "DATABASE_URL",
+    "DATABASE_URL_UNPOOLED",
+    "BETTER_AUTH_SECRET",
+    "BETTER_AUTH_URL",
+    "ADMIN_EMAILS",
+    "SIGNUP_MODE",
+    "RESEND_API_KEY",
+    "EMAIL_FROM",
+    "RESEND_DEV_TO",
+    "VERCEL_URL"
   ]
 }

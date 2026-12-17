@@ -9,4 +9,7 @@ _Data residency: **eu** · categories: none recorded · generated 2026-12-17_
 
 | Sub-processor | Service | Personal data | Region | Transfer basis | DPA | Flags |
 |---|---|---|---|---|---|---|
+| Neon | Postgres database (Vercel integration) | accounts, sessions, passkeys, workspaces, invitations | aws-eu-central-1 | none | TODO | — |
+| Resend | Transactional email (sign-in codes, invitations) | email address, display name, workspace name | eu-west-1 (domain to create; not created yet) | scc | TODO | — |
+| Vercel | Hosting and functions (project eve-super-agent, fra1) | request logs, session cookies | fra1 | dpf | TODO | — |
 <!-- END:sub-processors -->

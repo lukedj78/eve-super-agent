@@ -101,7 +101,9 @@ def suggestions(items): return wrap(''.join(f'<div style="display:inline-flex;al
 def toast(txt,s='err'): return f'<div style="position:absolute;{"left:16px;right:16px;bottom:96px" if M else "right:32px;bottom:32px;width:360px"};background:{C["pop"]};border:1px solid {C[s]};border-radius:8px;padding:12px 14px;font-size:13px;color:{C["fg"]};box-shadow:0 8px 24px rgba(0,0,0,.15)">{txt}</div>'
 def otp(n=6,filled=0,err=False):
     return row(''.join(f'<div style="flex:1;max-width:52px;height:{48 if M else 56}px;border:1px solid {C["err"] if err else (C["fg"] if i==filled else C["bd"])};border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:22px;{MONO}">{"4" if i<filled else ""}</div>' for i in range(n)),8)
-def skel(w='100%',h=14,r=6): return f'<div style="width:{w};height:{h}px;border-radius:{r}px;background:{C["bm"]};flex:none"></div>'
+def skel(w='100%',h=14,r=6):
+    w=f'{w}px' if isinstance(w,(int,float)) else w
+    return f'<div style="width:{w};height:{h}px;border-radius:{r}px;background:{C["bm"]};flex:none"></div>'
 def empty(title,body,action=None,ic='circle-dashed'):
     g=ic if ic.startswith('<') else icon(ic,20)
     return col(f'<div style="width:44px;height:44px;border:1px solid {C["bd"]};border-radius:22px;display:flex;align-items:center;justify-content:center;color:{C["mu"]}">{g}</div>'+T(title,18,500)+mu(body,14,'max-width:380px;text-align:center')+(btn(action,'pri') if action else ''),12,'align-items:center;text-align:center;padding:40px 16px')

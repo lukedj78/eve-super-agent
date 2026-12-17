@@ -17,5 +17,82 @@
     "disabled": "Disattivato",
     "alertTitle": "Attenzione",
     "alertDescription": "I colori di stato sono propri, mai il giallo."
+  },
+  "App": {
+    "brand": "Eve",
+    "sidebar": "Navigazione principale",
+    "groups": {
+      "chat": "Chat"
+    },
+    "nav": {
+      "chat": "Chat"
+    }
+  },
+  "Chat": {
+    "title": "Nuova chat",
+    "toggleSidebar": "Mostra o nascondi la barra laterale",
+    "conversation": "Conversazione",
+    "scrollToLatest": "Vai all'ultimo messaggio",
+    "greeting": "Su cosa deve lavorare Eve?",
+    "hint": "Fai una domanda, o parti da uno di questi.",
+    "suggestions": {
+      "summary": {
+        "label": "Riassumi la mia settimana",
+        "prompt": "Riassumi su cosa devo concentrarmi questa settimana."
+      },
+      "reply": {
+        "label": "Scrivi una risposta",
+        "prompt": "Aiutami a scrivere una risposta a un cliente."
+      },
+      "plan": {
+        "label": "Pianifica un lancio",
+        "prompt": "Aiutami a pianificare il lancio di un prodotto."
+      }
+    },
+    "thinking": "Sta pensando",
+    "thought": "Ragionamento",
+    "tool": {
+      "streaming": "in preparazione",
+      "requested": "in coda",
+      "running": "in corso",
+      "approval": "in attesa di approvazione",
+      "blocked": "in attesa",
+      "completed": "fatto",
+      "failed": "non riuscito",
+      "rejected": "rifiutato",
+      "cancelled": "annullato"
+    },
+    "composer": {
+      "label": "Messaggio",
+      "placeholder": "Chiedi qualcosa a Eve",
+      "send": "Invia messaggio",
+      "stop": "Interrompi la risposta"
+    },
+    "error": {
+      "title": "Eve non ha potuto rispondere",
+      "description": "L'agente non ha risposto. Controlla che sia in esecuzione, poi invia di nuovo il messaggio."
+    },
+    "interaction": {
+      "approval": {
+        "title": "Serve la tua approvazione",
+        "waiting": "In attesa di approvazione",
+        "settled": "Deciso"
+      },
+      "question": {
+        "title": "Eve ha una domanda",
+        "waiting": "In attesa della tua risposta",
+        "settled": "Risposto"
+      },
+      "outcome": {
+        "accepted": "Accettato.",
+        "declined": "Rifiutato.",
+        "invalid": "La risposta non era valida.",
+        "failed": "Non è stato possibile completare.",
+        "withdrawn": "Ritirato.",
+        "interrupted": "Interrotto.",
+        "abandoned": "Abbandonato.",
+        "expired": "Scaduto."
+      }
+    }
   }
 }

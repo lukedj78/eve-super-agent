@@ -6,6 +6,7 @@ import { routing } from "./i18n/routing"
 export default createMiddleware(routing)
 
 export const config = {
-  // Everything except api, static files and files with an extension.
-  matcher: "/((?!api|trpc|_next|_vercel|.*\\..*).*)",
+  // Everything except api, the agent's own routes (/eve/v1/*, forwarded by withEve), static files and
+  // files with an extension.
+  matcher: "/((?!api|trpc|eve|_next|_vercel|.*\\..*).*)",
 }

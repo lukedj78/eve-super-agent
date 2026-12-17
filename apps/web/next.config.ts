@@ -1,5 +1,7 @@
 import type { NextConfig } from "next"
+import { withEve } from "eve/next"
 import createNextIntlPlugin from "next-intl/plugin"
+import { fileURLToPath } from "node:url"
 
 const nextConfig: NextConfig = {
   transpilePackages: ["@eve-super-agent/ui"],
@@ -7,4 +9,9 @@ const nextConfig: NextConfig = {
 
 const withNextIntl = createNextIntlPlugin()
 
-export default withNextIntl(nextConfig)
+// The agent runs beside the app as its own service (apps/agent); `withEve` starts it with `next dev`
+// and forwards /eve/v1/* to it, so the browser only ever talks to this origin. To use an agent that
+// is already running, set EVE_BASE_URL.
+const eveRoot = fileURLToPath(new URL("../agent", import.meta.url))
+
+export default withEve(withNextIntl(nextConfig), { eveRoot })

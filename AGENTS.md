@@ -71,3 +71,21 @@ runs it, and the rule is followed by hand. The lint rule `design/no-handmade-ui`
 screenshot that matches the board is not proof of conformity: a hand-made button identical to the board
 passes both.
 <!-- END:primitives-first -->
+
+<!-- BEGIN:ui-standards -->
+# UI: when a screen is done
+
+Read `docs/standards.md` before drawing, writing or reviewing any screen: it holds the standard for the shell,
+empty, loading, error and access states, and the proof each one needs.
+
+- **States ship with the screen.** Empty, loading (`loading.tsx` shaped like the page) and error land in the same
+  pull request as the filled state.
+- **DESIGN.md first.** When it does not describe the part you are building, write that section before the code; the
+  kit's defaults are not a design decision.
+- **Proof is the running app.** Signed in, at 1440 and 390, light and dark: open every screenshot, compare it with
+  the board, measure alignment in the browser, commit the images to `docs/screens/<area>/` and show them in the
+  pull request. Typecheck and lint alone do not finish a screen.
+- **A board with a defect is fixed before the code.** Report it; building it faithfully ships the defect.
+- **Icons are Hugeicons**, drawn by `Icon` under `IconSetProvider set="hugeicons"`; the kit falls back to Lucide
+  without the provider.
+<!-- END:ui-standards -->

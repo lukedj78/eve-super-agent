@@ -63,6 +63,18 @@ describe("route auth from the app's session", () => {
     })
   })
 
+  it("makes the same person a different principal in each workspace, so a chat stays in its workspace", async () => {
+    const inAlpha = await appSession(() => async () => caller)(request("c=1"))
+    const inBeta = await appSession(() => async () => ({
+      ...caller,
+      organizationId: "org-b",
+    }))(request("c=1"))
+    expect(inAlpha).toMatchObject({ subject: "workspace:org-a:user:u1" })
+    expect(inBeta).toMatchObject({ subject: "workspace:org-b:user:u1" })
+    expect(inAlpha).toMatchObject({ principalId: "u1" })
+    expect(inBeta).toMatchObject({ principalId: "u1" })
+  })
+
   it("skips, and does not throw, when there is no session, no workspace, or the reader fails", async () => {
     expect(await appSession(() => async () => null)(request("c=1"))).toBeNull()
     expect(await appSession(() => null)(request("c=1"))).toBeNull()

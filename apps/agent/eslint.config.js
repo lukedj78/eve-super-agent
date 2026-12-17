@@ -8,5 +8,5 @@ export default [
     files: ["agent/lib/guards.ts"],
     rules: { "no-control-regex": "off" },
   },
-  { ignores: [".eve/**", ".output/**", ".nitro/**"] },
+  { ignores: [".eve/**", ".output/**", ".nitro/**", ".isolation/**"] },
 ]

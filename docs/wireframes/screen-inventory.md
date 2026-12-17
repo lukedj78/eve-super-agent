@@ -1,6 +1,6 @@
 # Screen inventory (version 4: 23 templates plus the five extra ones)
 
-> Status: version 5 adds the owner's request of 17 December (passkey and one-time code pages A8 to A11, empty-state board L1, skeleton board L2, design system sheet M1: 98 screens). Version 3 approved by the owner on 17 December. Version 4 adds the five extra templates (T24 to T28, see `docs/template-matrix.md`) and is shown for approval together with the wireframes.
+> Status: version 6 adds the knowledge platform area N (N1 to N11, US-22, 109 screens, drawn by the canvas thread). Version 5 adds the owner's request of 17 December (passkey and one-time code pages A8 to A11, empty-state board L1, skeleton board L2, design system sheet M1: 98 screens). Version 3 approved by the owner on 17 December. Version 4 adds the five extra templates (T24 to T28, see `docs/template-matrix.md`) and is shown for approval together with the wireframes.
 
 Origin uses the numbers of `docs/template-matrix.md`. "ours" means no template has it: it comes from the analysis rules or an owner decision.
 States: L loading, E empty, Er error, S success. Routes are under `[locale]` (en, it).
@@ -174,3 +174,19 @@ States: L loading, E empty, Er error, S success. Routes are under `[locale]` (en
 | ID | Screen | Route | Roles | Stories | States | Origin |
 |---|---|---|---|---|---|---|
 | M1 | Design system sheet: both themes, colour roles, type scale, radii, buttons (yellow main action), forms, badges for states, cards, tables, dialogs, approval card, agent components from ui-agent, density, motion | /design (internal, admin only) | admin | US-5 | — | owner request; DESIGN.md |
+
+## N — Knowledge platform (owner request, US-22)
+
+| ID | Screen | Route | Roles | Stories | States | Origin |
+|---|---|---|---|---|---|---|
+| N1 | Documents: folders and files, upload, search, filters by tag and state | /knowledge/documents | member | US-22 | L, E, Er | ours (T9 and T10 have the sources, no document page); extends F6 |
+| N2 | Upload documents: drop files, link or paste text, choose folder and visibility | dialog on N1 | member | US-22 | L, Er, file too large | ours |
+| N3 | Document detail: preview, versions with restore, indexing state, sources used in answers | /knowledge/documents/[id] | member | US-22 | L, Er, indexing, failed with retry | ours |
+| N4 | Folder and document permissions per workspace, team and member | dialog on N1 | admin | US-22 | Er | ours (T10 has one writer per Drive; permissions are ours) |
+| N5 | Indexing queue: documents queued, indexing, ready, failed; retry and re-index | /knowledge/indexing | admin | US-22 | E, Er | ours |
+| N6 | Ask the knowledge base: answer with citations, passages, open source, "I don't know" | /knowledge/ask | member | US-22 | L, E, Er, no access to a source | T9, T19 (cited answers in Slack), ours as a page |
+| N7 | Wiki: page tree and page view with sources and version history | /knowledge/wiki | member | US-22 | L, E, stale page | ours |
+| N8 | Wiki editor: edit, agent suggestions as a diff, approve or reject, publish | /knowledge/wiki/[page] | member | US-22 | Er, waiting for approval | ours (T9 skills have versions and approval; same pattern) |
+| N10 | Knowledge graph: full-screen graph of notes and documents, filters by tag, type and source, search, local graph depth, open a node in the side panel | /knowledge/graph | member | US-22 | L, E, Er, large graph, no access to a node | ours (Obsidian-style idea, our own design; component `knowledge-graph`) |
+| N11 | Note with backlinks: markdown note, [[wikilink]] completion, backlinks and unlinked mentions, local graph, agent link suggestions | /knowledge/wiki/[page] (right panel) | member | US-22 | L, E, Er, waiting for approval | ours |
+| N9 | Knowledge settings: sources (Drive, Contentful, Sanity, uploads), chunking and retention, embedding model | /knowledge/settings | admin | US-22 | Er | T10, T19, T20 (sources); settings are ours |

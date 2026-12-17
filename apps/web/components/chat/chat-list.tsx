@@ -37,7 +37,7 @@ function when(time: number, locale: string) {
 
 /**
  * The chats this browser has opened (wireframes B1 and B2, the middle column; a sheet on a phone).
- * See lib/chat-history.ts for why the list is local until sign-in lands.
+ * See lib/chat-history.ts for why the list is local, one per person and workspace.
  */
 export function ChatList({ onNavigate }: { onNavigate?: () => void }) {
   const t = useTranslations("Chat")

@@ -1,6 +1,12 @@
 import "server-only"
 
-import { getCaller, type Caller } from "@eve-super-agent/auth"
+import {
+  getCaller,
+  tenantOf,
+  type Caller,
+  type TenantCaller,
+} from "@eve-super-agent/auth"
+import { getDb } from "@eve-super-agent/db"
 import { headers } from "next/headers"
 import { cache } from "react"
 
@@ -10,3 +16,14 @@ import { getAuth } from "@/lib/auth"
 export const getSessionCaller = cache(async (): Promise<Caller | null> => {
   return getCaller(getAuth(), await headers())
 })
+
+/**
+ * The caller's workspace (tenant), with their membership read again from the database: null when they have none, or
+ * were removed from the one their session points at. The same check the agent makes on every request.
+ */
+export const getSessionTenant = cache(
+  async (): Promise<TenantCaller | null> => {
+    const caller = await getSessionCaller()
+    return caller ? tenantOf(getDb(), caller) : null
+  }
+)

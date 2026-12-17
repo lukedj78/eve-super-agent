@@ -1,7 +1,7 @@
 import { type Db, schema } from "@eve-super-agent/db"
 import { and, eq } from "drizzle-orm"
 
-import { type Auth, createAuth, getCaller } from "./auth.ts"
+import { type Auth, type Caller, createAuth, getCaller } from "./auth.ts"
 
 /** A person who is signed in AND a member of the workspace the request acts in. */
 export type TenantCaller = {
@@ -25,7 +25,15 @@ export async function getTenantCaller(
   headers: Headers
 ): Promise<TenantCaller | null> {
   const caller = await getCaller(auth, headers)
-  if (!caller?.organizationId) return null
+  return caller ? tenantOf(db, caller) : null
+}
+
+/** The tenant of a caller already read from the session: their active workspace, if they are still a member of it. */
+export async function tenantOf(
+  db: Db,
+  caller: Caller
+): Promise<TenantCaller | null> {
+  if (!caller.organizationId) return null
   const [membership] = await db
     .select({ role: schema.member.role })
     .from(schema.member)

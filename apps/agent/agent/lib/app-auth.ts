@@ -28,6 +28,11 @@ function getReader(): Reader | null {
  * whose id is the principal and whose workspace is `attributes.tenantId`; the workspace is checked against `member` on
  * every request, so a person removed from it is out at once. Anyone else is skipped (null), so the next entry in the walk
  * decides, and in production an unrecognised caller ends in a 401.
+ *
+ * eve gives a session to the identity that created it (authenticator, issuer, type, id and subject), not to its
+ * attributes. The subject carries the workspace, so the same person in another workspace is someone else to eve: a chat
+ * begun in Alpha stays in Alpha when they switch to Beta, and stays out of reach once they are removed from Alpha, even
+ * with Beta to fall back on. With the user id alone, both would open it (found by the T-14 isolation eval).
  */
 export function appSession(
   getRead: () => Reader | null = getReader
@@ -54,10 +59,18 @@ export function appSession(
         issuer: "eve-super-agent",
         principalId: caller.userId,
         principalType: "user",
-        subject: caller.userId,
+        subject: workspaceSubject(caller.organizationId, caller.userId),
         attributes: { tenantId: caller.organizationId, role: caller.role },
       }
     },
     [{ scheme: "Bearer" }]
   )
+}
+
+/** The subject of a person acting in a workspace: one per (workspace, person), so eve's session ownership is per tenant. */
+export function workspaceSubject(
+  organizationId: string,
+  userId: string
+): string {
+  return `workspace:${organizationId}:user:${userId}`
 }

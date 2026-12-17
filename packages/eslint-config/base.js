@@ -1,8 +1,39 @@
-// Shared ESLint config — extend in apps/<name>/eslint.config.mjs
-module.exports = {
-  extends: ["eslint:recommended"],
-  rules: {
-    "no-unused-vars": "warn",
-    "no-console": ["warn", { allow: ["warn", "error"] }],
+import js from "@eslint/js"
+import eslintConfigPrettier from "eslint-config-prettier"
+import onlyWarn from "eslint-plugin-only-warn"
+import turboPlugin from "eslint-plugin-turbo"
+import globals from "globals"
+import tseslint from "typescript-eslint"
+
+/**
+ * A shared ESLint configuration for the repository.
+ * TypeScript and TSX are parsed with typescript-eslint (the template's Babel parser fails on TSX).
+ *
+ * @type {import("eslint").Linter.Config[]}
+ */
+export const config = [
+  js.configs.recommended,
+  ...tseslint.configs.recommended,
+  eslintConfigPrettier,
+  {
+    plugins: {
+      turbo: turboPlugin,
+    },
+    rules: {
+      "turbo/no-undeclared-env-vars": "warn",
+    },
   },
-};
+  {
+    // The lint helper scripts run on Node.
+    files: ["**/scripts/**/*.{js,mjs}", "**/*.config.{js,mjs}"],
+    languageOptions: { globals: globals.node },
+  },
+  {
+    plugins: {
+      onlyWarn,
+    },
+  },
+  {
+    ignores: ["dist/**"],
+  },
+]

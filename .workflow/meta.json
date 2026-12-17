@@ -2,8 +2,8 @@
   "project_slug": "eve-super-agent",
   "project_name": "Eve Super Agent",
   "created_at": "2026-12-17T16:18:30Z",
-  "updated_at": "2026-12-17T19:47:55Z",
-  "phase": "monorepo_initialized",
+  "updated_at": "2026-12-17T19:52:14Z",
+  "phase": "scaffolded",
   "contract_version": 1,
   "stack": {
     "framework": "monorepo",
@@ -38,7 +38,10 @@
       "(app)"
     ],
     "agent": "eve",
-    "data_residency": "eu"
+    "data_residency": "eu",
+    "registry_intake": "enforced",
+    "design_lint": "shadcn-lint",
+    "primitives_guard": "installed"
   },
   "history": [
     {
@@ -111,11 +114,49 @@
       ],
       "phase_before": "monorepo_initialized",
       "phase_after": "monorepo_initialized"
+    },
+    {
+      "skill": "design-md-to-app",
+      "action": "set-phase",
+      "ran_at": "2026-12-17T19:52:05Z",
+      "phase_before": "monorepo_initialized",
+      "phase_after": "scaffolded"
+    },
+    {
+      "skill": "design-md-to-app",
+      "ran_at": "2026-12-17T19:52:13Z",
+      "inputs": {
+        "design_md": "DESIGN.md",
+        "topology": "web-agent",
+        "ui": "ui-sdk",
+        "registry": "@ui-agent"
+      },
+      "outputs": [
+        "packages/ui",
+        "apps/web",
+        "packages/ui/src/styles/globals.css",
+        "apps/web/app/showcase"
+      ],
+      "phase_before": "scaffolded",
+      "phase_after": "scaffolded"
+    },
+    {
+      "skill": "registry-intake",
+      "ran_at": "2026-12-17T19:52:13Z",
+      "inputs": {
+        "task": "T-7 setup"
+      },
+      "outputs": [
+        "registry-lock.json",
+        ".claude/settings.json"
+      ],
+      "phase_before": "scaffolded",
+      "phase_after": "scaffolded"
     }
   ],
   "meta_digest": {
-    "sha256": "f03e9398f734e30a",
-    "checked_phase": "monorepo_initialized"
+    "sha256": "d1469e2eff6680e6",
+    "checked_phase": "scaffolded"
   },
   "inventory": {
     "verdict": "adapts",
@@ -136,9 +177,9 @@
       "produced_at": "2026-12-17T19:47:55Z"
     },
     ".workflow/tasks.md": {
-      "sha256": "4d1fbae184fd0fc80aa50e08cd035289f20d01544b6397aade63223503648394",
+      "sha256": "50af613d1cb3ec861a0676a0b0e244e8537dfe8a6c70de5ea6b554b31ee09d0c",
       "produced_by": "prd-to-tasks",
-      "produced_at": "2026-12-17T19:47:55Z",
+      "produced_at": "2026-12-17T19:52:14Z",
       "derived_from": [
         {
           "path": ".workflow/PRD.md",
@@ -183,7 +224,12 @@
     "shared_packages": [
       "@eve-super-agent/types",
       "@eve-super-agent/ui"
-    ]
+    ],
+    "next_version": "16.5.1",
+    "react_version": "19.3.1",
+    "shadcn_cli": "4.24.1",
+    "ui_package": "@eve-super-agent/ui",
+    "theme_source": "DESIGN.md applied to ui-agent base css variables (Ramp light, Mercury dark)"
   },
   "tracker": {
     "provider": "github"

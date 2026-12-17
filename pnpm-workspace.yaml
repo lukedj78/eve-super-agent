@@ -10,3 +10,12 @@ minimumReleaseAgeExclude:
   - '@turbo/windows-64@2.11.17'
   - '@turbo/windows-arm64@2.11.17'
   - turbo@2.11.17
+
+allowBuilds:
+  esbuild: true
+  sharp: true
+  unrs-resolver: true
+  msw: false
+
+overrides:
+  '@ui-sdk/core': 0.1.0-beta.25

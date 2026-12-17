@@ -2,8 +2,8 @@
   "name": "@eve-super-agent/typescript-config",
   "version": "0.0.0",
   "private": true,
-  "files": [
-    "base.json",
-    "nextjs.json"
-  ]
+  "license": "PROPRIETARY",
+  "publishConfig": {
+    "access": "public"
+  }
 }

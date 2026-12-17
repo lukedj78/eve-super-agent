@@ -1,0 +1,40 @@
+{
+  "units": [
+    {
+      "dir": "apps/web",
+      "preset": "packages/eslint-config/design-system.js",
+      "components": "packages/ui/src/components",
+      "ignores": [
+        "components/ui/**",
+        "**/*.test.{tsx,jsx}",
+        "**/*.spec.{tsx,jsx}",
+        "**/*.stories.{tsx,jsx}",
+        "**/emails/**",
+        "app/**/showcase/**",
+        "src/app/**/showcase/**"
+      ],
+      "rules": {
+        "design/no-handmade-ui": "error",
+        "design/no-card-in-card": "error"
+      }
+    },
+    {
+      "dir": "packages/ui",
+      "preset": "packages/eslint-config/design-system.js",
+      "components": "packages/ui/src/components",
+      "ignores": [
+        "src/components/**",
+        "**/*.test.{tsx,jsx}",
+        "**/*.spec.{tsx,jsx}",
+        "**/*.stories.{tsx,jsx}",
+        "**/emails/**",
+        "app/**/showcase/**",
+        "src/app/**/showcase/**"
+      ],
+      "rules": {
+        "design/no-handmade-ui": "error",
+        "design/no-card-in-card": "error"
+      }
+    }
+  ]
+}

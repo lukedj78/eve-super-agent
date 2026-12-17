@@ -2,7 +2,7 @@
   "project_slug": "eve-super-agent",
   "project_name": "Eve Super Agent",
   "created_at": "2026-12-17T16:18:30Z",
-  "updated_at": "2026-12-17T20:02:04Z",
+  "updated_at": "2026-12-17T20:11:40Z",
   "phase": "scaffolded",
   "contract_version": 1,
   "stack": {
@@ -198,6 +198,24 @@
       ],
       "phase_before": "scaffolded",
       "phase_after": "scaffolded"
+    },
+    {
+      "skill": "design-md-to-app",
+      "ran_at": "2026-12-17T20:11:40Z",
+      "inputs": {
+        "task": "T-10",
+        "agent_link": "eve/next withEve, eveRoot ../agent",
+        "hook": "useEveAgent"
+      },
+      "outputs": [
+        "apps/web/app/[locale]/(app)",
+        "apps/web/components/chat",
+        "apps/web/components/app",
+        "apps/web/next.config.ts",
+        "apps/web/proxy.ts"
+      ],
+      "phase_before": "scaffolded",
+      "phase_after": "scaffolded"
     }
   ],
   "meta_digest": {
@@ -223,9 +241,9 @@
       "produced_at": "2026-12-17T19:56:34Z"
     },
     ".workflow/tasks.md": {
-      "sha256": "2b7dad727e11b156cd2cdd6cdb891f88a427b606ea40e39b9e207ef4be8c1b52",
+      "sha256": "682dcaacd0dca08cc1f2dae866db3b83bf550a36e2c2d4d1a60cee506a86451b",
       "produced_by": "prd-to-tasks",
-      "produced_at": "2026-12-17T20:02:04Z",
+      "produced_at": "2026-12-17T20:11:40Z",
       "derived_from": [
         {
           "path": ".workflow/PRD.md",
@@ -301,7 +319,7 @@
     "artboards": 196,
     "approved_at": "2026-12-17T19:45:01Z",
     "approved_by_user": true,
-    "approval_quote": "S\u00ec, approva e parti (card: Approvo i 98 wireframe e parto con lo scaffold?)",
+    "approval_quote": "Sì, approva e parti (card: Approvo i 98 wireframe e parto con lo scaffold?)",
     "argument": {
       "skipped": "authenticated app screens; sign-in pages use a neutral image slot"
     },

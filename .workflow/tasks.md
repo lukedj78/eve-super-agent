@@ -16,7 +16,7 @@ Source: `.workflow/PRD.md`. Each task is 2-8 hours. Model and effort follow `doc
 - [x] T-9. Minimal eve agent with the web channel (`eve-agent`, layout B) (Sonnet 5.5 high) (agent scaffolded with eve 1.18.0, default tools off, fail-closed channel auth, `packages/types` re-exports eve's types; session ownership and tenant auth land with T-12 to T-14; the baseline eval was run against a mock model because the sandbox cannot reach the AI Gateway)
 
 ## US-1 Web chat
-- [ ] T-10. Chat screen from ui-agent Chat blocks with `useEveAgent`, streaming, approvals in the chat (Sonnet 5.5 medium)
+- [x] T-10. Chat screen from ui-agent Chat blocks with `useEveAgent`, streaming, approvals in the chat (Sonnet 5.5 medium) (`/[locale]/chat` in the `(app)` group: inset collapsible sidebar, greeting with suggested prompts, streamed text, reasoning and tool lines as Trace, approvals and questions as a card whose primary option is the yellow button, Send turning into Stop, error alert; en and it; `withEve` forwards /eve/v1 to apps/agent. Not yet: conversation list and URLs (T-11), greeting by name (T-12), device picker and attachments (T-25). Checked in a browser against a mock model, not yet against the real one)
 - [ ] T-11. Conversation list, shareable URLs, resume with session cursors (Sonnet 5.5 medium)
 
 ## US-2 Multi-tenancy

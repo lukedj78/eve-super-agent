@@ -17,5 +17,82 @@
     "disabled": "Disabled",
     "alertTitle": "Heads up",
     "alertDescription": "Status colors are their own, never the yellow."
+  },
+  "App": {
+    "brand": "Eve",
+    "sidebar": "Main navigation",
+    "groups": {
+      "chat": "Chat"
+    },
+    "nav": {
+      "chat": "Chat"
+    }
+  },
+  "Chat": {
+    "title": "New chat",
+    "toggleSidebar": "Toggle sidebar",
+    "conversation": "Conversation",
+    "scrollToLatest": "Scroll to the latest message",
+    "greeting": "What should Eve work on?",
+    "hint": "Ask a question, or start with one of these.",
+    "suggestions": {
+      "summary": {
+        "label": "Summarise my week",
+        "prompt": "Summarise what I should focus on this week."
+      },
+      "reply": {
+        "label": "Draft a reply",
+        "prompt": "Help me draft a reply to a customer."
+      },
+      "plan": {
+        "label": "Plan a launch",
+        "prompt": "Help me plan a product launch."
+      }
+    },
+    "thinking": "Thinking",
+    "thought": "Thought",
+    "tool": {
+      "streaming": "preparing",
+      "requested": "queued",
+      "running": "running",
+      "approval": "waiting for approval",
+      "blocked": "waiting",
+      "completed": "done",
+      "failed": "failed",
+      "rejected": "rejected",
+      "cancelled": "cancelled"
+    },
+    "composer": {
+      "label": "Message",
+      "placeholder": "Ask Eve anything",
+      "send": "Send message",
+      "stop": "Stop generating"
+    },
+    "error": {
+      "title": "Eve could not answer",
+      "description": "The agent did not respond. Check that it is running, then send your message again."
+    },
+    "interaction": {
+      "approval": {
+        "title": "Approval needed",
+        "waiting": "Waiting for approval",
+        "settled": "Decided"
+      },
+      "question": {
+        "title": "Eve has a question",
+        "waiting": "Waiting for your answer",
+        "settled": "Answered"
+      },
+      "outcome": {
+        "accepted": "Accepted.",
+        "declined": "Declined.",
+        "invalid": "The answer was not valid.",
+        "failed": "This could not be completed.",
+        "withdrawn": "Withdrawn.",
+        "interrupted": "Interrupted.",
+        "abandoned": "Abandoned.",
+        "expired": "Expired."
+      }
+    }
   }
 }

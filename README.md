@@ -17,7 +17,7 @@ Il flusso di sviluppo segue dev-flow: stato in `.workflow/meta.json`, task in `.
 
 ```bash
 pnpm install     # installa tutti i workspace
-pnpm dev         # avvia web e agente
+pnpm dev         # avvia web e agente (serve Node 24 o superiore)
 pnpm typecheck   # tsc su ogni pacchetto
 pnpm lint        # lint su ogni pacchetto
 pnpm test        # test su ogni pacchetto

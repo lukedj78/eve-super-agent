@@ -52,8 +52,9 @@ function BreadcrumbPage({ className, ...props }: ComponentProps<'span'>) {
     <span
       aria-current="page"
       data-slot="breadcrumb-page"
-      // A new current page fades to its colour (200ms), as Keyframery's.
-      className={cn('text-foreground font-regular [&.c-badge]:font-regular [&.c-badge]:text-foreground [transition:color_calc(200ms*var(--motion-speed))_var(--ease-out)] motion-reduce:transition-none', className)}
+      // A new current page fades to its colour (200ms), as Keyframery's. One line: a long title is cut with an ellipsis
+      // when its item may shrink (min-w-0 on the item), as on a phone's top bar.
+      className={cn('min-w-0 truncate text-foreground font-regular [&.c-badge]:font-regular [&.c-badge]:text-foreground [transition:color_calc(200ms*var(--motion-speed))_var(--ease-out)] motion-reduce:transition-none', className)}
       {...props}
     />
   )

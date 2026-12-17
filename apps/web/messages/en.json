@@ -16,7 +16,9 @@
     },
     "nav": {
       "chat": "Chat"
-    }
+    },
+    "toggleSidebar": "Toggle sidebar",
+    "breadcrumb": "Breadcrumb"
   },
   "Chat": {
     "title": "New chat",

@@ -64,6 +64,7 @@ Stile scelto da Luca: **Ramp** su bianco puro per il tema chiaro, **Mercury** pe
 ## Regole di stile
 - **Sfondo chiaro sempre bianco puro** (`#ffffff`). Vietati crema, avorio, pergamena e grigi caldi come fondo (vincolo di Luca).
 - **Il giallo `#e4f222` e' solo per l'azione principale in entrambi i temi** (un bottone primario per vista: Approva, Invia, Crea). Mai per avvisi, badge o stati.
+- **Barre di avanzamento e misure** (`Progress`, `Meter`): riempimento `foreground` su binario neutro, i colori di stato solo con il loro `tone`. Mai giallo.
 - **Stati con colori propri**: ok `success`, attesa `warning`, errore `destructive`, info `info`. Niente giallo per "in attesa".
 - Superfici piatte con bordo sottile (1px `border-muted`) al posto delle ombre; carte 12px, controlli 6px.
 - Tipografia a un solo peso per i titoli (400), 500 per controlli ed etichette; gerarchia data da dimensione e spaziatura; titoli grandi con interlinea stretta; etichette piccole maiuscole con letter-spacing 0.05em.
@@ -101,6 +102,7 @@ L'item `agent` fornisce bridge, conferma azioni (confirm-store/confirm) e dipend
 
 ## Barra superiore e testata di pagina
 - **Barra superiore**, uguale in ogni pagina dell'app: alta 56px, padding 16px; bottone della sidebar (`ghost`, icona `panel-left`), un `Separator` verticale, il percorso (`Breadcrumb`: area, poi pagina), le azioni della pagina a destra (al massimo un primario, le altre `outline` o `ghost`). Sul telefono il bottone della sidebar diventa il bottone di menu e il percorso mostra solo la pagina, troncata.
+- **Componenti**: `AppTopBar` (`crumbs`, `actions`) e `AppPage` (`crumbs`, `title` facoltativo, `description`, `actions`, `barActions`) in `apps/web/components/app/`. Senza titolo `AppPage` disegna solo barra, pannello che scorre e contenitore da 1280px, e la vista disegna la sua testata. Le voci della sidebar stanno in `nav.ts`.
 - **Testata di pagina** (`PageHeader`) sotto la barra nelle pagine che non sono una conversazione: titolo `heading-lg` 40px (28px sul telefono), peso 400, interlinea stretta, una riga di descrizione in `muted-foreground`, azioni a destra. Contenuto largo al massimo 1280px con 24px di margine (16px sul telefono).
 - **Chat** (B1, B2): nessuna testata; il titolo della conversazione è l'ultima voce del percorso. La conversazione e il composer stanno in una colonna di 768px al massimo, centrata nel pannello.
 

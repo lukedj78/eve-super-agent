@@ -11,6 +11,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@eve-super-agent/ui/components/card"
+import { FieldGroup } from "@eve-super-agent/ui/components/field"
 import { Icon } from "@eve-super-agent/ui/components/icon"
 
 import { useRouter } from "@/i18n/navigation"
@@ -27,12 +28,17 @@ export function PasskeyOffer() {
   >(() =>
     typeof window !== "undefined" && !passkeysSupported() ? "unsupported" : null
   )
+  const [busy, setBusy] = useState(false)
 
   async function create() {
     setResult(null)
     if (!passkeysSupported()) return setResult("unsupported")
+    setBusy(true)
     const { error } = await authClient.passkey.addPasskey()
-    if (error) return setResult("cancelled")
+    if (error) {
+      setBusy(false)
+      return setResult("cancelled")
+    }
     setResult("success")
     router.replace("/chat")
   }
@@ -43,38 +49,58 @@ export function PasskeyOffer() {
   }
 
   return (
-    <>
-      <Card>
-        <CardHeader>
-          <Icon name="key" />
-          <CardTitle>{t("passkey.title")}</CardTitle>
-          <CardDescription>{t("passkey.description")}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="flex flex-col gap-2">
-            <Button type="button" onClick={create}>
-              {t("passkey.create")}
-            </Button>
-            <Button type="button" variant="ghost" onClick={skip}>
-              {t("passkey.skip")}
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
-      {result && (
-        <Alert
-          variant={
-            result === "success"
-              ? "success"
-              : result === "cancelled"
-                ? "destructive"
-                : "warning"
-          }
-          live
-        >
-          <AlertDescription>{t(`passkey.${result}`)}</AlertDescription>
-        </Alert>
-      )}
-    </>
+    <Card size="lg" phone="bare">
+      <CardHeader>
+        <Icon name="key" size={24} />
+        <CardTitle render={<h1 />}>{t("passkey.title")}</CardTitle>
+        <CardDescription>{t("passkey.description")}</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <FieldGroup>
+          {result && (
+            <Alert
+              variant={
+                result === "success"
+                  ? "success"
+                  : result === "cancelled"
+                    ? "destructive"
+                    : "warning"
+              }
+              inset
+              live
+            >
+              <Icon
+                name={
+                  result === "success"
+                    ? "circle-check"
+                    : result === "cancelled"
+                      ? "circle-alert"
+                      : "triangle-alert"
+                }
+              />
+              <AlertDescription>{t(`passkey.${result}`)}</AlertDescription>
+            </Alert>
+          )}
+          <Button
+            type="button"
+            size="lg"
+            pending={busy}
+            disabled={result === "unsupported"}
+            onClick={() => void create()}
+          >
+            {t("passkey.create")}
+          </Button>
+          <Button
+            type="button"
+            size="lg"
+            variant="ghost"
+            disabled={busy}
+            onClick={skip}
+          >
+            {t("passkey.skip")}
+          </Button>
+        </FieldGroup>
+      </CardContent>
+    </Card>
   )
 }

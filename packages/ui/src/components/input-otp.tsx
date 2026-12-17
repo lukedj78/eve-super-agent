@@ -18,14 +18,19 @@ const REGEXP_ONLY_DIGITS_AND_CHARS = /^[a-zA-Z0-9]+$/
 function InputOTP({
   className,
   containerClassName,
+  stretch = false,
   ...props
 }: WithClassName<ComponentProps<typeof OTPInput>> & {
   /** shadcn's name for the root's classes (its input-otp library had a container apart); joined with `className`. */
   containerClassName?: string
+  /** The slots share the whole width of the field (the access card's code), instead of 44px each. */
+  stretch?: boolean
 }) {
   return (
     <OTPInput
+      data-stretch={stretch ? '' : undefined}
       className={cn(
+        'data-stretch:w-full',
         // In a narrow container the slots give up width (down to a minimum) before the field overflows.
         'group/otp relative inline-flex w-max max-w-full items-center gap-(--space-8) data-disabled:cursor-not-allowed data-disabled:opacity-40',
         // After Keyframery's: one ring glides to the active slot (340ms on the glide curve) and grows in as focus
@@ -49,7 +54,7 @@ function InputOTPGroup({
   ...props
 }: WithClassName<ComponentProps<typeof OTPInputGroup>>) {
   return (
-    <OTPInputGroup className={cn('flex min-w-0 gap-(--space-8)', className)} {...props} />
+    <OTPInputGroup className={cn('flex min-w-0 gap-(--space-8) group-data-stretch/otp:w-full', className)} {...props} />
   )
 }
 
@@ -84,7 +89,7 @@ function InputOTPSlot({
   return (
     <OTPInputSlot
       className={cn(
-        'relative grid h-[52px] min-w-9 flex-[0_1_44px] place-items-center border border-border rounded-[min(var(--radius-input),var(--radius-surface))]',
+        'relative grid h-[52px] min-w-9 flex-[0_1_44px] group-data-stretch/otp:flex-[1_1_0] place-items-center border border-border rounded-[min(var(--radius-input),var(--radius-surface))]',
         'text-foreground text-(length:--text-heading-sm) font-regular leading-none tracking-[0] tabular-nums',
         'transition-[border-color] duration-[calc(150ms*var(--motion-speed))] ease-out motion-reduce:transition-none',
         // An invalid code outlines every slot in the danger colour, the active one too.

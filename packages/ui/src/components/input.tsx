@@ -17,7 +17,8 @@ const sizeClass: Record<InputSize, string> = {
   xs: 'min-h-6 px-2.5 text-caption',
   sm: 'min-h-8 px-3.5 text-sm',
   default: '',
-  lg: 'min-h-12 px-6',
+  // The access card's field: as tall as a large button, its text 16px in from the edge.
+  lg: 'min-h-12 px-4',
 }
 
 type InputAppearance = 'default' | 'filled'

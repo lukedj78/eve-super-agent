@@ -78,3 +78,13 @@ Testo `#0c0a08` su `#e4f222` e su bianco supera 15:1; `#6d6c6b` su bianco ~5:1 (
 
 ## Componenti agente
 L'item `agent` fornisce bridge, conferma azioni (confirm-store/confirm) e dipende da alert, alert-dialog, button e `@ui-sdk/react`. La conferma di azioni sensibili usa il bottone primario (giallo in entrambi i temi).
+
+## Pagine di accesso (A1-A11)
+- **Split**: pannello del marchio (Mercury scuro, fondo `card` con filo `border-muted`) a 5/12 della larghezza, form a 7/12; sul telefono il pannello diventa una fascia sopra il form (marchio, hub piccolo, promessa).
+- **Hub Eve**: disegno nostro (`components/auth/eve-hub.tsx`), cerchio giallo con "Eve" e i sei strumenti sui raggi; decorativo.
+- **Card `size="lg"`** (la carta d'accesso): larga fino a 480px, 40px di padding (32px sotto 640px), titolo a `heading-sm` 24px, descrizione a `body`, parti a 32px; `phone="bare"` toglie la cornice sotto 768px.
+- **Controlli `size="lg"`**: bottoni e campi alti 48px; il campo `lg` ha 16px di padding orizzontale.
+- **Separatore "oppure"**: `FieldSeparator` (due fili `border-muted`, testo `muted-foreground` 14px al centro), mai `Separator` con il testo dentro.
+- **Errori**: quello di un campo sotto il campo (`Field invalid` + `FieldError`, bordo `destructive`); gli altri in `Alert inset` (tinta del tono, senza bordo, dentro la carta). Il bottone primario non si disabilita: un giallo spento sembra rotto, l'errore dice cosa manca.
+- **Caricamento**: `Button pending` (spinner al posto dell'etichetta) sull'azione in corso, l'altra azione disabilitata.
+- **Codice**: `InputOTP stretch`, le sei caselle occupano tutta la larghezza della carta.

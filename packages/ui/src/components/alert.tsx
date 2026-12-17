@@ -92,22 +92,32 @@ type AlertProps = ComponentProps<'div'> & {
   appearance?: AlertAppearance
   /** `sm`: a compact note inside a card (10px × 12px round it, caption text, a 16px icon). */
   size?: 'default' | 'sm'
+  /**
+   * A message inside a card (the access card's "no passkey on this device"): no box of its own, the tone's tint with
+   * no border, every word and the icon in the tone, 12px × 16px round it at the input's radius.
+   */
+  inset?: boolean
   live?: boolean
 }
 
-function Alert({ variant = 'default', appearance = 'outline', size = 'default', live = false, className, ...props }: AlertProps) {
+const alertInset =
+  'data-inset:border-transparent data-inset:bg-(--alert-tint) data-inset:text-(--alert-ink) data-inset:[--alert-icon:currentColor] data-inset:[--muted-foreground:var(--alert-ink)] data-inset:gap-x-3 data-inset:px-4 data-inset:py-3 data-inset:rounded-[var(--radius-input)] data-inset:[&>svg]:size-4 data-inset:[&>svg]:mt-0.5 data-inset:[&>svg]:[--icon-size:16px]'
+
+function Alert({ variant = 'default', appearance = 'outline', size = 'default', inset = false, live = false, className, ...props }: AlertProps) {
   return (
     <div
       data-slot="alert"
       data-variant={variant}
       data-appearance={appearance}
       data-size={size}
+      data-inset={inset ? '' : undefined}
       role={live ? 'alert' : undefined}
       className={cn(
         variant === 'destructive' && 'tone-danger',
         alertGrid,
         alertTone,
         alertAppearance,
+        alertInset,
         alertAction,
         alertMedia,
         alertIn,

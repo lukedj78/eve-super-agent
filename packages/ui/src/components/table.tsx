@@ -69,8 +69,8 @@ function Table({
   density?: TableDensity
   /** `tight`: on a phone, caption type and rows 2px above and below. */
   phoneDensity?: 'tight'
-  /** `top`: every body cell starts at its row's top, as a table of long cells reads (People's R17), whatever the appearance. */
-  cellAlign?: 'top'
+  /** `top`: every body cell starts at its row's top, as a table of long cells reads (People's R17), whatever the appearance. `middle`: every body cell centred on its row (a list of people with a status and a menu, H1). */
+  cellAlign?: 'top' | 'middle'
 }) {
   // A table wider than its room scrolls sideways; then the keyboard has to reach it too (WCAG 2.1.1). After
   // Keyframery's, the edge it can still scroll toward softens (24px), so the cut reads as "more this way".
@@ -110,6 +110,8 @@ function Table({
         stuck,
         // Through tbody, so it outweighs an appearance's middle.
         'data-[align=top]:[&_tbody_.c-table-cell]:align-top data-[align=top]:[&_tbody_.c-table-head]:align-top',
+        // middle: every body cell centred on its row, so a row's text, badge and icon button share one line (H1).
+        'data-[align=middle]:[&_tbody_.c-table-cell]:align-middle data-[align=middle]:[&_tbody_.c-table-head]:align-middle',
       )}
     >
       {/* Positioned, so a control's hidden form input (absolutely placed) scrolls with the table, not past it. */}

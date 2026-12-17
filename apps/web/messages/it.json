@@ -13,13 +13,15 @@
     "sidebar": "Navigazione principale",
     "groups": {
       "chat": "Chat",
-      "settings": "Impostazioni"
+      "settings": "Impostazioni",
+      "admin": "Amministrazione"
     },
     "nav": {
       "chat": "Chat",
       "profile": "Profilo",
       "appearance": "Aspetto",
-      "security": "Sicurezza"
+      "security": "Sicurezza",
+      "members": "Membri"
     },
     "toggleSidebar": "Mostra o nascondi la barra laterale",
     "breadcrumb": "Percorso"
@@ -211,6 +213,31 @@
       "noPending": "L’accesso è scaduto. Ricomincia.",
       "invalidWorkspaceName": "Usa solo lettere, cifre, spazi e i segni . & _ -, fino a 60 caratteri, senza indirizzi web.",
       "codeAlreadySent": "Un codice è appena stato inviato a questo indirizzo. Attendi un momento prima di chiederne un altro."
+    },
+    "invite": {
+      "pageTitle": "Invito",
+      "title": "Entra in {workspace}",
+      "from": "{inviter} ti ha invitato come {role}",
+      "roles": {
+        "owner": "Proprietario",
+        "admin": "Amministratore",
+        "member": "Membro"
+      },
+      "email": "Email",
+      "emailHint": "L'invito è per questo indirizzo: gli inviamo un codice di accesso.",
+      "name": "Il tuo nome",
+      "accept": "Accetta l'invito",
+      "member": "Sei già membro?",
+      "otherAccount": "Hai effettuato l'accesso come {current}. Questo invito è per {email}: esci per accettarlo.",
+      "switchAccount": "Esci e continua",
+      "acceptFailed": "Non è stato possibile accettare l'invito. Chiedine uno nuovo a {inviter}.",
+      "toSignIn": "Vai all'accesso",
+      "expiredTitle": "Questo invito è scaduto",
+      "expired": "Gli inviti valgono una settimana. Chiedine uno nuovo a {inviter}.",
+      "usedTitle": "Questo invito è già stato usato",
+      "used": "Se sei stato tu, accedi per aprire {workspace}.",
+      "missingTitle": "Questo invito non è più valido",
+      "missing": "È stato annullato, o il link è incompleto. Chiedine uno nuovo a chi ti ha invitato."
     }
   },
   "UserMenu": {
@@ -340,6 +367,90 @@
       "currentSession": "Per uscire da questo dispositivo usa Esci nel menu dell'account.",
       "passkeyNameRequired": "Scrivi un nome.",
       "generic": "Qualcosa non ha funzionato. Riprova tra un momento."
+    }
+  },
+  "Admin": {
+    "area": "Amministrazione",
+    "cancel": "Annulla",
+    "close": "Chiudi",
+    "roles": {
+      "owner": "Proprietario",
+      "admin": "Amministratore",
+      "member": "Membro",
+      "columns": {
+        "role": "Ruolo",
+        "can": "Cosa può fare"
+      },
+      "can": {
+        "owner": "Tutto ciò che fa un amministratore. È titolare del workspace: c'è sempre almeno un proprietario.",
+        "admin": "Invita persone, cambia il ruolo dei membri, li rimuove e gestisce le impostazioni del workspace.",
+        "member": "Usa chat, file e agenti. Vede chi fa parte del workspace."
+      }
+    },
+    "members": {
+      "title": "Membri e inviti",
+      "description": "Le persone di {workspace} e gli inviti ancora aperti.",
+      "descriptionShort": "Le persone di questo workspace e gli inviti ancora aperti.",
+      "invite": "Invita membro",
+      "readOnly": "Solo proprietari e amministratori possono invitare persone o cambiarne il ruolo.",
+      "tabMembers": "Membri",
+      "tabInvitations": "Inviti",
+      "columns": {
+        "member": "Membro",
+        "role": "Ruolo",
+        "lastActive": "Ultima attività",
+        "actions": "Azioni",
+        "status": "Stato"
+      },
+      "you": "Tu",
+      "actionsFor": "Azioni per {name}",
+      "makeAdmin": "Rendi amministratore",
+      "makeMember": "Rendi membro",
+      "remove": "Rimuovi dal workspace",
+      "removeTitle": "Rimuovere {name}?",
+      "removeDescription": "Perde subito l'accesso a chat, file e agenti di questo workspace. Potrai invitarlo di nuovo in seguito.",
+      "tabRoles": "Ruoli",
+      "notYet": "Non ancora entrato",
+      "never": "Mai"
+    },
+    "invitations": {
+      "emptyTitle": "Nessun invito aperto",
+      "emptyDescription": "Invita qualcuno via email: l'invito resta aperto per una settimana.",
+      "emptyMember": "Proprietari e amministratori invitano nuove persone.",
+      "columns": {
+        "email": "Email",
+        "role": "Ruolo",
+        "expires": "Scadenza",
+        "invitedBy": "Invitato da"
+      },
+      "actionsFor": "Azioni per {email}",
+      "resend": "Invia di nuovo",
+      "resent": "Invito inviato di nuovo a {email}.",
+      "cancel": "Annulla invito"
+    },
+    "invite": {
+      "title": "Invita un membro",
+      "description": "Riceve un'email con il link per entrare in questo workspace.",
+      "email": "Email",
+      "role": "Ruolo",
+      "send": "Invia invito",
+      "roleHint": {
+        "member": "Usa chat, file e agenti.",
+        "admin": "Invita anche persone e gestisce il workspace."
+      }
+    },
+    "errors": {
+      "invalidEmail": "Inserisci un indirizzo email valido.",
+      "alreadyMember": "Questa persona è già un membro.",
+      "alreadyInvited": "Questo indirizzo ha già un invito aperto.",
+      "lastOwner": "Un workspace ha bisogno di almeno un proprietario.",
+      "notAllowed": "Non hai i permessi per farlo.",
+      "generic": "Qualcosa è andato storto. Riprova."
+    },
+    "status": {
+      "active": "Attivo",
+      "invited": "Invitato",
+      "expired": "Scaduto"
     }
   }
 }

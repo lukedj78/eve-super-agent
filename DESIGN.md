@@ -140,6 +140,7 @@ L'item `agent` fornisce bridge, conferma azioni (confirm-store/confirm) e dipend
 - **Errori**: quello di un campo sotto il campo (`Field invalid` + `FieldError`, bordo `destructive`); gli altri in `Alert inset` (tinta del tono, senza bordo, dentro la carta). Il bottone primario non si disabilita: un giallo spento sembra rotto, l'errore dice cosa manca.
 - **Caricamento**: `Button pending` (spinner al posto dell'etichetta) sull'azione in corso, l'altra azione disabilitata.
 - **Codice**: `InputOTP stretch`, le sei caselle occupano tutta la larghezza della carta.
+- **Invito (A5)**: sopra il titolo il workspace (`Item variant="bare"`, `Avatar lg` con le iniziali, nome e "chi ti ha invitato come"); l'indirizzo invitato in un campo in sola lettura, il nome solo se l'indirizzo non ha ancora un account, un solo primario "Accept invite". Invito scaduto, usato o sconosciuto: titolo che lo dice, `Alert` (`warning` se usato, `destructive` altrimenti) e un bottone `outline` verso l'accesso. Collegato con un altro account: `Alert warning` e il primario diventa "Sign out and continue".
 
 ## Pagine di impostazioni (G1, G4, A10)
 - **Colonna di 768px** (`max-w-3xl`) sotto la barra superiore, allineata a sinistra nel contenitore della pagina: testata di pagina, poi una `Card` per argomento, 24px tra l'una e l'altra.
@@ -149,3 +150,10 @@ L'item `agent` fornisce bridge, conferma azioni (confirm-store/confirm) e dipend
 - **Scelte**: lista corta `Select`, lista lunga da cercare `Combobox` (fuso orario), poche opzioni con una spiegazione `RadioGroup cards` con `Label variant="card"` (tema). Il tema si applica appena scelto, senza Salva.
 - **Stato vuoto in una card**: `Empty size="sm"` con le sue quattro parti; l'azione dello stato vuoto prende il posto di quella della `CardAction`.
 - **Caricamento**: la stessa colonna, la testata vera e le card con i loro campi o righe come `Skeleton` della stessa misura. **Errore**: la testata vera e un `Alert destructive` con "Try again".
+
+## Pagine di amministrazione (H1)
+- **Larghezza piena** del contenitore (1280px): testata di pagina con l'azione primaria ("Invite member", solo per proprietari e amministratori), poi `Tabs` con `TabsList variant="line"` sottolineata (testo sans, non mono).
+- **Elenco di record**: da 768px una `Table density="snug" cellAlign="middle"` (righe di 52px, tutto centrato sulla riga), la prima colonna in `foreground`, le altre in `muted-foreground`, lo stato come `Badge` (`success` attivo, `warning` invitato, `destructive` scaduto), il menu della riga `ghost icon-sm` in fondo. Sotto 768px ogni record è una `Card size="sm"`: titolo, menu nella `CardAction`, le altre colonne come etichetta e valore in una `Table appearance="inset"`.
+- **Chi non può agire** (un membro) vede gli stessi elenchi senza azioni e un `Alert outline` che dice chi può.
+- **Conferme**: rimuovere una persona chiede un `AlertDialog` con il bottone `destructive`; un esito (invito rinviato) o un errore va in un `Alert soft-tone` sopra l'elenco, annunciato.
+

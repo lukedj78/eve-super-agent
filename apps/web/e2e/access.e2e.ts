@@ -87,3 +87,54 @@ test("the sign-in page says what is wrong with an address", async ({
   await sendCode.click()
   await expect(page.getByText(Auth.errors.invalidEmail)).toBeVisible()
 })
+
+test("an invited person joins the workspace from the email's link", async ({
+  page,
+  browser,
+}) => {
+  await signUp(page)
+  const email = newEmail()
+  const sent = await page.request.post("/api/auth/organization/invite-member", {
+    data: { email, role: "member" },
+  })
+  expect(sent.ok()).toBe(true)
+  const { id } = (await sent.json()) as { id: string }
+
+  // The invited person, on another browser, with no account yet.
+  const part = () => 1 + Math.floor(Math.random() * 250)
+  const invited = await browser.newPage({
+    extraHTTPHeaders: { "x-forwarded-for": `10.${part()}.${part()}.${part()}` },
+  })
+  await invited.goto(`/en/invite/${id}`)
+  await expect(
+    invited.getByRole("heading", {
+      name: Auth.invite.title.replace("{workspace}", "Acme Studio"),
+    })
+  ).toBeVisible()
+  const accept = invited.getByRole("button", { name: Auth.invite.accept })
+  await accept.click()
+  await expect(invited.getByText(Auth.errors.emptyName)).toBeVisible()
+  await invited.getByLabel(Auth.invite.name).fill("Noah Bianchi")
+  await accept.click()
+  await expect(
+    invited.getByRole("heading", { name: Auth.code.title })
+  ).toBeVisible()
+  await invited
+    .getByRole("textbox", { name: Auth.code.label })
+    .fill(await codeFor(email))
+  await invited.getByRole("button", { name: Auth.code.verify }).click()
+  await expect(invited).toHaveURL(/\/(chat|sign-in\/passkey)$/)
+
+  // The owner sees them among the members, and the link no longer works.
+  await page.goto("/en/admin/members")
+  await expect(
+    page
+      .getByRole("rowheader", { name: "Noah Bianchi", exact: true })
+      .or(page.getByRole("heading", { name: "Noah Bianchi", exact: true }))
+  ).toBeVisible()
+  await invited.goto(`/en/invite/${id}`)
+  await expect(
+    invited.getByRole("heading", { name: Auth.invite.usedTitle })
+  ).toBeVisible()
+  await invited.close()
+})

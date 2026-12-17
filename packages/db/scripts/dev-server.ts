@@ -22,6 +22,7 @@ for (const file of readdirSync(folder).filter((f) => f.endsWith(".sql")).sort())
   console.log(`applied ${file}`)
 }
 
-const server = new PGLiteSocketServer({ db, port, host: "127.0.0.1" })
+// More than one connection: the app's pool (max 5) reads in parallel; PGlite queues them on its one engine.
+const server = new PGLiteSocketServer({ db, port, host: "127.0.0.1", maxConnections: 10 })
 await server.start()
 console.log(`Postgres (PGlite) on postgres://postgres:postgres@127.0.0.1:${port}/postgres`)

@@ -12,10 +12,14 @@
     "brand": "Eve",
     "sidebar": "Navigazione principale",
     "groups": {
-      "chat": "Chat"
+      "chat": "Chat",
+      "settings": "Impostazioni"
     },
     "nav": {
-      "chat": "Chat"
+      "chat": "Chat",
+      "profile": "Profilo",
+      "appearance": "Aspetto",
+      "security": "Sicurezza"
     },
     "toggleSidebar": "Mostra o nascondi la barra laterale",
     "breadcrumb": "Percorso"
@@ -234,6 +238,108 @@
       "description": "Eve non è riuscita a caricare questa pagina. Il tuo lavoro è salvato.",
       "descriptionWithReference": "Eve non è riuscita a caricare questa pagina. Il tuo lavoro è salvato. Riferimento: {reference}.",
       "note": "Se succede ancora, avvisa chi amministra l'area di lavoro e passagli il riferimento."
+    }
+  },
+  "Screens": {
+    "loading": "Caricamento",
+    "error": {
+      "title": "Non è stato possibile aprire la pagina",
+      "description": "Qualcosa non ha funzionato da parte nostra. Riprova tra un momento.",
+      "retry": "Riprova"
+    }
+  },
+  "Settings": {
+    "area": "Impostazioni",
+    "save": "Salva le modifiche",
+    "saved": "Salvato",
+    "cancel": "Annulla",
+    "close": "Chiudi",
+    "profile": {
+      "title": "Profilo",
+      "description": "Il tuo nome, la lingua e il fuso orario.",
+      "card": "Chi sei",
+      "cardDescription": "Come ti vedono le persone di {workspace}.",
+      "name": "Nome",
+      "nameHint": "Lo vede il tuo team e compare nelle email che Eve ti manda.",
+      "email": "Email",
+      "emailHint": "Serve per entrare. Qui non si può cambiare.",
+      "language": "Lingua",
+      "timezone": "Fuso orario",
+      "timezoneHint": "Date, pianificazioni e promemoria usano questo fuso orario.",
+      "zoneAuto": "Automatico: il fuso di questo dispositivo",
+      "zoneAutoNamed": "Automatico: {zone}",
+      "zoneSearch": "Cerca una città o una regione",
+      "zoneNone": "Nessun fuso orario corrisponde"
+    },
+    "appearance": {
+      "title": "Aspetto",
+      "description": "Il tema su questo dispositivo e il modello che risponde alla tua area di lavoro.",
+      "theme": "Tema",
+      "themeDescription": "Si salva su questo dispositivo appena lo scegli.",
+      "themes": {
+        "light": "Chiaro",
+        "lightNote": "Pagine bianche, testo scuro",
+        "dark": "Scuro",
+        "darkNote": "Riposa la vista di sera",
+        "system": "Sistema",
+        "systemNote": "Segue il dispositivo"
+      },
+      "model": "Modello",
+      "modelDescription": "Il modello che Eve usa per tutte le persone di questa area di lavoro. Sonnet è il predefinito.",
+      "modelMember": "Il modello che Eve usa in questa area di lavoro. Lo scelgono proprietari e amministratori.",
+      "models": {
+        "claude-sonnet-55": "Claude Sonnet 5.5 · equilibrato",
+        "claude-opus-55": "Claude Opus 5.5 · il più capace",
+        "claude-haiku-55": "Claude Haiku 5.5 · il più veloce"
+      }
+    },
+    "security": {
+      "title": "Accesso e sicurezza",
+      "description": "Le tue passkey, il codice via email e dove hai effettuato l'accesso.",
+      "passkeys": "Passkey",
+      "passkeysDescription": "Entra con Face ID, Touch ID, il PIN del dispositivo o una chiave di sicurezza.",
+      "addPasskey": "Aggiungi passkey",
+      "noPasskeys": "Ancora nessuna passkey",
+      "noPasskeysHint": "Aggiungine una per entrare con il volto, l'impronta o il PIN del dispositivo, senza aspettare un codice.",
+      "unsupportedTitle": "Questo browser non può creare passkey",
+      "unsupported": "Apri questa pagina in una versione recente di Safari, Chrome, Edge o Firefox per aggiungerne una.",
+      "unnamed": "Passkey",
+      "added": "Aggiunta il {date}",
+      "synced": "Sincronizzata tra i tuoi dispositivi",
+      "deviceOnly": "Su un solo dispositivo",
+      "passkeyActions": "Azioni per {name}",
+      "rename": "Rinomina",
+      "remove": "Rimuovi",
+      "removeTitle": "Rimuovere {name}?",
+      "removeDescription": "Non potrai più entrare con questa passkey. Potrai sempre entrare con un codice inviato alla tua email.",
+      "renameTitle": "Rinomina la passkey",
+      "renameDescription": "Un nome ti aiuta a distinguere le passkey, per esempio \"Portatile di lavoro\".",
+      "passkeyName": "Nome",
+      "otherMethods": "Codice via email",
+      "otherMethodsDescription": "Sempre attivo, così puoi rientrare se perdi una passkey.",
+      "emailCode": "Codice di sei cifre via email",
+      "on": "Attivo",
+      "sessions": "Dove hai effettuato l'accesso",
+      "sessionsDescription": "Esci da un dispositivo che non riconosci o che non usi più.",
+      "unknownDevice": "Dispositivo sconosciuto",
+      "thisDevice": "Questo dispositivo",
+      "activeNow": "Attivo ora",
+      "lastActive": "Ultima attività {when}",
+      "signOut": "Esci",
+      "signOutOthers": "Esci dagli altri dispositivi",
+      "signOutOthersTitle": "Uscire da {count, plural, one {# altro dispositivo} other {# altri dispositivi}}?",
+      "signOutOthersDescription": "Qui resti dentro. Sugli altri dispositivi servirà una passkey o un codice via email per rientrare."
+    },
+    "errors": {
+      "saveTitle": "Non salvato",
+      "signedOut": "La sessione è scaduta. Entra di nuovo per continuare.",
+      "nameRequired": "Scrivi il tuo nome.",
+      "invalidName": "Usa solo lettere, spazi, apostrofi, trattini e punti, senza indirizzi web.",
+      "invalidTimezone": "Scegli un fuso orario dall'elenco.",
+      "notAllowed": "Solo proprietari e amministratori possono cambiarlo.",
+      "currentSession": "Per uscire da questo dispositivo usa Esci nel menu dell'account.",
+      "passkeyNameRequired": "Scrivi un nome.",
+      "generic": "Qualcosa non ha funzionato. Riprova tra un momento."
     }
   }
 }

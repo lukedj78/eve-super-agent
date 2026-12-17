@@ -10,6 +10,7 @@ import {
   DISPLAY_NAME_MAX_LENGTH,
   isSafeDisplayName,
   isSafeWorkspaceName,
+  isTimeZone,
   WORKSPACE_NAME_MAX_LENGTH,
 } from "./display-name.ts"
 import {
@@ -70,6 +71,11 @@ const CODE_PATHS = new Set([
 const INVALID_WORKSPACE_NAME = {
   code: "INVALID_WORKSPACE_NAME",
   message: `A workspace name holds letters, digits, spaces and . & _ - ' marks, up to ${WORKSPACE_NAME_MAX_LENGTH} characters, and no web address.`,
+}
+
+const INVALID_TIMEZONE = {
+  code: "INVALID_TIMEZONE",
+  message: "A time zone is an IANA name such as Europe/Rome.",
 }
 
 const INVALID_NAME = {
@@ -158,7 +164,11 @@ export function createAuth({
   }
 
   const beforeHook = createAuthMiddleware(async (ctx) => {
-    const body = (ctx.body ?? {}) as { name?: unknown; email?: unknown }
+    const body = (ctx.body ?? {}) as {
+      name?: unknown
+      email?: unknown
+      timezone?: unknown
+    }
 
     // A workspace name is printed in the invitation emails: a plain name only.
     if (
@@ -185,6 +195,16 @@ export function createAuth({
       ) {
         throw APIError.from("BAD_REQUEST", INVALID_NAME)
       }
+    }
+
+    // The profile's time zone (G1): an IANA name or nothing.
+    if (
+      (ctx.path === "/update-user" || ctx.path === "/sign-in/email-otp") &&
+      body.timezone !== undefined &&
+      body.timezone !== null &&
+      !isTimeZone(body.timezone)
+    ) {
+      throw APIError.from("BAD_REQUEST", INVALID_TIMEZONE)
     }
 
     // Someone who has an account is never asked; a new address needs to be admitted. The page says so before a code is
@@ -239,6 +259,12 @@ export function createAuth({
     // cooldown above still holds).
     advanced: { ipAddress: { ipAddressHeaders: ["x-vercel-forwarded-for"] } },
     emailAndPassword: { enabled: false },
+    // The profile's time zone (G1): what schedules and dates are shown in. Optional; empty means the browser's own.
+    user: {
+      additionalFields: {
+        timezone: { type: "string", required: false, input: true },
+      },
+    },
     hooks: { before: beforeHook },
     databaseHooks: {
       // Whatever the route, no account is made for an address that is not admitted.

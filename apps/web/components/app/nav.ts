@@ -23,6 +23,14 @@ export const NAV: NavGroup[] = [
     id: "chat",
     items: [{ id: "chat", href: "/chat", icon: "message-square" }],
   },
+  {
+    id: "settings",
+    items: [
+      { id: "profile", href: "/settings/profile", icon: "user" },
+      { id: "appearance", href: "/settings/appearance", icon: "palette" },
+      { id: "security", href: "/settings/security", icon: "shield-check" },
+    ],
+  },
 ]
 
 /** The item that owns a path: the longest href that is the path or a parent of it. */

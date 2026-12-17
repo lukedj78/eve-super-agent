@@ -12,10 +12,14 @@
     "brand": "Eve",
     "sidebar": "Main navigation",
     "groups": {
-      "chat": "Chat"
+      "chat": "Chat",
+      "settings": "Settings"
     },
     "nav": {
-      "chat": "Chat"
+      "chat": "Chat",
+      "profile": "Profile",
+      "appearance": "Appearance",
+      "security": "Security"
     },
     "toggleSidebar": "Toggle sidebar",
     "breadcrumb": "Breadcrumb"
@@ -234,6 +238,108 @@
       "description": "Eve could not load this page. Your work is saved.",
       "descriptionWithReference": "Eve could not load this page. Your work is saved. Reference: {reference}.",
       "note": "If it keeps happening, tell your admin and share the reference."
+    }
+  },
+  "Screens": {
+    "loading": "Loading",
+    "error": {
+      "title": "This page could not load",
+      "description": "Something went wrong on our side. Try again in a moment.",
+      "retry": "Try again"
+    }
+  },
+  "Settings": {
+    "area": "Settings",
+    "save": "Save changes",
+    "saved": "Saved",
+    "cancel": "Cancel",
+    "close": "Close",
+    "profile": {
+      "title": "Profile",
+      "description": "Your name, language and time zone.",
+      "card": "About you",
+      "cardDescription": "How you appear to the people in {workspace}.",
+      "name": "Name",
+      "nameHint": "Shown to your team and in the emails Eve sends you.",
+      "email": "Email",
+      "emailHint": "Used to sign in. It can't be changed here.",
+      "language": "Language",
+      "timezone": "Time zone",
+      "timezoneHint": "Dates, schedules and reminders use this time zone.",
+      "zoneAuto": "Automatic: this device's time zone",
+      "zoneAutoNamed": "Automatic: {zone}",
+      "zoneSearch": "Search a city or region",
+      "zoneNone": "No time zone matches"
+    },
+    "appearance": {
+      "title": "Appearance",
+      "description": "The theme on this device and the model that answers your workspace.",
+      "theme": "Theme",
+      "themeDescription": "Saved on this device as soon as you choose.",
+      "themes": {
+        "light": "Light",
+        "lightNote": "White pages, dark text",
+        "dark": "Dark",
+        "darkNote": "Easier on the eyes at night",
+        "system": "System",
+        "systemNote": "Follows your device"
+      },
+      "model": "Model",
+      "modelDescription": "The model Eve uses for everyone in this workspace. Sonnet is the default.",
+      "modelMember": "The model Eve uses in this workspace. Owners and admins choose it.",
+      "models": {
+        "claude-sonnet-55": "Claude Sonnet 5.5 · balanced",
+        "claude-opus-55": "Claude Opus 5.5 · most capable",
+        "claude-haiku-55": "Claude Haiku 5.5 · fastest"
+      }
+    },
+    "security": {
+      "title": "Sign-in and security",
+      "description": "Your passkeys, the email code, and where you're signed in.",
+      "passkeys": "Passkeys",
+      "passkeysDescription": "Sign in with Face ID, Touch ID, your device's PIN or a security key.",
+      "addPasskey": "Add passkey",
+      "noPasskeys": "No passkeys yet",
+      "noPasskeysHint": "Add one to sign in with your face, fingerprint or device PIN, without waiting for a code.",
+      "unsupportedTitle": "This browser can't make passkeys",
+      "unsupported": "Open this page in a recent version of Safari, Chrome, Edge or Firefox to add one.",
+      "unnamed": "Passkey",
+      "added": "Added {date}",
+      "synced": "Synced across your devices",
+      "deviceOnly": "On one device",
+      "passkeyActions": "Actions for {name}",
+      "rename": "Rename",
+      "remove": "Remove",
+      "removeTitle": "Remove {name}?",
+      "removeDescription": "You won't be able to sign in with it any more. You can still sign in with a code sent to your email.",
+      "renameTitle": "Rename passkey",
+      "renameDescription": "A name helps you tell your passkeys apart, like \"Work laptop\".",
+      "passkeyName": "Name",
+      "otherMethods": "Email code",
+      "otherMethodsDescription": "Always on, so you can get back in if you lose a passkey.",
+      "emailCode": "Six-digit code by email",
+      "on": "On",
+      "sessions": "Where you're signed in",
+      "sessionsDescription": "Sign out of a device you don't recognise or no longer use.",
+      "unknownDevice": "Unknown device",
+      "thisDevice": "This device",
+      "activeNow": "Active now",
+      "lastActive": "Last active {when}",
+      "signOut": "Sign out",
+      "signOutOthers": "Sign out of other devices",
+      "signOutOthersTitle": "Sign out of {count, plural, one {# other device} other {# other devices}}?",
+      "signOutOthersDescription": "You stay signed in here. On the other devices you'll need a passkey or an email code to come back."
+    },
+    "errors": {
+      "saveTitle": "Not saved",
+      "signedOut": "Your session has ended. Sign in again to continue.",
+      "nameRequired": "Enter your name.",
+      "invalidName": "Use letters, spaces, apostrophes, hyphens and dots only, and no web address.",
+      "invalidTimezone": "Choose a time zone from the list.",
+      "notAllowed": "Only owners and admins can change this.",
+      "currentSession": "To sign out of this device, use Sign out in the account menu.",
+      "passkeyNameRequired": "Enter a name.",
+      "generic": "Something went wrong. Try again in a moment."
     }
   }
 }

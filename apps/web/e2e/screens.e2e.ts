@@ -144,5 +144,34 @@ for (const colorScheme of ["light", "dark"] as const) {
       await page.getByRole("menuitem", { name: en.UserMenu.signOut }).click()
       await expect(page).toHaveURL(/\/sign-in$/)
     })
+
+    test("the settings pages", async ({ page }) => {
+      await signUp(page)
+      await page.goto("/en/settings/profile")
+      await expect(
+        page.getByRole("heading", { name: en.Settings.profile.title })
+      ).toBeVisible()
+      await check(page, "the profile page")
+      await page.getByLabel(en.Settings.profile.name).fill("")
+      await page.getByRole("button", { name: en.Settings.save }).click()
+      await expect(
+        page.getByText(en.Settings.errors.nameRequired)
+      ).toBeVisible()
+      await check(page, "the profile page with an error")
+      await page.goto("/en/settings/appearance")
+      await expect(
+        page.getByRole("heading", { name: en.Settings.appearance.title })
+      ).toBeVisible()
+      await check(page, "the appearance page")
+      await page.goto("/en/settings/security")
+      await expect(
+        page.getByRole("heading", { name: en.Settings.security.title })
+      ).toBeVisible()
+      // No passkey yet: the empty state, and this device in the sessions.
+      await expect(
+        page.getByText(en.Settings.security.noPasskeys)
+      ).toBeVisible()
+      await check(page, "the security page")
+    })
   })
 }

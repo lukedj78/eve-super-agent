@@ -31,3 +31,14 @@ export function isSafeWorkspaceName(value: string): boolean {
   if (!/^[\p{L}\p{M}\p{N}][\p{L}\p{M}\p{N} '’.&_-]*$/u.test(name)) return false
   return !looksLikeAddress(name)
 }
+
+/** True for an IANA time zone this runtime knows (Europe/Rome, America/New_York, UTC). */
+export function isTimeZone(value: unknown): value is string {
+  if (typeof value !== "string" || !value || value.length > 64) return false
+  try {
+    new Intl.DateTimeFormat("en", { timeZone: value })
+    return true
+  } catch {
+    return false
+  }
+}

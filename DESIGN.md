@@ -140,3 +140,12 @@ L'item `agent` fornisce bridge, conferma azioni (confirm-store/confirm) e dipend
 - **Errori**: quello di un campo sotto il campo (`Field invalid` + `FieldError`, bordo `destructive`); gli altri in `Alert inset` (tinta del tono, senza bordo, dentro la carta). Il bottone primario non si disabilita: un giallo spento sembra rotto, l'errore dice cosa manca.
 - **Caricamento**: `Button pending` (spinner al posto dell'etichetta) sull'azione in corso, l'altra azione disabilitata.
 - **Codice**: `InputOTP stretch`, le sei caselle occupano tutta la larghezza della carta.
+
+## Pagine di impostazioni (G1, G4, A10)
+- **Colonna di 768px** (`max-w-3xl`) sotto la barra superiore, allineata a sinistra nel contenitore della pagina: testata di pagina, poi una `Card` per argomento, 24px tra l'una e l'altra.
+- **Card**: titolo (`CardTitle`) e una riga che dice a cosa serve (`CardDescription`); i campi in un `FieldGroup`; il salvataggio nel `CardFooter` (bottone primario "Save changes", sempre attivo, `pending` mentre salva) con "Saved" in `success` accanto, annunciato (`role="status"`). Un errore di un campo sotto il campo; gli altri in un `Alert` dentro la card.
+- **Una sola azione primaria per vista**: nella pagina sicurezza è "Add passkey" (nella `CardAction`, o nello stato vuoto quando non ce n'è nessuna); le azioni sulle righe sono `ghost` (menu `more-horizontal`) o `outline` `sm`.
+- **Righe** (passkey, sessioni, metodi): `Item variant="outline" size="sm"` con `ItemMedia variant="icon"`, titolo, una riga in `muted-foreground`, azioni a destra. Rimuovere chiede conferma in un `AlertDialog` con il bottone `destructive`; rinominare apre un `Dialog` con un campo.
+- **Scelte**: lista corta `Select`, lista lunga da cercare `Combobox` (fuso orario), poche opzioni con una spiegazione `RadioGroup cards` con `Label variant="card"` (tema). Il tema si applica appena scelto, senza Salva.
+- **Stato vuoto in una card**: `Empty size="sm"` con le sue quattro parti; l'azione dello stato vuoto prende il posto di quella della `CardAction`.
+- **Caricamento**: la stessa colonna, la testata vera e le card con i loro campi o righe come `Skeleton` della stessa misura. **Errore**: la testata vera e un `Alert destructive` con "Try again".

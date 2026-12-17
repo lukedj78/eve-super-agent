@@ -36,6 +36,11 @@ Source: `.workflow/PRD.md`. Each task is 2-8 hours. Model and effort follow `doc
 - [ ] T-19. Manifest format and loader for `capabilities/<name>/`, off by default (Opus 5.5 high)
 - [ ] T-20. Per-module eval harness (Sonnet 5.5 medium)
 
+## US-6 Model providers
+- [ ] T-21. Provider config: Anthropic key if present, else AI Gateway, optional OpenCode Go; resolved in `agent.ts` with `defineDynamic` (Sonnet 5.5 high)
+- [ ] T-22. `.env.example` with names only, key-leak check in CI, fallback with a visible notice (Sonnet 5.5 medium)
+- [ ] T-23. Verify OpenCode Go's API in its official docs before wiring it (Sonnet 5.5 low)
+
 ## Negative tasks
 - Do NOT hand-write UI components the ui-agent catalogue covers.
 - Do NOT let the agent merge code or spend without confirmation.

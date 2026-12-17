@@ -41,6 +41,11 @@ Personal arrive later as more permissive presets of the same code.
 - **US-5.** As a product builder, I want to switch capabilities on from a manifest, so that a new product starts from the modules it needs.
   - Acceptance: every module lives in `capabilities/<name>/` with a manifest and its own evals; a module that is off adds no tools, channels or routes; turning one on needs no edits outside its folder and the manifest.
 
+- **US-6.** As the owner, I want to choose how the agent reaches its models, so that I can use my own Anthropic key or the Vercel AI Gateway.
+  - Acceptance: providers are Anthropic direct (own key), Vercel AI Gateway and an optional OpenCode Go; if an Anthropic key is set it wins over the gateway; the order and each provider are configurable per deployment (and per tenant through `defineDynamic`); keys are read only from environment variables, never stored in the repo, logs or messages; `.env.example` lists names only; a missing or invalid key falls back to the next provider and says so.
+
+> Assumed: priority order Anthropic key, then AI Gateway, then OpenCode Go as the last option. OpenCode Go integration details are not verified yet; check its docs before building.
+
 ## Post-MVP (module order, from analysis section 7)
 
 1. Knowledge and connections: cited answers, company context, Drive snapshot with a single writer, external-source SQL index.
@@ -87,6 +92,8 @@ Whose agent: **ours only** (the default). The visitor's browser agent through We
 | read another tenant's data | **never** | — |
 
 ## Technical constraints
+
+- Model providers: Anthropic direct with the owner's key (credit of about $200 per month), Vercel AI Gateway, optional OpenCode Go. Secrets only in environment variables.
 
 - Stack (decided by the owner): Next.js 16 App Router, UI SDK with the ui-agent registry (`stack.ui = "ui-sdk"`, `stack.ui_registry.namespace = "@ui-agent"`, exact `@ui-sdk/*` version, beta), eve agent engine.
 - Golden rules of dev-flow: code in English; i18n from day one with next-intl, locales `en` and `it`; UI only from the registry primitives.

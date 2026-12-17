@@ -99,7 +99,9 @@ for (const colorScheme of ["light", "dark"] as const) {
           .getByRole("button", { name: en.App.toggleSidebar })
           .first()
           .click()
-        await expect(page.getByText(en.Chat.list.emptyTitle)).toBeVisible()
+        await expect(
+          page.getByRole("dialog").getByText(en.Chat.list.emptyTitle)
+        ).toBeVisible()
         await check(page, "the sidebar sheet")
       }
       const account = page.getByRole("button", { name: /Maya Rossi/ })

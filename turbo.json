@@ -57,6 +57,7 @@
     "LINT_BASE"
   ],
   "globalPassThroughEnv": [
+    "CI",
     "DATABASE_URL",
     "DATABASE_URL_UNPOOLED",
     "BETTER_AUTH_SECRET",

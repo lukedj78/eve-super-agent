@@ -71,9 +71,9 @@ export function AppSidebar({
             <SidebarMenuButton
               size="lg"
               tooltip={user.email}
-              aria-label={menu("account")}
             >
               <Icon name="user" />
+              <span className="sr-only">{menu("account")}</span>
               <span className="flex min-w-0 flex-col text-start">
                 <span className="truncate">{user.name}</span>
                 <span className="truncate text-xs text-muted-foreground">

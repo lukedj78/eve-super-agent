@@ -11,6 +11,7 @@
     "lint:debt": "node scripts/lint-debt.mjs eslint",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
     "typecheck": "tsc --noEmit",
+    "e2e": "playwright test",
     "check:showcase": "node scripts/check-showcase.mjs"
   },
   "dependencies": {
@@ -34,8 +35,10 @@
     "server-only": "0.0.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@eve-super-agent/eslint-config": "workspace:^",
     "@eve-super-agent/typescript-config": "workspace:*",
+    "@playwright/test": "1.66.0",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",

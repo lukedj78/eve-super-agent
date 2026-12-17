@@ -1,11 +1,9 @@
-# Wireframes
+# Wireframes (version 5)
 
-18 screens, each drawn as a desktop (1440) and a phone (390) artboard, using the Paper tokens of `DESIGN.md`.
-PNGs of every artboard are in `png/`. Status: waiting for the owner's approval (dev-flow `wireframes.py approve`).
+98 screens from `screen-inventory.md`, each in desktop (1440x900) and phone (390x844): 196 PNGs in `png/`, named `<ID>-desktop.png` and `<ID>-phone.png`. Style: Ramp light on pure white, Mercury dark (`DESIGN.md`).
 
-Drawn in this pass: the default state of each screen, plus the error alert on A1 and the approval and confirm dialogs.
-Loading and empty states from the inventory are not drawn as separate artboards yet.
+They are generated from `src/` (a small kit of shadcn-shaped blocks plus one spec per screen): `python3 build.py specs_demo specs_AD specs_EG specs_HM` writes the artboards, `node shot.js` the PNGs. The same artboards are on the Claude Design canvas, one page per area.
 
-**Superseded.** The 18-screen pass and its PNGs in `png/` predate the 23-template analysis and are not approved. The inventory
-was rebuilt from the templates (68 screens, each with its template of origin). Wireframes will be redrawn only after the
-owner approves `screen-inventory.md`.
+Each artboard shows the main state and a small tag with the screen ID and route. Other states (loading, empty, error) appear as small variants or captions; the loading and empty patterns are defined once in boards L1 and L2.
+
+The earlier 18-screen pass is gone: it was replaced by this one.

@@ -46,7 +46,8 @@ Source: `.workflow/PRD.md`. Each task is 2-8 hours. Model and effort follow `doc
 - [ ] T-23. Verify OpenCode Go's API in its official docs before wiring it (Sonnet 5.5 low)
 
 ## Module epics (after the MVP; one thread per module, each with evals)
-- [ ] M-1. US-7 Channels: Slack, Discord, email (Resend), iMessage, GitHub, Linear, webhook; account linking; trigger policy (T1, T5, T6, T13, T14, T21)
+- [ ] M-1. US-7 Channels: one channel interface, enabled per tenant. Web and email (Resend) first, then Telegram, WhatsApp, Discord, iMessage, with Slack as the reference channel; GitHub, Linear, webhook; account linking by one-time code; trigger policy (T1, T5, T6, T13, T14, T21)
+- [ ] M-23. Channel parity: every module and every combination C-1 to C-12 runs on a non-Slack channel with Slack off; approvals fall back to a web link where a channel cannot render a card (US-7)
 - [ ] M-2. US-8 Knowledge: cited answers, connections per member, skills and runbooks, runtime schedules, Drive snapshot and writer, `no_reply` (T9, T10, T14, T19)
 - [ ] M-3. US-9 `render_ui` catalogue on ui-agent and the UI SDK bridge as eve tools (T3, T16)
 - [ ] M-4. US-10 Voice module (T4)
@@ -71,6 +72,12 @@ Source: `.workflow/PRD.md`. Each task is 2-8 hours. Model and effort follow `doc
 
 ## Standing rules
 - R-1. Every design-system component the app uses (imported from `@eve-super-agent/ui/components/<name>` by app code, not by the showcase, the catalogue blocks or `*-NN` samples) has a panel on `/showcase` in the same pull request: a `<Demo items={["<name>"]}>` in `apps/web/components/showcase/sections/`, with its states (error, disabled, empty, loading where they exist), light and dark. The showcase shows components only: no screens, no work data. `pnpm lint` runs `apps/web/scripts/check-showcase.mjs`, which fails when a used component has no panel.
+- [ ] M-24. US-22 Documents: upload, folders, versions with restore, tags, permissions per workspace and folder (Sonnet 5.5 high)
+- [ ] M-25. US-22 Ingestion: parse, chunk, embed into pgvector on Neon, per-document state with retry, tenant filter on every query (Opus 5.5 high)
+- [ ] M-26. US-22 RAG: hybrid search filtered by reader, cited answers, "I don't know", one retrieval tool for web and every channel (Opus 5.5 high)
+- [ ] M-27. US-22 LLM wiki: agent-drafted pages from documents, human edits, versions, approval to publish, stale-page flag (Sonnet 5.5 high)
+- [ ] M-28. US-22 Isolation and retrieval evals: no document read by a member without access or across tenants; deleting removes embeddings (Opus 5.5 xhigh)
+- [ ] M-29. Screens N1 to N9 for the knowledge platform, drawn by the canvas thread (Sonnet 5.5 medium)
 
 ## Negative tasks
 - Do NOT copy code from the Eve templates: write our own implementation and use the templates as reference only (owner, 17 Dec). Check the licence column of `docs/template-matrix.md` before even porting an idea closely.

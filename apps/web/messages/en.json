@@ -6,7 +6,7 @@
   },
   "Showcase": {
     "title": "Design system",
-    "intro": "Every installed component in both themes: colour roles, type, buttons, fields, status, tables, overlays, the app shell and the agent and chat parts. A new component is added here when it is installed."
+    "intro": "The components the app uses, in both themes: colour roles, type, controls, status, overlays, navigation and the chat parts."
   },
   "App": {
     "brand": "Eve",

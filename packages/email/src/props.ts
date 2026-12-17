@@ -20,7 +20,7 @@ function greetingOf(locale: EmailLocale, name: string | null) {
 export function accessCodeProps(
   locale: EmailLocale,
   to: Recipient,
-  code: string,
+  code: string
 ): AccessCodeEmailProps & { subject: string } {
   const t = translator(locale, "Email.code")
   return {
@@ -41,7 +41,11 @@ export function accessCodeProps(
 }
 
 /** The welcome email: `url` is the chat. */
-export function welcomeProps(locale: EmailLocale, to: Recipient, url: string): WelcomeEmailProps & { subject: string } {
+export function welcomeProps(
+  locale: EmailLocale,
+  to: Recipient,
+  url: string
+): WelcomeEmailProps & { subject: string } {
   const t = translator(locale, "Email.welcome")
   return {
     locale,
@@ -64,7 +68,7 @@ export function welcomeProps(locale: EmailLocale, to: Recipient, url: string): W
 export function workspaceInviteProps(
   locale: EmailLocale,
   to: { email: string },
-  invite: { workspace: string; inviter: string; url: string; days: number },
+  invite: { workspace: string; inviter: string; url: string; days: number }
 ): WorkspaceInviteEmailProps & { subject: string } {
   const t = translator(locale, "Email.invite")
   const vars = { workspace: invite.workspace, inviter: invite.inviter }

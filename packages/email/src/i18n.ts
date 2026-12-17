@@ -18,8 +18,11 @@ export function translator(locale: EmailLocale, namespace: string): Translate {
   const root = lookup(emailMessages[locale], namespace)
   return (key, vars = {}) => {
     const value = lookup(root, key)
-    if (typeof value !== "string") throw new Error(`Missing email message ${locale}:${namespace}.${key}`)
-    return value.replace(/\{(\w+)\}/g, (match, name: string) => (name in vars ? String(vars[name]) : match))
+    if (typeof value !== "string")
+      throw new Error(`Missing email message ${locale}:${namespace}.${key}`)
+    return value.replace(/\{(\w+)\}/g, (match, name: string) =>
+      name in vars ? String(vars[name]) : match
+    )
   }
 }
 
@@ -27,7 +30,10 @@ function lookup(node: unknown, path: string): unknown {
   return path
     .split(".")
     .reduce<unknown>(
-      (at, part) => (at && typeof at === "object" ? (at as Record<string, unknown>)[part] : undefined),
-      node,
+      (at, part) =>
+        at && typeof at === "object"
+          ? (at as Record<string, unknown>)[part]
+          : undefined,
+      node
     )
 }

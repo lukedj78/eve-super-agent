@@ -2,7 +2,7 @@
   "project_slug": "eve-super-agent",
   "project_name": "Eve Super Agent",
   "created_at": "2026-12-17T16:18:30Z",
-  "updated_at": "2026-12-17T16:32:43Z",
+  "updated_at": "2026-12-17T19:45:01Z",
   "phase": "design_extracted",
   "contract_version": 1,
   "stack": {
@@ -86,7 +86,7 @@
     }
   ],
   "meta_digest": {
-    "sha256": "b1ae2cf3435bcaed",
+    "sha256": "5fa5369b6dcd53af",
     "checked_phase": "design_extracted"
   },
   "inventory": {
@@ -144,5 +144,18 @@
   },
   "tracker": {
     "provider": "github"
+  },
+  "wireframes": {
+    "canvas_url": "https://claude.ai/artifact/7yjHxyNGpSo9aXX3Ay5vFR",
+    "inventory": "docs/wireframes/screen-inventory.md",
+    "screens": 98,
+    "artboards": 196,
+    "approved_at": "2026-12-17T19:45:01Z",
+    "approved_by_user": true,
+    "approval_quote": "Sì, approva e parti (card: Approvo i 98 wireframe e parto con lo scaffold?)",
+    "argument": {
+      "skipped": "authenticated app screens; sign-in pages use a neutral image slot"
+    },
+    "screenshots_posted_at": null
   }
 }

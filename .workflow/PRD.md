@@ -80,6 +80,12 @@ Each story is a module in `capabilities/`, off by default. "T" numbers are the t
   - Acceptance: device picker (Auto, Browser, Desktop); floating live view with past screenshots; take over and hand back on the same page; each user sees only their own chats and screens.
 - **US-20 Personal assistant.** As a user, I want the agent to use my mail, calendar and contacts and a vault, and to run schedules I create in chat. (T28, T22)
   - Acceptance: sending email, changing the calendar and buying always need approval in code; secrets are entered through a link and never in chat or seen by the model; a wallet keeps the card, we do not store full card numbers; browser runs are listed with events and outcome; schedules can wait for an answer.
+- **US-22 Knowledge platform.** As a member, I want to keep company documents in one place, ask questions and get answers with citations, and have the agent maintain a wiki from those documents, so that the company's knowledge is searchable, current and under my control. It extends US-8 (Company Brain, Drives, Contentful, Sanity); it does not replace its sources. (T9, T10, T19, T20)
+  - Document management: upload (files, links, pasted text), folders, versions with restore, tags, and permissions per workspace and per folder; deletion removes the document, its chunks and its embeddings.
+  - Ingestion: parse, chunk and embed on upload and on every change, with a visible state per document (queued, indexing, ready, failed) and a retry. Embeddings and chunks live in pgvector on the same Neon database, so the tenant filter is the same one as for every other table. No separate vector service.
+  - Answers (RAG): hybrid search (vector plus keyword), only over what the asker may read; every answer cites its sources with the passage; "I don't know" when nothing relevant is found; the same retrieval tool is used by chat and by every channel.
+  - LLM wiki: the agent drafts and updates wiki pages from documents; each page links its sources, is editable by people, has versions, and any agent change to a published page needs approval; a stale page (its sources changed) is flagged.
+  - Acceptance: a document is never retrieved by a member who cannot open it, and never across tenants (isolation eval, same pattern as T-14); a retrieved passage always carries its document and version; removing a document removes its embeddings; the wiki never publishes without approval; works on web and on at least one non-Slack channel.
 
 ## Combinations that must work (the point of the super template)
 
@@ -96,6 +102,10 @@ Each story is a module in `capabilities/`, off by default. "T" numbers are the t
 | C-9 | Mem0 or Blob memory behind one interface, shared by every channel | T7, T8 | Provider is a config value. | Web, email, Telegram |
 | C-11 | Support agent with memory, approvals and a handoff to a person | T27, T7, T6 | Policy in code, person can take over. | Email, WhatsApp, web queue |
 | C-12 | Desktop and browser use with vault and human handoff | T25, T22, T28 | Secrets never reach the model. | Web |
+| C-13 | Knowledge answers with citations in every channel | T9, T10, US-22 | One retrieval tool, filtered by who asks. | Web, email, Telegram |
+| C-14 | Support agent answers from the knowledge base and cites it | T27, US-22 | Cites or hands over; never invents policy. | Email, WhatsApp |
+| C-15 | Content and marketing agents draw on wiki pages and brand documents | T18, T19, T20, US-22 | Sources shown; publishing still needs approval. | Web, email |
+| C-16 | Incident investigation reads runbooks from the wiki | T14, US-22 | Read-only; wiki edits need approval. | Email or webhook, web |
 | C-10 | Per-tenant plan, model, tools and connections across all modules | T23 (dynamic) | `defineDynamic` for every module. | Web, any channel |
 
 Every combination must pass its test on the channel in the last column, with Slack switched off. Slack is tested as one more channel.

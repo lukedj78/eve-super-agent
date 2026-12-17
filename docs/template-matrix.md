@@ -395,3 +395,7 @@ Nine of the templates use Slack as their only chat channel (T1, T2, T7, T9, T10,
 | GitHub, Linear, webhook | Work-item channels, not chat | T11, T14, T24 |
 
 Rule: a flow may use Slack, never only Slack. Each combination in the PRD names a channel that works without it.
+
+## Knowledge platform (US-22)
+
+What the templates give: T9 Company Brain cites sources and keeps versioned skills with approval; T10 Drives gives a read-only snapshot with one writer; T19 and T20 read Contentful and Sanity. What no template has, and is ours: document upload and folders, permissions per workspace, chunking and embeddings in pgvector on Neon, hybrid retrieval filtered by reader, and an agent-maintained wiki. The wiki reuses the T9 pattern of versions and approval before publishing. Screens N1 to N9 in `docs/wireframes/screen-inventory.md`.

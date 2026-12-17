@@ -1,0 +1,30 @@
+// What the sign-in pages hand to the code page. Kept in the tab's sessionStorage, never in the address: an email in a
+// URL ends up in history, logs and referrers.
+const KEY = "eve.sign-in"
+
+export type PendingSignIn =
+  | { flow: "in"; email: string }
+  // A new account: the name for the greeting and the workspace that becomes theirs once the code is verified.
+  | {
+      flow: "up"
+      email: string
+      name: string
+      workspace: { name: string; slug: string }
+    }
+
+export function savePending(pending: PendingSignIn) {
+  sessionStorage.setItem(KEY, JSON.stringify(pending))
+}
+
+export function readPending(): PendingSignIn | null {
+  try {
+    const raw = sessionStorage.getItem(KEY)
+    return raw ? (JSON.parse(raw) as PendingSignIn) : null
+  } catch {
+    return null
+  }
+}
+
+export function clearPending() {
+  sessionStorage.removeItem(KEY)
+}

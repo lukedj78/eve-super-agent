@@ -10,3 +10,6 @@ build/
 .DS_Store
 next-env.d.ts
 *.tsbuildinfo
+
+# PGlite development database (packages/db/scripts/dev-server.ts)
+.pglite/

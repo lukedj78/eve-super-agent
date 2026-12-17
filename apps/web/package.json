@@ -14,8 +14,14 @@
     "check:showcase": "node scripts/check-showcase.mjs"
   },
   "dependencies": {
+    "@better-auth/passkey": "1.7.30",
+    "@eve-super-agent/auth": "workspace:*",
+    "@eve-super-agent/db": "workspace:*",
+    "@eve-super-agent/email": "workspace:*",
     "@eve-super-agent/ui": "workspace:*",
     "@ui-sdk/react": "0.1.0-beta.25",
+    "better-auth": "1.7.30",
+    "drizzle-orm": "0.45.4",
     "eve": "1.18.0",
     "lucide-react": "^1.93.0",
     "next": "16.5.1",
@@ -24,7 +30,8 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-markdown": "^10.1.0",
-    "remark-gfm": "^4.0.1"
+    "remark-gfm": "^4.0.1",
+    "server-only": "0.0.1"
   },
   "devDependencies": {
     "@eve-super-agent/eslint-config": "workspace:^",

@@ -1,0 +1,9 @@
+{
+  "extends": "@eve-super-agent/typescript-config/base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "types": ["node"]
+  },
+  "include": ["src", "scripts", "drizzle.config.ts"]
+}

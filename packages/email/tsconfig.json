@@ -1,0 +1,10 @@
+{
+  "extends": "@eve-super-agent/typescript-config/react-library.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "lib": ["ES2023", "DOM"],
+    "types": ["node"]
+  },
+  "include": ["src", "emails", "test"]
+}

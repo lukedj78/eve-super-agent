@@ -1,0 +1,40 @@
+{
+  "Brand": {
+    "name": "Eve",
+    "tagline": "Eve · an agent for your team, with approvals you control"
+  },
+  "Email": {
+    "common": {
+      "greeting": "Hi {name},",
+      "greetingAnonymous": "Hi,"
+    },
+    "code": {
+      "subject": "{code} is your Eve code",
+      "preview": "Your sign-in code. It works for 10 minutes.",
+      "heading": "Your sign-in code",
+      "intro": "Type it on the Eve sign-in page. It works once.",
+      "validity": "Works for 10 minutes",
+      "ignore": "If you did not ask to sign in, ignore this email: without the code nobody gets into your account.",
+      "footer": "You received this email because an Eve sign-in code was requested for {email}."
+    },
+    "welcome": {
+      "subject": "Welcome to Eve",
+      "preview": "Your workspace is ready.",
+      "heading": "Welcome to Eve",
+      "intro": "Your account is ready. Eve is an agent that asks before it acts: you approve what matters.",
+      "workspace": "You can invite your team from the workspace settings.",
+      "cta": "Open the chat",
+      "footer": "You received this email because you created an Eve account with {email}."
+    },
+    "invite": {
+      "subject": "You are invited to {workspace} on Eve",
+      "preview": "{inviter} invited you to {workspace}.",
+      "heading": "You are invited to {workspace}",
+      "intro": "{inviter} invited you to join the {workspace} workspace on Eve.",
+      "cta": "Accept the invitation",
+      "validity": "The link works for {days} days. You sign in with your email and a code, no password.",
+      "fallback": "If the button does not work, copy this address into your browser:",
+      "footer": "You received this email because {inviter} invited {email} to {workspace}. If you do not know them, ignore it: the invitation expires on its own."
+    }
+  }
+}

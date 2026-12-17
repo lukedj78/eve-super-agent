@@ -81,7 +81,13 @@ const TITLE_LENGTH = 80
  * then becomes /chat/{id}. With `sessionId` (T-11) it reopens that session: the hook replays it from the
  * start and follows a reply that is still running, while `status` is "resuming".
  */
-export function ChatScreen({ sessionId }: { sessionId?: string }) {
+export function ChatScreen({
+  sessionId,
+  name,
+}: {
+  sessionId?: string
+  name?: string | undefined
+}) {
   const t = useTranslations("Chat")
   const locale = useLocale()
   const known = useRef(sessionId)
@@ -194,7 +200,7 @@ export function ChatScreen({ sessionId }: { sessionId?: string }) {
         <div className="grid flex-1 place-items-center p-6">
           <Empty>
             <EmptyHeader>
-              <EmptyTitle render={<h2 />}>{t("greeting")}</EmptyTitle>
+              <EmptyTitle render={<h2 />}>{name ? t("greetingNamed", { name }) : t("greeting")}</EmptyTitle>
               <EmptyDescription>{t("hint")}</EmptyDescription>
             </EmptyHeader>
             <EmptyContent>

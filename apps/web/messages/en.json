@@ -115,6 +115,87 @@
       "copy": "Copy reply",
       "copied": "Copied",
       "files": "Files in this message"
+    },
+    "greetingNamed": "Hi {name}, what should Eve work on?"
+  },
+  "Auth": {
+    "brand": "Eve",
+    "hero": {
+      "title": "An agent for your team, with approvals you control.",
+      "subtitle": "Chat, memory and tools that ask before they act."
+    },
+    "signIn": {
+      "title": "Sign in to Eve",
+      "description": "Use a passkey, or get a one-time code by email.",
+      "passkey": "Continue with passkey",
+      "or": "or",
+      "email": "Email",
+      "emailPlaceholder": "maya@example.com",
+      "sendCode": "Email me a code",
+      "noAccount": "No account yet?",
+      "signUp": "Sign up"
+    },
+    "signUp": {
+      "title": "Create your workspace",
+      "description": "You become the owner. Invite your team afterwards.",
+      "name": "Your name",
+      "namePlaceholder": "Maya Rossi",
+      "email": "Email",
+      "workspace": "Workspace name",
+      "workspacePlaceholder": "Acme Studio",
+      "address": "Workspace address: {slug}",
+      "terms": "I accept the terms and privacy notice",
+      "create": "Create workspace",
+      "haveAccount": "Already have an account?",
+      "signIn": "Sign in"
+    },
+    "code": {
+      "title": "Enter your code",
+      "description": "We sent a six-digit code to {email}.",
+      "label": "Six-digit code",
+      "verify": "Verify",
+      "resendIn": "Resend code in {time}",
+      "resend": "Resend code",
+      "other": "Use another email",
+      "resent": "A new code is on its way."
+    },
+    "passkey": {
+      "title": "Sign in faster with a passkey",
+      "description": "Use your fingerprint, face or screen lock instead of a code. Nothing to remember.",
+      "create": "Create passkey",
+      "skip": "Not now",
+      "success": "Passkey created. You can sign in with it next time.",
+      "cancelled": "Cancelled on the device. Try again or skip.",
+      "unsupported": "This device does not support passkeys. You can keep using email codes."
+    },
+    "workspace": {
+      "title": "Name your workspace",
+      "description": "Every conversation, memory and approval lives in a workspace. You become its owner.",
+      "name": "Workspace name",
+      "create": "Create workspace"
+    },
+    "errors": {
+      "generic": "Something went wrong. Try again in a moment.",
+      "invalidEmail": "Enter a valid email address.",
+      "emptyEmail": "Enter your email address.",
+      "invalidName": "Use letters, spaces, apostrophes, hyphens and dots only, up to 60 characters.",
+      "slugTaken": "That workspace address is taken. Try {suggestion}.",
+      "slugInvalid": "Use a name with at least two letters or digits.",
+      "inviteOnly": "Eve is by invitation only. Ask for an invitation, or use the one you were sent.",
+      "terms": "Accept the terms to continue.",
+      "wrongCode": "Wrong code. Check it and try again.",
+      "expiredCode": "This code has expired. Request a new one.",
+      "tooMany": "Too many wrong tries. Request a new code.",
+      "tooManyRequests": "Too many requests. Wait a moment and try again.",
+      "noPasskey": "No passkey was found on this device. Use an email code instead.",
+      "passkeyFailed": "The passkey could not be used. Use an email code instead.",
+      "noPending": "Your sign-in expired. Start again.",
+      "invalidWorkspaceName": "Use letters, digits, spaces and . & _ - marks only, up to 60 characters, and no web address.",
+      "codeAlreadySent": "A code was just sent to this address. Wait a moment before asking for another."
     }
+  },
+  "UserMenu": {
+    "signOut": "Sign out",
+    "account": "Account"
   }
 }

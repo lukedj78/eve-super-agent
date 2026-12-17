@@ -2,16 +2,16 @@
   "project_slug": "eve-super-agent",
   "project_name": "Eve Super Agent",
   "created_at": "2026-12-17T16:18:30Z",
-  "updated_at": "2026-12-17T20:24:14Z",
+  "updated_at": "2026-12-17T20:28:23+00:00",
   "phase": "scaffolded",
   "contract_version": 1,
   "stack": {
     "framework": "monorepo",
     "ui": "ui-sdk",
-    "auth": null,
-    "db": null,
+    "auth": "better-auth",
+    "db": "drizzle-neon",
     "payments": null,
-    "deploy": null,
+    "deploy": "vercel",
     "monorepo": {
       "web": {
         "framework": "next",
@@ -41,7 +41,8 @@
     "data_residency": "eu",
     "registry_intake": "enforced",
     "design_lint": "shadcn-lint",
-    "primitives_guard": "installed"
+    "primitives_guard": "installed",
+    "email": "resend"
   },
   "history": [
     {
@@ -235,7 +236,7 @@
     }
   ],
   "meta_digest": {
-    "sha256": "5e87d3a50307f69c",
+    "sha256": "2f357130ce3b216a",
     "checked_phase": "scaffolded"
   },
   "inventory": {
@@ -285,7 +286,51 @@
     }
   },
   "compliance": {
-    "data_categories": []
+    "data_categories": [],
+    "sub_processors": [
+      {
+        "name": "Neon",
+        "service": "Postgres database (Vercel integration)",
+        "data": "accounts, sessions, passkeys, workspaces, invitations",
+        "region": "aws-eu-central-1",
+        "region_class": "eu",
+        "transfer": "none",
+        "dpa": "",
+        "us_controlled": false,
+        "eu_alternative": "",
+        "flags": [],
+        "added_by": "project-infra-setup",
+        "updated_at": "2026-12-17T20:28:23+00:00"
+      },
+      {
+        "name": "Vercel",
+        "service": "Hosting and functions (project eve-super-agent, fra1)",
+        "data": "request logs, session cookies",
+        "region": "fra1",
+        "region_class": "eu",
+        "transfer": "dpf",
+        "dpa": "",
+        "us_controlled": false,
+        "eu_alternative": "",
+        "flags": [],
+        "added_by": "project-infra-setup",
+        "updated_at": "2026-12-17T20:28:23+00:00"
+      },
+      {
+        "name": "Resend",
+        "service": "Transactional email (sign-in codes, invitations)",
+        "data": "email address, display name, workspace name",
+        "region": "eu-west-1 (domain to create; not created yet)",
+        "region_class": "eu",
+        "transfer": "scc",
+        "dpa": "",
+        "us_controlled": false,
+        "eu_alternative": "",
+        "flags": [],
+        "added_by": "project-infra-setup",
+        "updated_at": "2026-12-17T20:28:23+00:00"
+      }
+    ]
   },
   "stack_config": {
     "data_residency_answers": {

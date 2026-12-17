@@ -4,7 +4,12 @@ import createNextIntlPlugin from "next-intl/plugin"
 import { fileURLToPath } from "node:url"
 
 const nextConfig: NextConfig = {
-  transpilePackages: ["@eve-super-agent/ui"],
+  transpilePackages: [
+    "@eve-super-agent/ui",
+    "@eve-super-agent/auth",
+    "@eve-super-agent/db",
+    "@eve-super-agent/email",
+  ],
 }
 
 const withNextIntl = createNextIntlPlugin()

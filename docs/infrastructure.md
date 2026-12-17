@@ -1,0 +1,81 @@
+# Infrastructure
+
+Where the product's third-party services are, how they were made, and what is still open (skill `project-infra-setup`).
+Names and ids only: never a value. The repository is public.
+
+| Service | What | Region | Variables | Status |
+|---|---|---|---|---|
+| GitHub | `lukedj78/eve-super-agent`, public | — | — | exists |
+| Vercel | project `eve-super-agent` (id `prj_hNC18juAl0bcwPLtzu9cAOeo4zXB`) in the personal team `luca-di-gerlandos-projects` (Hobby), root directory `apps/web`, framework Next.js, Node 24 | functions `fra1` (read back from the project API) | — | created; **Git not connected yet** |
+| Neon | Postgres through the Vercel integration, resource `eve-super-agent-db`, its own project (not shared with the other apps) | `fra1` (aws-eu-central-1 in Neon); the integration's metadata says `region=fra1`, check `PGHOST` after a pull | `DATABASE_URL` (pooled), `DATABASE_URL_UNPOOLED` (direct, migrations only) and Neon's `PG*` / `POSTGRES_*` | created and connected to the project (Production, Preview, Development) |
+| Resend | transactional email (sign-in codes, welcome, workspace invitations) | EU (`eu-west-1`) for the sending domain | `RESEND_API_KEY`, `EMAIL_FROM` | **not created for this project yet** (see below) |
+| Better Auth | library, no account | — | `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `SIGNUP_MODE`, `ADMIN_EMAILS` | wired in `packages/auth`; the secret is set by `scripts/setup-env.sh` |
+
+Variable names with their meaning are in [`.env.example`](../.env.example).
+
+## What was done, in order
+
+1. `vercel project add eve-super-agent --scope luca-di-gerlandos-projects`, then `vercel link --yes`.
+2. Project settings through the project API: root directory `apps/web`, framework `nextjs`, Node `24.x`, function region
+   `fra1`; read back from `GET /v9/projects/<id>` (`vercel project inspect` keeps showing `iad1`). Git is **not** connected:
+   no deployment starts on push. Connect it when the app is ready to be published
+   (`vercel git connect`), then assign the domain.
+3. `vercel integration add neon --name eve-super-agent-db -m region=fra1 -m auth=false`: Neon Auth off (Better Auth is
+   the auth), region in Frankfurt. A database region cannot be changed afterwards.
+4. The integration did not add third-party agent skills to the repository (checked: no `.agents/`, no `skills-lock.json`).
+5. Sub-processors written to `.workflow/meta.json#compliance.sub_processors` and rendered to
+   [`compliance/subprocessors.md`](compliance/subprocessors.md): Neon, Vercel, Resend.
+
+## What the person running it still does
+
+`bash scripts/setup-env.sh` from the repository root, in the person's own terminal (it needs the secrets, which never go
+through chat):
+
+- generates `BETTER_AUTH_SECRET` and sets it on Vercel (sensitive, all three environments);
+- sets `EMAIL_FROM` (default: Resend's test sender, which delivers only to the Resend account's own address);
+- asks, with no echo, for a Resend key and sets `RESEND_API_KEY`, or skips it (codes are then printed to the server
+  console, outside production);
+- pulls the variables into `apps/web/.env.local` (git-ignored) and checks that `PGHOST` is in `eu-central-1`;
+- applies the migrations to Neon (`pnpm --filter @eve-super-agent/db db:migrate`), then prints `db:status`.
+
+Development with no account at all: `pnpm --filter @eve-super-agent/db db:dev-server` starts a throwaway Postgres
+(PGlite, the real migrations applied) on port 5433; put
+`DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5433/postgres` in `apps/web/.env.local`.
+
+## Resend: limits and slots
+
+Checked on 17 December 2026 against Resend's own pages (`resend.com/pricing.md` and the account quotas page).
+
+| | Free (what the account is assumed to be on) | Pro |
+|---|---|---|
+| Price | $0 | $20/month for 50,000 emails |
+| Emails | **100 per day and 3,000 per month**, sent and received, each `To`/`Cc`/`Bcc` recipient counted | no daily limit |
+| Verified domains | **3** | 10 (an add-on gives 100 more for $20/month) |
+| Data retention | 30 days | — |
+
+The quota belongs to the **account**, not to the app: every app that sends through the same account shares the 100
+emails per day. A sign-in code is one email, so a day with a few dozen sign-ins across the apps is already close to
+the cap. Over the cap Resend answers `429` (`daily_quota_exceeded`) and does not queue: the code is simply not sent.
+
+The three other apps on the account (PyLab, Fluently, Kairos) send from Resend's test address
+(`onboarding@resend.dev`), so they have not verified a sending domain: they use **no domain slot** today. Whether the
+account has other domains, how many keys exist and the plan itself cannot be read with their keys, which are
+send-only (`restricted_api_key` on `GET /domains`): look at `resend.com/domains`, `resend.com/api-keys` and
+`resend.com/settings/usage`. Nothing was created on Resend for this project.
+
+What this project needs from Resend, when the person decides to create it (free): a **separate API key** (sending
+access) named for the project, and, to send to anyone but the account owner, **one verified domain in the EU
+region** (`eu-west-1`). One more domain slot of the three. The product sends sign-in codes, so a verified domain is a
+requirement before real users, not an option.
+
+## Known risks (the person's call, not decided here)
+
+- **Vercel Hobby** is limited to non-commercial personal use. Fine while the product is Luca's own prototype; revisit
+  before it is sold or used by a company.
+- **Open sign-up** (`SIGNUP_MODE` unset): anyone can ask for a code, each one an email against the shared 100 per day.
+  The per-address and per-IP rate limit (stored in the database) slows abuse, but `SIGNUP_MODE=invite` is the safe setting
+  before the URL is public.
+- Neon's free plan has a small storage cap per project (1 GB when last checked, 3 October 2026: verify) and scales to zero;
+  plenty for accounts and workspaces, to watch once conversations and memory are stored.
+- The agent's own route auth (`apps/agent/agent/channels/eve.ts`) is still closed except for local development: the
+  Better Auth session becomes an `AuthFn` with the workspace on the principal in T-13, before any deployment is shared.

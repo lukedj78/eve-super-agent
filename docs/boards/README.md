@@ -32,7 +32,9 @@ pnpm --filter @eve-super-agent/web dev            # in one shell
 cd apps/web && node scripts/boards-shot.mjs --url http://localhost:3000 --out /tmp/boards [--area work] [--only E1,E2]
 ```
 
-Files are named `<ID>-<state>-<desktop|phone>-<light|dark>.png`.
+Files are named `<ID>-<state>-<desktop|phone>-<light|dark>.png`. Then `node scripts/boards-sheet.mjs --dir /tmp/boards`
+lays each screen out on one sheet (states side by side; desktop light, desktop dark, then the phones), which is what goes
+into `docs/boards/<area>/<ID>.png`. The single shots at 2x go to the project's shared files for the canvas.
 
 ## Checks for a board
 

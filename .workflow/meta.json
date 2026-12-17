@@ -2,7 +2,7 @@
   "project_slug": "eve-super-agent",
   "project_name": "Eve Super Agent",
   "created_at": "2026-12-17T16:18:30Z",
-  "updated_at": "2026-12-17T19:46:53Z",
+  "updated_at": "2026-12-17T19:47:55Z",
   "phase": "monorepo_initialized",
   "contract_version": 1,
   "stack": {
@@ -114,7 +114,7 @@
     }
   ],
   "meta_digest": {
-    "sha256": "5d471146dbed123e",
+    "sha256": "f03e9398f734e30a",
     "checked_phase": "monorepo_initialized"
   },
   "inventory": {
@@ -131,28 +131,34 @@
   },
   "artifacts": {
     ".workflow/PRD.md": {
-      "sha256": "a1c140f73553984dd0fd39a5b719c2424f2908a2b6f7f5530752c8b8f8131228",
+      "sha256": "452e3e039a53cee8f1077fae8887edbb0ea7b4c38f82801433af5b4d5bc18f24",
       "produced_by": "prd-from-idea",
-      "produced_at": "2026-12-17T16:19:57Z"
+      "produced_at": "2026-12-17T19:47:55Z"
     },
     ".workflow/tasks.md": {
-      "sha256": "ac737c26778b9735a9ab6c5eb058bac89c887101fb31531f45b0fb7a83d4dd1c",
+      "sha256": "4d1fbae184fd0fc80aa50e08cd035289f20d01544b6397aade63223503648394",
       "produced_by": "prd-to-tasks",
-      "produced_at": "2026-12-17T16:19:57Z"
-    },
-    "DESIGN.md": {
-      "sha256": "1c24157c9671ad1025d7762f53b54103308529d00d8320cc8dce757f658129cb",
-      "produced_by": "url-to-design-md",
-      "produced_at": "2026-12-17T16:26:49Z"
-    },
-    "docs/wireframes/screen-inventory.md": {
-      "sha256": "1dd9cf654c0b4e0a0f65259b1b73a6348a8484452b08cdca043514a18772718c",
-      "produced_by": "wireframe-canvas",
-      "produced_at": "2026-12-17T16:32:43Z",
+      "produced_at": "2026-12-17T19:47:55Z",
       "derived_from": [
         {
           "path": ".workflow/PRD.md",
-          "sha256": "ff9d78cc5592c445845a03991524dd3a21ca6e6227fa1430a4ad5f59ceb32f4c"
+          "sha256": "452e3e039a53cee8f1077fae8887edbb0ea7b4c38f82801433af5b4d5bc18f24"
+        }
+      ]
+    },
+    "DESIGN.md": {
+      "sha256": "1a9f8520762deeecd5cb1dd9738cb9311844149a26d312c177bda5374914ae32",
+      "produced_by": "url-to-design-md",
+      "produced_at": "2026-12-17T19:47:47Z"
+    },
+    "docs/wireframes/screen-inventory.md": {
+      "sha256": "38fe14c2a1bc64eec06f299f245c8acee6487dc5b4fdfc93bf5c5ce2e61f5192",
+      "produced_by": "wireframe-canvas",
+      "produced_at": "2026-12-17T19:47:55Z",
+      "derived_from": [
+        {
+          "path": ".workflow/PRD.md",
+          "sha256": "452e3e039a53cee8f1077fae8887edbb0ea7b4c38f82801433af5b4d5bc18f24"
         }
       ]
     }

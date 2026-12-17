@@ -1,6 +1,6 @@
 # Screen inventory (version 4: 23 templates plus the five extra ones)
 
-> Status: version 6 adds the knowledge platform area N (N1 to N9, US-22, 107 screens, drawn by the canvas thread). Version 5 adds the owner's request of 17 December (passkey and one-time code pages A8 to A11, empty-state board L1, skeleton board L2, design system sheet M1: 98 screens). Version 3 approved by the owner on 17 December. Version 4 adds the five extra templates (T24 to T28, see `docs/template-matrix.md`) and is shown for approval together with the wireframes.
+> Status: version 6 adds the knowledge platform area N (N1 to N11, US-22, 109 screens, drawn by the canvas thread). Version 5 adds the owner's request of 17 December (passkey and one-time code pages A8 to A11, empty-state board L1, skeleton board L2, design system sheet M1: 98 screens). Version 3 approved by the owner on 17 December. Version 4 adds the five extra templates (T24 to T28, see `docs/template-matrix.md`) and is shown for approval together with the wireframes.
 
 Origin uses the numbers of `docs/template-matrix.md`. "ours" means no template has it: it comes from the analysis rules or an owner decision.
 States: L loading, E empty, Er error, S success. Routes are under `[locale]` (en, it).
@@ -187,4 +187,6 @@ States: L loading, E empty, Er error, S success. Routes are under `[locale]` (en
 | N6 | Ask the knowledge base: answer with citations, passages, open source, "I don't know" | /knowledge/ask | member | US-22 | L, E, Er, no access to a source | T9, T19 (cited answers in Slack), ours as a page |
 | N7 | Wiki: page tree and page view with sources and version history | /knowledge/wiki | member | US-22 | L, E, stale page | ours |
 | N8 | Wiki editor: edit, agent suggestions as a diff, approve or reject, publish | /knowledge/wiki/[page] | member | US-22 | Er, waiting for approval | ours (T9 skills have versions and approval; same pattern) |
+| N10 | Knowledge graph: full-screen graph of notes and documents, filters by tag, type and source, search, local graph depth, open a node in the side panel | /knowledge/graph | member | US-22 | L, E, Er, large graph, no access to a node | ours (Obsidian-style idea, our own design; component `knowledge-graph`) |
+| N11 | Note with backlinks: markdown note, [[wikilink]] completion, backlinks and unlinked mentions, local graph, agent link suggestions | /knowledge/wiki/[page] (right panel) | member | US-22 | L, E, Er, waiting for approval | ours |
 | N9 | Knowledge settings: sources (Drive, Contentful, Sanity, uploads), chunking and retention, embedding model | /knowledge/settings | admin | US-22 | Er | T10, T19, T20 (sources); settings are ours |

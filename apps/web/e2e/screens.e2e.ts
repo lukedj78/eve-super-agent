@@ -16,6 +16,8 @@ const PUBLIC = [
   // J1: an address the app does not have.
   "/en/no-such-page",
   "/it/no-such-page",
+  // A5: an invitation that does not exist.
+  "/en/invite/no-such-invitation",
 ]
 
 async function check(page: Page, name: string) {
@@ -99,7 +101,10 @@ for (const colorScheme of ["light", "dark"] as const) {
       await check(page, "the chat with a conversation")
     })
 
-    test("deleting a chat from the list asks first", async ({ page, isMobile }) => {
+    test("deleting a chat from the list asks first", async ({
+      page,
+      isMobile,
+    }) => {
       test.skip(isMobile, "on a phone the list lives in the sidebar sheet")
       await signUp(page)
       await page.goto("/en/chat")
@@ -110,7 +115,10 @@ for (const colorScheme of ["light", "dark"] as const) {
       await row.hover()
       await list
         .getByRole("button", {
-          name: en.Chat.list.actions.replace("{title}", "Plan the spring launch"),
+          name: en.Chat.list.actions.replace(
+            "{title}",
+            "Plan the spring launch"
+          ),
         })
         .click()
       await page.getByRole("menuitem", { name: en.Chat.list.delete }).click()
@@ -169,9 +177,65 @@ for (const colorScheme of ["light", "dark"] as const) {
       ).toBeVisible()
       // No passkey yet: the empty state, and this device in the sessions.
       await expect(
-        page.getByText(en.Settings.security.noPasskeys)
+        page
+          .getByText(en.Settings.security.noPasskeys)
+          .filter({ visible: true })
       ).toBeVisible()
       await check(page, "the security page")
+    })
+
+    test("the members page", async ({ page }) => {
+      await signUp(page)
+      await page.goto("/en/admin/members")
+      await expect(
+        page.getByRole("heading", { name: en.Admin.members.title })
+      ).toBeVisible()
+      await check(page, "the members page")
+      await page.getByRole("button", { name: en.Admin.members.invite }).click()
+      const dialog = page.getByRole("dialog")
+      await dialog.getByLabel(en.Admin.invite.email).fill("not an address")
+      await dialog.getByRole("button", { name: en.Admin.invite.send }).click()
+      await expect(dialog.getByText(en.Admin.errors.invalidEmail)).toBeVisible()
+      await check(page, "the invite dialog with an error")
+      const email = newEmail()
+      await dialog.getByLabel(en.Admin.invite.email).fill(email)
+      await dialog.getByRole("button", { name: en.Admin.invite.send }).click()
+      await expect(dialog).toBeHidden()
+      // A row on a computer, a card on a phone.
+      await expect(
+        page
+          .getByRole("rowheader", { name: email, exact: true })
+          .or(page.getByRole("heading", { name: email, exact: true }))
+      ).toBeVisible()
+      await page
+        .getByRole("tab", { name: en.Admin.members.tabInvitations })
+        .click()
+      await check(page, "the open invitations")
+      await page.getByRole("tab", { name: en.Admin.members.tabRoles }).click()
+      await check(page, "the roles")
+    })
+
+    test("the invitation page", async ({ page, browser }) => {
+      await signUp(page)
+      const sent = await page.request.post(
+        "/api/auth/organization/invite-member",
+        { data: { email: newEmail(), role: "admin" } }
+      )
+      const { id } = (await sent.json()) as { id: string }
+      const other = await browser.newContext({ colorScheme })
+      const invited = await other.newPage()
+      await invited.goto(`/en/invite/${id}`)
+      await expect(
+        invited.getByRole("button", { name: en.Auth.invite.accept })
+      ).toBeVisible()
+      await check(invited, "the invitation page")
+      // Signed in as someone else: the page says so and offers to sign out.
+      await page.goto(`/en/invite/${id}`)
+      await expect(
+        page.getByRole("button", { name: en.Auth.invite.switchAccount })
+      ).toBeVisible()
+      await check(page, "the invitation page for another account")
+      await other.close()
     })
   })
 }

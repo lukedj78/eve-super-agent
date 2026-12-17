@@ -11,6 +11,9 @@ export type PendingSignIn =
       name: string
       workspace: { name: string; slug: string }
     }
+  // An invitation (A5): the code signs the invited address in (making the account, with this name, if it is new),
+  // then the invitation is accepted and its workspace becomes the active one.
+  | { flow: "invite"; email: string; name?: string; invitationId: string }
 
 export function savePending(pending: PendingSignIn) {
   sessionStorage.setItem(KEY, JSON.stringify(pending))

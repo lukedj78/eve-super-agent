@@ -21,18 +21,22 @@ export function AuthCard({
   title,
   description,
   icon,
+  lead,
   children,
 }: Readonly<{
   title: string
   description?: ReactNode
   /** A mark over the title (the passkey's key), from the kit's icons. */
   icon?: IconName
+  /** What the card is about, over its title (the workspace an invitation opens). */
+  lead?: ReactNode
   children: ReactNode
 }>) {
   return (
     <Card size="lg" phone="bare">
       <CardHeader>
         {icon && <Icon name={icon} size={24} />}
+        {lead}
         <CardTitle render={<h1 />}>{title}</CardTitle>
         {description && <CardDescription>{description}</CardDescription>}
       </CardHeader>

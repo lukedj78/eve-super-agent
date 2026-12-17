@@ -11,6 +11,7 @@ import { Chat } from "./sections/chat"
 import { Components } from "./sections/components"
 import { Foundations } from "./sections/foundations"
 import { Navigation } from "./sections/navigation"
+import { Admin } from "./sections/admin"
 import { Pages } from "./sections/pages"
 import { Settings } from "./sections/settings"
 
@@ -21,6 +22,7 @@ const sections = [
   { id: "navigation", label: "Navigation" },
   { id: "settings", label: "Settings parts" },
   { id: "pages", label: "Page parts" },
+  { id: "admin", label: "Admin parts" },
   { id: "chat", label: "Chat and agent" },
 ] as const
 
@@ -55,6 +57,7 @@ export function Showcase({ title, intro }: { title: string; intro: string }) {
         <Navigation />
         <Settings />
         <Pages />
+        <Admin />
         <Chat />
       </main>
     </ModeProvider>

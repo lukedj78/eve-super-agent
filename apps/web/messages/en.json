@@ -13,13 +13,15 @@
     "sidebar": "Main navigation",
     "groups": {
       "chat": "Chat",
-      "settings": "Settings"
+      "settings": "Settings",
+      "admin": "Admin"
     },
     "nav": {
       "chat": "Chat",
       "profile": "Profile",
       "appearance": "Appearance",
-      "security": "Security"
+      "security": "Security",
+      "members": "Members"
     },
     "toggleSidebar": "Toggle sidebar",
     "breadcrumb": "Breadcrumb"
@@ -211,6 +213,31 @@
       "noPending": "Your sign-in expired. Start again.",
       "invalidWorkspaceName": "Use letters, digits, spaces and . & _ - marks only, up to 60 characters, and no web address.",
       "codeAlreadySent": "A code was just sent to this address. Wait a moment before asking for another."
+    },
+    "invite": {
+      "pageTitle": "Invitation",
+      "title": "Join {workspace}",
+      "from": "{inviter} invited you as {role}",
+      "roles": {
+        "owner": "Owner",
+        "admin": "Admin",
+        "member": "Member"
+      },
+      "email": "Email",
+      "emailHint": "The invitation is for this address: we email it a sign-in code.",
+      "name": "Your name",
+      "accept": "Accept invite",
+      "member": "Already a member?",
+      "otherAccount": "You're signed in as {current}. This invitation is for {email}: sign out to accept it.",
+      "switchAccount": "Sign out and continue",
+      "acceptFailed": "The invitation could not be accepted. Ask {inviter} for a new one.",
+      "toSignIn": "Go to sign in",
+      "expiredTitle": "This invite has expired",
+      "expired": "Invitations work for a week. Ask {inviter} for a new one.",
+      "usedTitle": "This invite was already used",
+      "used": "If it was you, sign in to open {workspace}.",
+      "missingTitle": "This invite no longer works",
+      "missing": "It was cancelled, or the link is incomplete. Ask the person who invited you for a new one."
     }
   },
   "UserMenu": {
@@ -340,6 +367,90 @@
       "currentSession": "To sign out of this device, use Sign out in the account menu.",
       "passkeyNameRequired": "Enter a name.",
       "generic": "Something went wrong. Try again in a moment."
+    }
+  },
+  "Admin": {
+    "area": "Admin",
+    "cancel": "Cancel",
+    "close": "Close",
+    "roles": {
+      "owner": "Owner",
+      "admin": "Admin",
+      "member": "Member",
+      "columns": {
+        "role": "Role",
+        "can": "What they can do"
+      },
+      "can": {
+        "owner": "Everything an admin does. Owns the workspace: there is always at least one owner.",
+        "admin": "Invites people, changes members' roles, removes members, and manages the workspace's settings.",
+        "member": "Uses chats, files and agents. Sees who is in the workspace."
+      }
+    },
+    "members": {
+      "title": "Members and invites",
+      "description": "The people of {workspace} and the invitations still open.",
+      "descriptionShort": "The people of this workspace and the invitations still open.",
+      "invite": "Invite member",
+      "readOnly": "Only owners and admins can invite people or change their roles.",
+      "tabMembers": "Members",
+      "tabInvitations": "Invites",
+      "columns": {
+        "member": "Member",
+        "role": "Role",
+        "lastActive": "Last active",
+        "actions": "Actions",
+        "status": "Status"
+      },
+      "you": "You",
+      "actionsFor": "Actions for {name}",
+      "makeAdmin": "Make admin",
+      "makeMember": "Make member",
+      "remove": "Remove from workspace",
+      "removeTitle": "Remove {name}?",
+      "removeDescription": "They lose access to this workspace's chats, files and agents at once. You can invite them again later.",
+      "tabRoles": "Roles",
+      "notYet": "Not joined yet",
+      "never": "Never"
+    },
+    "invitations": {
+      "emptyTitle": "No open invitations",
+      "emptyDescription": "Invite someone by email: the invitation stays open for a week.",
+      "emptyMember": "Owners and admins invite new people.",
+      "columns": {
+        "email": "Email",
+        "role": "Role",
+        "expires": "Expires",
+        "invitedBy": "Invited by"
+      },
+      "actionsFor": "Actions for {email}",
+      "resend": "Resend invitation",
+      "resent": "Invitation sent again to {email}.",
+      "cancel": "Cancel invitation"
+    },
+    "invite": {
+      "title": "Invite a member",
+      "description": "They get an email with a link to join this workspace.",
+      "email": "Email",
+      "role": "Role",
+      "send": "Send invitation",
+      "roleHint": {
+        "member": "Uses chats, files and agents.",
+        "admin": "Also invites people and manages the workspace."
+      }
+    },
+    "errors": {
+      "invalidEmail": "Enter a valid email address.",
+      "alreadyMember": "This person is already a member.",
+      "alreadyInvited": "This address already has an open invitation.",
+      "lastOwner": "A workspace needs at least one owner.",
+      "notAllowed": "You don't have permission to do this.",
+      "generic": "Something went wrong. Try again."
+    },
+    "status": {
+      "active": "Active",
+      "invited": "Invited",
+      "expired": "Expired"
     }
   }
 }

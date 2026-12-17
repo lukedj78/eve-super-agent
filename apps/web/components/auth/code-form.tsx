@@ -40,6 +40,18 @@ export const PASSKEY_SKIPPED = "eve.passkey-skipped"
 const clock = (seconds: number) =>
   `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`
 
+/** Accepts an invitation for the signed-in person and opens its workspace. False when it no longer works. */
+export async function joinWorkspace(invitationId: string): Promise<boolean> {
+  const { data, error } = await authClient.organization.acceptInvitation({
+    invitationId,
+  })
+  if (error || !data) return false
+  await authClient.organization.setActive({
+    organizationId: data.member.organizationId,
+  })
+  return true
+}
+
 // A8: the six digits, verified against the code that was emailed. A new account is made by the first code (with the
 // name typed at sign-up); its workspace is created right after, then the person is offered a passkey.
 export function CodeForm() {
@@ -83,7 +95,7 @@ export function CodeForm() {
     const { error: failed } = await authClient.signIn.emailOtp({
       email: pending.email,
       otp: code,
-      ...(pending.flow === "up" ? { name: pending.name } : {}),
+      ...(pending.flow !== "in" && pending.name ? { name: pending.name } : {}),
       fetchOptions: { headers: { [LOCALE_HEADER]: locale } },
     })
     if (failed) {
@@ -97,6 +109,14 @@ export function CodeForm() {
         slug: pending.workspace.slug,
       })
       if (created.error) return router.replace("/sign-up/workspace")
+    }
+    if (pending.flow === "invite") {
+      const joined = await joinWorkspace(pending.invitationId)
+      // The invitation page says why (expired, cancelled, for another address).
+      if (!joined) {
+        clearPending()
+        return router.replace(`/invite/${pending.invitationId}`)
+      }
     }
     clearPending()
     const { data: passkeys } = await authClient.passkey.listUserPasskeys()
@@ -121,7 +141,13 @@ export function CodeForm() {
 
   function useAnotherEmail() {
     clearPending()
-    router.push(pending?.flow === "up" ? "/sign-up" : "/sign-in")
+    router.push(
+      pending?.flow === "up"
+        ? "/sign-up"
+        : pending?.flow === "invite"
+          ? `/invite/${pending.invitationId}`
+          : "/sign-in"
+    )
   }
 
   if (!pending) return null

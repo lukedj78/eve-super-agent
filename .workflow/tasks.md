@@ -41,7 +41,7 @@ Source: `.workflow/PRD.md`. Each task is 2-8 hours. Model and effort follow `doc
 - [ ] T-22. `.env.example` with names only, key-leak check in CI, fallback with a visible notice (Sonnet 5.5 medium)
 - [ ] T-24. Sign-in pages A1, A8 to A11: passkey (WebAuthn) first, email and phone one-time codes, recovery, passkey management in settings; rate limits and last-method guard (Sonnet 5.5 high)
 - [ ] T-25. Empty-state and skeleton components for every data view (boards L1, L2), taken from ui-agent items, with one shape check per skeleton (Sonnet 5.5 medium)
-- [ ] T-26. Design system sheet at `/design` (board M1): both themes, tokens, states, agent components (Sonnet 5.5 low)
+- [x] T-26. Design system sheet at `/showcase` (board M1): both themes, tokens, states, agent components (Sonnet 5.5 low) (the route stays `/showcase`, not `/design`; light, dark or both side by side; colour roles, type, radii, buttons, fields, state badges, banners, progress, empty L1, skeletons L2, tables, overlays, inset sidebar open and collapsed, chat and agent parts, approval card, access blocks and settings list; every installed item has a panel, checked by `apps/web/scripts/check-showcase.mjs` inside `lint`)
 - [x] T-27. Read the licence of every template source repo and fill the licence column of `docs/template-matrix.md` (needs the clones on the Mac) (Haiku 5.5 low)
 - [ ] T-23. Verify OpenCode Go's API in its official docs before wiring it (Sonnet 5.5 low)
 
@@ -68,6 +68,9 @@ Source: `.workflow/PRD.md`. Each task is 2-8 hours. Model and effort follow `doc
 - [ ] M-20. Factory overview and shared board pages (T24)
 - [ ] M-21. Data catalogue and read-only SQL policy for the data agent (T26)
 - [ ] M-22. Sign-in splash image: OPEN. Placeholder is a neutral, configurable image slot (no photo chosen; five Unsplash candidates in docs/splash-candidates were all rejected)
+
+## Standing rules
+- R-1. Every component, block or ui-agent item installed in the app gets a panel on `/showcase` in the same pull request: a `<Demo items={["<item>"]}>` in `apps/web/components/showcase/sections/` (default state, plus its states: error, disabled, empty, loading where they exist), drawn light and dark. `pnpm lint` runs `apps/web/scripts/check-showcase.mjs`, which fails when an installed item has no panel. Overlays and blocks are shown through their trigger or inline, with sample data only.
 
 ## Negative tasks
 - Do NOT copy code from the Eve templates: write our own implementation and use the templates as reference only (owner, 17 Dec). Check the licence column of `docs/template-matrix.md` before even porting an idea closely.

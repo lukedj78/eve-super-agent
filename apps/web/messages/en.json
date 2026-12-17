@@ -5,18 +5,8 @@
     "showcase": "Showcase"
   },
   "Showcase": {
-    "title": "Showcase",
-    "colors": "Colors",
-    "buttons": "Buttons",
-    "alerts": "Alerts",
-    "primary": "Primary",
-    "secondary": "Secondary",
-    "outline": "Outline",
-    "ghost": "Ghost",
-    "destructive": "Destructive",
-    "disabled": "Disabled",
-    "alertTitle": "Heads up",
-    "alertDescription": "Status colors are their own, never the yellow."
+    "title": "Design system",
+    "intro": "Every installed component in both themes: colour roles, type, buttons, fields, status, tables, overlays, the app shell and the agent and chat parts. A new component is added here when it is installed."
   },
   "App": {
     "brand": "Eve",

@@ -7,10 +7,11 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "node scripts/lint-changed.mjs eslint --zero design/no-handmade-ui",
+    "lint": "node scripts/lint-changed.mjs eslint --zero design/no-handmade-ui && node scripts/check-showcase.mjs",
     "lint:debt": "node scripts/lint-debt.mjs eslint",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "check:showcase": "node scripts/check-showcase.mjs"
   },
   "dependencies": {
     "@eve-super-agent/ui": "workspace:*",
@@ -34,5 +35,11 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "typescript": "^5"
-  }
+  },
+  "browserslist": [
+    "chrome >= 123",
+    "edge >= 123",
+    "firefox >= 120",
+    "safari >= 17.5"
+  ]
 }

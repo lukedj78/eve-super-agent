@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server"
 
 /** A page's `generateMetadata`: its title from messages/, followed by the product's name (the root layout's template). */
 export function pageTitle(
-  namespace: "Admin" | "Auth" | "Chat" | "Settings" | "Showcase",
+  namespace: "Admin" | "Auth" | "Chat" | "Screens.E1" | "Settings" | "Showcase",
   key: string
 ) {
   return async (): Promise<Metadata> => {

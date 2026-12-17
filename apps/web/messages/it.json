@@ -13,6 +13,7 @@
     "sidebar": "Navigazione principale",
     "groups": {
       "chat": "Chat",
+      "work": "Lavoro",
       "settings": "Impostazioni",
       "admin": "Amministrazione"
     },
@@ -21,7 +22,8 @@
       "profile": "Profilo",
       "appearance": "Aspetto",
       "security": "Sicurezza",
-      "members": "Membri"
+      "members": "Membri",
+      "tasks": "Attività"
     },
     "toggleSidebar": "Mostra o nascondi la barra laterale",
     "breadcrumb": "Percorso"

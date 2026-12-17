@@ -13,6 +13,7 @@
     "sidebar": "Main navigation",
     "groups": {
       "chat": "Chat",
+      "work": "Work",
       "settings": "Settings",
       "admin": "Admin"
     },
@@ -21,7 +22,8 @@
       "profile": "Profile",
       "appearance": "Appearance",
       "security": "Security",
-      "members": "Members"
+      "members": "Members",
+      "tasks": "Tasks"
     },
     "toggleSidebar": "Toggle sidebar",
     "breadcrumb": "Breadcrumb"

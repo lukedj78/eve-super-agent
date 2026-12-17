@@ -138,3 +138,26 @@ test("an invited person joins the workspace from the email's link", async ({
   ).toBeVisible()
   await invited.close()
 })
+
+test("a person who lost their passkey gets back in with a code and is asked for a new one", async ({
+  page,
+  browser,
+}) => {
+  const { email } = await signUp(page)
+  const part = () => 1 + Math.floor(Math.random() * 250)
+  const lost = await browser.newPage({
+    extraHTTPHeaders: { "x-forwarded-for": `10.${part()}.${part()}.${part()}` },
+  })
+  await lost.goto("/en/sign-in/recover")
+  await lost.getByLabel(Auth.signIn.email).fill(email)
+  await lost.getByRole("button", { name: Auth.recover.send }).click()
+  await expect(
+    lost.getByRole("heading", { name: Auth.code.title })
+  ).toBeVisible()
+  await lost
+    .getByRole("textbox", { name: Auth.code.label })
+    .fill(await codeFor(email))
+  await lost.getByRole("button", { name: Auth.code.verify }).click()
+  await expect(lost).toHaveURL(/\/sign-in\/passkey$/)
+  await lost.close()
+})

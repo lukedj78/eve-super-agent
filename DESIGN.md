@@ -141,6 +141,8 @@ L'item `agent` fornisce bridge, conferma azioni (confirm-store/confirm) e dipend
 - **Caricamento**: `Button pending` (spinner al posto dell'etichetta) sull'azione in corso, l'altra azione disabilitata.
 - **Codice**: `InputOTP stretch`, le sei caselle occupano tutta la larghezza della carta.
 - **Invito (A5)**: sopra il titolo il workspace (`Item variant="bare"`, `Avatar lg` con le iniziali, nome e "chi ti ha invitato come"); l'indirizzo invitato in un campo in sola lettura, il nome solo se l'indirizzo non ha ancora un account, un solo primario "Accept invite". Invito scaduto, usato o sconosciuto: titolo che lo dice, `Alert` (`warning` se usato, `destructive` altrimenti) e un bottone `outline` verso l'accesso. Collegato con un altro account: `Alert warning` e il primario diventa "Sign out and continue".
+- **Passkey persa (A11)**: due passi come `Badge` in un elenco ordinato (il corrente `success`, il prossimo `outline`), l'email e un solo primario "Email me a code"; dopo il codice si arriva alla pagina della passkey. Dalla pagina di accesso ci si arriva dal link che compare solo quando una passkey non ha funzionato.
+- **Errore di accesso (A6)**: titolo che dice cosa è successo, `Alert destructive` con il motivo nella lingua della pagina, riferimento (il codice) e ora in una `Table appearance="inset"`, un solo primario "Back to sign in".
 
 ## Pagine di impostazioni (G1, G4, A10)
 - **Colonna di 768px** (`max-w-3xl`) sotto la barra superiore, allineata a sinistra nel contenitore della pagina: testata di pagina, poi una `Card` per argomento, 24px tra l'una e l'altra.

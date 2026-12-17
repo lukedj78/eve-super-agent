@@ -95,7 +95,9 @@ export function CodeForm() {
     const { error: failed } = await authClient.signIn.emailOtp({
       email: pending.email,
       otp: code,
-      ...(pending.flow !== "in" && pending.name ? { name: pending.name } : {}),
+      ...((pending.flow === "up" || pending.flow === "invite") && pending.name
+        ? { name: pending.name }
+        : {}),
       fetchOptions: { headers: { [LOCALE_HEADER]: locale } },
     })
     if (failed) {
@@ -119,6 +121,7 @@ export function CodeForm() {
       }
     }
     clearPending()
+    if (pending.flow === "recover") return router.replace("/sign-in/passkey")
     const { data: passkeys } = await authClient.passkey.listUserPasskeys()
     const offer =
       passkeysSupported() &&
@@ -146,7 +149,9 @@ export function CodeForm() {
         ? "/sign-up"
         : pending?.flow === "invite"
           ? `/invite/${pending.invitationId}`
-          : "/sign-in"
+          : pending?.flow === "recover"
+            ? "/sign-in/recover"
+            : "/sign-in"
     )
   }
 

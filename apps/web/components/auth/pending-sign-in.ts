@@ -14,6 +14,8 @@ export type PendingSignIn =
   // An invitation (A5): the code signs the invited address in (making the account, with this name, if it is new),
   // then the invitation is accepted and its workspace becomes the active one.
   | { flow: "invite"; email: string; name?: string; invitationId: string }
+  // A lost passkey (A11): the code signs the person in, then the passkey page asks for a new one.
+  | { flow: "recover"; email: string }
 
 export function savePending(pending: PendingSignIn) {
   sessionStorage.setItem(KEY, JSON.stringify(pending))

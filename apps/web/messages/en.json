@@ -238,6 +238,29 @@
       "used": "If it was you, sign in to open {workspace}.",
       "missingTitle": "This invite no longer works",
       "missing": "It was cancelled, or the link is incomplete. Ask the person who invited you for a new one."
+    },
+    "recover": {
+      "title": "Lost your passkey?",
+      "description": "Confirm your email with a code, then add a new passkey.",
+      "steps": "Steps",
+      "stepCode": "1 Email code",
+      "stepPasskey": "2 New passkey",
+      "send": "Email me a code",
+      "remembered": "Found it?",
+      "back": "Back to sign in",
+      "link": "Lost your passkey?",
+      "linkAction": "Recover access"
+    },
+    "authError": {
+      "title": "We could not sign you in",
+      "reasons": {
+        "expired": "The sign-in link expired or was already used. Links work once and last 10 minutes.",
+        "restart": "The sign-in started in another tab or browser. Start again from this one.",
+        "generic": "Something went wrong while signing you in. Start again from the sign-in page."
+      },
+      "reference": "Reference",
+      "time": "Time",
+      "back": "Back to sign in"
     }
   },
   "UserMenu": {

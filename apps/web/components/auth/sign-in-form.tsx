@@ -90,6 +90,14 @@ export function SignInForm() {
             <Icon name="key" />
             {t("signIn.passkey")}
           </Button>
+          {(error === "noPasskey" || error === "passkeyFailed") && (
+            // A11's way in: offered only once a passkey did not work, so the page stays as its board draws it.
+            <AuthSwitch
+              question={t("recover.link")}
+              action={t("recover.linkAction")}
+              href="/sign-in/recover"
+            />
+          )}
           <FieldSeparator>{t("signIn.or")}</FieldSeparator>
           <Field invalid={emailError}>
             <FieldLabel>{t("signIn.email")}</FieldLabel>

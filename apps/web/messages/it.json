@@ -238,6 +238,29 @@
       "used": "Se sei stato tu, accedi per aprire {workspace}.",
       "missingTitle": "Questo invito non è più valido",
       "missing": "È stato annullato, o il link è incompleto. Chiedine uno nuovo a chi ti ha invitato."
+    },
+    "recover": {
+      "title": "Hai perso la passkey?",
+      "description": "Conferma la tua email con un codice, poi aggiungi una nuova passkey.",
+      "steps": "Passaggi",
+      "stepCode": "1 Codice email",
+      "stepPasskey": "2 Nuova passkey",
+      "send": "Inviami un codice",
+      "remembered": "L'hai ritrovata?",
+      "back": "Torna all'accesso",
+      "link": "Hai perso la passkey?",
+      "linkAction": "Recupera l'accesso"
+    },
+    "authError": {
+      "title": "Non siamo riusciti a farti accedere",
+      "reasons": {
+        "expired": "Il link di accesso è scaduto o è già stato usato. I link valgono una volta e durano 10 minuti.",
+        "restart": "L'accesso è iniziato in un'altra scheda o in un altro browser. Ricomincia da qui.",
+        "generic": "Qualcosa è andato storto durante l'accesso. Ricomincia dalla pagina di accesso."
+      },
+      "reference": "Riferimento",
+      "time": "Ora",
+      "back": "Torna all'accesso"
     }
   },
   "UserMenu": {

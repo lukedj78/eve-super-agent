@@ -233,6 +233,9 @@ export function createAuth({
     appName: "Eve",
     secret,
     baseURL,
+    // A flow that ends in a redirect (an expired link, a sign-in started in another browser) lands on the app's own
+    // page (A6), which says what happened in the person's language; next-intl adds the locale to the path.
+    onAPIError: { errorURL: "/auth/error" },
     database: drizzleAdapter(db, {
       provider: "pg",
       schema: {

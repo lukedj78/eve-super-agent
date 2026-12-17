@@ -76,7 +76,7 @@ export function AuthSwitch({
 }: Readonly<{
   question: string
   action: string
-  href: "/sign-in" | "/sign-up"
+  href: "/sign-in" | "/sign-up" | "/sign-in/recover"
 }>) {
   return (
     <FieldDescription className="text-center">

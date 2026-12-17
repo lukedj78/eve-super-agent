@@ -18,6 +18,9 @@ const PUBLIC = [
   "/it/no-such-page",
   // A5: an invitation that does not exist.
   "/en/invite/no-such-invitation",
+  // A11 and A6: a lost passkey, and a sign-in that failed on its way back.
+  "/en/sign-in/recover",
+  "/en/auth/error?error=invalid_token",
 ]
 
 async function check(page: Page, name: string) {

@@ -2,8 +2,8 @@
   "project_slug": "eve-super-agent",
   "project_name": "Eve Super Agent",
   "created_at": "2026-12-17T16:18:30Z",
-  "updated_at": "2026-12-17T19:45:01Z",
-  "phase": "design_extracted",
+  "updated_at": "2026-12-17T19:57:56Z",
+  "phase": "scaffolded",
   "contract_version": 1,
   "stack": {
     "framework": "monorepo",
@@ -17,7 +17,9 @@
         "framework": "next",
         "ui": "ui-sdk",
         "forms": "tanstack-form"
-      }
+      },
+      "topology": "web-agent",
+      "types_package": "packages/types"
     },
     "ui_registry": {
       "namespace": "@ui-agent",
@@ -36,7 +38,10 @@
       "(app)"
     ],
     "agent": "eve",
-    "data_residency": "eu"
+    "data_residency": "eu",
+    "registry_intake": "enforced",
+    "design_lint": "shadcn-lint",
+    "primitives_guard": "installed"
   },
   "history": [
     {
@@ -83,11 +88,90 @@
       "ran_at": "2026-12-17T16:26:45Z",
       "phase_before": "tasks_split",
       "phase_after": "design_extracted"
+    },
+    {
+      "skill": "monorepo-bootstrap",
+      "action": "set-phase",
+      "ran_at": "2026-12-17T19:46:53Z",
+      "phase_before": "design_extracted",
+      "phase_after": "monorepo_initialized"
+    },
+    {
+      "skill": "monorepo-bootstrap",
+      "ran_at": "2026-12-17T19:46:53Z",
+      "inputs": {
+        "topology": "web-agent",
+        "task": "T-6"
+      },
+      "outputs": [
+        "pnpm-workspace.yaml",
+        "turbo.json",
+        "package.json",
+        "packages/types",
+        "packages/typescript-config",
+        "packages/eslint-config",
+        "capabilities/"
+      ],
+      "phase_before": "monorepo_initialized",
+      "phase_after": "monorepo_initialized"
+    },
+    {
+      "skill": "design-md-to-app",
+      "action": "set-phase",
+      "ran_at": "2026-12-17T19:52:05Z",
+      "phase_before": "monorepo_initialized",
+      "phase_after": "scaffolded"
+    },
+    {
+      "skill": "design-md-to-app",
+      "ran_at": "2026-12-17T19:52:13Z",
+      "inputs": {
+        "design_md": "DESIGN.md",
+        "topology": "web-agent",
+        "ui": "ui-sdk",
+        "registry": "@ui-agent"
+      },
+      "outputs": [
+        "packages/ui",
+        "apps/web",
+        "packages/ui/src/styles/globals.css",
+        "apps/web/app/showcase"
+      ],
+      "phase_before": "scaffolded",
+      "phase_after": "scaffolded"
+    },
+    {
+      "skill": "registry-intake",
+      "ran_at": "2026-12-17T19:52:13Z",
+      "inputs": {
+        "task": "T-7 setup"
+      },
+      "outputs": [
+        "registry-lock.json",
+        ".claude/settings.json"
+      ],
+      "phase_before": "scaffolded",
+      "phase_after": "scaffolded"
+    },
+    {
+      "skill": "registry-intake",
+      "ran_at": "2026-12-17T19:56:40Z",
+      "inputs": {
+        "task": "T-7 install",
+        "approved_by": "Luca",
+        "lots": "A+B"
+      },
+      "outputs": [
+        "packages/ui/src/components",
+        "apps/web/components/blocks"
+      ],
+      "phase_before": "scaffolded",
+      "phase_after": "scaffolded"
     }
   ],
   "meta_digest": {
-    "sha256": "5fa5369b6dcd53af",
-    "checked_phase": "design_extracted"
+    "sha256": "e1e86e51229954b6",
+    "checked_phase": "scaffolded"
   },
   "inventory": {
     "verdict": "adapts",
@@ -103,28 +187,34 @@
   },
   "artifacts": {
     ".workflow/PRD.md": {
-      "sha256": "a1c140f73553984dd0fd39a5b719c2424f2908a2b6f7f5530752c8b8f8131228",
+      "sha256": "7e026c2b0470e3a0cd844c20e74e5c10acdada05d3d805cec29d2a1beea1be68",
       "produced_by": "prd-from-idea",
-      "produced_at": "2026-12-17T16:19:57Z"
+      "produced_at": "2026-12-17T19:56:34Z"
     },
     ".workflow/tasks.md": {
-      "sha256": "ac737c26778b9735a9ab6c5eb058bac89c887101fb31531f45b0fb7a83d4dd1c",
+      "sha256": "d3d552be8b939e88af4a9f76ba1b1131fd5da6bf777f5756e1072104b12898bc",
       "produced_by": "prd-to-tasks",
-      "produced_at": "2026-12-17T16:19:57Z"
-    },
-    "DESIGN.md": {
-      "sha256": "1c24157c9671ad1025d7762f53b54103308529d00d8320cc8dce757f658129cb",
-      "produced_by": "url-to-design-md",
-      "produced_at": "2026-12-17T16:26:49Z"
-    },
-    "docs/wireframes/screen-inventory.md": {
-      "sha256": "1dd9cf654c0b4e0a0f65259b1b73a6348a8484452b08cdca043514a18772718c",
-      "produced_by": "wireframe-canvas",
-      "produced_at": "2026-12-17T16:32:43Z",
+      "produced_at": "2026-12-17T19:57:56Z",
       "derived_from": [
         {
           "path": ".workflow/PRD.md",
-          "sha256": "ff9d78cc5592c445845a03991524dd3a21ca6e6227fa1430a4ad5f59ceb32f4c"
+          "sha256": "7e026c2b0470e3a0cd844c20e74e5c10acdada05d3d805cec29d2a1beea1be68"
+        }
+      ]
+    },
+    "DESIGN.md": {
+      "sha256": "1a9f8520762deeecd5cb1dd9738cb9311844149a26d312c177bda5374914ae32",
+      "produced_by": "url-to-design-md",
+      "produced_at": "2026-12-17T19:47:47Z"
+    },
+    "docs/wireframes/screen-inventory.md": {
+      "sha256": "38fe14c2a1bc64eec06f299f245c8acee6487dc5b4fdfc93bf5c5ce2e61f5192",
+      "produced_by": "wireframe-canvas",
+      "produced_at": "2026-12-17T19:56:34Z",
+      "derived_from": [
+        {
+          "path": ".workflow/PRD.md",
+          "sha256": "7e026c2b0470e3a0cd844c20e74e5c10acdada05d3d805cec29d2a1beea1be68"
         }
       ]
     }
@@ -140,7 +230,29 @@
       "avoid_cloud_act": false,
       "suggested": "eu",
       "decided_at": "2026-12-17T16:32:31+00:00"
-    }
+    },
+    "monorepo_tool": "turborepo",
+    "workspace_pm": "pnpm",
+    "pnpm_version": "12.29.0",
+    "turbo_version": "2.11.17",
+    "typescript_version": "5.9.3",
+    "shared_packages": [
+      "@eve-super-agent/types",
+      "@eve-super-agent/ui"
+    ],
+    "next_version": "16.5.1",
+    "react_version": "19.3.1",
+    "shadcn_cli": "4.24.1",
+    "ui_package": "@eve-super-agent/ui",
+    "theme_source": "DESIGN.md applied to ui-agent base css variables (Ramp light, Mercury dark)",
+    "lint_exceptions": [
+      {
+        "path": "apps/web/components/blocks/**",
+        "reason": "ui-agent blocks installed as published, reference demos; screens built from them live in app/ and are linted in full",
+        "recorded_at": "2026-12-17T19:58:00Z"
+      }
+    ],
+    "code_provenance": "own implementation; Eve templates are reference only, no code copied (owner decision 2026-12-17)"
   },
   "tracker": {
     "provider": "github"

@@ -1,0 +1,1 @@
+export { default } from "@eve-super-agent/ui/postcss.config";

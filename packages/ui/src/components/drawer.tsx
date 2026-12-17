@@ -1,0 +1,198 @@
+'use client'
+
+import {
+  DrawerBackdrop as DrawerBackdropPrimitive,
+  DrawerClose,
+  DrawerContent as DrawerContentPrimitive,
+  DrawerDescription as DrawerDescriptionPrimitive,
+  DrawerHandle as DrawerHandlePrimitive,
+  Drawer as DrawerPrimitive,
+  DrawerTitle as DrawerTitlePrimitive,
+  DrawerTrigger as DrawerTriggerPrimitive,
+} from '@ui-sdk/react/drawer'
+import { createContext, use, type ComponentProps, type ReactNode } from 'react'
+import { cn } from '@eve-super-agent/ui/lib/cn'
+import { buttonClass, type ButtonSize, type ButtonVariant } from '@eve-super-agent/ui/components/button'
+import { drawerMotion } from '@eve-super-agent/ui/components/popup'
+
+// The `c-drawer…` names stay as hooks: blocks restyle the drawer by them.
+
+type Styled<P> = Omit<P, 'className'> & { className?: string }
+
+/** The trigger. With a `variant` it is drawn as a button (as DropdownMenuTrigger is): one agent entry, no Button inside. */
+function DrawerTrigger({
+  className,
+  variant,
+  size = 'default',
+  ...props
+}: Styled<ComponentProps<typeof DrawerTriggerPrimitive>> & { variant?: ButtonVariant; size?: ButtonSize }) {
+  return <DrawerTriggerPrimitive className={cn(variant && buttonClass({ variant, size }), className)} {...props} />
+}
+
+type SwipeDirection = 'up' | 'down' | 'left' | 'right'
+type DrawerSide = NonNullable<ComponentProps<typeof DrawerPrimitive>['side']>
+
+// shadcn names the way a drawer swipes shut; ui-sdk (and the kit's `side`) the edge it comes from.
+const SIDES = { down: 'bottom', up: 'top', left: 'left', right: 'right' } as const
+// start and end (and their CSS names, inline-start and inline-end, since ui-sdk 0.1.0-beta.25) are left and right in a left-to-right page.
+const DIRECTIONS: Record<DrawerSide, SwipeDirection> = { bottom: 'down', top: 'up', left: 'left', right: 'right', start: 'left', end: 'right', 'inline-start': 'left', 'inline-end': 'right' }
+
+type DrawerProps = ComponentProps<typeof DrawerPrimitive> & {
+  /** shadcn's name for where it comes from, by the way it swipes shut: `down` is from the bottom. Wins over `side`. */
+  swipeDirection?: SwipeDirection
+  /**
+   * The grip a sheet from the top or bottom is pulled by. The kit draws it by default, as phones expect (shadcn
+   * hides it unless asked); `false` takes it away.
+   */
+  showSwipeHandle?: boolean
+}
+
+type DrawerState = { swipeDirection: SwipeDirection; modal: DrawerProps['modal']; showSwipeHandle: boolean }
+const DrawerContext = createContext<DrawerState>({ swipeDirection: 'down', modal: true, showSwipeHandle: true })
+
+function Drawer({ side = 'bottom', swipeDirection, showSwipeHandle = true, ...props }: DrawerProps) {
+  const edge = swipeDirection ? SIDES[swipeDirection] : side
+  return (
+    <DrawerContext value={{ swipeDirection: DIRECTIONS[edge], modal: props.modal, showSwipeHandle }}>
+      <DrawerPrimitive side={edge} {...props} />
+    </DrawerContext>
+  )
+}
+
+/** ui-sdk's handle, a control a person drags the drawer by (shadcn's DrawerSwipeHandle), drawn as the kit's grip. */
+function DrawerSwipeHandle({ className, ...props }: Styled<ComponentProps<typeof DrawerHandlePrimitive>>) {
+  return (
+    <DrawerHandlePrimitive
+      aria-label="Resize"
+      className={cn(
+        'my-(--space-8) h-4 w-14 cursor-grab justify-self-center border-0 bg-transparent p-0 active:cursor-grabbing',
+        "before:mx-auto before:block before:h-1 before:w-10 before:rounded-pill before:bg-border before:content-['']",
+        className,
+      )}
+      {...props}
+    />
+  )
+}
+
+function DrawerOverlay({
+  className,
+  ...props
+}: Styled<ComponentProps<typeof DrawerBackdropPrimitive>>) {
+  return (
+    <DrawerBackdropPrimitive
+      className={cn(
+        // The drawer sets its opacity as it slides (--drawer-dim): only the look is drawn here.
+        'fixed inset-0 m-0 h-auto max-h-none w-auto max-w-none border-0 p-0 bg-overlay backdrop-blur-kit',
+        className,
+      )}
+      {...props}
+    />
+  )
+}
+
+type DrawerContentProps = Omit<
+  Styled<ComponentProps<typeof DrawerContentPrimitive>>,
+  'children'
+> & { children?: ReactNode }
+
+function DrawerContent({ className, children, ...props }: DrawerContentProps) {
+  const { swipeDirection, modal, showSwipeHandle } = use(DrawerContext)
+  return (
+    <>
+      {/* As shadcn's: a drawer that isn't modal leaves the page undimmed. */}
+      {modal !== false && <DrawerOverlay />}
+      <DrawerContentPrimitive
+        data-swipe-direction={swipeDirection}
+        data-swipe-axis={swipeDirection === 'up' || swipeDirection === 'down' ? 'y' : 'x'}
+        className={cn(
+          // From the bottom (the default): the screen's width, its side padding a share of it past 560px.
+          'c-drawer grid max-h-[85dvh] w-full gap-6 overflow-y-auto px-[max(var(--space-24),(100%_-_560px)_/_2)] pt-2 pb-8',
+          'rounded-t-(--radius-feature) border-0 border-t border-halo bg-popover text-body text-foreground shadow-popup',
+          'data-[side=top]:rounded-tl-none data-[side=top]:rounded-tr-none data-[side=top]:rounded-b-(--radius-feature) data-[side=top]:border-t-0 data-[side=top]:border-b data-[side=top]:pt-8 data-[side=top]:pb-2',
+          // Beside the page, a column the screen's height (a grid that tall would stretch its rows, and a button
+          // with them): a plain inset, and the border and round corners on the edge that faces the page.
+          'data-[side=left]:flex data-[side=left]:h-full data-[side=left]:max-h-none data-[side=left]:w-[min(400px,calc(100vw_-_var(--space-48)))] data-[side=left]:flex-col data-[side=left]:border-t-0 data-[side=left]:p-6',
+          'data-[side=right]:flex data-[side=right]:h-full data-[side=right]:max-h-none data-[side=right]:w-[min(400px,calc(100vw_-_var(--space-48)))] data-[side=right]:flex-col data-[side=right]:border-t-0 data-[side=right]:p-6',
+          'data-[side=left]:[&>.c-drawer-footer]:mt-auto data-[side=right]:[&>.c-drawer-footer]:mt-auto',
+          'data-[side=right]:rounded-tr-none data-[side=right]:rounded-bl-(--radius-feature) data-[side=right]:border-l',
+          'data-[side=left]:rounded-tl-none data-[side=left]:rounded-br-(--radius-feature) data-[side=left]:border-r',
+          drawerMotion,
+          className,
+        )}
+        {...props}
+      >
+        {/* The grip it's pulled by: at the bottom of a drawer from the top, and none beside the page, which is pulled
+            sideways. */}
+        {showSwipeHandle && (
+          <div
+            className="c-drawer-grip my-(--space-8) h-1 w-10 justify-self-center rounded-pill bg-border [.c-drawer[data-side=top]>&]:order-99 [.c-drawer[data-side=left]>&]:hidden [.c-drawer[data-side=right]>&]:hidden transition-[width,background-color] duration-[calc(380ms*var(--motion-speed))] ease-glide in-data-dragging:w-16 in-data-dragging:bg-muted-foreground motion-reduce:transition-none"
+            data-grip=""
+            aria-hidden="true"
+          />
+        )}
+        {children}
+      </DrawerContentPrimitive>
+    </>
+  )
+}
+
+// As shadcn's: centred when it slides up or down, aligned to the start beside the page.
+function DrawerHeader({ className, ...props }: ComponentProps<'div'>) {
+  return (
+    <div
+      data-slot="drawer-header"
+      className={cn(
+        'c-drawer-header grid gap-2 text-start [.c-drawer:is([data-side=top],[data-side=bottom])_&]:text-center',
+        className,
+      )}
+      {...props}
+    />
+  )
+}
+
+function DrawerBody({ className, ...props }: ComponentProps<'div'>) {
+  return <div className={cn('c-drawer-body flex flex-wrap items-center justify-center gap-6 py-4', className)} {...props} />
+}
+
+function DrawerFooter({ className, ...props }: ComponentProps<'div'>) {
+  return <div data-slot="drawer-footer" className={cn('c-drawer-footer grid gap-2', className)} {...props} />
+}
+
+function DrawerTitle({
+  className,
+  ...props
+}: Styled<ComponentProps<typeof DrawerTitlePrimitive>>) {
+  return (
+    <DrawerTitlePrimitive
+      className={cn('subheading', className)}
+      {...props}
+    />
+  )
+}
+
+function DrawerDescription({
+  className,
+  ...props
+}: Styled<ComponentProps<typeof DrawerDescriptionPrimitive>>) {
+  return (
+    <DrawerDescriptionPrimitive
+      className={cn('text-sm leading-body text-muted-foreground', className)}
+      {...props}
+    />
+  )
+}
+
+export {
+  Drawer,
+  DrawerBody,
+  DrawerClose,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerOverlay,
+  DrawerSwipeHandle,
+  DrawerTitle,
+  DrawerTrigger,
+}
+export type { DrawerContentProps, DrawerProps }

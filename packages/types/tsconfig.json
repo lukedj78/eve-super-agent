@@ -1,0 +1,8 @@
+{
+  "extends": "@eve-super-agent/typescript-config/base.json",
+  "compilerOptions": {
+    "jsx": "preserve",
+    "noEmit": true
+  },
+  "include": ["src"]
+}

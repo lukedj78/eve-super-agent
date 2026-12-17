@@ -1,0 +1,10 @@
+{
+  "extends": "@eve-super-agent/typescript-config/react-library.json",
+  "compilerOptions": {
+    "paths": {
+      "@eve-super-agent/ui/*": ["./src/*"]
+    }
+  },
+  "include": ["."],
+  "exclude": ["node_modules", "dist"]
+}

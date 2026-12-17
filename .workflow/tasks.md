@@ -10,8 +10,8 @@ Source: `.workflow/PRD.md`. Each task is 2-8 hours. Model and effort follow `doc
 - [x] T-5. Pin the exact `@ui-sdk/*` beta version in `stack.ui_registry.ui_sdk_version` (Haiku 5.5 low)
 
 ## Scaffold
-- [ ] T-6. `monorepo-bootstrap`: turborepo with `apps/web`, `apps/agent`, `packages/types`, `packages/ui`, `capabilities/` (Sonnet 5.5 high)
-- [ ] T-7. `registry-intake` for `@ui-agent`, install the catalogue items per screen, design lint and write guard on (Sonnet 5.5 high)
+- [x] T-6. `monorepo-bootstrap`: turborepo with `apps/web`, `apps/agent`, `packages/types`, `packages/ui`, `capabilities/` (Sonnet 5.5 high) (root, `packages/types`, `packages/ui` slot and `capabilities/` done; `apps/web` and `apps/agent` are filled by design-md-to-app and eve-agent)
+- [x] T-7. `registry-intake` for `@ui-agent`, install the catalogue items per screen, design lint and write guard on (Sonnet 5.5 high) (setup done: lock, hook, design lint, write guard; `@ui-agent/base` and `agent` installed; lots A and B of docs/ui-agent-install-plan.md installed after Luca's yes: 42 primitives and 16 MVP items)
 - [ ] T-8. next-intl with `en` and `it` from the first screen (Sonnet 5.5 medium)
 - [ ] T-9. Minimal eve agent with the web channel (`eve-agent`, layout B) (Sonnet 5.5 high)
 
@@ -42,6 +42,7 @@ Source: `.workflow/PRD.md`. Each task is 2-8 hours. Model and effort follow `doc
 - [ ] T-24. Sign-in pages A1, A8 to A11: passkey (WebAuthn) first, email and phone one-time codes, recovery, passkey management in settings; rate limits and last-method guard (Sonnet 5.5 high)
 - [ ] T-25. Empty-state and skeleton components for every data view (boards L1, L2), taken from ui-agent items, with one shape check per skeleton (Sonnet 5.5 medium)
 - [ ] T-26. Design system sheet at `/design` (board M1): both themes, tokens, states, agent components (Sonnet 5.5 low)
+- [x] T-27. Read the licence of every template source repo and fill the licence column of `docs/template-matrix.md` (needs the clones on the Mac) (Haiku 5.5 low)
 - [ ] T-23. Verify OpenCode Go's API in its official docs before wiring it (Sonnet 5.5 low)
 
 ## Module epics (after the MVP; one thread per module, each with evals)
@@ -69,5 +70,6 @@ Source: `.workflow/PRD.md`. Each task is 2-8 hours. Model and effort follow `doc
 - [ ] M-22. Sign-in splash image: OPEN. Placeholder is a neutral, configurable image slot (no photo chosen; five Unsplash candidates in docs/splash-candidates were all rejected)
 
 ## Negative tasks
+- Do NOT copy code from the Eve templates: write our own implementation and use the templates as reference only (owner, 17 Dec). Check the licence column of `docs/template-matrix.md` before even porting an idea closely.
 - Do NOT hand-write UI components the ui-agent catalogue covers.
 - Do NOT let the agent merge code or spend without confirmation.

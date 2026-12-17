@@ -1,0 +1,26 @@
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "radix-nova",
+  "rsc": true,
+  "tsx": true,
+  "tailwind": {
+    "config": "",
+    "css": "src/styles/globals.css",
+    "baseColor": "neutral",
+    "cssVariables": true
+  },
+  "iconLibrary": "lucide",
+  "aliases": {
+    "components": "@eve-super-agent/ui/components",
+    "utils": "@eve-super-agent/ui/lib/utils",
+    "hooks": "@eve-super-agent/ui/hooks",
+    "lib": "@eve-super-agent/ui/lib",
+    "ui": "@eve-super-agent/ui/components"
+  },
+  "rtl": false,
+  "menuColor": "default",
+  "menuAccent": "subtle",
+  "registries": {
+    "@ui-agent": "https://ui-agent-lab.vercel.app/r/{name}.json"
+  }
+}

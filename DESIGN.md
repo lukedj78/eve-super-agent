@@ -125,6 +125,7 @@ L'item `agent` fornisce bridge, conferma azioni (confirm-store/confirm) e dipend
 - `not-found` (404), `error` per gruppo di rotte e `global-error`, tradotte e con il tema.
 - Impaginazione (tavole J1, J2): colonna di 480px al centro della pagina (nella shell se la persona è entrata, altrimenti su fondo `page`); etichetta piccola maiuscola (`404`, `Error`), titolo `heading-lg`, una frase che dice cosa è successo e cosa fare, poi le azioni: primaria "Go to chat" o "Try again", secondaria `outline` "Back" o "Report".
 - L'errore mostra un riferimento (`digest`) da passare a chi amministra, mai lo stack o un messaggio tecnico.
+- Componenti: `SystemPage` (etichetta, titolo, frase, nota facoltativa, azioni) ed `ErrorView` in `apps/web/components/app/`. 404: primaria "Go to chat", secondaria "Back". Errore: primaria "Try again" (`retry`), secondaria "Go to chat" ("Report" quando esisterà dove mandarlo), e un `Alert` `warning` "If it keeps happening, tell your admin and share the reference". Un indirizzo che non esiste passa da `[locale]/[...rest]` a `not-found`, con tema e lingua; `global-error` porta da sé documento, stili, icone, lingua dall'indirizzo e tema scelto.
 
 ## Messaggi di errore
 - Dicono cosa è successo e cosa può fare la persona, senza termini da sviluppatore ("the agent is running", codici HTTP). Un errore che si risolve riprovando ha un'azione "Try again".

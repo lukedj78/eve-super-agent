@@ -2,7 +2,7 @@
   "project_slug": "eve-super-agent",
   "project_name": "Eve Super Agent",
   "created_at": "2026-12-17T16:18:30Z",
-  "updated_at": "2026-12-17T20:00:09Z",
+  "updated_at": "2026-12-17T20:02:04Z",
   "phase": "scaffolded",
   "contract_version": 1,
   "stack": {
@@ -183,10 +183,25 @@
       ],
       "phase_before": "scaffolded",
       "phase_after": "scaffolded"
+    },
+    {
+      "skill": "design-md-to-app",
+      "ran_at": "2026-12-17T20:02:04Z",
+      "inputs": {
+        "task": "T-8",
+        "i18n": "next-intl 4.17.3"
+      },
+      "outputs": [
+        "apps/web/i18n",
+        "apps/web/messages",
+        "apps/web/proxy.ts"
+      ],
+      "phase_before": "scaffolded",
+      "phase_after": "scaffolded"
     }
   ],
   "meta_digest": {
-    "sha256": "3ca79902e4455a54",
+    "sha256": "5e87d3a50307f69c",
     "checked_phase": "scaffolded"
   },
   "inventory": {
@@ -208,9 +223,9 @@
       "produced_at": "2026-12-17T19:56:34Z"
     },
     ".workflow/tasks.md": {
-      "sha256": "5687fc6dc370fe1b109fad2106b42901f05b2cfcb488d61c64c748b5539f1143",
+      "sha256": "2b7dad727e11b156cd2cdd6cdb891f88a427b606ea40e39b9e207ef4be8c1b52",
       "produced_by": "prd-to-tasks",
-      "produced_at": "2026-12-17T20:00:09Z",
+      "produced_at": "2026-12-17T20:02:04Z",
       "derived_from": [
         {
           "path": ".workflow/PRD.md",
@@ -273,7 +288,8 @@
     "agent_node_version": ">=24",
     "default_model": "anthropic/claude-sonnet-5.5",
     "agent_default_tools": "off",
-    "agent_layout": "B (apps/agent)"
+    "agent_layout": "B (apps/agent)",
+    "next_intl_version": "4.17.3"
   },
   "tracker": {
     "provider": "github"
@@ -285,7 +301,7 @@
     "artboards": 196,
     "approved_at": "2026-12-17T19:45:01Z",
     "approved_by_user": true,
-    "approval_quote": "Sì, approva e parti (card: Approvo i 98 wireframe e parto con lo scaffold?)",
+    "approval_quote": "S\u00ec, approva e parti (card: Approvo i 98 wireframe e parto con lo scaffold?)",
     "argument": {
       "skipped": "authenticated app screens; sign-in pages use a neutral image slot"
     },

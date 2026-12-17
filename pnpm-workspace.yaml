@@ -22,6 +22,8 @@ allowBuilds:
   sharp: true
   unrs-resolver: true
   msw: false
+  "@parcel/watcher": false
+  "@swc/core": false
 
 overrides:
   '@ui-sdk/core': 0.1.0-beta.25

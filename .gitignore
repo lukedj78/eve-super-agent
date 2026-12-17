@@ -16,3 +16,5 @@ next-env.d.ts
 
 # The agent assembled and built by the cross-tenant isolation eval (apps/agent/test/e2e)
 .isolation/
+
+__pycache__/

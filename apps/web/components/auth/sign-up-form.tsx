@@ -6,15 +6,7 @@ import {
   isSafeDisplayName,
   isSafeWorkspaceName,
 } from "@eve-super-agent/auth/names"
-import { Alert, AlertDescription } from "@eve-super-agent/ui/components/alert"
 import { Button } from "@eve-super-agent/ui/components/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@eve-super-agent/ui/components/card"
 import { Checkbox } from "@eve-super-agent/ui/components/checkbox"
 import {
   Field,
@@ -23,14 +15,14 @@ import {
   FieldGroup,
   FieldLabel,
 } from "@eve-super-agent/ui/components/field"
-import { Icon } from "@eve-super-agent/ui/components/icon"
 import { Input } from "@eve-super-agent/ui/components/input"
 
-import { Link, useRouter } from "@/i18n/navigation"
+import { useRouter } from "@/i18n/navigation"
 import { sendCode } from "@/lib/auth-client"
 import { slugify } from "@/lib/slug"
 
 import { errorKey } from "./auth-errors"
+import { AuthCard, AuthNotice, AuthSwitch } from "./auth-parts"
 import { savePending } from "./pending-sign-in"
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -126,100 +118,88 @@ export function SignUpForm() {
     }
 
   return (
-    <Card size="lg" phone="bare">
-      <CardHeader>
-        <CardTitle render={<h1 />}>{t("signUp.title")}</CardTitle>
-        <CardDescription>{t("signUp.description")}</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <form
-          noValidate
-          onSubmit={(event) => {
-            event.preventDefault()
-            if (!busy) void create()
-          }}
-        >
-          <FieldGroup>
-            {failure && !field && (
-              <Alert variant="destructive" inset live>
-                <Icon name="circle-alert" />
-                <AlertDescription>{message}</AlertDescription>
-              </Alert>
+    <AuthCard title={t("signUp.title")} description={t("signUp.description")}>
+      <form
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault()
+          if (!busy) void create()
+        }}
+      >
+        <FieldGroup>
+          {failure && !field && <AuthNotice tone="error">{message}</AuthNotice>}
+          <Field invalid={field === "name"}>
+            <FieldLabel>{t("signUp.name")}</FieldLabel>
+            <Input
+              name="name"
+              size="lg"
+              autoComplete="name"
+              placeholder={t("signUp.namePlaceholder")}
+              value={name}
+              onValueChange={edit("name", setName)}
+            />
+            {field === "name" && <FieldError>{message}</FieldError>}
+          </Field>
+          <Field invalid={field === "email"}>
+            <FieldLabel>{t("signUp.email")}</FieldLabel>
+            <Input
+              type="email"
+              name="email"
+              size="lg"
+              autoComplete="email"
+              inputMode="email"
+              placeholder={t("signIn.emailPlaceholder")}
+              value={email}
+              onValueChange={edit("email", setEmail)}
+            />
+            {field === "email" && <FieldError>{message}</FieldError>}
+          </Field>
+          <Field invalid={field === "workspace"}>
+            <FieldLabel>{t("signUp.workspace")}</FieldLabel>
+            <Input
+              name="workspace"
+              size="lg"
+              autoComplete="organization"
+              placeholder={t("signUp.workspacePlaceholder")}
+              value={workspace}
+              onValueChange={edit("workspace", setWorkspace)}
+            />
+            {field === "workspace" ? (
+              <FieldError>{message}</FieldError>
+            ) : (
+              slug && (
+                <FieldDescription>
+                  {t("signUp.address", { slug })}
+                </FieldDescription>
+              )
             )}
-            <Field invalid={field === "name"}>
-              <FieldLabel>{t("signUp.name")}</FieldLabel>
-              <Input
-                name="name"
-                size="lg"
-                autoComplete="name"
-                placeholder={t("signUp.namePlaceholder")}
-                value={name}
-                onValueChange={edit("name", setName)}
-              />
-              {field === "name" && <FieldError>{message}</FieldError>}
-            </Field>
-            <Field invalid={field === "email"}>
-              <FieldLabel>{t("signUp.email")}</FieldLabel>
-              <Input
-                type="email"
-                name="email"
-                size="lg"
-                autoComplete="email"
-                inputMode="email"
-                placeholder={t("signIn.emailPlaceholder")}
-                value={email}
-                onValueChange={edit("email", setEmail)}
-              />
-              {field === "email" && <FieldError>{message}</FieldError>}
-            </Field>
-            <Field invalid={field === "workspace"}>
-              <FieldLabel>{t("signUp.workspace")}</FieldLabel>
-              <Input
-                name="workspace"
-                size="lg"
-                autoComplete="organization"
-                placeholder={t("signUp.workspacePlaceholder")}
-                value={workspace}
-                onValueChange={edit("workspace", setWorkspace)}
-              />
-              {field === "workspace" ? (
-                <FieldError>{message}</FieldError>
-              ) : (
-                slug && (
-                  <FieldDescription>
-                    {t("signUp.address", { slug })}
-                  </FieldDescription>
-                )
-              )}
-            </Field>
-            <Field orientation="horizontal" invalid={field === "terms"}>
-              <Checkbox
-                name="terms"
-                checked={accepted}
-                onCheckedChange={(checked) => {
-                  setAccepted(checked === true)
-                  if (field === "terms") setFailure(null)
-                }}
-              />
-              <FieldLabel>{t("signUp.terms")}</FieldLabel>
-            </Field>
-            {field === "terms" && (
-              <FieldDescription tone="destructive" role="alert">
-                {message}
-              </FieldDescription>
-            )}
-            <Button type="submit" size="lg" pending={busy}>
-              {t("signUp.create")}
-            </Button>
-            <FieldDescription className="text-center">
-              {t("signUp.haveAccount")}{" "}
-              <Link href="/sign-in" className="underline underline-offset-4">
-                {t("signUp.signIn")}
-              </Link>
+          </Field>
+          <Field orientation="horizontal" invalid={field === "terms"}>
+            <Checkbox
+              name="terms"
+              checked={accepted}
+              onCheckedChange={(checked) => {
+                setAccepted(checked === true)
+                if (field === "terms") setFailure(null)
+              }}
+            />
+            <FieldLabel>{t("signUp.terms")}</FieldLabel>
+          </Field>
+          {field === "terms" && (
+            <FieldDescription tone="destructive" role="alert">
+              {message}
             </FieldDescription>
-          </FieldGroup>
-        </form>
-      </CardContent>
-    </Card>
+          )}
+          <Button type="submit" size="lg" pending={busy}>
+            {t("signUp.create")}
+          </Button>
+          <AuthSwitch
+            question={t("signUp.haveAccount")}
+            action={t("signUp.signIn")}
+            href="/sign-in"
+          />
+        </FieldGroup>
+      </form>
+    </AuthCard>
   )
 }

@@ -18,6 +18,10 @@ export type BoardEntry = {
   states: readonly BoardState[]
   /** "app": inside the shell. "bare": the whole window (a page outside the shell, a channel mock). */
   frame?: "app" | "bare"
+  /** The page runs to the panel's edges (AppPage `wide`). */
+  wide?: boolean
+  /** The view draws the whole panel itself, under the top bar (a conversation column, a full-screen console). */
+  panel?: boolean
   render: (state: BoardState) => ReactNode
 }
 

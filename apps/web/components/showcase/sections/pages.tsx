@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, type ReactNode } from "react"
 
 import { Avatar, AvatarFallback, AvatarGroup } from "@eve-super-agent/ui/components/avatar"
 import { Badge } from "@eve-super-agent/ui/components/badge"
@@ -46,6 +46,15 @@ import { Switch } from "@eve-super-agent/ui/components/switch"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@eve-super-agent/ui/components/table"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@eve-super-agent/ui/components/tabs"
 import { Textarea } from "@eve-super-agent/ui/components/textarea"
+import {
+  createToaster,
+  Toast,
+  ToastAction,
+  ToastClose,
+  ToastDescription,
+  ToastRegion,
+  ToastTitle,
+} from "@eve-super-agent/ui/components/toast"
 import { ToggleGroup, ToggleGroupItem } from "@eve-super-agent/ui/components/toggle-group"
 
 import { Demo, Section } from "../demo"
@@ -62,6 +71,7 @@ export function Pages() {
   const [filter, setFilter] = useState("open")
   const [model, setModel] = useState("balanced")
   const [on, setOn] = useState(true)
+  const [toaster] = useState(() => createToaster<ReactNode>({ duration: 6000 }))
   return (
     <Section id="pages" title="Page parts" description="What the screens of the app are built from, under the top bar.">
       <Demo title="Page head and trail" items={["page-header", "breadcrumb", "avatar"]} wide>
@@ -194,7 +204,7 @@ export function Pages() {
           <Textarea defaultValue="I run marketing at a small studio." />
         </Field>
       </Demo>
-      <Demo title="Menus and overlays" items={["dropdown-menu", "popover", "dialog", "collapsible"]}>
+      <Demo title="Menus and overlays" items={["dropdown-menu", "popover", "dialog", "collapsible", "toast"]}>
         <div className="flex flex-wrap gap-3">
           <DropdownMenu>
             <DropdownMenuTrigger render={<Button variant="outline" />}>Row menu</DropdownMenuTrigger>
@@ -224,6 +234,37 @@ export function Pages() {
             </DialogContent>
           </Dialog>
         </div>
+        <Button
+          variant="outline"
+          onClick={() =>
+            toaster.error({
+              title: "The message was not sent",
+              description: "Your words are still in the box. Try again.",
+              action: { label: "Try again", onAction: () => {} },
+            })
+          }
+        >
+          Show a toast
+        </Button>
+        <ToastRegion toaster={toaster} side="bottom" align="end" aria-label="Notifications">
+          {(item) => (
+            <Toast>
+              <span className="col-start-1 me-3 mt-0.5 flex">
+                <Icon name="circle-alert" />
+              </span>
+              <div className="col-start-2 grid min-w-0 gap-1">
+                <ToastTitle />
+                <ToastDescription />
+                {item.action && (
+                  <div className="mt-2 flex">
+                    <ToastAction />
+                  </div>
+                )}
+              </div>
+              <ToastClose aria-label="Close" className="col-start-3 ms-3 -me-1 -mt-1" />
+            </Toast>
+          )}
+        </ToastRegion>
         <Collapsible>
           <CollapsibleTrigger>Show the query</CollapsibleTrigger>
           <CollapsibleContent>select count(*) from orders</CollapsibleContent>

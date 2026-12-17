@@ -1,17 +1,7 @@
 "use client"
 
 import type { ReactNode } from "react"
-import { Avatar, AvatarFallback } from "@eve-super-agent/ui/components/avatar"
 import { Icon, type IconName } from "@eve-super-agent/ui/components/icon"
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from "@eve-super-agent/ui/components/breadcrumb"
-import { Separator } from "@eve-super-agent/ui/components/separator"
 import {
   Sidebar,
   SidebarContent,
@@ -25,23 +15,34 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarProvider,
-  SidebarTrigger,
 } from "@eve-super-agent/ui/components/sidebar"
+
+import { AppPage } from "@/components/app/app-page"
+import { AppTopBar } from "@/components/app/app-top-bar"
+import { UserMenu } from "@/components/app/user-menu"
 
 import { BOARD_NAV, type BoardNavKey } from "./board-nav"
 
-// The signed-in shell as the boards draw it (DESIGN.md, «Shell dell'app» and «Barra superiore»): the inset sidebar with
-// every group of the inventory, the 56px top bar with the trail, the page as an inset card. It is a stand-in for the
-// app's own shell while that one grows its groups, and draws with the same primitives, so a board and the page match.
+// The signed-in shell as the boards draw it: the app's own top bar, page frame (AppPage) and user menu, and a sidebar
+// with every group of the inventory (the app's sidebar shows an entry only once its page exists, DESIGN.md). A page
+// view sits in AppPage, as in its route; a panel view (a conversation, a call) fills the panel under the top bar.
 export function BoardFrame({
   active,
   crumbs,
+  wide,
+  panel,
   children,
 }: {
   active: BoardNavKey
   crumbs: readonly string[]
+  wide?: boolean
+  panel?: boolean
   children: ReactNode
 }) {
+  const trail = crumbs.map((label, i) => ({
+    label,
+    href: i < crumbs.length - 1 ? "/boards" : undefined,
+  }))
   return (
     <SidebarProvider defaultOpen cookie={false} className="h-svh">
       <Sidebar variant="inset" collapsible="icon" aria-label="Sidebar">
@@ -78,52 +79,26 @@ export function BoardFrame({
           ))}
         </SidebarContent>
         <SidebarFooter>
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton size="lg" tooltip="Maya Rossi">
-                <Avatar size="sm" aria-hidden="true">
-                  <AvatarFallback>MR</AvatarFallback>
-                </Avatar>
-                <span className="flex min-w-0 flex-col text-start">
-                  <span className="truncate">Maya Rossi</span>
-                  <span className="truncate text-xs text-muted-foreground">
-                    maya@acme.example
-                  </span>
-                </span>
-                <Icon name="chevrons-up-down" className="ms-auto" />
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
+          <UserMenu
+            user={{
+              name: "Maya Rossi",
+              email: "maya@acme.example",
+              workspace: "Acme Studio",
+            }}
+          />
         </SidebarFooter>
       </Sidebar>
       <SidebarInset className="min-h-0">
-        <header className="flex h-14 flex-none items-center gap-2 px-4">
-          <SidebarTrigger className="max-md:size-11" />
-          <Separator orientation="vertical" className="h-4 max-md:hidden" />
-          <Breadcrumb className="min-w-0">
-            <BreadcrumbList className="flex-nowrap">
-              {crumbs.map((crumb, i) => {
-                const last = i === crumbs.length - 1
-                return last ? (
-                  <BreadcrumbItem key={crumb} className="min-w-0">
-                    <BreadcrumbPage>{crumb}</BreadcrumbPage>
-                  </BreadcrumbItem>
-                ) : (
-                  [
-                    <BreadcrumbItem key={crumb} className="max-md:hidden">
-                      <BreadcrumbLink href="#">{crumb}</BreadcrumbLink>
-                    </BreadcrumbItem>,
-                    <BreadcrumbSeparator
-                      key={`${crumb}-sep`}
-                      className="max-md:hidden"
-                    />,
-                  ]
-                )
-              })}
-            </BreadcrumbList>
-          </Breadcrumb>
-        </header>
-        <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
+        {panel ? (
+          <div className="flex h-full min-h-0 flex-col">
+            <AppTopBar crumbs={trail} />
+            <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
+          </div>
+        ) : (
+          <AppPage crumbs={trail} wide={wide}>
+            {children}
+          </AppPage>
+        )}
       </SidebarInset>
     </SidebarProvider>
   )

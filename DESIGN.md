@@ -92,7 +92,7 @@ L'item `agent` fornisce bridge, conferma azioni (confirm-store/confirm) e dipend
 - **Una colonna di icone e una di testi**, dal marchio al menu utente, aperta e compressa: icone a 24px dal bordo della finestra, testi a 48px, etichette dei gruppi a 24px. Le righe `lg` sono più alte, non più larghe: icona sempre 16px. L'avatar del menu utente (24px) sporge di 4px per lato, così il suo centro sta sulla colonna delle icone e il nome sulla colonna dei testi. Si misura con `getBoundingClientRect().left`.
 - **Marchio**: icona `sparkles` e "Eve" a 16px, peso 500; compressa resta l'icona.
 - **Etichette dei gruppi**: 12px, maiuscole, spaziatura 0.05em, `muted-foreground`.
-- **Voce**: alta 32px, testo 14px. **Voce attiva**: la carta sul binario (fondo `card` con un filo `border-muted`), testo peso 500, icona `foreground`; si distingue in entrambi i temi. Una voce compare solo quando la sua pagina esiste.
+- **Voce**: alta 32px, testo 14px. **Voce attiva**: la carta sul binario (fondo `card` con un filo `border-muted`), testo peso 500, icona `foreground`; si distingue in entrambi i temi. **Al passaggio**: fondo `foreground` al 6% sul fondo, un passo più scuro del binario, dove la riga `muted-foreground` sotto un nome resta a 4.5:1. Una voce compare solo quando la sua pagina esiste.
 - **Compressa**: binario di 52px, solo icone in quadrati di 36px con il nome in un tooltip.
 - **Telefono** (sotto 768px): niente binario. La barra superiore ha un solo bottone di menu (44px) che apre la sidebar in un `Sheet` da sinistra, largo 288px: il gruppo Chat, subito sotto le chat recenti (gruppo «Chats», la chat aperta come voce attiva), poi gli altri gruppi; il menu utente resta fisso in fondo. Nessuna barra di schede in basso.
 

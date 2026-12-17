@@ -204,6 +204,13 @@
   },
   "UserMenu": {
     "signOut": "Esci",
-    "account": "Account"
+    "account": "Account",
+    "theme": "Tema",
+    "themes": {
+      "light": "Chiaro",
+      "dark": "Scuro",
+      "system": "Sistema"
+    },
+    "language": "Lingua"
   }
 }

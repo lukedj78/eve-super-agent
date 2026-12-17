@@ -66,6 +66,7 @@ Source: `.workflow/PRD.md`. Each task is 2-8 hours. Model and effort follow `doc
 - [ ] M-19. US-20 Personal assistant: Gmail, Calendar, Contacts with approvals, vault by link with a wallet, browser runs list, schedules (T28)
 - [ ] M-20. Factory overview and shared board pages (T24)
 - [ ] M-21. Data catalogue and read-only SQL policy for the data agent (T26)
+- [ ] M-22. Sign-in splash image: OPEN. Placeholder is a neutral, configurable image slot (no photo chosen; five Unsplash candidates in docs/splash-candidates were all rejected)
 
 ## Negative tasks
 - Do NOT hand-write UI components the ui-agent catalogue covers.

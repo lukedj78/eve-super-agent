@@ -147,8 +147,8 @@ def with_theme(theme,fn):
 
 SPLASH='hub'
 def _splash_svg(w,h):
-    import splash_opts
-    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%"><rect width="{w}" height="{h}" fill="#0c0a08"/>{splash_opts.OPTS[SPLASH](w,h*0.72)}</svg>'
+    """Neutral, configurable image slot (final image still to be decided)."""
+    return f'<div style="position:absolute;inset:0;background:#1e1e2a"></div><div style="position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);border:1px dashed #5a5a6a;border-radius:12px;padding:14px 20px;font-size:12px;color:#9a9aab;font-family:Geist Mono,monospace">splash image slot</div>'
 def splash(h=None):
     """Generative splash (own artwork, no third-party image): ink panel, bars and arcs, one neon accent."""
     if M:

@@ -1,74 +1,12 @@
-import { readFileSync } from "node:fs"
-import { fileURLToPath } from "node:url"
-import { PGlite } from "@electric-sql/pglite"
-import type { Db } from "@eve-super-agent/db"
-import { drizzle } from "drizzle-orm/pglite"
 import { beforeAll, describe, expect, it } from "vitest"
 
 import {
-  createAuth,
   getCaller,
   isSafeDisplayName,
   isSafeWorkspaceName,
 } from "../src/index.ts"
 
-// The real migration on an in-process Postgres (PGlite), so the schema Better Auth expects is the one that ships.
-const migration = readFileSync(
-  fileURLToPath(
-    new URL("../../db/migrations/0000_auth_and_tenants.sql", import.meta.url)
-  ),
-  "utf8"
-)
-
-type Sent = { to: string; subject: string; text: string }
-
-async function setup(
-  options: {
-    signupMode?: "open" | "invite"
-    rootAdmins?: string[]
-    codeCooldownSeconds?: number
-  } = {}
-) {
-  const client = new PGlite()
-  for (const statement of migration.split("--> statement-breakpoint"))
-    await client.exec(statement)
-  const db = drizzle(client)
-  const sent: Sent[] = []
-  const auth = createAuth({
-    db: db as unknown as Db,
-    secret: "test-secret-test-secret-test-secret-1234",
-    baseURL: "http://localhost:3000",
-    sendEmail: async (email) => {
-      sent.push({ to: email.to, subject: email.subject, text: email.text })
-    },
-    rateLimit: false,
-    signupMode: () => options.signupMode ?? "open",
-    rootAdmins: () => options.rootAdmins ?? [],
-    codeCooldownSeconds: options.codeCooldownSeconds ?? 0,
-  })
-  const codeSentTo = (email: string) => {
-    const message = [...sent]
-      .reverse()
-      .find((m) => m.to === email && /\n(\d{6})\n/.test(m.text))
-    return /\n(\d{6})\n/.exec(message?.text ?? "")?.[1]
-  }
-  return { auth, db, sent, codeSentTo }
-}
-
-const jsonPost = (
-  path: string,
-  body: unknown,
-  headers: Record<string, string> = {}
-) =>
-  new Request(`http://localhost:3000/api/auth${path}`, {
-    method: "POST",
-    headers: {
-      "content-type": "application/json",
-      origin: "http://localhost:3000",
-      ...headers,
-    },
-    body: JSON.stringify(body),
-  })
+import { jsonPost, setup } from "./helpers.ts"
 
 beforeAll(() => {
   process.env.TZ = "UTC"

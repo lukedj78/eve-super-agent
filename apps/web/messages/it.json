@@ -219,5 +219,21 @@
       "system": "Sistema"
     },
     "language": "Lingua"
+  },
+  "System": {
+    "goToChat": "Vai alla chat",
+    "back": "Indietro",
+    "tryAgain": "Riprova",
+    "notFound": {
+      "title": "Non troviamo questa pagina",
+      "description": "Il link potrebbe essere vecchio, o potresti non avere accesso."
+    },
+    "error": {
+      "label": "Errore",
+      "title": "Qualcosa è andato storto",
+      "description": "Eve non è riuscita a caricare questa pagina. Il tuo lavoro è salvato.",
+      "descriptionWithReference": "Eve non è riuscita a caricare questa pagina. Il tuo lavoro è salvato. Riferimento: {reference}.",
+      "note": "Se succede ancora, avvisa chi amministra l'area di lavoro e passagli il riferimento."
+    }
   }
 }

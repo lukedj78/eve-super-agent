@@ -18,7 +18,10 @@ const alertGrid = [
   'has-[>svg]:grid-cols-[auto_1fr] [&>svg]:row-[1/span_2] [&>svg]:mt-px [&>svg]:size-5 [&>svg]:[--icon-size:20px] [&>svg]:text-(--alert-icon,var(--alert-ink)) [&>svg~*]:col-[2]',
   // size="sm": the note inside a card of People's screens: 10px × 12px round it, the caption size, a 16px icon.
   'data-[size=sm]:gap-x-3 data-[size=sm]:px-3 data-[size=sm]:py-2.5 data-[size=sm]:[&>svg]:size-4 data-[size=sm]:[&>svg]:[--icon-size:16px]',
-  'data-[size=sm]:[&_.c-alert-description]:text-caption data-[size=sm]:[&_.c-alert-description]:leading-4 data-[size=sm]:[&_.c-alert-description]:max-w-none data-[size=sm]:[&_.c-alert-description]:text-foreground',
+  'data-[size=sm]:[&_.c-alert-description]:text-caption data-[size=sm]:[&_.c-alert-description]:leading-4 data-[size=sm]:[&_.c-alert-description]:max-w-none data-[size=sm]:not-data-[appearance=outline-tone]:[&_.c-alert-description]:text-foreground',
+  // size="sm" with appearance="outline-tone": a system page's note (J2), the words in the tone's full ink (the softened
+  // mix is under 4.5:1 at the caption size).
+  'data-[size=sm]:data-[appearance=outline-tone]:[&_.c-alert-description]:text-(--alert-ink)',
 ].join(' ')
 
 // The tone, as four colours every appearance reads: its ink (the icon, or the words of a toned alert), its tint (the
@@ -90,7 +93,7 @@ type AlertProps = ComponentProps<'div'> & {
    * border and the words in the tone), `soft-tone` (the tint, the words in the tone) or `solid` (the tone fills it).
    */
   appearance?: AlertAppearance
-  /** `sm`: a compact note inside a card (10px × 12px round it, caption text, a 16px icon). */
+  /** `sm`: a compact note inside a card (10px × 12px round it, caption text, a 16px icon); with `outline-tone` the words keep the tone. */
   size?: 'default' | 'sm'
   /**
    * A message inside a card (the access card's "no passkey on this device"): no box of its own, the tone's tint with

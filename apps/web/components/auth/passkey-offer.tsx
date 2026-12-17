@@ -2,21 +2,13 @@
 
 import { useTranslations } from "next-intl"
 import { useState } from "react"
-import { Alert, AlertDescription } from "@eve-super-agent/ui/components/alert"
 import { Button } from "@eve-super-agent/ui/components/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@eve-super-agent/ui/components/card"
 import { FieldGroup } from "@eve-super-agent/ui/components/field"
-import { Icon } from "@eve-super-agent/ui/components/icon"
 
 import { useRouter } from "@/i18n/navigation"
 import { authClient, passkeysSupported } from "@/lib/auth-client"
 
+import { AuthCard, AuthNotice } from "./auth-parts"
 import { PASSKEY_SKIPPED } from "./code-form"
 
 // A9: offered once after the first sign-in, and skippable: a passkey is never the only way in (the email code stays).
@@ -49,58 +41,44 @@ export function PasskeyOffer() {
   }
 
   return (
-    <Card size="lg" phone="bare">
-      <CardHeader>
-        <Icon name="key" size={24} />
-        <CardTitle render={<h1 />}>{t("passkey.title")}</CardTitle>
-        <CardDescription>{t("passkey.description")}</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <FieldGroup>
-          {result && (
-            <Alert
-              variant={
-                result === "success"
-                  ? "success"
-                  : result === "cancelled"
-                    ? "destructive"
-                    : "warning"
-              }
-              inset
-              live
-            >
-              <Icon
-                name={
-                  result === "success"
-                    ? "circle-check"
-                    : result === "cancelled"
-                      ? "circle-alert"
-                      : "triangle-alert"
-                }
-              />
-              <AlertDescription>{t(`passkey.${result}`)}</AlertDescription>
-            </Alert>
-          )}
-          <Button
-            type="button"
-            size="lg"
-            pending={busy}
-            disabled={result === "unsupported"}
-            onClick={() => void create()}
+    <AuthCard
+      title={t("passkey.title")}
+      description={t("passkey.description")}
+      icon="key"
+    >
+      <FieldGroup>
+        {result && (
+          <AuthNotice
+            tone={
+              result === "success"
+                ? "success"
+                : result === "cancelled"
+                  ? "error"
+                  : "warning"
+            }
           >
-            {t("passkey.create")}
-          </Button>
-          <Button
-            type="button"
-            size="lg"
-            variant="ghost"
-            disabled={busy}
-            onClick={skip}
-          >
-            {t("passkey.skip")}
-          </Button>
-        </FieldGroup>
-      </CardContent>
-    </Card>
+            {t(`passkey.${result}`)}
+          </AuthNotice>
+        )}
+        <Button
+          type="button"
+          size="lg"
+          pending={busy}
+          disabled={result === "unsupported"}
+          onClick={() => void create()}
+        >
+          {t("passkey.create")}
+        </Button>
+        <Button
+          type="button"
+          size="lg"
+          variant="ghost"
+          disabled={busy}
+          onClick={skip}
+        >
+          {t("passkey.skip")}
+        </Button>
+      </FieldGroup>
+    </AuthCard>
   )
 }

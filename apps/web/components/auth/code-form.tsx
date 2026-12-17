@@ -2,15 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl"
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react"
-import { Alert, AlertDescription } from "@eve-super-agent/ui/components/alert"
 import { Button } from "@eve-super-agent/ui/components/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@eve-super-agent/ui/components/card"
 import {
   Field,
   FieldDescription,
@@ -18,7 +10,6 @@ import {
   FieldGroup,
   FieldLabel,
 } from "@eve-super-agent/ui/components/field"
-import { Icon } from "@eve-super-agent/ui/components/icon"
 import {
   InputOTP,
   InputOTPGroup,
@@ -34,6 +25,7 @@ import {
 } from "@/lib/auth-client"
 
 import { errorKey } from "./auth-errors"
+import { AuthCard, AuthNotice } from "./auth-parts"
 import {
   clearPending,
   type PendingSignIn,
@@ -138,89 +130,78 @@ export function CodeForm() {
     error === "expiredCode" ||
     error === "incompleteCode"
   return (
-    <Card size="lg" phone="bare">
-      <CardHeader>
-        <CardTitle render={<h1 />}>{t("code.title")}</CardTitle>
-        <CardDescription>
-          {t("code.description", { email: pending.email })}
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <form
-          noValidate
-          onSubmit={(event) => {
-            event.preventDefault()
-            if (!busy) void verify()
-          }}
-        >
-          <FieldGroup>
-            {error && !codeError && (
-              <Alert variant="destructive" inset live>
-                <Icon name="circle-alert" />
-                <AlertDescription>{t(`errors.${error}`)}</AlertDescription>
-              </Alert>
-            )}
-            {notice && (
-              <Alert variant="success" inset live>
-                <Icon name="circle-check" />
-                <AlertDescription>{t(`code.${notice}`)}</AlertDescription>
-              </Alert>
-            )}
-            <Field invalid={codeError}>
-              <FieldLabel>{t("code.label")}</FieldLabel>
-              <InputOTP
-                stretch
-                autoFocus
-                maxLength={6}
-                value={code}
-                onValueChange={(value: string) => {
-                  setCode(value)
-                  if (codeError) setError(null)
-                }}
-                aria-invalid={codeError}
-              >
-                <InputOTPGroup>
-                  {[0, 1, 2, 3, 4, 5].map((index) => (
-                    <InputOTPSlot key={index} index={index} />
-                  ))}
-                </InputOTPGroup>
-              </InputOTP>
-              {codeError && <FieldError>{t(`errors.${error}`)}</FieldError>}
-            </Field>
-            <Button type="submit" size="lg" pending={busy === "verify"}>
-              {t("code.verify")}
-            </Button>
-            <Field
-              orientation="horizontal"
-              className="items-center justify-between"
+    <AuthCard
+      title={t("code.title")}
+      description={t("code.description", { email: pending.email })}
+    >
+      <form
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault()
+          if (!busy) void verify()
+        }}
+      >
+        <FieldGroup>
+          {error && !codeError && (
+            <AuthNotice tone="error">{t(`errors.${error}`)}</AuthNotice>
+          )}
+          {notice && (
+            <AuthNotice tone="success">{t(`code.${notice}`)}</AuthNotice>
+          )}
+          <Field invalid={codeError}>
+            <FieldLabel>{t("code.label")}</FieldLabel>
+            <InputOTP
+              stretch
+              autoFocus
+              maxLength={6}
+              value={code}
+              onValueChange={(value: string) => {
+                setCode(value)
+                if (codeError) setError(null)
+              }}
+              aria-invalid={codeError}
             >
-              {wait > 0 ? (
-                <FieldDescription>
-                  {t("code.resendIn", { time: clock(wait) })}
-                </FieldDescription>
-              ) : (
-                <Button
-                  type="button"
-                  variant="link"
-                  size="inline"
-                  pending={busy === "resend"}
-                  onClick={() => void resend()}
-                >
-                  {t("code.resend")}
-                </Button>
-              )}
+              <InputOTPGroup>
+                {[0, 1, 2, 3, 4, 5].map((index) => (
+                  <InputOTPSlot key={index} index={index} />
+                ))}
+              </InputOTPGroup>
+            </InputOTP>
+            {codeError && <FieldError>{t(`errors.${error}`)}</FieldError>}
+          </Field>
+          <Button type="submit" size="lg" pending={busy === "verify"}>
+            {t("code.verify")}
+          </Button>
+          <Field
+            orientation="horizontal"
+            className="items-center justify-between"
+          >
+            {wait > 0 ? (
+              <FieldDescription>
+                {t("code.resendIn", { time: clock(wait) })}
+              </FieldDescription>
+            ) : (
               <Button
                 type="button"
                 variant="link"
                 size="inline"
-                onClick={useAnotherEmail}
+                pending={busy === "resend"}
+                onClick={() => void resend()}
               >
-                {t("code.other")}
+                {t("code.resend")}
               </Button>
-            </Field>
-          </FieldGroup>
-        </form>
-      </CardContent>
-    </Card>
+            )}
+            <Button
+              type="button"
+              variant="link"
+              size="inline"
+              onClick={useAnotherEmail}
+            >
+              {t("code.other")}
+            </Button>
+          </Field>
+        </FieldGroup>
+      </form>
+    </AuthCard>
   )
 }

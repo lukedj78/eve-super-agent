@@ -1,5 +1,7 @@
 # Screen inventory (version 3, checked against the template code)
 
+> Status: approved by the owner on 17 December (79 screens). Pending: rows from the five extra templates (board factory, computer use, data agent, support agent, openinstinct) once their code is read.
+
 Origin uses the numbers of `docs/template-matrix.md`. "ours" means no template has it: it comes from the analysis rules or an owner decision.
 States: L loading, E empty, Er error, S success. Routes are under `[locale]` (en, it).
 

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react"
 import { useLocale, useTranslations } from "next-intl"
 import { activeTurn } from "eve/events"
 import { useEveAgent } from "eve/react"
+import { Marker, MarkerContent } from "@eve-super-agent/ui/components/marker"
 import {
   Alert,
   AlertDescription,
@@ -238,6 +239,13 @@ export function ChatScreen({
                       />
                     </MessageScrollerItem>
                   ))}
+                  {resuming && (
+                    <Marker variant="separator" role="status">
+                      <MarkerContent>
+                        <span className="c-shimmer">{t("catchingUp")}</span>
+                      </MarkerContent>
+                    </Marker>
+                  )}
                 </MessageScrollerContent>
               </div>
             </MessageScrollerViewport>

@@ -62,8 +62,10 @@
       "remove": "Remove {name}",
       "problem": {
         "tooMany": "At most {count} files in a message.",
-        "tooBig": "Files can add up to {size} MB at most."
-      }
+        "tooBig": "Files can add up to {size} MB at most.",
+        "type": "Only images, PDFs and text files can be attached."
+      },
+      "drop": "Drop files to attach them"
     },
     "error": {
       "title": "Eve could not answer",
@@ -116,7 +118,8 @@
       "copied": "Copied",
       "files": "Files in this message"
     },
-    "greetingNamed": "Hi {name}, what should Eve work on?"
+    "greetingNamed": "Hi {name}, what should Eve work on?",
+    "catchingUp": "Catching up with the reply"
   },
   "Auth": {
     "brand": "Eve",

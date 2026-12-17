@@ -19,7 +19,7 @@ export function SystemPage({
   return (
     <div className="grid min-h-full flex-1 place-items-center p-6 max-md:p-4">
       <div className="grid w-full max-w-[480px] gap-4">
-        <p className="m-0 text-caption font-label tracking-wider text-muted-foreground uppercase">
+        <p className="m-0 font-mono text-caption tracking-wider text-muted-foreground uppercase">
           {label}
         </p>
         <div className="grid gap-3">

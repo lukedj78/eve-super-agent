@@ -31,7 +31,7 @@ export function ErrorView({
           : t("error.description")
       }
       note={
-        <Alert variant="warning">
+        <Alert variant="warning" appearance="outline-tone" size="sm">
           <AlertDescription>{t("error.note")}</AlertDescription>
         </Alert>
       }

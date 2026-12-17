@@ -17,7 +17,7 @@ Source: `.workflow/PRD.md`. Each task is 2-8 hours. Model and effort follow `doc
 
 ## US-1 Web chat
 - [x] T-10. Chat screen from ui-agent Chat blocks with `useEveAgent`, streaming, approvals in the chat (Sonnet 5.5 medium) (`/[locale]/chat` in the `(app)` group: inset collapsible sidebar, greeting with suggested prompts, streamed text, reasoning and tool lines as Trace, approvals and questions as a card whose primary option is the yellow button, Send turning into Stop, error alert; en and it; `withEve` forwards /eve/v1 to apps/agent. Not yet: conversation list and URLs (T-11), greeting by name (T-12), device picker and attachments (T-25). Checked in a browser against a mock model, not yet against the real one)
-- [ ] T-11. Conversation list, shareable URLs, resume with session cursors (Sonnet 5.5 medium)
+- [x] T-11. Conversation list, shareable URLs, resume with session cursors (Sonnet 5.5 medium) (`/chat/[id]` replays the session with `initialSession` and `resume`, the address becomes /chat/{id} after the first message via the browser's own replaceState; the list is the chats this browser opened, kept in localStorage until sign-in and a database (T-12) can list them per person; a chat opened from a link joins the list; a chat eve does not have shows a not-found state after 8 s; a phone gets the list as a sheet. Also in this task: markdown replies with code blocks and copy, attachments in the composer and in messages (files travel inline, 3 MB in all). Not installed yet, waiting for Luca's yes in registry intake: marker, agent-link, file-input)
 
 ## US-2 Multi-tenancy
 - [x] T-12. Auth (Better Auth) and database (Neon, Drizzle) through `module-add` (Sonnet 5.5 high) (`packages/db` Drizzle schema and migration `0000` for Better Auth, passkey, rate limit and the tenant tables organization, member, invitation; `packages/email` React Email + Tailwind templates in en and it (code, welcome, workspace invite) and the Resend sender; `packages/auth` Better Auth with passkey, six-digit email code and the organization plugin, sign-up open or by invitation (`SIGNUP_MODE`); `/api/auth`, A1 sign in, A3 sign up with workspace, A8 code, A9 passkey offer, a workspace fallback, the `(app)` layout refuses anyone without a session and a workspace, greeting by name, sign out. Vercel project and Neon database created, see `docs/infrastructure.md`. Not yet: A4 phone, A5 accept invite, A6 auth error, A7 and A10 settings, A11 as its own page (a lost passkey signs in with the code), Sign in with Vercel. The migration reaches Neon with `scripts/setup-env.sh`)
@@ -41,7 +41,7 @@ Source: `.workflow/PRD.md`. Each task is 2-8 hours. Model and effort follow `doc
 - [ ] T-22. `.env.example` with names only, key-leak check in CI, fallback with a visible notice (Sonnet 5.5 medium)
 - [ ] T-24. Sign-in pages A1, A8 to A11: passkey (WebAuthn) first, email and phone one-time codes, recovery, passkey management in settings; rate limits and last-method guard (Sonnet 5.5 high)
 - [ ] T-25. Empty-state and skeleton components for every data view (boards L1, L2), taken from ui-agent items, with one shape check per skeleton (Sonnet 5.5 medium)
-- [ ] T-26. Design system sheet at `/design` (board M1): both themes, tokens, states, agent components (Sonnet 5.5 low)
+- [x] T-26. Design system sheet at `/showcase` (board M1): both themes, tokens, states, agent components (Sonnet 5.5 low) (the route stays `/showcase`, not `/design`; light, dark or both side by side; colour roles, type, radii, buttons, fields, state badges, banners, progress, empty L1, skeletons L2, tables, overlays, inset sidebar open and collapsed, chat and agent parts, approval card, access blocks and settings list; every installed item has a panel, checked by `apps/web/scripts/check-showcase.mjs` inside `lint`)
 - [x] T-27. Read the licence of every template source repo and fill the licence column of `docs/template-matrix.md` (needs the clones on the Mac) (Haiku 5.5 low)
 - [ ] T-23. Verify OpenCode Go's API in its official docs before wiring it (Sonnet 5.5 low)
 
@@ -68,6 +68,9 @@ Source: `.workflow/PRD.md`. Each task is 2-8 hours. Model and effort follow `doc
 - [ ] M-20. Factory overview and shared board pages (T24)
 - [ ] M-21. Data catalogue and read-only SQL policy for the data agent (T26)
 - [ ] M-22. Sign-in splash image: OPEN. Placeholder is a neutral, configurable image slot (no photo chosen; five Unsplash candidates in docs/splash-candidates were all rejected)
+
+## Standing rules
+- R-1. Every component, block or ui-agent item installed in the app gets a panel on `/showcase` in the same pull request: a `<Demo items={["<item>"]}>` in `apps/web/components/showcase/sections/` (default state, plus its states: error, disabled, empty, loading where they exist), drawn light and dark. `pnpm lint` runs `apps/web/scripts/check-showcase.mjs`, which fails when an installed item has no panel. Overlays and blocks are shown through their trigger or inline, with sample data only.
 
 ## Negative tasks
 - Do NOT copy code from the Eve templates: write our own implementation and use the templates as reference only (owner, 17 Dec). Check the licence column of `docs/template-matrix.md` before even porting an idea closely.

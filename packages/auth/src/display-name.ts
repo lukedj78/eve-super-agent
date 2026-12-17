@@ -1,3 +1,8 @@
+/** A web address or a bare domain (`label.tld`), which mail clients turn into a link. A lone initial ("J.R. Smith") is fine. */
+function looksLikeAddress(name: string): boolean {
+  return /\b(?:https?|www)\b|[\p{L}\p{N}-]\.[\p{L}]{2,}/iu.test(name)
+}
+
 /** The longest display name: it is printed in the greeting of every email and in the avatar's initials. */
 export const DISPLAY_NAME_MAX_LENGTH = 60
 
@@ -9,7 +14,7 @@ export function isSafeDisplayName(value: string): boolean {
   const name = value.trim()
   if (name.length < 1 || name.length > DISPLAY_NAME_MAX_LENGTH) return false
   if (!/^[\p{L}\p{M}][\p{L}\p{M} '’.-]*$/u.test(name)) return false
-  return !/\b(?:https?|www)\b|\.\w{2,}\//i.test(name)
+  return !looksLikeAddress(name)
 }
 
 /** The longest workspace name. */
@@ -24,5 +29,5 @@ export function isSafeWorkspaceName(value: string): boolean {
   const name = value.trim()
   if (name.length < 1 || name.length > WORKSPACE_NAME_MAX_LENGTH) return false
   if (!/^[\p{L}\p{M}\p{N}][\p{L}\p{M}\p{N} '’.&_-]*$/u.test(name)) return false
-  return !/\b(?:https?|www)\b|\.\w{2,}\//i.test(name)
+  return !looksLikeAddress(name)
 }

@@ -5,7 +5,14 @@ import type { InteractionOption } from "eve/events"
 import type { Interaction } from "eve/react"
 import { Badge } from "@eve-super-agent/ui/components/badge"
 import { Button } from "@eve-super-agent/ui/components/button"
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@eve-super-agent/ui/components/card"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@eve-super-agent/ui/components/card"
 
 type Props = {
   interaction: Interaction
@@ -17,7 +24,11 @@ type Props = {
 // The yellow is for the one primary action (DESIGN.md): eve marks it with `style: "primary"`, and the
 // approve option of a tool call is that one. Every other option is outline, as in the wireframe's Reject;
 // the primary one goes last, nearest the end of the line.
-const variantOf = { primary: "default", danger: "outline", default: "outline" } as const
+const variantOf = {
+  primary: "default",
+  danger: "outline",
+  default: "outline",
+} as const
 const byPrimaryLast = (a: InteractionOption, b: InteractionOption) =>
   Number(a.style === "primary") - Number(b.style === "primary")
 
@@ -30,10 +41,22 @@ export function InteractionCard({ interaction, onAnswer, disabled }: Props) {
   return (
     <Card size="sm" data-interaction={kind}>
       <CardHeader>
-        <Badge variant={open ? "warning" : interaction.outcome === "accepted" ? "success" : "secondary"} size="sm" className="justify-self-start">
+        <Badge
+          variant={
+            open
+              ? "warning"
+              : interaction.outcome === "accepted"
+                ? "success"
+                : "secondary"
+          }
+          size="sm"
+          className="justify-self-start"
+        >
           {open ? t(`${kind}.waiting`) : t(`${kind}.settled`)}
         </Badge>
-        <CardTitle render={<h3 />}>{request.title ?? t(`${kind}.title`)}</CardTitle>
+        <CardTitle render={<h3 />}>
+          {request.title ?? t(`${kind}.title`)}
+        </CardTitle>
         <CardDescription>{request.prompt}</CardDescription>
       </CardHeader>
       {open && request.options && request.options.length > 0 && (
@@ -52,7 +75,9 @@ export function InteractionCard({ interaction, onAnswer, disabled }: Props) {
       )}
       {!open && interaction.outcome && (
         <CardContent>
-          <CardDescription>{t(`outcome.${interaction.outcome}`)}</CardDescription>
+          <CardDescription>
+            {t(`outcome.${interaction.outcome}`)}
+          </CardDescription>
         </CardContent>
       )}
     </Card>

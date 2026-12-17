@@ -7,10 +7,11 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "node scripts/lint-changed.mjs eslint --zero design/no-handmade-ui",
+    "lint": "node scripts/lint-changed.mjs eslint --zero design/no-handmade-ui && node scripts/check-showcase.mjs",
     "lint:debt": "node scripts/lint-debt.mjs eslint",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "check:showcase": "node scripts/check-showcase.mjs"
   },
   "dependencies": {
     "@better-auth/passkey": "1.7.30",
@@ -28,6 +29,8 @@
     "next-themes": "^0.4.6",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
     "server-only": "0.0.1"
   },
   "devDependencies": {
@@ -39,5 +42,11 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "typescript": "^5"
-  }
+  },
+  "browserslist": [
+    "chrome >= 123",
+    "edge >= 123",
+    "firefox >= 120",
+    "safari >= 17.5"
+  ]
 }

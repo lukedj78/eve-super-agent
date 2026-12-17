@@ -5,18 +5,8 @@
     "showcase": "Vetrina"
   },
   "Showcase": {
-    "title": "Vetrina",
-    "colors": "Colori",
-    "buttons": "Pulsanti",
-    "alerts": "Avvisi",
-    "primary": "Principale",
-    "secondary": "Secondario",
-    "outline": "Contorno",
-    "ghost": "Discreto",
-    "destructive": "Distruttivo",
-    "disabled": "Disattivato",
-    "alertTitle": "Attenzione",
-    "alertDescription": "I colori di stato sono propri, mai il giallo."
+    "title": "Design system",
+    "intro": "Ogni componente installato nei due temi: colori, tipografia, bottoni, campi, stati, tabelle, overlay, la shell dell’app e i componenti agente e chat. Un nuovo componente si aggiunge qui quando viene installato."
   },
   "App": {
     "brand": "Eve",
@@ -66,11 +56,20 @@
       "label": "Messaggio",
       "placeholder": "Chiedi qualcosa a Eve",
       "send": "Invia messaggio",
-      "stop": "Interrompi la risposta"
+      "stop": "Interrompi la risposta",
+      "attach": "Allega file",
+      "files": "File da inviare",
+      "remove": "Rimuovi {name}",
+      "problem": {
+        "tooMany": "Al massimo {count} file per messaggio.",
+        "tooBig": "I file possono pesare al massimo {size} MB in tutto."
+      }
     },
     "error": {
       "title": "Eve non ha potuto rispondere",
-      "description": "L'agente non ha risposto. Controlla che sia in esecuzione, poi invia di nuovo il messaggio."
+      "description": "L'agente non ha risposto. Controlla che sia in esecuzione, poi invia di nuovo il messaggio.",
+      "openTitle": "Impossibile aprire questa chat",
+      "openDescription": "L'agente non ha una sessione con questo indirizzo, oppure non ha risposto. Inizia una nuova chat o controlla che l'agente sia in esecuzione."
     },
     "interaction": {
       "approval": {
@@ -93,6 +92,29 @@
         "abandoned": "Abbandonato.",
         "expired": "Scaduto."
       }
+    },
+    "copyLink": "Copia il link",
+    "linkCopied": "Link copiato",
+    "list": {
+      "label": "Chat",
+      "title": "Chat",
+      "new": "Nuova chat",
+      "untitled": "Chat senza titolo",
+      "emptyTitle": "Ancora nessuna chat",
+      "emptyHint": "Le tue conversazioni compaiono qui.",
+      "open": "Apri le chat",
+      "close": "Chiudi",
+      "description": "Le chat aperte in questo browser."
+    },
+    "markdown": {
+      "code": "codice",
+      "copy": "Copia il codice",
+      "copied": "Copiato"
+    },
+    "message": {
+      "copy": "Copia la risposta",
+      "copied": "Copiato",
+      "files": "File di questo messaggio"
     },
     "greetingNamed": "Ciao {name}, su cosa deve lavorare Eve?"
   },

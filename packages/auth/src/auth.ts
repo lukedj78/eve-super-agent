@@ -4,7 +4,7 @@ import { betterAuth } from "better-auth"
 import { drizzleAdapter } from "better-auth/adapters/drizzle"
 import { APIError, createAuthMiddleware } from "better-auth/api"
 import { emailOTP, organization } from "better-auth/plugins"
-import { and, asc, eq, gt } from "drizzle-orm"
+import { and, asc, eq, gt, inArray } from "drizzle-orm"
 
 import {
   DISPLAY_NAME_MAX_LENGTH,
@@ -141,9 +141,11 @@ export function createAuth({
       .from(schema.verification)
       .where(
         and(
-          eq(
+          inArray(
             schema.verification.identifier,
-            `sign-in-otp-${email.trim().toLowerCase()}`
+            (["sign-in", "email-verification", "forget-password"] as const).map(
+              (type) => `${type}-otp-${email.trim().toLowerCase()}`
+            )
           ),
           gt(
             schema.verification.createdAt,

@@ -5,7 +5,12 @@ import type { Db } from "@eve-super-agent/db"
 import { drizzle } from "drizzle-orm/pglite"
 import { beforeAll, describe, expect, it } from "vitest"
 
-import { createAuth, getCaller } from "../src/index.ts"
+import {
+  createAuth,
+  getCaller,
+  isSafeDisplayName,
+  isSafeWorkspaceName,
+} from "../src/index.ts"
 
 // The real migration on an in-process Postgres (PGlite), so the schema Better Auth expects is the one that ships.
 const migration = readFileSync(
@@ -308,5 +313,28 @@ describe("invite-only mode", () => {
     expect(admin.status).toBe(200)
     expect(sent).toHaveLength(1)
     expect(db).toBeDefined()
+  })
+})
+
+describe("plain names", () => {
+  it("refuses a bare domain or a web address and keeps ordinary names", () => {
+    for (const bad of [
+      "evil.com",
+      "Pay at evil.co/login",
+      "www.evil",
+      "Acme Inc.Ltd",
+    ]) {
+      expect(isSafeWorkspaceName(bad)).toBe(false)
+    }
+    for (const good of [
+      "Acme & Sons",
+      "J.R. Smith",
+      "Società Rossi",
+      "Team 42",
+    ]) {
+      expect(isSafeWorkspaceName(good)).toBe(true)
+    }
+    expect(isSafeDisplayName("evil.com")).toBe(false)
+    expect(isSafeDisplayName("Maya O'Neil-Rossi")).toBe(true)
   })
 })

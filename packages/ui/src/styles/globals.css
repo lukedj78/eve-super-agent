@@ -431,6 +431,8 @@
 }
 
 :root {
+    /* light-dark() in the primitives (skeleton, toggle) reads the scheme: it has to follow the theme class. */
+    color-scheme: light;
     --background: #ffffff;
     --foreground: #0c0a08;
     --card: #ffffff;
@@ -577,6 +579,7 @@
 }
 
 .dark {
+    color-scheme: dark;
     --background: #171721;
     --foreground: #ededf3;
     --card: #1e1e2a;

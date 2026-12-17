@@ -1,7 +1,12 @@
 "use client"
 
-import { useTranslations } from "next-intl"
-import type { EveMessage, EveMessagePart, EveToolPart, Interaction } from "eve/react"
+import { useLocale, useTranslations } from "next-intl"
+import type {
+  EveMessage,
+  EveMessagePart,
+  EveToolPart,
+  Interaction,
+} from "eve/react"
 import { Bubble, BubbleContent } from "@eve-super-agent/ui/components/bubble"
 import { Icon } from "@eve-super-agent/ui/components/icon"
 import { Message, MessageContent } from "@eve-super-agent/ui/components/message"
@@ -15,9 +20,11 @@ import {
   TraceTitle,
   type TraceStatus,
 } from "@eve-super-agent/ui/components/trace"
-import { Typeset } from "@eve-super-agent/ui/components/typography"
 
+import { Attachments } from "./attachments"
 import { InteractionCard } from "./interaction-card"
+import { Markdown } from "./markdown"
+import { MessageActions } from "./message-actions"
 
 export type Answer = { interactionId: string; optionId: string }
 
@@ -34,20 +41,16 @@ const statusOf: Record<EveToolPart["state"], TraceStatus | undefined> = {
 }
 
 function StatusIcon({ status }: { status?: TraceStatus }) {
-  return <Icon name={status === "running" ? "loader-circle" : status === "error" ? "circle-alert" : "circle-check"} />
-}
-
-/** The text of a message as paragraphs: blank lines split them, so streaming text never needs a parser. */
-function Text({ text }: { text: string }) {
   return (
-    <Typeset preset="chat">
-      {text
-        .split(/\n{2,}/)
-        .filter((paragraph) => paragraph.trim().length > 0)
-        .map((paragraph, index) => (
-          <p key={index}>{paragraph}</p>
-        ))}
-    </Typeset>
+    <Icon
+      name={
+        status === "running"
+          ? "loader-circle"
+          : status === "error"
+            ? "circle-alert"
+            : "circle-check"
+      }
+    />
   )
 }
 
@@ -97,7 +100,8 @@ function blocksOf(parts: readonly EveMessagePart[]): Block[] {
   const blocks: Block[] = []
   let asked: Interaction[] = []
   const flush = () => {
-    for (const interaction of asked) blocks.push({ kind: "interaction", interaction })
+    for (const interaction of asked)
+      blocks.push({ kind: "interaction", interaction })
     asked = []
   }
   for (const part of parts) {
@@ -105,7 +109,11 @@ function blocksOf(parts: readonly EveMessagePart[]): Block[] {
       const last = blocks.at(-1)
       if (last?.kind === "steps") last.parts.push(part)
       else blocks.push({ kind: "steps", parts: [part] })
-      if (part.type === "tool" && part.interaction && part.interaction.request.kind !== "sign-in") {
+      if (
+        part.type === "tool" &&
+        part.interaction &&
+        part.interaction.request.kind !== "sign-in"
+      ) {
         asked.push(part.interaction)
       }
       continue
@@ -130,43 +138,78 @@ export function MessageView({
   onAnswer: (answer: Answer) => void
   answering: boolean
 }) {
+  const t = useTranslations("Chat.message")
+  const locale = useLocale()
   if (message.role === "user") {
-    const text = message.parts.flatMap((part) => (part.type === "text" ? [part.text] : [])).join("\n\n")
+    const text = message.parts
+      .flatMap((part) => (part.type === "text" ? [part.text] : []))
+      .join("\n\n")
+    const files = message.parts.flatMap((part) =>
+      part.type === "file"
+        ? [
+            {
+              name: part.filename ?? part.mediaType,
+              type: part.mediaType,
+              size: part.size,
+            },
+          ]
+        : []
+    )
     return (
       <Message align="end">
         <MessageContent>
-          <Bubble align="end" variant="muted">
-            <BubbleContent>{text}</BubbleContent>
-          </Bubble>
+          <Attachments files={files} locale={locale} label={t("files")} />
+          {text && (
+            <Bubble align="end" variant="muted">
+              <BubbleContent>{text}</BubbleContent>
+            </Bubble>
+          )}
         </MessageContent>
       </Message>
     )
   }
   const streaming = message.metadata?.status === "streaming"
+  const written = message.parts
+    .flatMap((part) => (part.type === "text" ? [part.text] : []))
+    .join("\n\n")
   return (
     <Message>
       <MessageContent>
         {blocksOf(message.parts).map((block, index) => {
-          if (block.kind === "text") return <Text key={index} text={block.text} />
+          if (block.kind === "text")
+            return <Markdown key={index} text={block.text} />
           if (block.kind === "interaction") {
             return (
-              <InteractionCard key={block.interaction.interactionId} interaction={block.interaction} onAnswer={onAnswer} disabled={answering} />
+              <InteractionCard
+                key={block.interaction.interactionId}
+                interaction={block.interaction}
+                onAnswer={onAnswer}
+                disabled={answering}
+              />
             )
           }
           // Reasoning reads first, then the calls it led to.
-          const ordered = [...block.parts].sort((a, b) => Number(b.type === "reasoning") - Number(a.type === "reasoning"))
+          const ordered = [...block.parts].sort(
+            (a, b) =>
+              Number(b.type === "reasoning") - Number(a.type === "reasoning")
+          )
           return (
             <Trace key={index}>
               {ordered.map((part, at) =>
                 part.type === "tool" ? (
                   <ToolLine key={part.callId} part={part} />
                 ) : part.type === "reasoning" ? (
-                  <Reasoning key={part.id ?? at} text={part.text} streaming={streaming && part.state === "streaming"} />
-                ) : null,
+                  <Reasoning
+                    key={part.id ?? at}
+                    text={part.text}
+                    streaming={streaming && part.state === "streaming"}
+                  />
+                ) : null
               )}
             </Trace>
           )
         })}
+        {!streaming && written.trim() && <MessageActions text={written} />}
       </MessageContent>
     </Message>
   )

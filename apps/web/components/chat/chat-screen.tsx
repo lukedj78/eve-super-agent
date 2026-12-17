@@ -1,11 +1,23 @@
 "use client"
 
-import { useTranslations } from "next-intl"
+import { useEffect, useRef, useState } from "react"
+import { useLocale, useTranslations } from "next-intl"
 import { activeTurn } from "eve/events"
 import { useEveAgent } from "eve/react"
-import { Alert, AlertDescription, AlertTitle } from "@eve-super-agent/ui/components/alert"
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from "@eve-super-agent/ui/components/alert"
 import { Button } from "@eve-super-agent/ui/components/button"
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@eve-super-agent/ui/components/empty"
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "@eve-super-agent/ui/components/empty"
+import { Icon } from "@eve-super-agent/ui/components/icon"
 import {
   MessageScroller,
   MessageScrollerButton,
@@ -14,35 +26,171 @@ import {
   MessageScrollerProvider,
   MessageScrollerViewport,
 } from "@eve-super-agent/ui/components/message-scroller"
+import {
+  Sheet,
+  SheetBody,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@eve-super-agent/ui/components/sheet"
 import { SidebarTrigger } from "@eve-super-agent/ui/components/sidebar"
 
+import { Link } from "@/i18n/navigation"
+import {
+  saveChat,
+  setActiveChat,
+  startNewChat,
+  useChats,
+} from "@/lib/chat-history"
+
+import { ChatList } from "./chat-list"
 import { Composer } from "./composer"
 import { MessageView, type Answer } from "./message-view"
 
 const suggestions = ["summary", "reply", "plan"] as const
 
+/** A file as eve takes it in a message: inline, as a data: URL. */
+const filePart = (file: File) =>
+  new Promise<{
+    type: "file"
+    mediaType: string
+    filename: string
+    data: string
+  }>((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onerror = () => reject(reader.error)
+    reader.onload = () =>
+      resolve({
+        type: "file",
+        mediaType: file.type || "application/octet-stream",
+        filename: file.name,
+        data: String(reader.result),
+      })
+    reader.readAsDataURL(file)
+  })
+const TITLE_LENGTH = 80
+
 /**
- * The chat (T-10, wireframes B1 and B2): one `useEveAgent` session, streamed, with approvals and
- * questions drawn in the conversation where the turn asked them. The browser talks to /eve/v1 on
- * this origin; `withEve` forwards that to apps/agent.
+ * The chat (wireframes B1 and B2): one `useEveAgent` session, streamed, with approvals and questions
+ * drawn in the conversation where the turn asked them. The browser talks to /eve/v1 on this origin;
+ * `withEve` forwards that to apps/agent.
+ *
+ * Without `sessionId` it is a new chat. The session is created by the first message, and the address
+ * then becomes /chat/{id}. With `sessionId` (T-11) it reopens that session: the hook replays it from the
+ * start and follows a reply that is still running, while `status` is "resuming".
  */
-export function ChatScreen() {
+export function ChatScreen({ sessionId }: { sessionId?: string }) {
   const t = useTranslations("Chat")
-  const agent = useEveAgent()
+  const locale = useLocale()
+  const known = useRef(sessionId)
+  const firstText = useRef<string | null>(null)
+  const agent = useEveAgent({
+    ...(sessionId
+      ? { initialSession: { sessionId, streamIndex: 0 }, resume: true }
+      : {}),
+    onSessionChange: (session) => {
+      if (!session || session.sessionId === known.current) return
+      known.current = session.sessionId
+      saveChat(session.sessionId, firstText.current ?? "")
+      setActiveChat(session.sessionId)
+      // Change the address with the browser's own replaceState, not Next's router: the router would
+      // mount the /chat/[id] page anew and cut off the reply that is streaming (eve's Next.js guide).
+      History.prototype.replaceState.call(
+        window.history,
+        window.history.state,
+        "",
+        `/${locale}/chat/${encodeURIComponent(session.sessionId)}`
+      )
+    },
+  })
+  const chats = useChats()
+  const id = agent.session?.sessionId ?? sessionId
+  const entry = id ? chats?.find((chat) => chat.id === id) : undefined
   const turn = activeTurn(agent.view)
   const busy = agent.status === "busy"
   const resuming = agent.status === "resuming"
-  const empty = agent.messages.length === 0
-  const send = (text: string) => void agent.send(text)
+  // A saved chat that, once caught up, has no messages: eve has no session at this address.
+  const seenResuming = useRef(false)
+  const [caughtUp, setCaughtUp] = useState(false)
+  useEffect(() => {
+    if (agent.status === "resuming") seenResuming.current = true
+    else if (seenResuming.current) setCaughtUp(true)
+  }, [agent.status])
+  // eve answers 404 for a session it does not have, and the client keeps asking for a while in case the
+  // session is only just being created. A chat that opened with no message after this long is not there.
+  const [stalled, setStalled] = useState(false)
+  const waiting = Boolean(sessionId) && resuming && agent.messages.length === 0
+  useEffect(() => {
+    if (!waiting) return
+    const timer = window.setTimeout(() => setStalled(true), 8000)
+    return () => window.clearTimeout(timer)
+  }, [waiting])
+  const missing =
+    Boolean(sessionId) && (caughtUp || stalled) && agent.messages.length === 0
+  const empty = agent.messages.length === 0 && !resuming
+  const userText = agent.messages
+    .find((message) => message.role === "user")
+    ?.parts.flatMap((part) => (part.type === "text" ? [part.text] : []))
+    .join(" ")
+    .slice(0, TITLE_LENGTH)
+
+  // The list marks the chat on screen; leaving clears it.
+  useEffect(() => {
+    setActiveChat(sessionId ?? null)
+    return () => setActiveChat(null)
+  }, [sessionId])
+
+  // A chat opened from a link this browser has not seen: add it to the list once its first message is here.
+  useEffect(() => {
+    if (id && chats !== null && !entry && userText) saveChat(id, userText)
+  }, [id, chats, entry, userText])
+
+  const send = async (text: string, files: File[] = []) => {
+    firstText.current ??= (text || files[0]?.name || "").slice(0, TITLE_LENGTH)
+    if (known.current) saveChat(known.current, firstText.current)
+    if (files.length === 0) {
+      void agent.send(text)
+      return
+    }
+    const parts = await Promise.all(files.map(filePart))
+    void agent.send([
+      ...(text ? [{ type: "text" as const, text }] : []),
+      ...parts,
+    ])
+  }
   const answer = (value: Answer) => void agent.respond([value])
 
   return (
-    <div className="flex h-svh min-h-0 flex-col">
+    <div className="flex h-full min-h-0 flex-col">
       <header className="flex flex-none items-center gap-3 px-4 py-3">
         <SidebarTrigger aria-label={t("toggleSidebar")} />
-        <h1 className="m-0 text-(length:--text-subheading) font-(--font-weight-heading)">{t("title")}</h1>
+        <ChatsSheet />
+        <h1 className="m-0 min-w-0 flex-1 truncate text-(length:--text-subheading) font-(--font-weight-heading)">
+          {entry?.title || t("title")}
+        </h1>
+        {id && <CopyLink />}
       </header>
-      {empty ? (
+      {missing ? (
+        <div className="grid flex-1 place-items-center p-6">
+          <Empty>
+            <EmptyHeader>
+              <EmptyTitle render={<h2 />}>{t("error.openTitle")}</EmptyTitle>
+              <EmptyDescription>{t("error.openDescription")}</EmptyDescription>
+            </EmptyHeader>
+            <EmptyContent>
+              <Button
+                variant="outline"
+                render={<Link href="/chat" />}
+                onClick={startNewChat}
+              >
+                {t("list.new")}
+              </Button>
+            </EmptyContent>
+          </Empty>
+        </div>
+      ) : empty ? (
         <div className="grid flex-1 place-items-center p-6">
           <Empty>
             <EmptyHeader>
@@ -52,7 +200,12 @@ export function ChatScreen() {
             <EmptyContent>
               <div className="flex flex-wrap justify-center gap-2">
                 {suggestions.map((key) => (
-                  <Button key={key} variant="outline" size="sm" disabled={resuming} onClick={() => send(t(`suggestions.${key}.prompt`))}>
+                  <Button
+                    key={key}
+                    variant="outline"
+                    size="sm"
+                    onClick={() => void send(t(`suggestions.${key}.prompt`))}
+                  >
                     {t(`suggestions.${key}.label`)}
                   </Button>
                 ))}
@@ -67,14 +220,25 @@ export function ChatScreen() {
               <div className="mx-auto box-border w-full max-w-[42rem] p-6 max-md:px-4">
                 <MessageScrollerContent>
                   {agent.messages.map((message) => (
-                    <MessageScrollerItem key={message.id} messageId={message.id} scrollAnchor={message.role === "user"}>
-                      <MessageView message={message} onAnswer={answer} answering={resuming} />
+                    <MessageScrollerItem
+                      key={message.id}
+                      messageId={message.id}
+                      scrollAnchor={message.role === "user"}
+                    >
+                      <MessageView
+                        message={message}
+                        onAnswer={answer}
+                        answering={resuming}
+                      />
                     </MessageScrollerItem>
                   ))}
                 </MessageScrollerContent>
               </div>
             </MessageScrollerViewport>
-            <MessageScrollerButton variant="outline" label={t("scrollToLatest")} />
+            <MessageScrollerButton
+              variant="outline"
+              label={t("scrollToLatest")}
+            />
           </MessageScroller>
         </MessageScrollerProvider>
       )}
@@ -85,8 +249,70 @@ export function ChatScreen() {
             <AlertDescription>{t("error.description")}</AlertDescription>
           </Alert>
         )}
-        <Composer busy={busy || turn !== undefined} disabled={resuming} onSend={send} onStop={() => void agent.cancel()} />
+        <Composer
+          busy={busy || turn !== undefined}
+          disabled={resuming || missing}
+          onSend={send}
+          onStop={() => void agent.cancel()}
+        />
       </div>
     </div>
+  )
+}
+
+/** On a phone the list of chats is a sheet from the header. */
+function ChatsSheet() {
+  const t = useTranslations("Chat.list")
+  const [open, setOpen] = useState(false)
+  return (
+    <Sheet open={open} onOpenChange={setOpen} side="left">
+      <SheetTrigger
+        variant="ghost"
+        size="icon-sm"
+        className="md:hidden"
+        aria-label={t("open")}
+      >
+        <Icon name="menu" />
+      </SheetTrigger>
+      <SheetContent side="left" closeLabel={t("close")}>
+        <SheetHeader>
+          <SheetTitle>{t("title")}</SheetTitle>
+          <SheetDescription className="sr-only">
+            {t("description")}
+          </SheetDescription>
+        </SheetHeader>
+        <SheetBody>
+          <ChatList onNavigate={() => setOpen(false)} />
+        </SheetBody>
+      </SheetContent>
+    </Sheet>
+  )
+}
+
+/** The address of the chat is its share link: whoever can reach this agent and open it sees the conversation. */
+function CopyLink() {
+  const t = useTranslations("Chat")
+  const [copied, setCopied] = useState(false)
+  useEffect(() => {
+    if (!copied) return
+    const timer = window.setTimeout(() => setCopied(false), 2000)
+    return () => window.clearTimeout(timer)
+  }, [copied])
+  return (
+    <Button
+      variant="outline"
+      size="sm"
+      onClick={() => {
+        navigator.clipboard
+          ?.writeText(window.location.href)
+          .then(() => setCopied(true))
+          .catch(() => {})
+      }}
+    >
+      <Icon name={copied ? "check" : "link"} />
+      <span className="max-sm:sr-only">
+        {copied ? t("linkCopied") : t("copyLink")}
+      </span>
+    </Button>
   )
 }

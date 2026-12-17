@@ -35,6 +35,17 @@ Paths are relative to the template folder. "Approval" means the call pauses unti
 | `sanity-copilot-eve-template` | `b2c73fd` | T20 |
 | `bell-stack` | `b68d317` | T22 |
 
+## Licences and the no-copy rule
+
+Rule (owner, 17 December): **no code is copied from these templates**. Each module is our own implementation, and the templates are
+a reference for behaviour and structure only. Licences are listed so that nobody has to guess; none has been read yet, because the
+source repos are outside what the cloud session can open (task T-27, to be done where the clones are).
+
+| Source | Licence |
+|---|---|
+| `vercel/eve` (`apps/templates/*`) | unverified |
+| `eve-tanstack-start-template`, `personal-agent-template`, `eve-memory-agent-template`, `eve-mem0-template`, `eve-vercel-drives-starter`, `eve-software-factory-template`, `kody-eve-template`, `eve-sre-agent-template`, `eve-data-analyst-template`, `eve-agent-python-template`, `eve-content-agent-template`, `marketing-team-eve-template`, `eve-contentful-agent-template`, `sanity-copilot-eve-template`, `bell-stack` | unverified, one row each once read |
+
 ## At a glance
 
 | # | Template | Web pages | Other surfaces | Memory | Approvals in code |

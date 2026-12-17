@@ -2,7 +2,7 @@
   "project_slug": "eve-super-agent",
   "project_name": "Eve Super Agent",
   "created_at": "2026-12-17T16:18:30Z",
-  "updated_at": "2026-12-17T19:52:14Z",
+  "updated_at": "2026-12-17T19:56:40Z",
   "phase": "scaffolded",
   "contract_version": 1,
   "stack": {
@@ -152,10 +152,25 @@
       ],
       "phase_before": "scaffolded",
       "phase_after": "scaffolded"
+    },
+    {
+      "skill": "registry-intake",
+      "ran_at": "2026-12-17T19:56:40Z",
+      "inputs": {
+        "task": "T-7 install",
+        "approved_by": "Luca",
+        "lots": "A+B"
+      },
+      "outputs": [
+        "packages/ui/src/components",
+        "apps/web/components/blocks"
+      ],
+      "phase_before": "scaffolded",
+      "phase_after": "scaffolded"
     }
   ],
   "meta_digest": {
-    "sha256": "d1469e2eff6680e6",
+    "sha256": "9a8e358926bd41c2",
     "checked_phase": "scaffolded"
   },
   "inventory": {
@@ -172,18 +187,18 @@
   },
   "artifacts": {
     ".workflow/PRD.md": {
-      "sha256": "452e3e039a53cee8f1077fae8887edbb0ea7b4c38f82801433af5b4d5bc18f24",
+      "sha256": "7e026c2b0470e3a0cd844c20e74e5c10acdada05d3d805cec29d2a1beea1be68",
       "produced_by": "prd-from-idea",
-      "produced_at": "2026-12-17T19:47:55Z"
+      "produced_at": "2026-12-17T19:56:34Z"
     },
     ".workflow/tasks.md": {
-      "sha256": "50af613d1cb3ec861a0676a0b0e244e8537dfe8a6c70de5ea6b554b31ee09d0c",
+      "sha256": "fd7a90e0871168f9560f1bc6e4111d0347271423d43ab37242e6a473d942b123",
       "produced_by": "prd-to-tasks",
-      "produced_at": "2026-12-17T19:52:14Z",
+      "produced_at": "2026-12-17T19:56:40Z",
       "derived_from": [
         {
           "path": ".workflow/PRD.md",
-          "sha256": "452e3e039a53cee8f1077fae8887edbb0ea7b4c38f82801433af5b4d5bc18f24"
+          "sha256": "7e026c2b0470e3a0cd844c20e74e5c10acdada05d3d805cec29d2a1beea1be68"
         }
       ]
     },
@@ -195,11 +210,11 @@
     "docs/wireframes/screen-inventory.md": {
       "sha256": "38fe14c2a1bc64eec06f299f245c8acee6487dc5b4fdfc93bf5c5ce2e61f5192",
       "produced_by": "wireframe-canvas",
-      "produced_at": "2026-12-17T19:47:55Z",
+      "produced_at": "2026-12-17T19:56:34Z",
       "derived_from": [
         {
           "path": ".workflow/PRD.md",
-          "sha256": "452e3e039a53cee8f1077fae8887edbb0ea7b4c38f82801433af5b4d5bc18f24"
+          "sha256": "7e026c2b0470e3a0cd844c20e74e5c10acdada05d3d805cec29d2a1beea1be68"
         }
       ]
     }
@@ -229,7 +244,15 @@
     "react_version": "19.3.1",
     "shadcn_cli": "4.24.1",
     "ui_package": "@eve-super-agent/ui",
-    "theme_source": "DESIGN.md applied to ui-agent base css variables (Ramp light, Mercury dark)"
+    "theme_source": "DESIGN.md applied to ui-agent base css variables (Ramp light, Mercury dark)",
+    "lint_exceptions": [
+      {
+        "path": "apps/web/components/blocks/**",
+        "reason": "ui-agent blocks installed as published, reference demos; screens built from them live in app/ and are linted in full",
+        "recorded_at": "2026-12-17T19:58:00Z"
+      }
+    ],
+    "code_provenance": "own implementation; Eve templates are reference only, no code copied (owner decision 2026-12-17)"
   },
   "tracker": {
     "provider": "github"

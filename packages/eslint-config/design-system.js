@@ -18,7 +18,8 @@ function declaredShadows() {
     const sizes = [...theme.matchAll(/--text-([a-z0-9-]+)\s*:/g)]
       .filter((m) => !m[1].includes("--"))
       .map((m) => `text-${m[1]}`)
-    return [...shadows, ...sizes]
+    // `fill-none` and `stroke-none` are SVG paint utilities, not colours.
+    return [...shadows, ...sizes, "fill-none", "stroke-none"]
   } catch {
     return []
   }

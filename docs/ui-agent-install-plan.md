@@ -1,6 +1,6 @@
 # Item ui-agent da installare: proposta per il sì di Luca
 
-Stato: **proposta, niente di questo è ancora installato** (oltre a `base`, `agent`, `button`, `alert`, `alert-dialog`, già presenti).
+Stato: **approvato da Luca e installato (lotti A e B)** (oltre a `base`, `agent`, `button`, `alert`, `alert-dialog`, già presenti).
 Regola di dev-flow (registry-intake): un solo sì per l'elenco, poi `approve` e `install` di ogni item con snapshot hashato.
 Verificato con `check_ui_registry.py items` sul registry live (`@ui-sdk/*` 0.1.0-beta.25, forma monorepo): **pulito**, 58 item.
 

@@ -1,24 +1,44 @@
 "use client"
 
+import { useState } from "react"
 import { useLocale, useTranslations } from "next-intl"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@eve-super-agent/ui/components/alert-dialog"
 import { Button } from "@eve-super-agent/ui/components/button"
 import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyTitle,
-} from "@eve-super-agent/ui/components/empty"
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuItemIcon,
+  DropdownMenuTrigger,
+} from "@eve-super-agent/ui/components/dropdown-menu"
+import { Icon } from "@eve-super-agent/ui/components/icon"
 import {
   Item,
   ItemContent,
   ItemDescription,
-  ItemGroup,
   ItemTitle,
 } from "@eve-super-agent/ui/components/item"
+import { sidebarGroupLabelClass } from "@eve-super-agent/ui/components/sidebar"
 import { Skeleton } from "@eve-super-agent/ui/components/skeleton"
+import { cn } from "@eve-super-agent/ui/lib/cn"
 
 import { Link, usePathname, useRouter } from "@/i18n/navigation"
-import { startNewChat, useActiveChat, useChats } from "@/lib/chat-history"
+import {
+  forgetChat,
+  startNewChat,
+  useActiveChat,
+  useChats,
+  type ChatEntry,
+} from "@/lib/chat-history"
 
 /** "Today", "Yesterday", then the date, in the page's language. */
 function when(time: number, locale: string) {
@@ -69,50 +89,115 @@ export function ChatList({ onNavigate }: { onNavigate?: () => void }) {
       <Button variant="outline" onClick={newChat}>
         {t("list.new")}
       </Button>
-      <h2 className="m-0 text-caption font-label tracking-(--tracking-label) text-muted-foreground uppercase">
+      <h2 className={cn(sidebarGroupLabelClass, "m-0 px-0")}>
         {t("list.title")}
       </h2>
       {chats === null ? (
-        <div className="grid gap-4" aria-hidden="true">
+        <div className="grid gap-2" aria-busy="true">
           {[0, 1, 2].map((row) => (
-            <div key={row} className="grid gap-2">
-              <Skeleton className="h-4 w-3/4" />
+            <div key={row} className="grid gap-2 px-4 py-3">
+              <Skeleton className="h-3.5 w-3/4" />
               <Skeleton className="h-3 w-1/3" />
             </div>
           ))}
         </div>
       ) : chats.length === 0 ? (
-        <Empty>
-          <EmptyHeader>
-            <EmptyTitle render={<h3 />}>{t("list.emptyTitle")}</EmptyTitle>
-            <EmptyDescription>{t("list.emptyHint")}</EmptyDescription>
-          </EmptyHeader>
-        </Empty>
+        // An empty side column is one muted line under its label (DESIGN.md, Empty states).
+        <p className="m-0 text-sm text-muted-foreground">{t("list.emptyTitle")}</p>
       ) : (
-        <ItemGroup>
+        <ul className="m-0 grid list-none gap-1 p-0">
           {chats.map((chat) => (
-            <Item
+            <ChatRow
               key={chat.id}
-              size="sm"
-              variant={chat.id === active ? "muted" : "default"}
-              render={
-                <Link
-                  href={`/chat/${encodeURIComponent(chat.id)}`}
-                  onClick={onNavigate}
-                  aria-current={chat.id === active ? "page" : undefined}
-                />
-              }
-            >
-              <ItemContent>
-                <ItemTitle>{chat.title || t("list.untitled")}</ItemTitle>
-                <ItemDescription>
-                  {when(chat.updatedAt, locale)}
-                </ItemDescription>
-              </ItemContent>
-            </Item>
+              chat={chat}
+              active={chat.id === active}
+              onNavigate={onNavigate}
+              onLeave={newChat}
+            />
           ))}
-        </ItemGroup>
+        </ul>
       )}
     </nav>
+  )
+}
+
+/**
+ * A chat in the list: its title and when, and on hover a menu with Delete, which asks first. Deleting the chat on
+ * screen opens a new chat (`onLeave`), so the screen does not put it back.
+ */
+function ChatRow({
+  chat,
+  active,
+  onNavigate,
+  onLeave,
+}: {
+  chat: ChatEntry
+  active: boolean
+  onNavigate?: (() => void) | undefined
+  onLeave: () => void
+}) {
+  const t = useTranslations("Chat.list")
+  const locale = useLocale()
+  const [confirming, setConfirming] = useState(false)
+  const title = chat.title || t("untitled")
+  return (
+    <li className="relative">
+      <Item
+        size="sm"
+        variant={active ? "outline" : "default"}
+        render={
+          <Link
+            href={`/chat/${encodeURIComponent(chat.id)}`}
+            onClick={onNavigate}
+            aria-current={active ? "page" : undefined}
+          />
+        }
+      >
+        <ItemContent>
+          <ItemTitle>{title}</ItemTitle>
+          <ItemDescription>{when(chat.updatedAt, locale)}</ItemDescription>
+        </ItemContent>
+      </Item>
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          variant="ghost"
+          size="icon-sm"
+          aria-label={t("actions", { title })}
+          reveal
+          className="absolute end-2 top-1/2 -translate-y-1/2"
+        >
+          <Icon name="more-horizontal" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-auto">
+          <DropdownMenuItem variant="destructive" onClick={() => setConfirming(true)}>
+            <DropdownMenuItemIcon>
+              <Icon name="trash" />
+            </DropdownMenuItemIcon>
+            {t("delete")}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <AlertDialog open={confirming} onOpenChange={setConfirming}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("deleteTitle", { title })}</AlertDialogTitle>
+            <AlertDialogDescription>{t("deleteDescription")}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              onClick={() => {
+                setConfirming(false)
+                if (active) onLeave()
+                forgetChat(chat.id)
+              }}
+            >
+              {t("delete")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </li>
   )
 }

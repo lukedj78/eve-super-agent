@@ -46,15 +46,47 @@ Personal arrive later as more permissive presets of the same code.
 
 > Assumed: priority order Anthropic key, then AI Gateway, then OpenCode Go as the last option. OpenCode Go integration details are not verified yet; check its docs before building.
 
-## Post-MVP (module order, from analysis section 7)
+## Module stories (built after the MVP, in this order)
 
-1. Knowledge and connections: cited answers, company context, Drive snapshot with a single writer, external-source SQL index.
-2. Generative UI (`render_ui`) and the UI SDK bridge as agent tool; voice module.
-3. Orchestration: researcher, reviewer, marketing-style team with a lead, software-factory stations.
-4. Domains: data analyst with safe SQL, incident response, content and CMS, commerce, browser agent.
-5. Other channels: Slack, Discord, email, iMessage, GitHub, Linear, webhooks; cross-channel identity linking.
-6. Presets: Company and Personal.
-7. Internal Python service (FastAPI), when a module needs it.
+Each story is a module in `capabilities/`, off by default. "T" numbers are the templates of `docs/template-matrix.md`.
+
+- **US-7 Channels and identity.** As a user, I want to talk to the same agent on Slack, Discord, email, iMessage, GitHub, Linear and webhooks, with my account linked across them, so that the channel changes and the agent does not. (T1, T5, T6, T13, T14, T21)
+  - Acceptance: one channel file per surface; link by one-time code; unlinked senders get a prompt; admin chooses who may trigger (owner, member, collaborator); webhook has a secret; approval prompts fall back to a web link where a channel cannot render them.
+- **US-8 Knowledge, connections and schedules.** As a member, I want cited answers from company sources, reusable skills and runbooks, and schedules I create in chat that run with my permissions. (T2, T9, T10, T14, T19, T20)
+  - Acceptance: answers cite sources; connections use the member's own identity; per-connection approval lists; skills and runbooks are versioned and their save, publish and rollback need approval; files use a read-only snapshot per session with one writer and a busy retry; the agent can stay silent (`no_reply`).
+- **US-9 Generative UI and UI bridge.** As a user, I want the agent to show cards, tables and forms from a closed catalogue and to act on the page I have open. (T3, T16)
+  - Acceptance: `render_ui` accepts only ui-agent components; the UI SDK bridge exposes `snapshot`, `query`, `act` with `allow` and `data-agent-confirm`; page text is data, not instructions.
+- **US-10 Voice.** As a user, I want to speak with the agent in the browser and approve actions by voice or click. (T4)
+  - Acceptance: one-time client secret from the server; call length cap; transcript with tool calls; free-text and connection sign-in prompts stay on screen.
+- **US-11 Software delivery.** As an engineer, I want the agent to investigate and fix code in a sandbox and ship a reviewed draft PR through stations, and to maintain issues and PRs. (T11, T12, T13)
+  - Acceptance: checkout per conversation; classifier, analyst, implementer and reviewer stations, reviewer on another vendor, two review cycles, CI repair; the agent never merges; intake API with status; evals for routing, safety and prompt injection.
+- **US-12 Investigation and data.** As an operator, I want read-only investigations with evidence and safe SQL answers with charts. (T14, T15)
+  - Acceptance: conclusion first with evidence links; read-only by default; SQL runs on a read-only role with a timeout, shows its query, asks approval above a cost threshold; metric definitions beat memory.
+- **US-13 Internal service.** As a builder, I want an internal Python service that people and the agent call through the same endpoints. (T16)
+  - Acceptance: no public route; shared task table in the web app; delete behind approval.
+- **US-14 Browser agent.** As a trusted operator, I want the agent to use a persistent browser and hand control to me when needed. (T22)
+  - Acceptance: capture panel; handoff link with live view; double approval for spending; isolated before it is multi-user.
+- **US-15 Content and marketing.** As a writer, I want drafts in the house style with a fresh-context reviewer and a lead that routes to specialists, with approval before anything is created or published in Notion, a CMS or email. (T17, T18, T19, T20)
+  - Acceptance: style rules as skills and a deterministic `check_style`; lead routes and does not write; artifacts passed by id; CMS copy indexed for SQL with a live re-read before writing.
+- **US-16 Commerce and watches.** As a customer, I want the agent to search, track prices and stock, and buy only after I confirm the final total. (T21, T22)
+  - Acceptance: verified identity per phone; signed webhooks return to the right conversation; watches never act alone; sandbox and production kept apart.
+- **US-17 Digest and reply-to-act.** As a maintainer, I want a weekly email digest I can answer to act. (T13, T18)
+  - Acceptance: scheduled digest; reply handled in the same thread; clearing preferences needs approval.
+
+## Combinations that must work (the point of the super template)
+
+| # | Combination | Templates | Rule |
+|---|---|---|---|
+| C-1 | Web chat with voice, same approvals and memory | T2, T4, T7 | One approval model for click, voice and channel. |
+| C-2 | Web account linked to Slack and iMessage, one memory | T6, T7, T21 | Scope from verified identity only. |
+| C-3 | Company brain with a Drive snapshot and cited answers | T9, T10, T19 | Snapshot read-only, one writer. |
+| C-4 | Incident investigation that opens a coding run then a factory PR | T14, T11, T12 | Read-only first; merge never by the agent. |
+| C-5 | Data analyst answers rendered as generative UI | T15, T3 | Only catalogue components. |
+| C-6 | Marketing team with CMS and email, approvals on every publish or send | T18, T19, T20, T13 | Lead routes, specialists act, approvals gate. |
+| C-7 | Commerce watches with browser handoff and spend approval | T21, T22 | Double approval on the final total. |
+| C-8 | Python service feeding render_ui and the tasks page | T16, T3 | Same endpoints for people and agent. |
+| C-9 | Mem0 or Blob memory behind one interface, shared by every channel | T7, T8 | Provider is a config value. |
+| C-10 | Per-tenant plan, model, tools and connections across all modules | T23 (dynamic) | `defineDynamic` for every module. |
 
 ## Non-goals
 

@@ -41,6 +41,21 @@ Source: `.workflow/PRD.md`. Each task is 2-8 hours. Model and effort follow `doc
 - [ ] T-22. `.env.example` with names only, key-leak check in CI, fallback with a visible notice (Sonnet 5.5 medium)
 - [ ] T-23. Verify OpenCode Go's API in its official docs before wiring it (Sonnet 5.5 low)
 
+## Module epics (after the MVP; one thread per module, each with evals)
+- [ ] M-1. US-7 Channels: Slack, Discord, email (Resend), iMessage, GitHub, Linear, webhook; account linking; trigger policy (T1, T5, T6, T13, T14, T21)
+- [ ] M-2. US-8 Knowledge: cited answers, connections per member, skills and runbooks, runtime schedules, Drive snapshot and writer, `no_reply` (T9, T10, T14, T19)
+- [ ] M-3. US-9 `render_ui` catalogue on ui-agent and the UI SDK bridge as eve tools (T3, T16)
+- [ ] M-4. US-10 Voice module (T4)
+- [ ] M-5. US-11 Coding run, factory stations, maintainer (T11, T12, T13)
+- [ ] M-6. US-12 Investigation mode and safe SQL analyst (T14, T15)
+- [ ] M-7. US-13 Python service (T16)
+- [ ] M-8. US-14 Browser agent with handoff, isolated (T22)
+- [ ] M-9. US-15 Content, marketing team, CMS connections (T17, T18, T19, T20)
+- [ ] M-10. US-16 Commerce and watches (T21)
+- [ ] M-11. US-17 Email digest and reply-to-act (T13, T18)
+- [ ] M-12. One integration test per combination C-1 to C-10
+- [ ] M-13. Source-level pass over the template repos (routes, components, tools, evals) to confirm this inventory (owner asked); needs a clone of `vercel/eve` and `vercel-labs/kody-eve-template`
+
 ## Negative tasks
 - Do NOT hand-write UI components the ui-agent catalogue covers.
 - Do NOT let the agent merge code or spend without confirmation.

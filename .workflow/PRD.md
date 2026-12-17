@@ -101,17 +101,17 @@ Whose agent: **ours only** (the default). The visitor's browser agent through We
 - eve changes quickly (eve.dev is at 1.18.0): read `node_modules/eve/docs` before writing eve code; never guess the API.
 - Multi-tenancy needs verified identity: auth module (Better Auth is the template's path) and a database before the first tenant-scoped module.
 
-> Assumed: topology is the monorepo of analysis section 4 (`apps/web`, `apps/agent`, `packages/types`, `packages/ui`,
+> Decided by the owner (17 Dec): topology is the monorepo of analysis section 4 (`apps/web`, `apps/agent`, `packages/types`, `packages/ui`,
 > `capabilities/`). dev-flow's house default is a single app, and asks for a second consumer. The analysis names the
 > agent's own channels (Slack, voice, email, webhooks) and a future mobile client, which I read as that second consumer.
-> To be confirmed by the owner.
+> Confirmed.
 
 ## Open questions
 
-- **Data residency** (blocks `scaffolded`): are there EU data subjects, sensitive categories, sector residency obligations or a wish to avoid CLOUD Act exposure? Needs the owner's four answers.
+- **Data residency**: decided, EU (Frankfurt) by default, configurable per deploy.
 - **Wireframes** (blocks the scaffold): the screen inventory and its approval by the owner.
-- **Topology**: monorepo confirmed, or one app with the agent inside it?
-- **Tracker**: Linear, Jira or GitHub for `scrum`? Not chosen yet.
+- **Topology**: decided, monorepo.
+- **Tracker**: decided, GitHub Issues and Projects.
 - **Real first audience and 6-month success criteria**: left as TBD in PROJECT.md.
 - **Auth and database defaults**: Better Auth with Neon and Drizzle is the dev-flow bundle for B2B SaaS; not confirmed.
 - **UI SDK beta**: exact version to pin and whether ui-agent-lab's registry stays reachable from the build environment.

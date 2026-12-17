@@ -3,8 +3,8 @@
 Source: `.workflow/PRD.md`. Each task is 2-8 hours. Model and effort follow `docs/analysis.md` section 6.
 
 ## Setup (gates before any code)
-- [ ] T-1. Decide data residency with the four questions in dev-flow `eu-data-sovereignty.md`; record `stack.data_residency` (Opus 5.5 high)
-- [ ] T-2. Confirm topology (monorepo vs one app) and the tracker (Linear, Jira, GitHub) (Haiku 5.5 low)
+- [x] T-1. Decide data residency with the four questions in dev-flow `eu-data-sovereignty.md`; record `stack.data_residency` (Opus 5.5 high)
+- [x] T-2. Confirm topology (monorepo vs one app) and the tracker (Linear, Jira, GitHub) (Haiku 5.5 low)
 - [x] T-3. Extract `DESIGN.md` from the ui-agent Paper theme with `url-to-design-md`; needs `ui-agent-lab.vercel.app` reachable (Sonnet 5.5 medium)
 - [ ] T-4. Screen inventory and wireframes (desktop 1440 + phone 390) with `wireframe-canvas`, approved by the owner (Sonnet 5.5 medium)
 - [x] T-5. Pin the exact `@ui-sdk/*` beta version in `stack.ui_registry.ui_sdk_version` (Haiku 5.5 low)

@@ -2,7 +2,7 @@
   "project_slug": "eve-super-agent",
   "project_name": "Eve Super Agent",
   "created_at": "2026-12-17T16:18:30Z",
-  "updated_at": "2026-12-17T16:26:49Z",
+  "updated_at": "2026-12-17T16:32:43Z",
   "phase": "design_extracted",
   "contract_version": 1,
   "stack": {
@@ -36,7 +36,7 @@
       "(app)"
     ],
     "agent": "eve",
-    "data_residency": null
+    "data_residency": "eu"
   },
   "history": [
     {
@@ -86,7 +86,7 @@
     }
   ],
   "meta_digest": {
-    "sha256": "6ebc0d512b15972d",
+    "sha256": "b1ae2cf3435bcaed",
     "checked_phase": "design_extracted"
   },
   "inventory": {
@@ -116,6 +116,33 @@
       "sha256": "1c24157c9671ad1025d7762f53b54103308529d00d8320cc8dce757f658129cb",
       "produced_by": "url-to-design-md",
       "produced_at": "2026-12-17T16:26:49Z"
+    },
+    "docs/wireframes/screen-inventory.md": {
+      "sha256": "1dd9cf654c0b4e0a0f65259b1b73a6348a8484452b08cdca043514a18772718c",
+      "produced_by": "wireframe-canvas",
+      "produced_at": "2026-12-17T16:32:43Z",
+      "derived_from": [
+        {
+          "path": ".workflow/PRD.md",
+          "sha256": "ff9d78cc5592c445845a03991524dd3a21ca6e6227fa1430a4ad5f59ceb32f4c"
+        }
+      ]
     }
+  },
+  "compliance": {
+    "data_categories": []
+  },
+  "stack_config": {
+    "data_residency_answers": {
+      "eu_subjects": true,
+      "special_categories": [],
+      "residency_obligations": false,
+      "avoid_cloud_act": false,
+      "suggested": "eu",
+      "decided_at": "2026-12-17T16:32:31+00:00"
+    }
+  },
+  "tracker": {
+    "provider": "github"
   }
 }

@@ -2,8 +2,8 @@
   "project_slug": "eve-super-agent",
   "project_name": "Eve Super Agent",
   "created_at": "2026-12-17T16:18:30Z",
-  "updated_at": "2026-12-17T16:19:57Z",
-  "phase": "tasks_split",
+  "updated_at": "2026-12-17T16:26:49Z",
+  "phase": "design_extracted",
   "contract_version": 1,
   "stack": {
     "framework": "monorepo",
@@ -22,7 +22,7 @@
     "ui_registry": {
       "namespace": "@ui-agent",
       "url": "https://ui-agent-lab.vercel.app/r/{name}.json",
-      "ui_sdk_version": null
+      "ui_sdk_version": "0.1.0-beta.25"
     },
     "i18n": "next-intl",
     "locales": [
@@ -76,11 +76,18 @@
       "ran_at": "2026-12-17T16:19:57Z",
       "phase_before": "prd_drafted",
       "phase_after": "tasks_split"
+    },
+    {
+      "skill": "url-to-design-md",
+      "action": "set-phase",
+      "ran_at": "2026-12-17T16:26:45Z",
+      "phase_before": "tasks_split",
+      "phase_after": "design_extracted"
     }
   ],
   "meta_digest": {
-    "sha256": "f88b2f538ac011a5",
-    "checked_phase": "tasks_split"
+    "sha256": "6ebc0d512b15972d",
+    "checked_phase": "design_extracted"
   },
   "inventory": {
     "verdict": "adapts",
@@ -104,6 +111,11 @@
       "sha256": "ac737c26778b9735a9ab6c5eb058bac89c887101fb31531f45b0fb7a83d4dd1c",
       "produced_by": "prd-to-tasks",
       "produced_at": "2026-12-17T16:19:57Z"
+    },
+    "DESIGN.md": {
+      "sha256": "1c24157c9671ad1025d7762f53b54103308529d00d8320cc8dce757f658129cb",
+      "produced_by": "url-to-design-md",
+      "produced_at": "2026-12-17T16:26:49Z"
     }
   }
 }

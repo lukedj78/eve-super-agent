@@ -378,3 +378,20 @@ Nothing needs to be removed. The closest to superfluous is **F3** as a page of i
 
 - Nothing was run or rendered: the layout of pages, Slack cards and the call screen is unseen.
 - The board at `/board` in T24 comes from a package that was not read.
+
+## Channels beyond Slack
+
+Nine of the templates use Slack as their only chat channel (T1, T2, T7, T9, T10, T15, T17 to T20, T26). Our version must not. Slack stays as the reference implementation, one channel file among others, and a tenant chooses its channels in settings.
+
+| Channel | Role | Source or note |
+|---|---|---|
+| Web | Always on; the default for every flow and for approvals | T2, T3 |
+| Email | Sender allowlist, reply to act | T5 |
+| Telegram | Chat with buttons for approvals | New channel file, same interface |
+| WhatsApp | Chat with a verified number; approvals fall back to a link | New channel file |
+| Discord | Chat; no account linking in the template, ours adds it | T6 |
+| iMessage | Linked by verified phone number | T6 (photon) |
+| Slack | Reference channel | T1, T7, T9 and others |
+| GitHub, Linear, webhook | Work-item channels, not chat | T11, T14, T24 |
+
+Rule: a flow may use Slack, never only Slack. Each combination in the PRD names a channel that works without it.

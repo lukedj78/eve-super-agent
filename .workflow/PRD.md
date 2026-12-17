@@ -51,8 +51,8 @@ Personal arrive later as more permissive presets of the same code.
 
 Each story is a module in `capabilities/`, off by default. "T" numbers are the templates of `docs/template-matrix.md`.
 
-- **US-7 Channels and identity.** As a user, I want to talk to the same agent on Slack, Discord, email, iMessage, GitHub, Linear and webhooks, with my account linked across them, so that the channel changes and the agent does not. (T1, T5, T6, T13, T14, T21)
-  - Acceptance: a caller with no verified identity never reads or writes a shared memory; email has a sender allowlist; a phone number is verified by a code; every channel applies the same trusted-user check; one channel file per surface; link by one-time code; unlinked senders get a prompt; admin chooses who may trigger (owner, member, collaborator); webhook has a secret; approval prompts fall back to a web link where a channel cannot render them.
+- **US-7 Channels and identity.** As a user, I want to talk to the same agent on the web, email, Telegram, WhatsApp, Discord, iMessage, Slack, GitHub, Linear and webhooks, with my account linked across them, so that the channel changes and the agent does not. Slack is one channel among equals and a reference implementation; no flow depends on it. (T1, T5, T6, T13, T14, T21)
+  - Acceptance: the channels a tenant uses are a per-tenant setting, and a tenant with no Slack gets every flow through another channel; a caller with no verified identity never reads or writes a shared memory; email has a sender allowlist; a phone number is verified by a code; every channel applies the same trusted-user check; one channel file per surface; link by one-time code; unlinked senders get a prompt; admin chooses who may trigger (owner, member, collaborator); webhook has a secret; approval prompts fall back to a web link where a channel cannot render them.
 - **US-8 Knowledge, connections and schedules.** As a member, I want cited answers from company sources, reusable skills and runbooks, and schedules I create in chat that run with my permissions. (T2, T9, T10, T14, T19, T20)
   - Acceptance: answers cite sources; connections use the member's own identity; per-connection approval lists; skills and runbooks are versioned and their save, publish and rollback need approval; files use a read-only snapshot per session with one writer and a busy retry; the agent can stay silent (`no_reply`).
 - **US-9 Generative UI and UI bridge.** As a user, I want the agent to show cards, tables and forms from a closed catalogue and to act on the page I have open. (T3, T16)
@@ -83,20 +83,22 @@ Each story is a module in `capabilities/`, off by default. "T" numbers are the t
 
 ## Combinations that must work (the point of the super template)
 
-| # | Combination | Templates | Rule |
-|---|---|---|---|
-| C-1 | Web chat with voice, same approvals and memory | T2, T4, T7 | One approval model for click, voice and channel. |
-| C-2 | Web account linked to Slack and iMessage, one memory | T6, T7, T21 | Scope from verified identity only. |
-| C-3 | Company brain with a Drive snapshot and cited answers | T9, T10, T19 | Snapshot read-only, one writer. |
-| C-4 | Incident investigation that opens a coding run then a factory PR | T14, T11, T12 | Read-only first; merge never by the agent. |
-| C-5 | Data analyst answers rendered as generative UI | T15, T3 | Only catalogue components. |
-| C-6 | Marketing team with CMS and email, approvals on every publish or send | T18, T19, T20, T13 | Lead routes, specialists act, approvals gate. |
-| C-7 | Commerce watches with browser handoff and spend approval | T21, T22 | Double approval on the final total. |
-| C-8 | Python service feeding render_ui and the tasks page | T16, T3 | Same endpoints for people and agent. |
-| C-9 | Mem0 or Blob memory behind one interface, shared by every channel | T7, T8 | Provider is a config value. |
-| C-11 | Support agent with memory, approvals and a handoff to a person | T27, T7, T6 | Policy in code, person can take over. |
-| C-12 | Desktop and browser use with vault and human handoff | T25, T22, T28 | Secrets never reach the model. |
-| C-10 | Per-tenant plan, model, tools and connections across all modules | T23 (dynamic) | `defineDynamic` for every module. |
+| # | Combination | Templates | Rule | Channels without Slack |
+|---|---|---|---|---|
+| C-1 | Web chat with voice, same approvals and memory | T2, T4, T7 | One approval model for click, voice and channel. | Web, voice |
+| C-2 | Web account linked to Slack and iMessage, one memory | T6, T7, T21 | Scope from verified identity only. | Web linked to Telegram or iMessage |
+| C-3 | Company brain with a Drive snapshot and cited answers | T9, T10, T19 | Snapshot read-only, one writer. | Web, email |
+| C-4 | Incident investigation that opens a coding run then a factory PR | T14, T11, T12 | Read-only first; merge never by the agent. | Email or webhook alert, GitHub, web approval |
+| C-5 | Data analyst answers rendered as generative UI | T15, T3 | Only catalogue components. | Web, Telegram |
+| C-6 | Marketing team with CMS and email, approvals on every publish or send | T18, T19, T20, T13 | Lead routes, specialists act, approvals gate. | Web, email |
+| C-7 | Commerce watches with browser handoff and spend approval | T21, T22 | Double approval on the final total. | Web, WhatsApp |
+| C-8 | Python service feeding render_ui and the tasks page | T16, T3 | Same endpoints for people and agent. | Web |
+| C-9 | Mem0 or Blob memory behind one interface, shared by every channel | T7, T8 | Provider is a config value. | Web, email, Telegram |
+| C-11 | Support agent with memory, approvals and a handoff to a person | T27, T7, T6 | Policy in code, person can take over. | Email, WhatsApp, web queue |
+| C-12 | Desktop and browser use with vault and human handoff | T25, T22, T28 | Secrets never reach the model. | Web |
+| C-10 | Per-tenant plan, model, tools and connections across all modules | T23 (dynamic) | `defineDynamic` for every module. | Web, any channel |
+
+Every combination must pass its test on the channel in the last column, with Slack switched off. Slack is tested as one more channel.
 
 ## Non-goals
 

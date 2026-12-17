@@ -46,7 +46,8 @@ Source: `.workflow/PRD.md`. Each task is 2-8 hours. Model and effort follow `doc
 - [ ] T-23. Verify OpenCode Go's API in its official docs before wiring it (Sonnet 5.5 low)
 
 ## Module epics (after the MVP; one thread per module, each with evals)
-- [ ] M-1. US-7 Channels: Slack, Discord, email (Resend), iMessage, GitHub, Linear, webhook; account linking; trigger policy (T1, T5, T6, T13, T14, T21)
+- [ ] M-1. US-7 Channels: one channel interface, enabled per tenant. Web and email (Resend) first, then Telegram, WhatsApp, Discord, iMessage, with Slack as the reference channel; GitHub, Linear, webhook; account linking by one-time code; trigger policy (T1, T5, T6, T13, T14, T21)
+- [ ] M-23. Channel parity: every module and every combination C-1 to C-12 runs on a non-Slack channel with Slack off; approvals fall back to a web link where a channel cannot render a card (US-7)
 - [ ] M-2. US-8 Knowledge: cited answers, connections per member, skills and runbooks, runtime schedules, Drive snapshot and writer, `no_reply` (T9, T10, T14, T19)
 - [ ] M-3. US-9 `render_ui` catalogue on ui-agent and the UI SDK bridge as eve tools (T3, T16)
 - [ ] M-4. US-10 Voice module (T4)

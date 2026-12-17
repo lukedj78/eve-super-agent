@@ -66,8 +66,9 @@ Stile scelto da Luca: **Ramp** su bianco puro per il tema chiaro, **Mercury** pe
 - **Il giallo `#e4f222` e' solo per l'azione principale in entrambi i temi** (un bottone primario per vista: Approva, Invia, Crea). Mai per avvisi, badge o stati.
 - **Stati con colori propri**: ok `success`, attesa `warning`, errore `destructive`, info `info`. Niente giallo per "in attesa".
 - Superfici piatte con bordo sottile (1px `border-muted`) al posto delle ombre; carte 12px, controlli 6px.
-- Tipografia a un solo peso (400) con gerarchia data da dimensione e spaziatura; titoli grandi con interlinea stretta; etichette piccole maiuscole con letter-spacing 0.05em.
+- Tipografia a un solo peso per i titoli (400), 500 per controlli ed etichette; gerarchia data da dimensione e spaziatura; titoli grandi con interlinea stretta; etichette piccole maiuscole con letter-spacing 0.05em.
 - Tema scuro Mercury: tela `#171721`, carte `#1e1e2a`, testo `#ededf3`; l'azione principale resta il giallo neon `#e4f222` con testo `#0c0a08` (scelta di Luca), come nel tema chiaro.
+- **Bottoni**: un solo primario giallo per vista; gli altri `outline` con il filo `border` (non `foreground`), che si rovescia al passaggio, o `ghost`. Alti 36px (32px `sm`, 48px `lg` nelle pagine di accesso).
 - Focus ring 2px con offset 2px; densita' con `data-density='compact'`; movimento 160ms, ridotto da `--motion-speed`.
 
 ## Mappa sulle variabili ui-agent
@@ -78,6 +79,54 @@ Testo `#0c0a08` su `#e4f222` e su bianco supera 15:1; `#6d6c6b` su bianco ~5:1 (
 
 ## Componenti agente
 L'item `agent` fornisce bridge, conferma azioni (confirm-store/confirm) e dipende da alert, alert-dialog, button e `@ui-sdk/react`. La conferma di azioni sensibili usa il bottone primario (giallo in entrambi i temi).
+
+## Icone
+- **Solo Hugeicons**, sempre dal componente `Icon` per nome del kit (`<Icon name="message-square" />`), mai importate da una libreria e mai emoji o glifi di testo (☰, ▸, ✓). `IconSetProvider set="hugeicons" stroke={1.5}` avvolge l'app nel layout radice e in `global-error`.
+- Tratto 1.5. Misure: 16px nelle righe (sidebar, menu, bottoni), 20px nella barra superiore del telefono, 22px nel riquadro di uno stato vuoto. Colore `muted-foreground`, `foreground` sulla voce attiva.
+- Un'icona accompagna un'etichetta; un bottone di sola icona ha `aria-label` e un bersaglio di almeno 32px (44px sul telefono).
+- Le tavole usano gli stessi glifi: `docs/wireframes/src/icons.json` è esportato da `icon-names.ts` con `export_icons.mts`.
+
+## Shell dell'app
+- **Sidebar** `variant="inset" collapsible="icon"`: binario tinto (`foreground` al 4% sul fondo), la pagina è una carta inset con margine 8px, bordo `halo`, raggio 12px. La shell è alta esattamente quanto la finestra (`SidebarProvider` `h-svh`): scorre solo un pannello interno, mai la pagina (`scrollHeight` uguale a `innerHeight`).
+- **Una colonna di icone e una di testi**, dal marchio al menu utente, aperta e compressa: icone a 24px dal bordo della finestra, testi a 48px, etichette dei gruppi a 24px. Le righe `lg` sono più alte, non più larghe: icona sempre 16px. L'avatar del menu utente (24px) sporge di 4px per lato, così il suo centro sta sulla colonna delle icone e il nome sulla colonna dei testi. Si misura con `getBoundingClientRect().left`.
+- **Marchio**: icona `sparkles` e "Eve" a 16px, peso 500; compressa resta l'icona.
+- **Etichette dei gruppi**: 12px, maiuscole, spaziatura 0.05em, `muted-foreground`.
+- **Voce**: alta 32px, testo 14px. **Voce attiva**: la carta sul binario (fondo `card` con un filo `border-muted`), testo peso 500, icona `foreground`; si distingue in entrambi i temi. Una voce compare solo quando la sua pagina esiste.
+- **Compressa**: binario di 52px, solo icone in quadrati di 36px con il nome in un tooltip.
+- **Telefono** (sotto 768px): niente binario. La barra superiore ha un solo bottone di menu (44px) che apre la sidebar in un `Sheet` da sinistra: gruppi, poi le chat recenti, poi il menu utente. Nessuna barra di schede in basso.
+
+## Menu utente
+- Un solo bottone in fondo alla sidebar: avatar con le iniziali, nome, email sotto in `muted-foreground` 12px, `chevrons-up-down` a destra. Apre un `DropdownMenu` sopra il bottone, largo quanto la sidebar.
+- Contenuto: intestazione con nome, email e area di lavoro; Tema (chiaro, scuro, sistema, `DropdownMenuRadioGroup`); Lingua (English, Italiano); Cambia area di lavoro solo con più di un'area; separatore; Esci. Profilo e Impostazioni compaiono quando esistono le loro pagine.
+
+## Barra superiore e testata di pagina
+- **Barra superiore**, uguale in ogni pagina dell'app: alta 56px, padding 16px; bottone della sidebar (`ghost`, icona `panel-left`), un `Separator` verticale, il percorso (`Breadcrumb`: area, poi pagina), le azioni della pagina a destra (al massimo un primario, le altre `outline` o `ghost`). Sul telefono il bottone della sidebar diventa il bottone di menu e il percorso mostra solo la pagina, troncata.
+- **Testata di pagina** (`PageHeader`) sotto la barra nelle pagine che non sono una conversazione: titolo `heading-lg` 40px (28px sul telefono), peso 400, interlinea stretta, una riga di descrizione in `muted-foreground`, azioni a destra. Contenuto largo al massimo 1280px con 24px di margine (16px sul telefono).
+- **Chat** (B1, B2): nessuna testata; il titolo della conversazione è l'ultima voce del percorso. La conversazione e il composer stanno in una colonna di 768px al massimo, centrata nel pannello.
+
+## Elenco delle chat
+- Colonna di 288px tra sidebar e conversazione su desktop, filo `border-muted` a destra, padding 16px. In alto `New chat` (`outline`, tutta la larghezza), poi l'etichetta CHATS come quelle dei gruppi, poi le righe.
+- Riga: `Item size="sm"` a filo del bottone (stesso bordo sinistro), titolo su una riga troncato, data relativa sotto in 12px; la riga attiva ha lo stesso aspetto della voce attiva della sidebar. Menu `more-horizontal` sulla riga al passaggio, con Elimina che chiede conferma in un `AlertDialog`.
+- Sul telefono l'elenco sta nella sidebar, gruppo "Chats".
+
+## Stati vuoti
+- Quattro parti, sempre la primitiva `Empty`: `EmptyMedia variant="icon"` (riquadro 44px, raggio 6px, fondo `selected`, icona 22px), titolo (`EmptyTitle`, 18px) che dice cosa succede, una frase (`EmptyDescription`) che dice cosa fare, un'azione (`EmptyContent`). L'azione è il bottone primario solo se è l'azione principale della vista.
+- Un solo stato vuoto per vista. Una colonna laterale vuota si riduce a una riga in `muted-foreground` sotto la sua etichetta (l'elenco delle chat: "No chats yet").
+- Testi: il titolo nomina la cosa che manca ("No documents yet"), la frase il primo passo ("Upload files or connect Drive so Eve can answer from them"). Niente "Oops", niente termini tecnici.
+
+## Caricamento
+- Ogni rotta che legge dati ha un `loading.tsx` dentro la shell, che resta ferma: solo il pannello diventa skeleton.
+- Lo skeleton ha la forma della pagina vera, blocco per blocco, con la stessa misura e lo stesso ritmo (tavola L2): righe di testo alte 14px, titoli 20px, carte con il loro raggio. Si confronta affiancato alla pagina caricata.
+- Compare dopo 300ms (sotto, niente) e il contenitore ha `aria-busy="true"`; con il movimento ridotto non pulsa.
+
+## Pagine di sistema
+- `not-found` (404), `error` per gruppo di rotte e `global-error`, tradotte e con il tema.
+- Impaginazione (tavole J1, J2): colonna di 480px al centro della pagina (nella shell se la persona è entrata, altrimenti su fondo `page`); etichetta piccola maiuscola (`404`, `Error`), titolo `heading-lg`, una frase che dice cosa è successo e cosa fare, poi le azioni: primaria "Go to chat" o "Try again", secondaria `outline` "Back" o "Report".
+- L'errore mostra un riferimento (`digest`) da passare a chi amministra, mai lo stack o un messaggio tecnico.
+
+## Messaggi di errore
+- Dicono cosa è successo e cosa può fare la persona, senza termini da sviluppatore ("the agent is running", codici HTTP). Un errore che si risolve riprovando ha un'azione "Try again".
+- Errore di un'azione nella chat: `Toast` (tavola B13); errore che blocca la vista: `Alert` sopra il composer o la pagina di errore.
 
 ## Pagine di accesso (A1-A11)
 - **Split**: pannello del marchio (Mercury scuro, fondo `card` con filo `border-muted`) a 5/12 della larghezza, form a 7/12; sul telefono il pannello diventa una fascia sopra il form (marchio, hub piccolo, promessa).

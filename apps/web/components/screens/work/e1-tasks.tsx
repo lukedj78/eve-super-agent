@@ -82,7 +82,11 @@ export function TasksView({
       }
     >
       {error ? (
-        <ScreenErrorAlert error={error} onRetry={onRetry} title={t("errorTitle")} />
+        <ScreenErrorAlert
+          error={error}
+          onRetry={onRetry}
+          title={t("errorTitle")}
+        />
       ) : empty ? (
         <ScreenEmpty
           icon="square-check"
@@ -96,41 +100,51 @@ export function TasksView({
             <SegmentedControl
               aria-label={t("filter")}
               value={filter}
-              onValueChange={(next) => next && onFilterChange?.(next as TaskFilter)}
+              onValueChange={(next) =>
+                next && onFilterChange?.(next as TaskFilter)
+              }
             >
               <SegmentedControlIndicator />
-              <SegmentedControlItem value="all">{t("all")}</SegmentedControlItem>
-              <SegmentedControlItem value="open">{t("open")}</SegmentedControlItem>
-              <SegmentedControlItem value="done">{t("done")}</SegmentedControlItem>
+              <SegmentedControlItem value="all">
+                {t("all")}
+              </SegmentedControlItem>
+              <SegmentedControlItem value="open">
+                {t("open")}
+              </SegmentedControlItem>
+              <SegmentedControlItem value="done">
+                {t("done")}
+              </SegmentedControlItem>
             </SegmentedControl>
             <span className="text-sm text-muted-foreground">
               {t("count", { count: tasks.length })}
             </span>
           </div>
-          <Table aria-label={t("title")} appearance="card" className="max-md:hidden">
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t("task")}</TableHead>
-                <TableHead>{t("owner")}</TableHead>
-                <TableHead>{t("due")}</TableHead>
-                <TableHead>{t("status")}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {tasks.map((task) => (
-                <TableRow key={task.id}>
-                  <TableCell ink>{task.title}</TableCell>
-                  <TableCell>
-                    <Owner owner={task.owner} />
-                  </TableCell>
-                  <TableCell>{task.due}</TableCell>
-                  <TableCell>
-                    <Status status={task.status} />
-                  </TableCell>
+          <Card size="sm" className="max-md:hidden">
+            <Table aria-label={t("title")} appearance="card">
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t("task")}</TableHead>
+                  <TableHead>{t("owner")}</TableHead>
+                  <TableHead>{t("due")}</TableHead>
+                  <TableHead>{t("status")}</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {tasks.map((task) => (
+                  <TableRow key={task.id}>
+                    <TableCell ink>{task.title}</TableCell>
+                    <TableCell>
+                      <Owner owner={task.owner} />
+                    </TableCell>
+                    <TableCell>{task.due}</TableCell>
+                    <TableCell>
+                      <Status status={task.status} />
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </Card>
           <Card size="sm" className="md:hidden">
             <ItemGroup bleed>
               {tasks.map((task) => (
@@ -204,7 +218,11 @@ function Owner({ owner }: { owner: Task["owner"] }) {
 function Status({ status }: { status: Task["status"] }) {
   const t = useTranslations("Screens.E1")
   const variant =
-    status === "done" ? "success" : status === "overdue" ? "destructive" : "info"
+    status === "done"
+      ? "success"
+      : status === "overdue"
+        ? "destructive"
+        : "info"
   return <Badge variant={variant}>{t(`state.${status}`)}</Badge>
 }
 
@@ -221,8 +239,14 @@ export function TasksSkeleton() {
                 <ItemContent>
                   <div className="flex items-center gap-4">
                     <Skeleton shape="line" className="h-3.5 flex-[2]" />
-                    <Skeleton shape="line" className="h-3.5 flex-1 max-md:hidden" />
-                    <Skeleton shape="line" className="h-3.5 w-16 max-md:hidden" />
+                    <Skeleton
+                      shape="line"
+                      className="h-3.5 flex-1 max-md:hidden"
+                    />
+                    <Skeleton
+                      shape="line"
+                      className="h-3.5 w-16 max-md:hidden"
+                    />
                   </div>
                 </ItemContent>
                 <ItemActions>

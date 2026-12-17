@@ -33,8 +33,8 @@ cd apps/web && node scripts/boards-shot.mjs --url http://localhost:3000 --out /t
 ```
 
 Files are named `<ID>-<state>-<desktop|phone>-<light|dark>.png`. Then `node scripts/boards-sheet.mjs --dir /tmp/boards`
-lays each screen out on one sheet (states side by side; desktop light, desktop dark, then the phones), which is what goes
-into `docs/boards/<area>/<ID>.png`. The single shots at 2x go to the project's shared files for the canvas.
+lays each screen out on one sheet (states side by side; desktop light, desktop dark, then the phones), which goes, as WebP,
+into `docs/boards/<area>/<ID>.webp`. The single shots at 2x go to the project's shared files for the canvas.
 
 ## Checks for a board
 
@@ -48,7 +48,7 @@ into `docs/boards/<area>/<ID>.png`. The single shots at 2x go to the project's s
 ## Catalogues
 
 `node scripts/boards-catalogue.mjs --dir /tmp/boards` builds board L1 (the empty state of every screen) and L2 (the
-skeleton of every screen that loads) from the shots, light and dark, into `docs/boards/system/`. Board M1 is the
+skeleton of every screen that loads) from the shots, light and dark, into `docs/boards/system/` (`L1-light.webp`, `L2-dark.webp`…). Board M1 is the
 design system sheet, `/showcase`, shot whole in both themes.
 
 `AGENT-BRIEF.md` is the brief the areas were drawn from: the rules a new area follows.

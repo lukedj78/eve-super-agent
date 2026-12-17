@@ -58,12 +58,12 @@ def b1(m):
     body=col(col(H2('Good morning, Maya')+mu('What should Eve work on for Acme Studio?'),6)+suggestions(['Summarise this week\'s orders','Draft a reply to a customer','Plan the Q3 launch'])+row(btn('Attach file','sec','height:34px')+btn('Run a task','sec','height:34px'),8,'flex-wrap:wrap')+mu('Also: loading shows skeleton prompts; with no history the sidebar says "No chats yet".',12),16,'flex:1')
     dev=row(chip('Device: Auto','info')+chip('Browser')+chip('Desktop'),6,'flex-wrap:wrap')
     return app('Chat','New chat',body+dev+composer('Ask Eve anything'),sid='B1',route='/chat',aside='' if m else hist_aside())
-@scr('B3','History sidebar and delete','Chat',route='layout')
+@scr('B3','History sidebar (collapsed rail) and delete','Chat',route='layout')
 def b3(m):
     items=[('Q3 launch plan','Today'),('Customer email draft','Yesterday'),('Metrics definitions','Mon')]
     lst_=col(btn('New chat','sec',full=True)+label('Chats')+lst([listrow(a,b,'⋯') for a,b in items])+empty('No chats yet','Start a chat and it appears here.'),8)
     dlg=col(H2('Delete this chat?')+mu('"Customer email draft" and its files will be removed. This cannot be undone.')+row(spacer()+btn('Cancel','sec')+btn('Delete','des'),8),14)
-    base=app('Chat','Customer email draft',col(bubble('u','Draft a reply to the customer.')+bubble('a','Here is a draft reply.'),12,'flex:1')+composer(),aside='' if m else f'<div style="width:300px;flex:none;border-right:1px solid {C["bm"]};padding:20px 14px;box-sizing:border-box">{lst_}</div>',sid='B3',route='layout')
+    base=app('Chat','Customer email draft',col(bubble('u','Draft a reply to the customer.')+bubble('a','Here is a draft reply.'),12,'flex:1')+composer(),collapsed=True,aside='' if m else f'<div style="width:300px;flex:none;border-right:1px solid {C["bm"]};padding:20px 14px;box-sizing:border-box">{lst_}</div>',sid='B3',route='layout')
     return overlay(base,dlg,'B3','layout')
 @scr('B4','Shared link resumes the session','Chat',route='/s/[id]')
 def b4(m):

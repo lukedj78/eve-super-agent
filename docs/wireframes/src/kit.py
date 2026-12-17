@@ -99,18 +99,25 @@ def empty(title,body,action=None,icon='○'):
 NAVS=[('Chat',['Chat','Voice','Browser']),('Work',['Tasks','Files','Code','Factory','Runs','Watches']),('Knowledge',['Memory','Skills','Sources','Library']),('Settings',['Profile','Integrations','Security']),('Admin',['Members','Capabilities','Providers','Audit'])]
 def _tag(sid,route):
     return f'<div style="position:absolute;right:10px;bottom:6px;{MONO}font-size:10px;color:{C["mu"]};opacity:.8;z-index:5">{sid} · {route}</div>' if sid else ''
-def side(active):
+def _sbbg(): return C['sel'] if THEME=='light' else C['card']
+def trigger(): return f'<div style="width:32px;height:32px;border:1px solid {C["bm"]};border-radius:6px;display:flex;align-items:center;justify-content:center;flex:none;background:{C["bg"]}"><div style="width:14px;height:12px;border:1.5px solid {C["mu"]};border-radius:3px;position:relative"><div style="position:absolute;left:3px;top:0;bottom:0;width:1.5px;background:{C["mu"]}"></div></div></div>'
+def side(active,collapsed=False):
+    """shadcn Sidebar, variant inset: muted rail, the page is an inset card beside it; collapses to icons."""
+    if collapsed:
+        items=''.join(f'<div style="width:36px;height:36px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;background:{C["bg"] if i==active else "transparent"};border:1px solid {C["bm"] if i==active else "transparent"};color:{C["fg"] if i==active else C["mu"]}">{i[0]}</div>' for _,its in NAVS for i in its[:2])
+        return f'<div style="width:56px;flex:none;padding:12px 10px;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;align-items:center;background:{_sbbg()}">{T("E",18,500,None,"padding:4px 0 10px")}{items}<div style="flex:1"></div>{avatar("MR",32)}</div>'
     g=''
     for grp,items in NAVS:
-        g+=f'<div style="margin-top:8px">{label(grp)}</div>'+''.join(f'<div style="padding:5px 10px;border-radius:6px;font-size:13px;font-weight:500;background:{C["sel"] if i==active else "transparent"};color:{C["fg"] if i==active else C["mu"]}">{i}</div>' for i in items)
-    return f'<div style="width:240px;flex:none;border-right:1px solid {C["bm"]};padding:20px 14px;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;overflow:hidden;background:{C["bg"]}">{T("Eve",20,500,None,"padding:0 10px 10px;letter-spacing:-0.02em")}{g}<div style="flex:1"></div>{divider()}{row(avatar("MR")+col(T("Maya Rossi",13,500)+mu("Acme Studio",12),0),10,"padding:8px 10px")}</div>'
-def app(active,title,body,actions='',aside='',sid='',route='',foot=''):
+        g+=f'<div style="margin-top:8px">{label(grp)}</div>'+''.join(f'<div style="padding:5px 10px;border-radius:6px;font-size:13px;font-weight:500;background:{C["bg"] if i==active else "transparent"};border:1px solid {C["bm"] if i==active else "transparent"};color:{C["fg"] if i==active else C["mu"]}">{i}</div>' for i in items)
+    return f'<div style="width:240px;flex:none;padding:16px 12px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px;overflow:hidden;background:{_sbbg()}">{row(T("Eve",20,500,None,"letter-spacing:-0.02em")+spacer()+"",8,"padding:0 8px 8px")}{g}<div style="flex:1"></div>{row(avatar("MR")+col(T("Maya Rossi",13,500)+mu("Acme Studio",12),0),10,"padding:8px 10px")}</div>'
+def app(active,title,body,actions='',aside='',sid='',route='',foot='',collapsed=False):
     if M:
         top=row(f'<div style="width:36px;height:36px;border:1px solid {C["bd"]};border-radius:6px;display:flex;align-items:center;justify-content:center">☰</div>'+T(title,16,500,None,'flex:1')+actions,10,f'height:56px;padding:0 16px;border-bottom:1px solid {C["bm"]};flex:none;box-sizing:border-box')
         nav=''.join(f'<div style="flex:1;text-align:center;padding:14px 0;font-size:12px;font-weight:500;color:{C["fg"] if n==active or (n=="Chat" and active in ("Voice","Browser")) else C["mu"]}">{n}</div>' for n in ('Chat','Work','Knowledge','Settings'))
         return f'<div style="position:relative;width:390px;height:844px;display:flex;flex-direction:column;background:{C["bg"]};overflow:hidden;{FONT}color:{C["fg"]}">{top}<div style="flex:1;min-height:0;padding:16px;box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column;gap:14px">{body}</div>{foot}<div style="display:flex;height:56px;border-top:1px solid {C["bm"]};flex:none">{nav}</div>{_tag(sid,route)}</div>'
-    head=row(H1(title)+spacer()+actions,12,'flex:none')
-    return f'<div style="position:relative;width:1440px;height:900px;display:flex;background:{C["bg"]};overflow:hidden;{FONT}color:{C["fg"]}">{side(active)}{aside}<div style="flex:1;min-width:0;display:flex;flex-direction:column"><div style="flex:1;min-height:0;padding:32px 40px;box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column;gap:20px">{head}{body}</div>{foot}</div>{_tag(sid,route)}</div>'
+    head=row(trigger()+H1(title)+spacer()+actions,12,'flex:none')
+    inset=f'<div style="flex:1;min-width:0;margin:8px 8px 8px 0;display:flex;background:{C["bg"]};border:1px solid {C["bm"]};border-radius:12px;overflow:hidden">{aside}<div style="flex:1;min-width:0;display:flex;flex-direction:column"><div style="flex:1;min-height:0;padding:24px 32px;box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column;gap:20px">{head}{body}</div>{foot}</div></div>'
+    return f'<div style="position:relative;width:1440px;height:900px;display:flex;background:{_sbbg()};overflow:hidden;{FONT}color:{C["fg"]}">{side(active,collapsed)}{inset}{_tag(sid,route)}</div>'
 def center(inner,sid='',route='',w=420):
     if M: return f'<div style="position:relative;width:390px;height:844px;display:flex;align-items:center;justify-content:center;background:{C["bg"]};padding:16px;box-sizing:border-box;{FONT}color:{C["fg"]}"><div style="width:100%">{inner}</div>{_tag(sid,route)}</div>'
     return f'<div style="position:relative;width:1440px;height:900px;display:flex;align-items:center;justify-content:center;background:{C["bg"]};{FONT}color:{C["fg"]}"><div style="width:{w}px">{inner}</div>{_tag(sid,route)}</div>'

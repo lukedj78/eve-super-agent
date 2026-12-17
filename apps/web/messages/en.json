@@ -224,6 +224,22 @@
     },
     "language": "Language"
   },
+  "System": {
+    "goToChat": "Go to chat",
+    "back": "Back",
+    "tryAgain": "Try again",
+    "notFound": {
+      "title": "We could not find that page",
+      "description": "The link may be old, or you may not have access to it."
+    },
+    "error": {
+      "label": "Error",
+      "title": "Something went wrong",
+      "description": "Eve could not load this page. Your work is saved.",
+      "descriptionWithReference": "Eve could not load this page. Your work is saved. Reference: {reference}.",
+      "note": "If it keeps happening, tell your admin and share the reference."
+    }
+  },
   "Screens": {
     "loading": "Loading",
     "error": {

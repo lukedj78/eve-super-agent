@@ -7,7 +7,16 @@ import { codeFor, en, expect, newEmail, send, signUp, test } from "./people.ts"
  * Every screen, in both themes and at both widths (the two projects of playwright.config.ts): axe finds no WCAG 2.1 AA
  * violation, and nothing sticks out of the window sideways. A new screen is one more line here.
  */
-const PUBLIC = ["/en", "/it", "/en/sign-in", "/it/sign-in", "/en/sign-up"]
+const PUBLIC = [
+  "/en",
+  "/it",
+  "/en/sign-in",
+  "/it/sign-in",
+  "/en/sign-up",
+  // J1: an address the app does not have.
+  "/en/no-such-page",
+  "/it/no-such-page",
+]
 
 async function check(page: Page, name: string) {
   // A fade in progress is measured half transparent, and fails on contrast for no reason.

@@ -23,6 +23,8 @@ import {
 } from "@eve-super-agent/ui/components/sidebar"
 
 import { AppTopBar } from "@/components/app/app-top-bar"
+import { ErrorView } from "@/components/app/error-view"
+import { SystemPage } from "@/components/app/system-page"
 import { UserMenu } from "@/components/app/user-menu"
 
 import { Demo, Section } from "../demo"
@@ -97,6 +99,22 @@ export function Navigation() {
       </Demo>
       <Demo title="Top bar and page header" items={["breadcrumb", "page-header"]} wide>
         <Rail page />
+      </Demo>
+      <Demo title="System pages: not found and error" items={["alert"]} wide>
+        <div className="grid gap-8">
+          <SystemPage
+            label="404"
+            title="We could not find that page"
+            description="The link may be old, or you may not have access to it."
+            actions={
+              <>
+                <Button>Go to chat</Button>
+                <Button variant="outline">Back</Button>
+              </>
+            }
+          />
+          <ErrorView error={Object.assign(new Error("sample"), { digest: "1234567890" })} retry={() => {}} />
+        </div>
       </Demo>
     </Section>
   )

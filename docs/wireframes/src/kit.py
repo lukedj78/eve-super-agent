@@ -145,15 +145,10 @@ def with_theme(theme,fn):
     try: return fn()
     finally: C.clear();C.update(saved);THEME=st
 
+SPLASH='hub'
 def _splash_svg(w,h):
-    """Flat composition: three plain shapes on ink, no gradients or texture."""
-    u=min(w,h*0.8)
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%">'
-      f'<rect width="{w}" height="{h}" fill="#0c0a08"/>'
-      f'<rect x="{w*0.12:.0f}" y="{h*0.16:.0f}" width="{w*0.46:.0f}" height="{h*0.5:.0f}" rx="{w*0.23:.0f}" fill="#f4f4f5"/>'
-      f'<circle cx="{w*0.62:.0f}" cy="{h*0.52:.0f}" r="{u*0.2:.0f}" fill="#e4f222"/>'
-      f'<rect x="{w*0.36:.0f}" y="{h*0.58:.0f}" width="{w*0.5:.0f}" height="{h*0.1:.0f}" rx="{w*0.05:.0f}" fill="#35354a"/>'
-      f'</svg>')
+    import splash_opts
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%"><rect width="{w}" height="{h}" fill="#0c0a08"/>{splash_opts.OPTS[SPLASH](w,h*0.72)}</svg>'
 def splash(h=None):
     """Generative splash (own artwork, no third-party image): ink panel, bars and arcs, one neon accent."""
     if M:

@@ -204,6 +204,13 @@
   },
   "UserMenu": {
     "signOut": "Sign out",
-    "account": "Account"
+    "account": "Account",
+    "theme": "Theme",
+    "themes": {
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    },
+    "language": "Language"
   }
 }

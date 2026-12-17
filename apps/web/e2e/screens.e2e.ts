@@ -89,5 +89,29 @@ for (const colorScheme of ["light", "dark"] as const) {
       ).toBeVisible()
       await check(page, "the chat with a conversation")
     })
+
+    test("the user menu and the sidebar sheet", async ({ page, isMobile }) => {
+      await signUp(page)
+      await page.goto("/en/chat")
+      if (isMobile) {
+        // One menu button opens the sidebar as a sheet: the Chat group, the recent chats, the user menu at the foot.
+        await page
+          .getByRole("button", { name: en.App.toggleSidebar })
+          .first()
+          .click()
+        await expect(
+          page.getByRole("dialog").getByText(en.Chat.list.emptyTitle)
+        ).toBeVisible()
+        await check(page, "the sidebar sheet")
+      }
+      const account = page.getByRole("button", { name: /Maya Rossi/ })
+      await account.click()
+      await expect(
+        page.getByRole("menuitemradio", { name: en.UserMenu.themes.dark })
+      ).toBeVisible()
+      await check(page, "the user menu")
+      await page.getByRole("menuitem", { name: en.UserMenu.signOut }).click()
+      await expect(page).toHaveURL(/\/sign-in$/)
+    })
   })
 }

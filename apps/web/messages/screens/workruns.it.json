@@ -1,1 +1,208 @@
-{}
+{
+  "E4": {
+    "description": "Avviata da {person} {when}. Eve lavora su un ramo suo: niente arriva al ramo principale senza una revisione.",
+    "stop": "Ferma",
+    "restart": "Avvia di nuovo",
+    "state": {
+      "running": "In corso",
+      "done": "Finita",
+      "failed": "Fermata"
+    },
+    "activity": "Cosa ha fatto Eve",
+    "activityDescription": "Ogni file letto o modificato e ogni comando eseguito.",
+    "changes": "Modifiche",
+    "changesCount": "{files, plural, one {# file} other {# file}} · +{added} −{removed}",
+    "emptyTitle": "Ancora nessuna modifica",
+    "emptyDescription": "Eve sta leggendo il codice. Ogni file che cambia compare qui appena è salvato.",
+    "openChat": "Segui in chat",
+    "pullRequest": "Pull request",
+    "noPullRequest": "Eve apre una pull request in bozza quando i test passano.",
+    "prState": {
+      "draft": "Bozza",
+      "open": "Aperta"
+    },
+    "checks": "Controlli",
+    "check": {
+      "passed": "Superato",
+      "failed": "Fallito",
+      "running": "In corso",
+      "pending": "In attesa"
+    },
+    "markReady": "Pronta per la revisione",
+    "openOnGitHub": "Apri su GitHub",
+    "failedTitle": "L'esecuzione si è fermata",
+    "errorTitle": "Non è stato possibile caricare questa esecuzione"
+  },
+  "E5": {
+    "description": "Esecuzione {number} · da {source} · avviata {when}",
+    "stop": "Ferma",
+    "run": {
+      "running": "In corso",
+      "paused": "Aspetta te",
+      "failed": "Fermata",
+      "done": "Finita"
+    },
+    "stations": "Stazioni",
+    "stationNumber": "Stazione {number}",
+    "station": {
+      "classifier": "Classificatore",
+      "researcher": "Ricercatore",
+      "analyst": "Analista",
+      "implementer": "Sviluppatore",
+      "reviewer": "Revisore"
+    },
+    "state": {
+      "done": "Fatto",
+      "running": "In corso",
+      "waiting": "Non iniziato",
+      "asking": "Aspetta te",
+      "failed": "Fallito"
+    },
+    "notStarted": "Parte quando finisce la stazione prima.",
+    "currentTitle": "Cosa sta facendo: {station}",
+    "currentDescription": "Ogni passo mentre avviene, il più recente in fondo.",
+    "pullRequest": "Pull request in bozza",
+    "noPullRequest": "Lo sviluppatore la apre quando la sua modifica supera i test.",
+    "draft": "Bozza",
+    "prSummary": "{repo} · {files, plural, one {# file} other {# file}} · +{added} −{removed}",
+    "openOnGitHub": "Apri su GitHub",
+    "questionFrom": "Una domanda dalla stazione {station}",
+    "questionHint": "L'esecuzione aspetta la tua risposta, poi riparte.",
+    "answerPlaceholder": "La tua risposta",
+    "answerNote": "Chi segue questa esecuzione vede la tua risposta.",
+    "sendAnswer": "Invia risposta",
+    "clarification": "Chiarimento",
+    "answeredBy": "Chiesto dalla stazione {station}, risposta di {person}",
+    "question": "Domanda",
+    "answer": "Risposta",
+    "failedTitle": "L'esecuzione si è fermata",
+    "restartStation": "Riavvia: {station}",
+    "errorTitle": "Non è stato possibile caricare questa esecuzione"
+  },
+  "E6": {
+    "description": "Chiesto da {person} in {place} · {when}",
+    "status": {
+      "running": "In indagine",
+      "done": "Conclusa"
+    },
+    "share": "Condividi",
+    "conclusion": "Conclusione",
+    "confidence": {
+      "high": "Affidabilità alta",
+      "medium": "Affidabilità media",
+      "low": "Affidabilità bassa"
+    },
+    "next": "Prossimo passo:",
+    "runningDescription": "Eve scrive la conclusione quando tutte le fonti hanno risposto.",
+    "checking": "Fonti controllate",
+    "checked": "{done} di {total}",
+    "evidence": "Prove · {count, plural, one {# fonte} other {# fonti}}",
+    "evidenceState": {
+      "supports": "Conferma",
+      "rules-out": "Esclude",
+      "no-answer": "Nessuna risposta"
+    },
+    "howTitle": "Come ci è arrivata Eve",
+    "howDescription": "{count, plural, one {# passo} other {# passi}}, in ordine.",
+    "partialTitle": "{count, plural, one {Una fonte non ha risposto} other {# fonti non hanno risposto}}",
+    "partialDescription": "{sources}: tempo scaduto. La conclusione si basa sulle altre {count}, quindi è meno sicura.",
+    "errorTitle": "Non è stato possibile caricare questa indagine"
+  },
+  "E7": {
+    "approvalText": "Per rispondere serve tutta la tabella degli ordini, quindi la query costa più del solito. La eseguo quando approvi.",
+    "approvalTitle": "Eseguo questa query?",
+    "approvalDescription": "Legge tutti gli ordini pagati da giugno.",
+    "waiting": "Aspetta te",
+    "estimate": "Costo stimato",
+    "rowsToScan": "Righe da leggere",
+    "time": "Tempo",
+    "run": "Esegui la query",
+    "cancel": "Annulla",
+    "onlyAsker": "Può approvarla solo {person}, che l'ha chiesta. I dati vengono solo letti, mai modificati.",
+    "running": "Esecuzione della query",
+    "failedTitle": "La query non è finita",
+    "failedDescription": "Il data warehouse non ha risposto entro 60 secondi, quindi mi sono fermata. Non è stato addebitato nulla.",
+    "tryAgain": "Riprova",
+    "showSql": "Mostra l'SQL",
+    "readOnly": "Sola lettura",
+    "charged": "Eseguita dopo la tua approvazione · costo {cost} · {rows}"
+  },
+  "E8": {
+    "description": "{kind} · stile {style} · versione {version} · {words} parole · modificata {edited}",
+    "outcome": {
+      "ready": "Pronta",
+      "revise": "Da rivedere"
+    },
+    "noVerdict": "Non revisionata",
+    "verdict": "Giudizio del revisore",
+    "noVerdictDescription": "Ancora nessun giudizio. Puoi comunque mandare la bozza in approvazione.",
+    "findings": "Osservazioni",
+    "fix": "Correzione:",
+    "severity": {
+      "high": "Alta",
+      "medium": "Media",
+      "low": "Bassa"
+    },
+    "passed": "Superati",
+    "revise": "Rivedi con Eve",
+    "send": "Manda in approvazione",
+    "sendAnyway": "Manda comunque in approvazione",
+    "draft": "Bozza",
+    "draftDescription": "Versione {version}, come apparirà una volta pubblicata.",
+    "reviewerFailedTitle": "Il revisore non è partito",
+    "reviewerFailedDescription": "Si è fermato prima di leggere la bozza. Riprova, oppure mandala in approvazione senza giudizio.",
+    "tryAgain": "Riprova",
+    "errorTitle": "Non è stato possibile caricare questa bozza"
+  },
+  "E9": {
+    "waitingText": "Ecco tutto quello che verrà pubblicato. Quando approvi escono esattamente queste versioni.",
+    "publishedText": "Fatto. Tutto quello che vedi qui sotto è online.",
+    "stoppedText": "La pubblicazione si è fermata a metà. Ecco cosa è uscito e cosa no.",
+    "title": "Pubblico {entries, plural, one {# contenuto} other {# contenuti}} e {assets, plural, one {# file} other {# file}}?",
+    "description": "Su {destination}. Visibili a tutti una volta pubblicati.",
+    "status": {
+      "waiting": "Aspetta te",
+      "published": "Pubblicato",
+      "stopped": "Fermato"
+    },
+    "entries": "Contenuti · {count}",
+    "assets": "File · {count}",
+    "change": {
+      "new": "Nuovo",
+      "changed": "Modificato"
+    },
+    "result": {
+      "published": "Pubblicato",
+      "failed": "Non riuscito",
+      "not-published": "Non pubblicato"
+    },
+    "approve": "Approva e pubblica",
+    "reject": "Rifiuta",
+    "irreversible": "La pubblicazione si ferma al primo errore e non annulla quello che è già uscito.",
+    "publishRest": "Pubblica i {count} rimanenti",
+    "leave": "Lascia così",
+    "stoppedNote": "L'articolo del blog resta online. Si ripubblica solo quello che non è uscito.",
+    "decided": "Pubblicato da {person} · {when}",
+    "preparing": "Raccolgo i contenuti e i file collegati"
+  },
+  "E11": {
+    "waitingText": "L'ho trovata sotto il tuo limite. Pago solo quando approvi esattamente questo totale.",
+    "boughtText": "Acquistata. La ricevuta è nei tuoi File.",
+    "title": "Compro: {item}?",
+    "description": "Da {seller}, consegna in ufficio.",
+    "status": {
+      "waiting": "Aspetta te",
+      "bought": "Acquistato"
+    },
+    "finalTotal": "Totale finale",
+    "payWith": "Paga con",
+    "approve": "Paga {total}",
+    "reject": "Rifiuta",
+    "irreversible": "Il totale l'ha fissato il venditore. Approvi una volta; la carta viene addebitata una volta, solo per questo importo.",
+    "decided": "Approvato da {person} · {when} · {order}",
+    "checkout": "Arrivata al pagamento",
+    "changedTitle": "Il totale è cambiato, quindi ho annullato l'approvazione",
+    "changedDescription": "Al pagamento il venditore ha chiesto {total} invece di {approved}, sopra il tuo limite di {limit}. Non è stato addebitato nulla.",
+    "askAgain": "Chiedimelo di nuovo"
+  }
+}

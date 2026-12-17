@@ -1,1 +1,208 @@
-{}
+{
+  "E4": {
+    "description": "Started by {person} {when}. Eve works on its own branch; nothing reaches the main branch without a review.",
+    "stop": "Stop run",
+    "restart": "Run again",
+    "state": {
+      "running": "Running",
+      "done": "Done",
+      "failed": "Stopped"
+    },
+    "activity": "What Eve did",
+    "activityDescription": "Every file it read or changed and every command it ran.",
+    "changes": "Changes",
+    "changesCount": "{files, plural, one {# file} other {# files}} · +{added} −{removed}",
+    "emptyTitle": "No changes yet",
+    "emptyDescription": "Eve is reading the code. Each file it changes shows here as soon as it is saved.",
+    "openChat": "Follow in the chat",
+    "pullRequest": "Pull request",
+    "noPullRequest": "Eve opens a draft pull request once the tests pass.",
+    "prState": {
+      "draft": "Draft",
+      "open": "Open"
+    },
+    "checks": "Checks",
+    "check": {
+      "passed": "Passed",
+      "failed": "Failed",
+      "running": "Running",
+      "pending": "Waiting"
+    },
+    "markReady": "Mark ready for review",
+    "openOnGitHub": "Open on GitHub",
+    "failedTitle": "The run stopped",
+    "errorTitle": "This run could not load"
+  },
+  "E5": {
+    "description": "Run {number} · from {source} · started {when}",
+    "stop": "Stop run",
+    "run": {
+      "running": "Running",
+      "paused": "Waiting for you",
+      "failed": "Stopped",
+      "done": "Done"
+    },
+    "stations": "Stations",
+    "stationNumber": "Station {number}",
+    "station": {
+      "classifier": "Classifier",
+      "researcher": "Researcher",
+      "analyst": "Analyst",
+      "implementer": "Implementer",
+      "reviewer": "Reviewer"
+    },
+    "state": {
+      "done": "Done",
+      "running": "Running",
+      "waiting": "Not started",
+      "asking": "Waiting for you",
+      "failed": "Failed"
+    },
+    "notStarted": "Starts when the station before it ends.",
+    "currentTitle": "What the {station} is doing",
+    "currentDescription": "Each step as it happens, newest at the bottom.",
+    "pullRequest": "Draft pull request",
+    "noPullRequest": "The implementer opens one when its patch passes the tests.",
+    "draft": "Draft",
+    "prSummary": "{repo} · {files, plural, one {# file} other {# files}} · +{added} −{removed}",
+    "openOnGitHub": "Open on GitHub",
+    "questionFrom": "A question from the {station}",
+    "questionHint": "The run waits for your answer, then goes on.",
+    "answerPlaceholder": "Your answer",
+    "answerNote": "Everyone who follows this run sees your answer.",
+    "sendAnswer": "Send answer",
+    "clarification": "Clarification",
+    "answeredBy": "Asked by the {station}, answered by {person}",
+    "question": "Question",
+    "answer": "Answer",
+    "failedTitle": "The run stopped",
+    "restartStation": "Restart the {station}",
+    "errorTitle": "This run could not load"
+  },
+  "E6": {
+    "description": "Asked by {person} in {place} · {when}",
+    "status": {
+      "running": "Investigating",
+      "done": "Done"
+    },
+    "share": "Share",
+    "conclusion": "Conclusion",
+    "confidence": {
+      "high": "High confidence",
+      "medium": "Medium confidence",
+      "low": "Low confidence"
+    },
+    "next": "Next step:",
+    "runningDescription": "Eve writes the conclusion once every source has answered.",
+    "checking": "Sources checked",
+    "checked": "{done} of {total}",
+    "evidence": "Evidence · {count, plural, one {# source} other {# sources}}",
+    "evidenceState": {
+      "supports": "Supports",
+      "rules-out": "Rules out",
+      "no-answer": "No answer"
+    },
+    "howTitle": "How Eve got there",
+    "howDescription": "{count, plural, one {# step} other {# steps}}, in order.",
+    "partialTitle": "{count, plural, one {One source did not answer} other {# sources did not answer}}",
+    "partialDescription": "{sources} timed out. The conclusion rests on the other {count}, so its confidence is lower.",
+    "errorTitle": "This investigation could not load"
+  },
+  "E7": {
+    "approvalText": "This question needs the whole orders table, so the query costs more than usual. I'll run it once you approve.",
+    "approvalTitle": "Run this query?",
+    "approvalDescription": "It reads every paid order since June.",
+    "waiting": "Waiting for you",
+    "estimate": "Estimated cost",
+    "rowsToScan": "Rows to read",
+    "time": "Time",
+    "run": "Run query",
+    "cancel": "Cancel",
+    "onlyAsker": "Only {person}, who asked, can approve it. The data is only read, never changed.",
+    "running": "Running the query",
+    "failedTitle": "The query did not finish",
+    "failedDescription": "The data warehouse did not answer within 60 seconds, so I stopped. Nothing was charged.",
+    "tryAgain": "Try again",
+    "showSql": "Show the SQL",
+    "readOnly": "Read only",
+    "charged": "Ran after your approval · cost {cost} · {rows}"
+  },
+  "E8": {
+    "description": "{kind} · {style} style · version {version} · {words} words · edited {edited}",
+    "outcome": {
+      "ready": "Ready",
+      "revise": "Revise"
+    },
+    "noVerdict": "Not reviewed",
+    "verdict": "Reviewer's verdict",
+    "noVerdictDescription": "No verdict yet. You can still send the draft for approval without one.",
+    "findings": "Findings",
+    "fix": "Fix:",
+    "severity": {
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
+    },
+    "passed": "Passed",
+    "revise": "Revise with Eve",
+    "send": "Send for approval",
+    "sendAnyway": "Send for approval anyway",
+    "draft": "Draft",
+    "draftDescription": "Version {version}, as it will read once published.",
+    "reviewerFailedTitle": "The reviewer could not run",
+    "reviewerFailedDescription": "It stopped before reading the draft. Try again, or send the draft for approval without a verdict.",
+    "tryAgain": "Try again",
+    "errorTitle": "This draft could not load"
+  },
+  "E9": {
+    "waitingText": "Here is everything that goes out. These exact versions are published once you approve.",
+    "publishedText": "Done. Everything below is live.",
+    "stoppedText": "Publishing stopped partway. Here is what went out and what did not.",
+    "title": "Publish {entries, plural, one {# entry} other {# entries}} and {assets, plural, one {# asset} other {# assets}}?",
+    "description": "To {destination}. Visible to everyone once published.",
+    "status": {
+      "waiting": "Waiting for you",
+      "published": "Published",
+      "stopped": "Stopped"
+    },
+    "entries": "Entries · {count}",
+    "assets": "Assets · {count}",
+    "change": {
+      "new": "New",
+      "changed": "Changed"
+    },
+    "result": {
+      "published": "Published",
+      "failed": "Failed",
+      "not-published": "Not published"
+    },
+    "approve": "Approve and publish",
+    "reject": "Reject",
+    "irreversible": "Publishing stops at the first failure and does not undo what already went out.",
+    "publishRest": "Publish the remaining {count}",
+    "leave": "Leave it",
+    "stoppedNote": "The blog post stays live. Only what did not go out is published again.",
+    "decided": "Published by {person} · {when}",
+    "preparing": "Collecting the entries and their linked assets"
+  },
+  "E11": {
+    "waitingText": "I found it under your limit. I'll pay only once you approve this exact total.",
+    "boughtText": "Bought. The receipt is in your Files.",
+    "title": "Buy the {item}?",
+    "description": "From {seller}, delivered to the office.",
+    "status": {
+      "waiting": "Waiting for you",
+      "bought": "Bought"
+    },
+    "finalTotal": "Final total",
+    "payWith": "Pay with",
+    "approve": "Pay {total}",
+    "reject": "Reject",
+    "irreversible": "The seller fixed this total. You approve once; the card is charged once, for this amount only.",
+    "decided": "Approved by {person} · {when} · {order}",
+    "checkout": "Reached the checkout",
+    "changedTitle": "The total changed, so I cancelled the approval",
+    "changedDescription": "At payment the seller asked {total} instead of {approved}, over your {limit} limit. Nothing was charged.",
+    "askAgain": "Ask me again"
+  }
+}

@@ -5,7 +5,8 @@ import { enterCard, enterCardAction, enterCardContent, enterCardDescription, ent
 
 type CardVariant = 'outline' | 'plain' | 'section' | 'soft' | 'tile' | 'tint' | 'tint-outline'
 /** `sm`: the dense card of product screens (16px above, 20px on the sides and below, 16px between parts; a 14px semibold title, its 13px line 2px under it). */
-type CardSize = 'default' | 'sm' | 'xs'
+/** `lg`: the access card (sign-in, sign-up, code): 40px round it, 32px between parts, the title at the small heading size. */
+type CardSize = 'default' | 'sm' | 'xs' | 'lg'
 
 type CardProps = ComponentProps<'div'> & {
   variant?: CardVariant
@@ -64,6 +65,11 @@ const small = [
   // `xs`: a figure's tile (People's boards): soft inside a card, 10px above and below and 14px on the sides; outlined
   // in a page's row of figures, 14px above and below and 16px on the sides; its parts 4px apart.
   'data-[size=xs]:[&>.c-card-header]:gap-y-0.5 data-[size=xs]:[&>.c-card-header>.c-card-title]:text-sm data-[size=xs]:[&>.c-card-header>.c-card-title]:font-heading data-[size=xs]:[&>.c-card-header>.c-card-title]:leading-5 data-[size=xs]:[&>.c-card-header>.c-card-description]:text-caption data-[size=xs]:[&>.c-card-header>.c-card-description]:leading-4',
+  // `lg`: the access card. 40px round it (32px on a phone), its parts 32px apart, the title at the small heading
+  // size in the heading weight with its tight leading, and its line at the body size 8px under it.
+  'data-[size=lg]:gap-(--space-32) data-[size=lg]:data-[variant=outline]:p-10 max-sm:data-[size=lg]:data-[variant=outline]:p-8',
+  'data-[size=lg]:[&>.c-card-header]:gap-y-2 data-[size=lg]:[&>.c-card-header>.c-card-title]:text-(length:--text-heading-sm) data-[size=lg]:[&>.c-card-header>.c-card-title]:font-heading data-[size=lg]:[&>.c-card-header>.c-card-title]:leading-(--leading-heading-sm) data-[size=lg]:[&>.c-card-header>.c-card-title]:tracking-(--tracking-heading-sm)',
+  'data-[size=lg]:[&>.c-card-header>.c-card-description]:text-body data-[size=lg]:[&>.c-card-header>.c-card-description]:leading-body',
   'data-[size=xs]:gap-1 data-[size=xs]:data-[variant=soft]:px-3.5 data-[size=xs]:data-[variant=soft]:py-2.5 data-[size=xs]:data-[variant=outline]:px-4 data-[size=xs]:data-[variant=outline]:py-3.5',
 ].join(' ')
 
@@ -90,7 +96,7 @@ function Card({ variant = 'outline', size = 'default', emphasis = false, render,
         '[&>form]:flex [&>form]:flex-col [&>form]:gap-[inherit] [&>form]:min-w-0',
         cardVariants[variant],
         small,
-        'max-md:data-[phone=bare]:border-0 max-md:data-[phone=bare]:bg-transparent max-md:data-[phone=bare]:p-0 max-md:data-[phone=bare]:data-[size=sm]:data-[variant=outline]:p-0 max-md:data-[phone=bare]:shadow-none',
+        'max-md:data-[phone=bare]:border-0 max-md:data-[phone=bare]:bg-transparent max-md:data-[phone=bare]:p-0 max-md:data-[phone=bare]:data-[size=sm]:data-[variant=outline]:p-0 max-md:data-[phone=bare]:data-[size=lg]:data-[variant=outline]:p-0 max-md:data-[phone=bare]:shadow-none',
         enterCard,
         interactive,
         className,

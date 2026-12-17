@@ -13,9 +13,12 @@ import {
 } from "@eve-super-agent/ui/components/card"
 import {
   Field,
+  FieldDescription,
+  FieldError,
   FieldGroup,
   FieldLabel,
 } from "@eve-super-agent/ui/components/field"
+import { Icon } from "@eve-super-agent/ui/components/icon"
 import {
   InputOTP,
   InputOTPGroup,
@@ -66,6 +69,7 @@ export function CodeForm() {
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [wait, setWait] = useState(RESEND_SECONDS)
+  const [busy, setBusy] = useState<"verify" | "resend" | null>(null)
 
   useEffect(() => {
     if (mounted && !pending) router.replace("/sign-in")
@@ -78,9 +82,12 @@ export function CodeForm() {
   }, [wait])
 
   async function verify() {
-    if (!pending || code.length !== 6) return
+    if (!pending) return
+    // The button stays live (a disabled yellow reads as broken, in the dark theme above all): a short code says why.
+    if (code.length !== 6) return setError("incompleteCode")
     setError(null)
     setNotice(null)
+    setBusy("verify")
     const { error: failed } = await authClient.signIn.emailOtp({
       email: pending.email,
       otp: code,
@@ -88,6 +95,7 @@ export function CodeForm() {
       fetchOptions: { headers: { [LOCALE_HEADER]: locale } },
     })
     if (failed) {
+      setBusy(null)
       setCode("")
       return setError(errorKey(failed))
     }
@@ -110,7 +118,9 @@ export function CodeForm() {
   async function resend() {
     if (!pending || wait > 0) return
     setError(null)
+    setBusy("resend")
     const { error: failed } = await sendCode(pending.email, locale)
+    setBusy(null)
     if (failed) return setError(errorKey(failed))
     setCode("")
     setWait(RESEND_SECONDS)
@@ -123,82 +133,94 @@ export function CodeForm() {
   }
 
   if (!pending) return null
+  const codeError =
+    error === "wrongCode" ||
+    error === "expiredCode" ||
+    error === "incompleteCode"
   return (
-    <>
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("code.title")}</CardTitle>
-          <CardDescription>
-            {t("code.description", { email: pending.email })}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form
-            noValidate
-            onSubmit={(event) => {
-              event.preventDefault()
-              void verify()
-            }}
-          >
-            <FieldGroup>
-              <Field>
-                <FieldLabel>{t("code.label")}</FieldLabel>
-                <InputOTP
-                  maxLength={6}
-                  value={code}
-                  onValueChange={setCode}
-                  aria-invalid={
-                    error === "wrongCode" || error === "expiredCode"
-                  }
-                >
-                  <InputOTPGroup>
-                    {[0, 1, 2, 3, 4, 5].map((index) => (
-                      <InputOTPSlot key={index} index={index} />
-                    ))}
-                  </InputOTPGroup>
-                </InputOTP>
-              </Field>
-              <Button type="submit" disabled={code.length !== 6}>
-                {t("code.verify")}
-              </Button>
-              <div className="flex items-center justify-between gap-2 text-sm">
-                {wait > 0 ? (
-                  <span className="text-muted-foreground">
-                    {t("code.resendIn", { time: clock(wait) })}
-                  </span>
-                ) : (
-                  <Button
-                    type="button"
-                    variant="link"
-                    size="inline"
-                    onClick={resend}
-                  >
-                    {t("code.resend")}
-                  </Button>
-                )}
+    <Card size="lg" phone="bare">
+      <CardHeader>
+        <CardTitle render={<h1 />}>{t("code.title")}</CardTitle>
+        <CardDescription>
+          {t("code.description", { email: pending.email })}
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <form
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault()
+            if (!busy) void verify()
+          }}
+        >
+          <FieldGroup>
+            {error && !codeError && (
+              <Alert variant="destructive" inset live>
+                <Icon name="circle-alert" />
+                <AlertDescription>{t(`errors.${error}`)}</AlertDescription>
+              </Alert>
+            )}
+            {notice && (
+              <Alert variant="success" inset live>
+                <Icon name="circle-check" />
+                <AlertDescription>{t(`code.${notice}`)}</AlertDescription>
+              </Alert>
+            )}
+            <Field invalid={codeError}>
+              <FieldLabel>{t("code.label")}</FieldLabel>
+              <InputOTP
+                stretch
+                autoFocus
+                maxLength={6}
+                value={code}
+                onValueChange={(value: string) => {
+                  setCode(value)
+                  if (codeError) setError(null)
+                }}
+                aria-invalid={codeError}
+              >
+                <InputOTPGroup>
+                  {[0, 1, 2, 3, 4, 5].map((index) => (
+                    <InputOTPSlot key={index} index={index} />
+                  ))}
+                </InputOTPGroup>
+              </InputOTP>
+              {codeError && <FieldError>{t(`errors.${error}`)}</FieldError>}
+            </Field>
+            <Button type="submit" size="lg" pending={busy === "verify"}>
+              {t("code.verify")}
+            </Button>
+            <Field
+              orientation="horizontal"
+              className="items-center justify-between"
+            >
+              {wait > 0 ? (
+                <FieldDescription>
+                  {t("code.resendIn", { time: clock(wait) })}
+                </FieldDescription>
+              ) : (
                 <Button
                   type="button"
                   variant="link"
                   size="inline"
-                  onClick={useAnotherEmail}
+                  pending={busy === "resend"}
+                  onClick={() => void resend()}
                 >
-                  {t("code.other")}
+                  {t("code.resend")}
                 </Button>
-              </div>
-            </FieldGroup>
-          </form>
-        </CardContent>
-      </Card>
-      {error && (
-        <Alert variant="destructive" live>
-          <AlertDescription>{t(`errors.${error}`)}</AlertDescription>
-        </Alert>
-      )}
-      {notice && (
-        <Alert variant="success" live>
-          <AlertDescription>{t(`code.${notice}`)}</AlertDescription>
-        </Alert>
-      )}
-    </>
+              )}
+              <Button
+                type="button"
+                variant="link"
+                size="inline"
+                onClick={useAnotherEmail}
+              >
+                {t("code.other")}
+              </Button>
+            </Field>
+          </FieldGroup>
+        </form>
+      </CardContent>
+    </Card>
   )
 }

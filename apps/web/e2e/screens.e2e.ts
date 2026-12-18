@@ -8,7 +8,7 @@ import { codeFor, en, expect, newEmail, send, signUp, test } from "./people.ts"
 
 const E1 = work.E1
 const E2 = work.E2
-const { F1, F2, F3 } = memory
+const { F1, F2, F3, F4 } = memory
 const { N1, N2, N3, N5, N6, N7, N8, N9, N10, N11 } = knowledge
 
 /**
@@ -546,6 +546,60 @@ for (const colorScheme of ["light", "dark"] as const) {
         .click()
       await expect(
         page.getByRole("heading", { name: F2.emptyTitle })
+      ).toBeVisible()
+    })
+
+    test("the skills page", async ({ page }) => {
+      await signUp(page)
+      await page.goto("/en/knowledge/skills")
+      await expect(
+        page.getByRole("heading", { name: F4.emptyTitle })
+      ).toBeVisible()
+      await check(page, "the skills page, empty")
+      await page.getByRole("button", { name: F4.new }).click()
+      const dialog = page.getByRole("dialog")
+      await dialog.getByLabel(F4.nameLabel).fill("Weekly metrics report")
+      await dialog
+        .getByLabel(F4.summaryLabel)
+        .fill("The numbers the sales team reads every Friday.")
+      await dialog
+        .getByLabel(F4.trigger)
+        .fill("Someone asks for the weekly report.")
+      await dialog
+        .getByLabel(F4.stepsLabel)
+        .fill("Read the dashboard\nCompare with last week\nPost to #sales")
+      await check(page, "the new skill dialog")
+      await dialog.getByRole("button", { name: F4.create }).click()
+      await expect(dialog).toBeHidden()
+      await expect(page).toHaveURL(/\?skill=/)
+      await expect(page.getByText("Compare with last week")).toBeVisible()
+      await check(page, "the skills page")
+      // A new version: the first stays in the history, and Eve can go back to it.
+      await page.getByRole("button", { name: F4.edit, exact: true }).click()
+      await dialog
+        .getByLabel(F4.stepsLabel)
+        .fill("Read the dashboard\nPost to #sales")
+      await dialog.getByLabel(F4.noteLabel).fill("Skip the comparison")
+      await dialog.getByRole("button", { name: F4.saveVersion }).click()
+      await expect(dialog).toBeHidden()
+      await expect(page.getByText("Compare with last week")).toBeHidden()
+      await expect(page.getByText(/Skip the comparison/)).toBeVisible()
+      await page.getByRole("button", { name: F4.rollback }).click()
+      await check(page, "the roll back confirmation")
+      await page
+        .getByRole("alertdialog")
+        .getByRole("button", { name: "Roll back to version 1" })
+        .click()
+      await expect(page.getByText("Compare with last week")).toBeVisible()
+      // Deleted after the question: the page is empty again.
+      await page.getByRole("button", { name: F4.edit, exact: true }).click()
+      await dialog.getByRole("button", { name: F4.delete }).click()
+      await page
+        .getByRole("alertdialog")
+        .getByRole("button", { name: F4.deleteConfirm })
+        .click()
+      await expect(
+        page.getByRole("heading", { name: F4.emptyTitle })
       ).toBeVisible()
     })
 

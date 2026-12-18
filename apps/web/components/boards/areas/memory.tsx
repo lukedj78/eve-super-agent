@@ -161,7 +161,7 @@ export const MEMORY: BoardArea = {
       route: "/knowledge/skills",
       nav: "skills",
       crumbs: ["Knowledge", "Skills"],
-      states: [...STATES, "extra-rollback"],
+      states: [...STATES, "extra-rollback", "extra-member"],
       render: (state) =>
         state === "loading" ? (
           <SkillsSkeleton />
@@ -170,6 +170,7 @@ export const MEMORY: BoardArea = {
             skills={state === "empty" ? [] : SKILLS}
             selected={state === "empty" ? undefined : SKILL_DETAIL}
             rollbackTo={state === "extra-rollback" ? 3 : undefined}
+            readOnly={state === "extra-member"}
             error={state === "error" ? LOAD_ERROR : undefined}
             onRetry={noop}
           />

@@ -13,6 +13,16 @@ import {
   IndexingView,
 } from "@/components/screens/knowledge/n5-indexing"
 import { AskSkeleton, AskView } from "@/components/screens/knowledge/n6-ask"
+import { WikiIndexSkeleton, WikiIndexView } from "@/components/screens/knowledge/n7-wiki"
+import {
+  WikiEditorSkeleton,
+  WikiEditorView,
+} from "@/components/screens/knowledge/n8-editor"
+import { GraphSkeleton, GraphView } from "@/components/screens/knowledge/n10-graph"
+import {
+  WikiPageSkeleton,
+  WikiPageView,
+} from "@/components/screens/knowledge/n11-page"
 import {
   KnowledgeSettingsSkeleton,
   KnowledgeSettingsView,
@@ -30,6 +40,12 @@ import {
   QUESTION,
   SETTINGS,
   VERSIONS,
+  WIKI_EDIT,
+  WIKI_GRAPH,
+  WIKI_LOCAL_GRAPH,
+  WIKI_NEW_PAGES,
+  WIKI_PAGE,
+  WIKI_PAGES,
 } from "../fixtures/knowledge"
 import type { BoardArea } from "../registry"
 
@@ -187,6 +203,62 @@ export const KNOWLEDGE: BoardArea = {
         ),
     },
     {
+      id: "N7",
+      title: "Wiki",
+      area: "knowledge",
+      route: "/knowledge/wiki",
+      nav: "wiki",
+      crumbs: ["Knowledge", "Wiki"],
+      states: STATES,
+      render: (state) =>
+        state === "loading" ? (
+          <WikiIndexSkeleton />
+        ) : (
+          <WikiIndexView
+            pages={state === "empty" || state === "error" ? [] : WIKI_PAGES}
+            proposals={state === "ready" ? WIKI_NEW_PAGES : []}
+            error={state === "error" ? LOAD_ERROR : undefined}
+            onRetry={noop}
+          />
+        ),
+    },
+    {
+      id: "N8",
+      title: "Page editor",
+      area: "knowledge",
+      route: "/knowledge/wiki/refunds/edit",
+      nav: "wiki",
+      crumbs: ["Knowledge", "Wiki", "Refunds", "Edit"],
+      states: ["ready", "loading", "error", "extra-new", "extra-proposal"],
+      render: (state) =>
+        state === "loading" ? (
+          <WikiEditorSkeleton />
+        ) : state === "extra-new" ? (
+          // A new page while [[ is typed: the pages it can link to, the first one picked by Tab or Enter.
+          <WikiEditorView
+            page={null}
+            completions={WIKI_PAGES.slice(0, 4)}
+          />
+        ) : (
+          <WikiEditorView
+            page={
+              state === "error"
+                ? null
+                : {
+                    id: WIKI_PAGE.id,
+                    slug: WIKI_PAGE.slug,
+                    title: WIKI_PAGE.title,
+                    body: WIKI_PAGE.body,
+                    tags: WIKI_PAGE.tags,
+                  }
+            }
+            proposals={state === "extra-proposal" ? [WIKI_EDIT] : []}
+            error={state === "error" ? LOAD_ERROR : undefined}
+            onRetry={noop}
+          />
+        ),
+    },
+    {
       id: "N9",
       title: "Knowledge settings",
       area: "knowledge",
@@ -202,6 +274,76 @@ export const KNOWLEDGE: BoardArea = {
             settings={state === "error" ? null : SETTINGS}
             uploads={92}
             embeddings={EMBEDDINGS}
+            error={state === "error" ? LOAD_ERROR : undefined}
+            onRetry={noop}
+          />
+        ),
+    },
+    {
+      id: "N10",
+      title: "Graph",
+      area: "knowledge",
+      route: "/knowledge/wiki/graph",
+      nav: "wiki",
+      crumbs: ["Knowledge", "Wiki", "Graph"],
+      states: [...STATES, "extra-focus"],
+      render: (state) =>
+        state === "loading" ? (
+          <GraphSkeleton />
+        ) : (
+          <GraphView
+            graph={
+              state === "empty" || state === "error"
+                ? { nodes: [], edges: [] }
+                : WIKI_GRAPH
+            }
+            focus={state === "extra-focus" ? "p2" : null}
+            error={state === "error" ? LOAD_ERROR : undefined}
+            onRetry={noop}
+          />
+        ),
+    },
+    {
+      id: "N11",
+      title: "Wiki page",
+      area: "knowledge",
+      route: "/knowledge/wiki/refunds",
+      nav: "wiki",
+      crumbs: ["Knowledge", "Wiki", "Refunds"],
+      states: ["ready", "loading", "error", "extra-draft"],
+      render: (state) =>
+        state === "loading" ? (
+          <WikiPageSkeleton />
+        ) : state === "extra-draft" ? (
+          // A draft no one has linked yet: Publish beside Edit, empty rails say so.
+          <WikiPageView
+            page={{
+              ...WIKI_PAGE,
+              id: "p6",
+              slug: "onboarding-checklist",
+              title: "Onboarding checklist",
+              status: "draft",
+              tags: [],
+              stale: false,
+              pending: 0,
+              body: "Read [[Customer care]] and [[Pricing]] in the first week.",
+              links: [
+                { title: "Customer care", slug: "customer-care" },
+                { title: "Pricing", slug: "pricing" },
+              ],
+              backlinks: [],
+              mentions: [],
+              sources: [],
+              versions: [{ version: 1, byline: "Today, 08:02, Maya Rossi", byAgent: false }],
+              proposals: [],
+            }}
+            manager
+          />
+        ) : (
+          <WikiPageView
+            page={state === "error" ? null : WIKI_PAGE}
+            graph={WIKI_LOCAL_GRAPH}
+            manager
             error={state === "error" ? LOAD_ERROR : undefined}
             onRetry={noop}
           />

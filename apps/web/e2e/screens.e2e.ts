@@ -9,7 +9,7 @@ import { codeFor, en, expect, newEmail, send, signUp, test } from "./people.ts"
 const E1 = work.E1
 const E2 = work.E2
 const { F1, F2, F3 } = memory
-const { N1, N2, N3, N5, N6, N9 } = knowledge
+const { N1, N2, N3, N5, N6, N7, N8, N9, N10, N11 } = knowledge
 
 /**
  * Every screen, in both themes and at both widths (the two projects of playwright.config.ts): axe finds no WCAG 2.1 AA
@@ -361,6 +361,53 @@ for (const colorScheme of ["light", "dark"] as const) {
         page.getByRole("heading", { name: N6.nothingTitle })
       ).toBeVisible()
       await check(page, "ask, nothing found")
+    })
+
+    test("the wiki pages", async ({ page }) => {
+      await signUp(page)
+      // N7, empty
+      await page.goto("/en/knowledge/wiki")
+      await expect(
+        page.getByRole("heading", { name: N7.emptyTitle })
+      ).toBeVisible()
+      await check(page, "the wiki, empty")
+      // N8: a new page that links one not written yet.
+      await page.getByRole("link", { name: N7.newPage }).click()
+      await expect(
+        page.getByRole("heading", { name: N8.newTitle, level: 1 })
+      ).toBeVisible()
+      await check(page, "a new wiki page")
+      await page.getByLabel(N8.pageTitle).fill("Refunds")
+      await page
+        .getByLabel(N8.body)
+        .fill("Customers get a refund within 30 days. See [[Returns]].")
+      await page.getByLabel(N8.tags).fill("policies")
+      await page.getByRole("button", { name: N8.create }).click()
+      // N11
+      await expect(
+        page.getByRole("heading", { name: "Refunds", level: 1 })
+      ).toBeVisible()
+      await expect(page.getByText(N11.noBacklinks)).toBeVisible()
+      await check(page, "a wiki page")
+      await page.getByRole("button", { name: N11.publish }).click()
+      await expect(
+        page.getByRole("button", { name: N11.publish })
+      ).toBeHidden()
+      // N8, editing
+      await page.getByRole("link", { name: N11.edit }).click()
+      await expect(page.getByLabel(N8.pageTitle)).toHaveValue("Refunds")
+      await check(page, "the wiki page editor")
+      // N7 and N10, with a page
+      await page.goto("/en/knowledge/wiki")
+      await expect(
+        page.getByRole("listitem").filter({ hasText: "Refunds" })
+      ).toBeVisible()
+      await check(page, "the wiki")
+      await page.goto("/en/knowledge/wiki/graph")
+      await expect(
+        page.getByRole("heading", { name: N10.title, level: 1 })
+      ).toBeVisible()
+      await check(page, "the wiki graph")
     })
 
     test("the memory page and its import", async ({ page }) => {

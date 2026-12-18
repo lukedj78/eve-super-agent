@@ -28,7 +28,8 @@
       "apiDocs": "API docs",
       "memory": "Memory",
       "teamMemory": "Team memory",
-      "documents": "Documents"
+      "documents": "Documents",
+      "wiki": "Wiki"
     },
     "toggleSidebar": "Toggle sidebar",
     "breadcrumb": "Breadcrumb"

@@ -445,6 +445,9 @@ async function retarget(
     )
 }
 
+/** Addresses the app uses under the wiki for its own pages: a page never takes one. */
+export const RESERVED_SLUGS = new Set(["new", "graph"])
+
 async function freeSlug(
   db: Pick<Db, "select">,
   organizationId: string,
@@ -461,7 +464,7 @@ async function freeSlug(
       )
     )
   const used = new Set(taken.map((t) => t.slug))
-  if (!used.has(base)) return base
+  if (!used.has(base) && !RESERVED_SLUGS.has(base)) return base
   for (let n = 2; ; n++) if (!used.has(`${base}-${n}`)) return `${base}-${n}`
 }
 

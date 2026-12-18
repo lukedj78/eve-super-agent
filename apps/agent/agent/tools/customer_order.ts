@@ -1,6 +1,7 @@
 import { defineDynamic, defineTool } from "eve/tools"
 import { z } from "zod"
 
+import { askFor } from "../lib/approval-policy"
 import { customerCaseOf } from "../lib/channels/customer"
 
 // I9: an order of the customer Eve is talking to, with what it may do for it under the workspace's rules (K3). Only in
@@ -19,6 +20,8 @@ export default defineDynamic((ctx) => {
         .max(40)
         .describe("The order number, as the customer gave it."),
     }),
+    // It only reads: the conversation's own order, with what the support rules allow.
+    approval: askFor("read"),
     async execute({ order }) {
       const db = await import("@eve-super-agent/db")
       const facts = await db.customerCaseFacts(db.getDb(), place.caseId)

@@ -16,7 +16,23 @@ import {
   uploadVersion,
 } from "@/lib/knowledge/actions"
 
+import {
+  completePages,
+  decide,
+  findLinks,
+  linkMention,
+  newPage,
+  publishWikiPage,
+  removeWikiPage,
+  restoreWikiVersion,
+  savePage,
+} from "@/lib/knowledge/wiki-actions"
+
 import type { AccessSubject } from "./n4-access"
+import { WikiIndexView } from "./n7-wiki"
+import { WikiEditorView, type EditablePage } from "./n8-editor"
+import { WikiPageView } from "./n11-page"
+import { wikiHref } from "./wiki-parts"
 import { DocumentsView, documentsHref } from "./n1-documents"
 import { DocumentView } from "./n3-document"
 import { IndexingView } from "./n5-indexing"
@@ -117,6 +133,45 @@ export function KnowledgeSettingsScreen(
           sources: [...settings.sources],
         } as Parameters<typeof saveKnowledgeSettings>[0])
       }
+    />
+  )
+}
+
+export function WikiIndexScreen(
+  props: Data<ComponentProps<typeof WikiIndexView>>
+) {
+  return <WikiIndexView {...props} onDecide={decide} />
+}
+
+export function WikiPageScreen(
+  props: Data<ComponentProps<typeof WikiPageView>>
+) {
+  return (
+    <WikiPageView
+      {...props}
+      {...access}
+      onPublish={publishWikiPage}
+      onRestore={restoreWikiVersion}
+      onDelete={removeWikiPage}
+      onLinkMention={linkMention}
+      onFindLinks={findLinks}
+      onDecide={decide}
+    />
+  )
+}
+
+export function WikiEditorScreen(
+  props: Data<ComponentProps<typeof WikiEditorView>>
+) {
+  const router = useRouter()
+  const page: EditablePage | null = props.page
+  return (
+    <WikiEditorView
+      {...props}
+      onSave={(draft) => (page ? savePage(page.id, draft) : newPage(draft))}
+      onDecide={decide}
+      onComplete={completePages}
+      onSaved={(slug) => router.push(wikiHref(slug))}
     />
   )
 }

@@ -522,6 +522,12 @@ describe("the wiki", () => {
     ).toMatchObject({ id: care.id })
   })
 
+  it("never gives a page an address the app uses for its own wiki pages", async () => {
+    const page = await createPage(ctx.db, alice, { title: "New", body: "" })
+    const graph = await createPage(ctx.db, alice, { title: "Graph", body: "" })
+    expect([page.slug, graph.slug]).toEqual(["new-2", "graph-2"])
+  })
+
   it("never shows a page a member may not open: not by id, in backlinks, mentions, links or the graph", async () => {
     const hidden = await createPage(ctx.db, alice, {
       title: "Layoff plan",

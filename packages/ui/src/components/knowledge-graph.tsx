@@ -85,6 +85,7 @@ type KnowledgeGraphProps = {
 
 type View = { k: number; x: number; y: number }
 
+const LABEL_ROOM = 88
 const PADDING = 48
 const FITTED: View = { k: 1, x: 0, y: 0 }
 
@@ -161,11 +162,14 @@ function KnowledgeGraph({
     })
   const fit = useMemo(
     () =>
+      // Labels sit to the right of their node: the nodes fit in the width less room for one label, so the rightmost
+      // label stays inside the frame instead of being cut at the edge.
       fitTransform(
         [...positions.values()],
-        size.width,
+        size.width - Math.min(LABEL_ROOM, size.width * 0.2),
         size.height,
-        variant === "local" ? 24 : PADDING
+        // On a phone the frame is narrow: a smaller margin keeps the nodes apart.
+        variant === "local" ? 24 : Math.min(PADDING, size.width / 12)
       ),
     [positions, size, variant]
   )

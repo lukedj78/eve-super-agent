@@ -30,6 +30,7 @@
       "memory": "Memory",
       "teamMemory": "Team memory",
       "documents": "Documents",
+      "wiki": "Wiki",
       "skills": "Skills"
     },
     "toggleSidebar": "Toggle sidebar",

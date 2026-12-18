@@ -49,6 +49,7 @@ import {
   type ScreenError,
 } from "../parts"
 import { SkeletonCardHead, SkeletonRows } from "./skeleton-rows"
+import { confirmText } from "@/components/agent/confirm-text"
 
 // G2 · Integrations (/settings/integrations): the services Eve works with, each one connected, tested and disconnected
 // from its row. Follows T6's ConnectorCard (connect, test connection, disconnect with confirmation) and adds T28's
@@ -201,6 +202,11 @@ export function IntegrationsView({
             <AlertDialogFooter>
               <AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
               <AlertDialogAction
+                data-agent-confirm={confirmText(
+                  t("disconnectTitle", {
+                    service: t(`service.${closing.service}.name`),
+                  })
+                )}
                 variant="destructive"
                 onClick={() => onConfirmDisconnect?.(closing.id)}
               >

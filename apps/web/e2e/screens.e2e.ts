@@ -477,7 +477,10 @@ for (const colorScheme of ["light", "dark"] as const) {
       await signUp(page)
       await page.goto("/en/settings/context")
       await expect(page.getByRole("heading", { name: G3.title })).toBeVisible()
-      await expect(page.getByText(G3.firstVisit)).toBeVisible()
+      // A copy React is still swapping out can sit hidden beside the page for a moment: only the one shown counts.
+      await expect(
+        page.getByText(G3.firstVisit).filter({ visible: true })
+      ).toBeVisible()
       await check(page, "the agent context page, first visit")
       const field = (name: string) => page.getByRole("textbox", { name })
       await field(G3.agentName).fill("Ada")
@@ -787,7 +790,9 @@ for (const colorScheme of ["light", "dark"] as const) {
       // Starting an install with no app on the server comes back with the reason.
       await page.goto("/api/channels/slack/start?locale=en")
       await expect(page).toHaveURL(/\/admin\/channels\?failed=slack/)
-      await expect(page.getByText(H7.errors.notConfigured)).toBeVisible()
+      await expect(
+        page.getByText(H7.errors.notConfigured).filter({ visible: true })
+      ).toBeVisible()
     })
 
     test("the webhooks page and its intake", async ({ page }) => {
@@ -1617,7 +1622,9 @@ for (const colorScheme of ["light", "dark"] as const) {
 
       await page.goto(`/en/factory/${runs.failed}`)
       await expect(
-        page.getByText(E5.failedTitle, { exact: true })
+        page
+          .getByText(E5.failedTitle, { exact: true })
+          .filter({ visible: true })
       ).toBeVisible()
       await check(page, "a stopped factory run")
       await page

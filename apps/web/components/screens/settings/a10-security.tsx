@@ -75,6 +75,7 @@ import type { PasskeyRow, Security, SessionRow } from "@/lib/settings/data"
 
 import { Loading, ScreenError } from "../screen-parts"
 import { SettingsColumn } from "./settings-parts"
+import { confirmText } from "@/components/agent/confirm-text"
 
 export type SecurityViewProps = {
   security?: Security | undefined
@@ -321,7 +322,13 @@ function PasskeyMenu({
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
-            <AlertDialogAction variant="destructive" onClick={onRemove}>
+            <AlertDialogAction
+              data-agent-confirm={confirmText(
+                t("security.removeTitle", { name })
+              )}
+              variant="destructive"
+              onClick={onRemove}
+            >
               {t("security.remove")}
             </AlertDialogAction>
           </AlertDialogFooter>

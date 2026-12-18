@@ -301,6 +301,13 @@ L'item `agent` fornisce bridge, conferma azioni (confirm-store/confirm) e dipend
 - Le righe dell'elenco sono bottoni che scelgono, non un elenco da leggere: niente ruoli di lista, ognuna si annuncia come bottone.
 - Gli esempi sono gli stessi della spec scaricabile e dei test (`lib/api/spec.ts`).
 
+## Memoria dei repository (F9)
+- **Tutti leggono, proprietari e amministratori scrivono**, come la memoria del team: un membro vede repository e note senza bottoni.
+- **Repository per nome GitHub** (`owner/name`, anche incollando l'indirizzo): un `Select` con accanto `+` `outline icon` per aggiungerne uno in un `Dialog`; quello scelto è nell'indirizzo (`?repo=`), di base il primo in ordine. Cambiato dalla tavola: "Onboard repository" diventa Add repository, perché l'onboarding fatto dalla fabbrica è il collegamento con l'agente.
+- **Note**: una `Card` di `Item size="row"` dalla più recente: il testo, sotto il tipo come `Badge sm` (Build and test `info`, Style `violet`, Release `secondary`, Watch out `warning`) e "Learned {date} from {from} · {name}", o "Written {date} · {name}" quando l'ha scritta una persona senza fonte. Eve firma come Eve. Matita e cestino `ghost icon-sm` a destra.
+- **Add note** giallo in testata (nello stato vuoto `outline`): un `Dialog` con cosa sapere (`Textarea`, 280 caratteri), il tipo (`Select`) e da dove viene (`Input` facoltativo, 80). La stessa finestra modifica; togliere una nota chiede un `AlertDialog destructive`.
+- **Vuoti**: senza repository un `Empty` con Add repository (per un membro, chi li aggiunge); un repository senza note dice cosa scrivere e che Eve aggiungerà quello che impara.
+
 ## Memoria (F1, F2, F3)
 - **Memoria personale (F1)**, in Impostazioni: testata con "Import" `outline`, ricerca (`InputGroup`) con il conteggio a destra, poi una `Card size="sm"` per tipo (Preferenze, Persone, Progetti, Abitudini; due colonne da 1024px) con le righe: il fatto, quando e da dove è arrivato (una chat per titolo, importato, aggiunto da te), Modifica e Dimentica `ghost icon-sm`. Modifica apre la riga in un `Textarea` con Annulla e Salva; Dimentica chiede conferma in un `AlertDialog` `destructive`. Sotto, `SettingsList` con i due interruttori (ricordare dalle chat, chiedere prima di salvare), salvati per persona e workspace.
 - **Ricerca senza risultati**: stato vuoto con "Clear search" `outline` al posto delle carte. **Nessun ricordo**: stato vuoto con "Import" giallo come azione, senza il bottone in testata.

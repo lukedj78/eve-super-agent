@@ -40,6 +40,7 @@ export const NAV: NavGroup[] = [
       { id: "brand", href: "/knowledge/brand", icon: "megaphone" },
       { id: "schedules", href: "/schedules", icon: "calendar" },
       { id: "ongoingWork", href: "/knowledge/work", icon: "layers" },
+      { id: "repoMemory", href: "/knowledge/repo", icon: "code-xml" },
     ],
   },
   {

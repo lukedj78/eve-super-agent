@@ -10,7 +10,7 @@ import { codeFor, en, expect, newEmail, send, signUp, test } from "./people.ts"
 
 const E1 = work.E1
 const E2 = work.E2
-const { F1, F2, F3, F4, F5, F7, F8, F11 } = memory
+const { F1, F2, F3, F4, F5, F7, F8, F9, F11 } = memory
 const { H2, H3, H4, H5, H6, H7, H8, H9, H10, H11, H12 } = admin
 const { G2, G3, G5, G6, G8, G9 } = settings
 const { N1, N2, N3, N5, N6, N7, N8, N9, N10, N11 } = knowledge
@@ -1365,6 +1365,74 @@ for (const colorScheme of ["light", "dark"] as const) {
       await check(page, "the ongoing work page, empty")
       await page.getByRole("button", { name: F11.start }).click()
       await expect(page).toHaveURL(/\/chat$/)
+    })
+
+    test("the repository memory page", async ({ page }) => {
+      await signUp(page)
+      await page.goto("/en/knowledge/repo")
+      await expect(
+        page.getByRole("heading", { name: F9.title, exact: true })
+      ).toBeVisible()
+      await expect(page.getByText(F9.noReposTitle)).toBeVisible()
+      await check(page, "repository memory with no repository")
+      await page.getByRole("button", { name: F9.addRepo }).first().click()
+      const dialog = page.getByRole("dialog")
+      await dialog.getByLabel(F9.repo).fill("acme")
+      await dialog.getByRole("button", { name: F9.addRepoConfirm }).click()
+      await expect(dialog.getByText(F9.errors.name)).toBeVisible()
+      await dialog
+        .getByLabel(F9.repo)
+        .fill("https://github.com/acme/web-app.git")
+      await dialog.getByRole("button", { name: F9.addRepoConfirm }).click()
+      await expect(dialog).toBeHidden()
+      await expect(page).toHaveURL(/repo=/)
+      await expect(
+        page.getByText(F9.emptyTitle.replace("{repo}", "acme/web-app"))
+      ).toBeVisible()
+      await page.getByRole("button", { name: F9.add }).first().click()
+      await dialog
+        .getByLabel(F9.textLabel)
+        .fill("Run the e2e tests before merging")
+      await dialog.getByLabel(F9.sourceLabel).fill("PR #12")
+      await dialog.getByRole("button", { name: F9.add }).click()
+      await expect(dialog).toBeHidden()
+      await expect(
+        page.getByText("Run the e2e tests before merging")
+      ).toBeVisible()
+      await check(page, "repository memory with a note")
+      // Edited, still there after a reload, then removed after a yes.
+      await page
+        .getByRole("button", {
+          name: F9.editLabel.replace(
+            "{text}",
+            "Run the e2e tests before merging"
+          ),
+        })
+        .click()
+      await dialog
+        .getByLabel(F9.textLabel)
+        .fill("Run the e2e tests before every merge")
+      await dialog.getByRole("button", { name: F9.save }).click()
+      await expect(dialog).toBeHidden()
+      await page.reload()
+      await expect(
+        page.getByText("Run the e2e tests before every merge")
+      ).toBeVisible()
+      await page
+        .getByRole("button", {
+          name: F9.deleteLabel.replace(
+            "{text}",
+            "Run the e2e tests before every merge"
+          ),
+        })
+        .click()
+      await page
+        .getByRole("alertdialog")
+        .getByRole("button", { name: F9.deleteConfirm })
+        .click()
+      await expect(
+        page.getByText(F9.emptyTitle.replace("{repo}", "acme/web-app"))
+      ).toBeVisible()
     })
 
     test("the library page", async ({ page }) => {

@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto"
 import { and, desc, eq, gte, sql } from "drizzle-orm"
 
 import type { Db } from "./client.ts"
+import { organization } from "./schema/auth.ts"
 import { apiRequestDay, serviceCheck } from "./schema/service.ts"
 
 // The workspace's service (E12): its checks and the calls its API answered. Every function takes the tenant that route
@@ -39,6 +40,27 @@ export async function recordServiceCheck(
   }
   await db.insert(serviceCheck).values({ organizationId, ...record })
   return record
+}
+
+/**
+ * The workspaces whose last check is old enough for the agent's schedule to check again (E12): none in the last
+ * `SERVICE_CHECK_EVERY_MS` less a minute, so a page that just checked is not checked twice.
+ */
+export async function workspacesDueForCheck(
+  db: Db,
+  now: Date = new Date(),
+  limit = 500
+): Promise<string[]> {
+  const fresh = new Date(now.getTime() - SERVICE_CHECK_EVERY_MS + 60_000)
+  const rows = await db
+    .select({ id: organization.id })
+    .from(organization)
+    .where(
+      sql`not exists (select 1 from ${serviceCheck} where ${serviceCheck.organizationId} = ${organization.id} and ${serviceCheck.at} > ${fresh})`
+    )
+    .orderBy(organization.id)
+    .limit(limit)
+  return rows.map((row) => row.id)
 }
 
 /** The checks of the last 30 days, newest first. */

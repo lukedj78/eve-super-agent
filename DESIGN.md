@@ -417,7 +417,8 @@ L'item `agent` fornisce bridge, conferma azioni (confirm-store/confirm) e dipend
 - **Il servizio del workspace** (`/backend`): il database dell'app ed Eve (`/eve/v1/health`), chiesti all'indirizzo dell'app scritto nella configurazione, mai a quello della richiesta. All'apertura la pagina controlla se l'ultimo controllo ha più di cinque minuti: sotto 800 ms `OK`, oltre `Slow`, senza risposta entro cinque secondi `Failed`. Il badge sotto il titolo dice l'ultimo; Eve che risponde ma non è pronta è "Starting", con l'avviso della tavola e la pagina che si rilegge ogni dieci secondi.
 - **Le cifre**: disponibilità sui controlli degli ultimi 30 giorni, tempo di risposta al 95° percentile dell'ultima ora, le chiamate che l'API del workspace ha risposto oggi (le API delle attività e le prove qui), la versione dell'app (con il commit, quando lo dà Vercel) e da quando è in linea. "–" quando non c'è ancora nulla da contare.
 - **La prova**: i numeri, separati da virgole, vanno al servizio, che risponde con le cifre (deviazione della popolazione) e la risposta grezza ripiegata. Numeri non validi: l'errore sotto il campo. Nessuna risposta in dieci secondi: l'avviso della tavola con "Try again".
-- **Cambiato dalla tavola**: "Eve asks the service every 5 minutes" diventa vero con il controllo pianificato dell'agente, passo collegato a parte (P-8); oggi controlla la pagina quando si apre. Il servizio c'è sempre, quindi lo stato vuoto non si vede.
+- **Il controllo pianificato**: ogni cinque minuti l'agente fa lo stesso controllo all'indirizzo dell'app e lo scrive per ogni workspace che non ne ha uno dell'ultimo minuto utile; un servizio che sta partendo non scrive nulla. La pagina controlla ancora da sola se l'ultimo è vecchio.
+- **Cambiato dalla tavola**: il servizio c'è sempre, quindi lo stato vuoto non si vede.
 
 ## File (E3)
 - **Nella sidebar**: "Files" (`folder`) nel gruppo Work, dopo Tasks.

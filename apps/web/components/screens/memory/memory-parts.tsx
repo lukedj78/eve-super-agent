@@ -21,6 +21,7 @@ import {
   ItemGroup,
 } from "@eve-super-agent/ui/components/item"
 import { Skeleton } from "@eve-super-agent/ui/components/skeleton"
+import { confirmText } from "@/components/agent/confirm-text"
 
 // Parts the screens of area F share (components/screens/memory): who wrote something (a person or Eve), the
 // confirmation before something is forgotten or rolled back, and the skeleton of a card of rows.
@@ -80,6 +81,10 @@ export function ConfirmDialog({
         <AlertDialogFooter>
           <AlertDialogCancel>{cancelLabel}</AlertDialogCancel>
           <AlertDialogAction
+            // Eve presses this only after the person allows it, in the words of the dialog's own question.
+            data-agent-confirm={
+              typeof title === "string" ? confirmText(title) : undefined
+            }
             variant={destructive ? "destructive" : "default"}
             onClick={onConfirm}
           >

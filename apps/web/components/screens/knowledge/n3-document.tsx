@@ -72,6 +72,7 @@ import {
 } from "./knowledge-parts"
 import { AccessDialog, type AccessSubject, type AccessView } from "./n4-access"
 import { DOCUMENTS_PATH } from "./n1-documents"
+import { confirmText } from "@/components/agent/confirm-text"
 
 // N3 · A document (/knowledge/documents/[id]): the text read from it, its indexing, its versions (restore one as a new
 // version), and the wiki pages written from it. A new file makes a new version; owners and admins choose who sees it.
@@ -405,6 +406,9 @@ export function DocumentView({
           <AlertDialogFooter>
             <AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
             <AlertDialogAction
+              data-agent-confirm={confirmText(
+                t("deleteTitle", { title: document.title })
+              )}
               variant="destructive"
               onClick={() => run(() => onDelete(document.id))}
             >

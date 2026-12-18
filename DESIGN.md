@@ -80,6 +80,7 @@ Testo `#0c0a08` su `#e4f222` e su bianco supera 15:1; `#6d6c6b` su bianco ~5:1 (
 
 ## Componenti agente
 L'item `agent` fornisce bridge, conferma azioni (confirm-store/confirm) e dipende da alert, alert-dialog, button e `@ui-sdk/react`. La conferma di azioni sensibili usa il bottone primario (giallo in entrambi i temi).
+- **Un'azione irreversibile chiede prima di lasciarla fare a un agente** (T-16): il controllo che la compie (l'azione di un `AlertDialog` che elimina, revoca, scollega o toglie; un bottone o una voce di menu `destructive` che agisce subito) porta `data-agent-confirm` con la frase della domanda che il dialog fa già alla persona, passata da `confirmText` (senza il punto di domanda finale, perché la conferma aggiunge «. Lo permetti?»). Il `ConfirmDialog` delle pagine la mette da sé dal titolo. Un controllo che apre soltanto il dialog non la porta: la porta l'azione del dialog. La domanda (`AgentConfirmHost`, montato una volta in `agent-host.tsx`) è tradotta in inglese e italiano. Il test `test/agent-confirm.test.ts` rifiuta un controllo `destructive` senza la frase, salvo quelli elencati come aperture con il loro motivo.
 
 ## Icone
 - **Solo Hugeicons**, sempre dal componente `Icon` per nome del kit (`<Icon name="message-square" />`), mai importate da una libreria e mai emoji o glifi di testo (☰, ▸, ✓). `IconSetProvider set="hugeicons" stroke={1.5}` avvolge l'app nel layout radice e in `global-error`.

@@ -82,6 +82,7 @@ import type { InvitationRow, MemberRow, Members, Role } from "@/lib/admin/data"
 import type { ActionResult } from "@/lib/settings/actions"
 
 import { Loading, ScreenError } from "../screen-parts"
+import { confirmText } from "@/components/agent/confirm-text"
 
 type Act = (id: string) => Promise<ActionResult>
 
@@ -148,6 +149,9 @@ export function MembersView({
         </DropdownMenuItem>
         <DropdownMenuItem
           variant="destructive"
+          data-agent-confirm={confirmText(
+            t("invitations.cancelConfirm", { email: row.email })
+          )}
           onClick={() => run(() => onCancelInvitation(row.id))}
         >
           <Icon name="x" />
@@ -268,6 +272,9 @@ export function MembersView({
           <AlertDialogFooter>
             <AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
             <AlertDialogAction
+              data-agent-confirm={confirmText(
+                t("members.removeTitle", { name: removing?.name ?? "" })
+              )}
               variant="destructive"
               onClick={async () => {
                 if (!removing) return

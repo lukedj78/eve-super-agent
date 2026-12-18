@@ -736,6 +736,7 @@
     "ownHint": "Own records: what the person who asks added, or what is assigned to them.",
     "noOneToAdd": "Everyone in the workspace already has a role. Change one from the list, or invite people in Members.",
     "remove": "Remove role",
+    "removeConfirm": "Take the data role of {name} away",
     "save": "Save",
     "addConfirm": "Add role",
     "cancel": "Cancel",

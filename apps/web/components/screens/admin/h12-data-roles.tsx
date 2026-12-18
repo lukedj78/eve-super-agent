@@ -64,6 +64,7 @@ import {
   type ScreenError,
 } from "../parts"
 import { ListCardSkeleton, Notice, Who } from "./admin-parts"
+import { confirmText } from "@/components/agent/confirm-text"
 
 // H12 · Data roles (/admin/data-roles): which of the workspace's data Eve may read for each person and in each Slack
 // channel: all of it, only the records that belong to them, or none. Follows T15 (a role per person and per Slack
@@ -594,8 +595,11 @@ function RoleForm({
           <Button
             variant="destructive-outline"
             type="button"
-            className="w-full sm:w-auto sm:me-auto"
+            className="w-full sm:me-auto sm:w-auto"
             disabled={pending}
+            data-agent-confirm={confirmText(
+              t("removeConfirm", { name: role.name })
+            )}
             onClick={() => run(onRemove)}
           >
             {t("remove")}

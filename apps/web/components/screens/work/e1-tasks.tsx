@@ -82,6 +82,7 @@ import {
   ScreenPageSkeleton,
   type ScreenError,
 } from "../parts"
+import { confirmText } from "@/components/agent/confirm-text"
 
 // E1 · Tasks (/tasks): one list shared by the people of the workspace and the agent (T16 keeps the same list for the
 // agent's tools and the page). Filter by state, add a task in a line, mark it done, change or delete it from its row,
@@ -335,6 +336,9 @@ export function TasksView({
           <AlertDialogFooter>
             <AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
             <AlertDialogAction
+              data-agent-confirm={confirmText(
+                t("deleteTitle", { title: deleting?.title ?? "" })
+              )}
               variant="destructive"
               onClick={() => {
                 const task = deleting

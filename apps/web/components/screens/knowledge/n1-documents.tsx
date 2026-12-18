@@ -92,6 +92,7 @@ import {
 } from "./knowledge-parts"
 import { AccessDialog, type AccessSubject, type AccessView } from "./n4-access"
 import { UploadDialog } from "./n2-upload"
+import { confirmText } from "@/components/agent/confirm-text"
 
 // N1 · Documents (/knowledge/documents): the workspace's documents in folders, filtered by words in the title, a tag and
 // a state, all in the address. Upload (N2) is the page's one yellow action; owners and admins reach the indexing queue
@@ -533,6 +534,9 @@ export function DocumentsView({
           <AlertDialogFooter>
             <AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
             <AlertDialogAction
+              data-agent-confirm={confirmText(
+                t("deleteTitle", { title: deleting?.title ?? "" })
+              )}
               variant="destructive"
               onClick={() => {
                 const doc = deleting
@@ -643,7 +647,10 @@ function TagFilter({
         typeof next === "string" && onChange(next === ALL ? undefined : next)
       }
     >
-      <SelectTrigger aria-label={t("tag")} className="w-44 min-w-0 max-sm:w-auto max-sm:flex-1">
+      <SelectTrigger
+        aria-label={t("tag")}
+        className="w-44 min-w-0 max-sm:w-auto max-sm:flex-1"
+      >
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -679,7 +686,10 @@ function StateFilter({
         onChange(next === ALL ? undefined : (next as DocumentState))
       }
     >
-      <SelectTrigger aria-label={t("state")} className="w-44 min-w-0 max-sm:w-auto max-sm:flex-1">
+      <SelectTrigger
+        aria-label={t("state")}
+        className="w-44 min-w-0 max-sm:w-auto max-sm:flex-1"
+      >
         <SelectValue />
       </SelectTrigger>
       <SelectContent>

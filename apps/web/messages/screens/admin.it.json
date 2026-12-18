@@ -736,6 +736,7 @@
     "ownHint": "Solo i suoi: quello che chi chiede ha aggiunto, o che gli è assegnato.",
     "noOneToAdd": "Tutti nel workspace hanno già un ruolo. Cambiane uno dall'elenco, o invita persone in Membri.",
     "remove": "Togli ruolo",
+    "removeConfirm": "Togliere il ruolo dati di {name}",
     "save": "Salva",
     "addConfirm": "Aggiungi ruolo",
     "cancel": "Annulla",

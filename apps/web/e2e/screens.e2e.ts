@@ -10,7 +10,7 @@ import { codeFor, en, expect, newEmail, send, signUp, test } from "./people.ts"
 
 const E1 = work.E1
 const E2 = work.E2
-const { F1, F2, F3, F4, F5, F7, F8, F9, F11 } = memory
+const { F1, F2, F3, F4, F5, F6, F7, F8, F9, F11 } = memory
 const { H2, H3, H4, H5, H6, H7, H8, H9, H10, H11, H12 } = admin
 const { G2, G3, G5, G6, G8, G9 } = settings
 const { N1, N2, N3, N5, N6, N7, N8, N9, N10, N11 } = knowledge
@@ -1433,6 +1433,50 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expect(
         page.getByText(F9.emptyTitle.replace("{repo}", "acme/web-app"))
       ).toBeVisible()
+    })
+
+    test("the sources page", async ({ page }) => {
+      await signUp(page)
+      await page.goto("/en/knowledge/sources")
+      await expect(
+        page.getByRole("heading", { name: F6.title, exact: true })
+      ).toBeVisible()
+      await expect(page.getByText(F6.emptyTitle)).toBeVisible()
+      await check(page, "sources with no source")
+      await page.getByRole("button", { name: F6.add }).first().click()
+      const dialog = page.getByRole("dialog")
+      await dialog
+        .getByLabel(F6.locationLabel.helpdesk)
+        .fill("http://acme.example")
+      await dialog.getByLabel(F6.nameLabel).fill("Acme docs")
+      await dialog.getByRole("button", { name: F6.add }).click()
+      await expect(dialog.getByText(F6.errors.location.helpdesk)).toBeVisible()
+      await dialog.getByLabel(F6.locationLabel.helpdesk).fill("acme.example")
+      await dialog.getByRole("button", { name: F6.add }).click()
+      await expect(dialog).toBeHidden()
+      await expect(
+        page.getByText(F6.state.pending).filter({ visible: true })
+      ).toBeVisible()
+      await check(page, "sources with a source")
+      // Renamed, still there after a reload, then removed after a yes.
+      await page
+        .locator("button:visible", { hasText: "Acme docs" })
+        .first()
+        .click()
+      await dialog.getByLabel(F6.nameLabel).fill("Acme website")
+      await dialog.getByRole("button", { name: F6.save }).click()
+      await expect(dialog).toBeHidden()
+      await page.reload()
+      await page
+        .locator("button:visible", { hasText: "Acme website" })
+        .first()
+        .click()
+      await dialog.getByRole("button", { name: F6.remove }).click()
+      await page
+        .getByRole("alertdialog")
+        .getByRole("button", { name: F6.removeConfirm })
+        .click()
+      await expect(page.getByText(F6.emptyTitle)).toBeVisible()
     })
 
     test("the library page", async ({ page }) => {

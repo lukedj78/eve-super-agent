@@ -335,6 +335,10 @@ export async function changeWords() {
           name: params.name ?? "",
           role: params.role ?? "",
         })
+      case "source.added":
+        return t("sourceAdded", { name: params.name ?? "" })
+      case "source.removed":
+        return t("sourceRemoved", { name: params.name ?? "" })
       case "dataRole.removed":
         return t("dataRoleRemoved", { name: params.name ?? "" })
       case "access.role":

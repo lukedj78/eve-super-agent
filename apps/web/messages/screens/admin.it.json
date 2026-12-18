@@ -287,7 +287,9 @@
       "watchMode": "Ha impostato {name} su {mode}",
       "watchDefaults": "Ha cambiato le impostazioni di base del runbook",
       "dataRoleSaved": "Dato a {name} il ruolo dati {role}",
-      "dataRoleRemoved": "Tolto il ruolo dati di {name}"
+      "dataRoleRemoved": "Tolto il ruolo dati di {name}",
+      "sourceAdded": "Aggiunta la fonte {name}",
+      "sourceRemoved": "Rimossa la fonte {name}"
     },
     "areas": {
       "capabilities": "Funzioni",
@@ -300,7 +302,8 @@
       "channels": "Canali",
       "access": "Accessi",
       "watch": "Canali sorvegliati",
-      "dataRoles": "Ruoli dati"
+      "dataRoles": "Ruoli dati",
+      "sources": "Fonti"
     },
     "errors": {
       "generic": "La modifica non è stata annullata. Riprova tra poco.",

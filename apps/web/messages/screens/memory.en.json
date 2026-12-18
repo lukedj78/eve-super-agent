@@ -317,7 +317,7 @@
     "description": "Where Eve reads company knowledge from. Answers drawn from a source reach only the people allowed to see it.",
     "add": "Add source",
     "problemTitle": "{name} stopped syncing",
-    "reconnect": "Reconnect",
+    "reconnect": "Try again",
     "source": "Source",
     "items": "Items",
     "itemsCount": "{count, plural, =0 {No items yet} one {# item} other {# items}}",
@@ -335,7 +335,8 @@
       "synced": "Up to date",
       "syncing": "Syncing",
       "error": "Needs attention",
-      "paused": "Paused"
+      "paused": "Paused",
+      "pending": "Waiting to sync"
     },
     "documentsNote": "Files people upload themselves are kept in Documents.",
     "documentsLink": "Open Documents",
@@ -344,8 +345,63 @@
     "citationsCount": "{count, plural, one {# answer} other {# answers}}",
     "askedBy": "asked by {name}, {when}",
     "emptyTitle": "No sources connected",
-    "emptyDescription": "Connect the handbook folder or the help centre so Eve can answer from them and show where each answer comes from.",
-    "errorTitle": "Sources could not load"
+    "emptyDescription": "Add the help centre, the website or a Notion space so Eve can answer from them and show where each answer comes from.",
+    "errorTitle": "Sources could not load",
+    "never": "Never",
+    "audienceOf": {
+      "everyone": "Everyone",
+      "managers": "Owners and admins"
+    },
+    "audienceHint": "Answers drawn from this source reach only these people.",
+    "addTitle": "Add a source",
+    "addDescription": "Eve reads it into the knowledge base and cites it in its answers.",
+    "kindLabel": "Kind",
+    "kindHint": {
+      "website": "A public website, read page by page.",
+      "helpdesk": "A public help centre, article by article.",
+      "notion": "A Notion page and what is under it, read through your Notion connection.",
+      "channels": "Slack channels of the workspace, read from now on."
+    },
+    "locationLabel": {
+      "website": "Address",
+      "helpdesk": "Address",
+      "notion": "Notion page",
+      "channels": "Channels"
+    },
+    "locationPlaceholder": {
+      "website": "acme.example",
+      "helpdesk": "help.acme.example",
+      "notion": "https://www.notion.so/acme/Handbook",
+      "channels": "#announcements #support"
+    },
+    "nameLabel": "Name",
+    "namePlaceholder": "Help centre",
+    "syncLabel": "Keep syncing",
+    "syncHint": "Paused, Eve keeps what it read but reads nothing new.",
+    "remove": "Remove source",
+    "save": "Save",
+    "cancel": "Cancel",
+    "close": "Close",
+    "removeTitle": "Remove {name}?",
+    "removeDescription": "Eve stops answering from it, and its citations go with it. The source itself is not touched.",
+    "removeConfirm": "Remove source",
+    "errors": {
+      "name": "Give it a name, up to 80 characters.",
+      "location": {
+        "website": "Use the site's https address.",
+        "helpdesk": "Use the help centre's https address.",
+        "notion": "Use the address of a Notion page.",
+        "channels": "Use Slack channel names, like #support, separated by spaces."
+      },
+      "notion": "Connect Notion in Integrations first: Eve reads the page through your connection.",
+      "slack": "Add Slack to the workspace in Channels first.",
+      "kind": "Pick a kind.",
+      "notAllowed": "Only owners and admins can change the sources.",
+      "gone": "This source is no longer listed. Reload the page.",
+      "generic": "That didn't go through. Try again."
+    },
+    "former": "A former member",
+    "problemDefault": "The source stopped answering. Try again, or check that it is still public."
   },
   "F10": {
     "title": "Data catalogue",

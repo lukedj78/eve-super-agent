@@ -287,7 +287,9 @@
       "watchMode": "Set {name} to {mode}",
       "watchDefaults": "Changed the runbook defaults",
       "dataRoleSaved": "Gave {name} the data role {role}",
-      "dataRoleRemoved": "Took the data role of {name} away"
+      "dataRoleRemoved": "Took the data role of {name} away",
+      "sourceAdded": "Added the source {name}",
+      "sourceRemoved": "Removed the source {name}"
     },
     "areas": {
       "capabilities": "Capabilities",
@@ -300,7 +302,8 @@
       "channels": "Channels",
       "access": "Access",
       "watch": "Watched channels",
-      "dataRoles": "Data roles"
+      "dataRoles": "Data roles",
+      "sources": "Sources"
     },
     "errors": {
       "generic": "The change wasn't undone. Try again in a moment.",

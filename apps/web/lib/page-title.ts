@@ -14,6 +14,7 @@ export function pageTitle(
     | "Screens.F3"
     | "Screens.F4"
     | "Screens.F5"
+    | "Screens.F6"
     | "Screens.F9"
     | "Screens.F7"
     | "Screens.F8"

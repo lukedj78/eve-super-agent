@@ -108,7 +108,7 @@ L'item `agent` fornisce bridge, conferma azioni (confirm-store/confirm) e dipend
 
 ## Elenco delle chat
 - Colonna di 288px tra sidebar e conversazione su desktop, filo `border-muted` a destra, padding 16px. In alto `New chat` (`outline`, tutta la larghezza), poi l'etichetta CHATS come quelle dei gruppi, poi le righe.
-- Riga: `Item size="sm"` a filo del bottone (stesso bordo sinistro), titolo su una riga troncato, data relativa sotto in 12px; la riga attiva (`aria-current="page"`) ha la stessa pillola grigia della voce attiva della sidebar, data dall'`Item` stesso. Menu `more-horizontal` sulla riga al passaggio, con Elimina che chiede conferma in un `AlertDialog` (la chat esce dall'elenco di questo browser; chi ha il link può ancora aprirla). Il menu compare al passaggio (`DropdownMenuTrigger reveal`), sempre visibile dove non c'è passaggio.
+- Riga: `Item size="sm"` a filo del bottone (stesso bordo sinistro), titolo su una riga troncato, data relativa sotto in 12px; la riga attiva (`aria-current="page"`) ha la stessa pillola grigia della voce attiva della sidebar, data dall'`Item` stesso; sulla pillola la data passa a `muted-foreground` con il 15% di `foreground`, per restare a 4.5:1. Menu `more-horizontal` sulla riga al passaggio, con Elimina che chiede conferma in un `AlertDialog` (la chat esce dall'elenco di questo browser; chi ha il link può ancora aprirla). Il menu compare al passaggio (`DropdownMenuTrigger reveal`), sempre visibile dove non c'è passaggio.
 - Sul telefono l'elenco sta nella sidebar, gruppo "Chats".
 
 ## Stati vuoti

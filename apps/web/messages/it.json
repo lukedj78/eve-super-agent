@@ -184,6 +184,16 @@
       "copied": "Link copiato",
       "stopped": "Non più condivisa",
       "failed": "Condivisione non riuscita"
+    },
+    "work": {
+      "queryAgain": "Esegui di nuovo la query",
+      "publicationStopped": "La pubblicazione si è fermata prima che uscisse tutto.",
+      "publishRest": "Pubblica gli elementi rimasti",
+      "leaveRest": "Lascia non pubblicato il resto",
+      "askAgain": "Chiedimi di nuovo di approvare il nuovo totale di {total}",
+      "queryReads": "Legge più dati di quanti lo spazio di lavoro ne legga senza chiedere.",
+      "publicationNote": "Ciò che è uscito resta pubblicato. Si ripubblica solo ciò che non è uscito.",
+      "purchaseFrom": "Da {seller}."
     }
   },
   "Auth": {

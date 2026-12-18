@@ -98,11 +98,14 @@ export function InvestigationView({
   error,
   onRetry,
   onShare,
+  shared,
 }: {
   investigation: Investigation
   error?: ScreenError
   onRetry?: () => void
   onShare?: () => void
+  /** The link was just copied: the button says so for a moment. */
+  shared?: boolean
 }) {
   const t = useTranslations("Screens.E6")
   const { conclusion, evidence } = investigation
@@ -126,8 +129,8 @@ export function InvestigationView({
       actions={
         error || !conclusion ? undefined : (
           <Button variant="outline" onClick={onShare}>
-            <Icon name="share" />
-            {t("share")}
+            <Icon name={shared ? "check" : "share"} />
+            {shared ? t("copied") : t("share")}
           </Button>
         )
       }

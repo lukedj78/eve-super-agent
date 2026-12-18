@@ -28,14 +28,14 @@ export type ChatResult =
       "source" | "sentiment" | "intent" | "confidence" | "phrases" | "summary"
     >)
 
-type Data = Record<string, unknown>
-const isRecord = (value: unknown): value is Data =>
+export type Data = Record<string, unknown>
+export const isRecord = (value: unknown): value is Data =>
   Boolean(value) && typeof value === "object" && !Array.isArray(value)
-const isText = (value: unknown): value is string =>
+export const isText = (value: unknown): value is string =>
   typeof value === "string" && value.length > 0 && value.length <= 400
-const isNumber = (value: unknown): value is number =>
+export const isNumber = (value: unknown): value is number =>
   typeof value === "number" && Number.isFinite(value)
-const listOf = <T>(
+export const listOf = <T>(
   value: unknown,
   each: (item: unknown) => T | null,
   max = 50
@@ -45,7 +45,7 @@ const listOf = <T>(
   const items = value.map(each)
   return items.every((item): item is T => item !== null) ? items : null
 }
-const textsOf = (value: unknown, keys: readonly string[]) =>
+export const textsOf = (value: unknown, keys: readonly string[]) =>
   isRecord(value) && keys.every((key) => isText(value[key]))
     ? (Object.fromEntries(keys.map((key) => [key, value[key]])) as Record<
         string,
@@ -56,7 +56,7 @@ const textsOf = (value: unknown, keys: readonly string[]) =>
 const STATUSES = ["open", "done", "overdue"] as const
 const TRENDS = ["up", "down", "flat"] as const
 const TONES = ["positive", "negative", "neutral"] as const
-const oneOf = <T extends string>(list: readonly T[], value: unknown) =>
+export const oneOf = <T extends string>(list: readonly T[], value: unknown) =>
   list.includes(value as T) ? (value as T) : null
 
 /** The card a tool's output asks for, or null when it asks for none or is not what that card needs. */

@@ -25,6 +25,7 @@ import {
 import { StreamInspectorCard } from "@/components/screens/chat/b16-stream-inspector"
 import type { TurnInspection } from "@/lib/chat/inspect"
 import { resultOf } from "@/lib/chat/results"
+import { workAskOf, workOutcomeOf } from "@/lib/chat/work-cards"
 
 import { Attachments } from "./attachments"
 import { InteractionCard, type Answer } from "./interaction-card"
@@ -35,6 +36,7 @@ import {
   ResultCardFallback,
   ResultCardSkeleton,
 } from "./result-card"
+import { WorkCard } from "./work-card"
 
 export type { Answer } from "./interaction-card"
 
@@ -160,7 +162,8 @@ function blocksOf(parts: readonly EveMessagePart[]): Block[] {
       const last = blocks.at(-1)
       if (last?.kind === "steps") last.parts.push(part)
       else blocks.push({ kind: "steps", parts: [part] })
-      if (part.type === "tool" && part.interaction) {
+      // Work Eve asks about first (E7, E9, E11) is approved on its own card, drawn with the call.
+      if (part.type === "tool" && part.interaction && !workAskOf(part.input)) {
         asked.push(part.interaction)
       }
       continue
@@ -179,11 +182,14 @@ function blocksOf(parts: readonly EveMessagePart[]): Block[] {
 export function MessageView({
   message,
   onAnswer,
+  onSay,
   answering,
   inspection,
 }: {
   message: EveMessage
   onAnswer: (answer: Answer) => void
+  /** Sends a message as the person: what a work card offers once the work stopped. */
+  onSay: (text: string) => void
   answering: boolean
   /** For an admin, on the last message of a turn: the turn's stream (B16), opened from under the reply. */
   inspection?: TurnInspection | undefined
@@ -258,6 +264,21 @@ export function MessageView({
                 {tools.length > 0 && <ToolGroup parts={tools} />}
               </Trace>
               {tools.map((part) => {
+                const ask = workAskOf(part.input)
+                const outcome =
+                  part.state === "completed" ? workOutcomeOf(part.output) : null
+                if (ask || outcome)
+                  return (
+                    <WorkCard
+                      key={part.callId}
+                      part={part}
+                      ask={ask}
+                      outcome={outcome}
+                      onAnswer={onAnswer}
+                      answering={answering}
+                      onSay={onSay}
+                    />
+                  )
                 if (part.name === RENDER_UI && RUNNING.has(part.state))
                   return <ResultCardSkeleton key={part.callId} chart />
                 const result =

@@ -96,8 +96,11 @@ export function CodeRunView({
   onOpenPullRequest,
   onMarkReady,
   onOpenChat,
+  canChange = true,
 }: {
   run: CodeRun
+  /** The reader started it, or is an admin: stop, run again and mark ready are theirs. */
+  canChange?: boolean
   error?: ScreenError
   onRetry?: () => void
   onStop?: () => void
@@ -116,7 +119,7 @@ export function CodeRunView({
         when: run.started,
       })}
       actions={
-        error ? undefined : run.status === "running" ? (
+        error || !canChange ? undefined : run.status === "running" ? (
           <Button variant="outline" onClick={onStop}>
             <Icon name="square" />
             {t("stop")}
@@ -172,6 +175,7 @@ export function CodeRunView({
             <div className="grid min-w-0 gap-6 md:col-start-2 md:row-start-1">
               <PullRequestCard
                 run={run}
+                canChange={canChange}
                 onOpenPullRequest={onOpenPullRequest}
                 onMarkReady={onMarkReady}
               />
@@ -286,10 +290,12 @@ const checkLook: Record<
 
 function PullRequestCard({
   run,
+  canChange,
   onOpenPullRequest,
   onMarkReady,
 }: {
   run: CodeRun
+  canChange: boolean
   onOpenPullRequest?: () => void
   onMarkReady?: () => void
 }) {
@@ -338,7 +344,7 @@ function PullRequestCard({
       {pr && (
         <CardFooter>
           <div className="flex w-full flex-wrap gap-2 max-md:[&>*]:flex-1">
-            {pr.state === "draft" && run.status !== "failed" && (
+            {canChange && pr.state === "draft" && run.status !== "failed" && (
               <Button onClick={onMarkReady}>{t("markReady")}</Button>
             )}
             <Button variant="outline" onClick={onOpenPullRequest}>

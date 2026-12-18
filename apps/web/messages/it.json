@@ -39,7 +39,9 @@
       "audit": "Registro modifiche",
       "approvals": "Regole di approvazione",
       "context": "Contesto dell'agente",
-      "providers": "Fornitori di modelli"
+      "integrations": "Integrazioni",
+      "providers": "Fornitori di modelli",
+      "setup": "Configurazione"
     },
     "toggleSidebar": "Mostra o nascondi la barra laterale",
     "breadcrumb": "Percorso"

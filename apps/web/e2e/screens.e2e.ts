@@ -12,7 +12,7 @@ const E1 = work.E1
 const E2 = work.E2
 const { F1, F2, F3, F4, F5, F7, F8, F11 } = memory
 const { H2, H3, H4, H5 } = admin
-const { G3 } = settings
+const { G2, G3, G5 } = settings
 const { N1, N2, N3, N5, N6, N7, N8, N9, N10, N11 } = knowledge
 
 /**
@@ -237,6 +237,47 @@ for (const colorScheme of ["light", "dark"] as const) {
       await check(page, "the open invitations")
       await page.getByRole("tab", { name: en.Admin.members.tabRoles }).click()
       await check(page, "the roles")
+    })
+
+    test("the integrations page", async ({ page }) => {
+      await signUp(page)
+      await page.goto("/en/settings/integrations")
+      await expect(page.getByRole("heading", { name: G2.title })).toBeVisible()
+      await expect(page.getByText(G2.emptyTitle)).toBeVisible()
+      // No OAuth app on the test server: every service says so, and none offers Connect.
+      await expect(page.getByText(G2.notConfigured)).toHaveCount(7)
+      await expect(page.getByRole("button", { name: G2.connect })).toHaveCount(
+        0
+      )
+      await check(page, "the integrations page, nothing set up")
+      // Starting a connection anyway comes back with the reason, and the address forgets it.
+      await page.goto("/api/integrations/gmail/start?locale=en")
+      await expect(
+        page.getByText(
+          G2.notice.notConfigured.replace("{service}", G2.service.gmail.name)
+        )
+      ).toBeVisible()
+      await expect(page).toHaveURL(/\/en\/settings\/integrations$/)
+      await check(page, "the integrations page with a notice")
+    })
+
+    test("the setup page", async ({ page }) => {
+      await signUp(page)
+      await page.goto("/en/admin/setup")
+      await expect(page.getByRole("heading", { name: G5.title })).toBeVisible()
+      // The test server lets anyone sign up and knows its address; nothing is connected yet.
+      await expect(
+        page.getByText(G5.steps.protect.failedTitle).first()
+      ).toBeVisible()
+      await expect(page.getByText(G5.steps.github.waiting)).toBeVisible()
+      await expect(
+        page.getByText(
+          G5.progress.replace("{passed}", "1").replace("{total}", "4")
+        )
+      ).toBeVisible()
+      await check(page, "the setup page")
+      await page.getByRole("button", { name: G5.help }).first().click()
+      await expect(page.getByRole("heading", { name: G2.title })).toBeVisible()
     })
 
     test("the agent context page", async ({ page }) => {

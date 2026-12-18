@@ -35,16 +35,18 @@ type Props = {
   disabled?: boolean
   onSend: (text: string, files: File[]) => void | Promise<void>
   onStop: () => void
+  /** Text to start from, typed by nothing yet (setup's first task): the person reads it and sends it themselves. */
+  draft?: string
 }
 
 /**
  * The message field with attachments, on one row as boards B1 and B2 draw it: attach, the field (one line that grows
  * with the text), Send. Enter sends, Shift+Enter breaks the line; the one primary action is Send.
  */
-export function Composer({ busy, disabled, onSend, onStop }: Props) {
+export function Composer({ busy, disabled, onSend, onStop, draft }: Props) {
   const t = useTranslations("Chat.composer")
   const locale = useLocale()
-  const [text, setText] = useState("")
+  const [text, setText] = useState(draft ?? "")
   const [files, setFiles] = useState<File[]>([])
   const [problem, setProblem] = useState<"tooMany" | "tooBig" | "type" | null>(
     null
@@ -88,7 +90,9 @@ export function Composer({ busy, disabled, onSend, onStop }: Props) {
         disabled={disabled}
         value={files}
         onValueChange={(value, details) => {
-          if (value.reduce((sum, file) => sum + file.size, 0) > MAX_TOTAL_BYTES) {
+          if (
+            value.reduce((sum, file) => sum + file.size, 0) > MAX_TOTAL_BYTES
+          ) {
             details.cancel()
             setProblem("tooBig")
             return
@@ -113,14 +117,26 @@ export function Composer({ busy, disabled, onSend, onStop }: Props) {
                 <FileInputItem>
                   {({ file }) => (
                     <>
-                      <Icon name={file.type.startsWith("image/") ? "image" : "file-text"} />
-                      <span data-slot="file-input-item-name" className="min-w-0 flex-1 truncate">
+                      <Icon
+                        name={
+                          file.type.startsWith("image/") ? "image" : "file-text"
+                        }
+                      />
+                      <span
+                        data-slot="file-input-item-name"
+                        className="min-w-0 flex-1 truncate"
+                      >
                         {file.name}
                       </span>
-                      <span data-slot="file-input-item-size" className="text-muted-foreground">
+                      <span
+                        data-slot="file-input-item-size"
+                        className="text-muted-foreground"
+                      >
                         {fileDetail(file, locale)}
                       </span>
-                      <FileInputItemRemove aria-label={t("remove", { name: file.name })} />
+                      <FileInputItemRemove
+                        aria-label={t("remove", { name: file.name })}
+                      />
                     </>
                   )}
                 </FileInputItem>

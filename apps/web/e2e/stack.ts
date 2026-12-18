@@ -38,6 +38,13 @@ const app = spawn(
       RESEND_API_KEY: "",
       EMAIL_REDIRECT_TO: "",
       RESEND_DEV_TO: "",
+      // No OAuth app, whatever the shell has: the integrations page shows every service as not set up.
+      ...Object.fromEntries(
+        ["GOOGLE", "GITHUB", "SLACK", "LINEAR", "NOTION"].flatMap((app) => [
+          [`${app}_CLIENT_ID`, ""],
+          [`${app}_CLIENT_SECRET`, ""],
+        ])
+      ),
       // The agent is already up: any value keeps `next start` from starting apps/agent itself.
       EVE_NEXT_PRODUCTION_ORIGIN: `http://127.0.0.1:${agentPort}`,
     },

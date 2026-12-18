@@ -67,6 +67,14 @@ export type Integration = {
   /** When the connection last answered, already written for people ("Checked today at 09:12"). */
   checked?: string
   readOnly?: boolean
+  /** False when the server has no OAuth app for the service yet: it cannot be connected here. */
+  configured?: boolean
+}
+
+/** How the last connection went, back from the service's page. */
+export type IntegrationNotice = {
+  kind: "connected" | "denied" | "failed" | "notConfigured"
+  service: IntegrationService
 }
 
 /** The outcome of Test connection, shown under its row. */
@@ -91,6 +99,8 @@ export function IntegrationsView({
   test,
   testing,
   disconnecting,
+  notice,
+  failure,
   error,
   onConnect,
   onTest,
@@ -106,6 +116,9 @@ export function IntegrationsView({
   testing?: string
   /** The id of the connection whose disconnect question is open; `pausing` is what stops with it. */
   disconnecting?: { id: string; pausing: number }
+  notice?: IntegrationNotice
+  /** A message key (Screens.G2.errors) when a test or a disconnect did not go through. */
+  failure?: string | null
   error?: ScreenError
   onConnect?: (id: string) => void
   onTest?: (id: string) => void
@@ -118,6 +131,7 @@ export function IntegrationsView({
   const nothingConnected =
     !error && integrations.every((item) => item.status === "available")
   const google = integrations.filter((item) => item.group === "google")
+  const firstGoogle = google.find((item) => item.configured !== false)
   const work = integrations.filter((item) => item.group === "work")
   const closing = disconnecting
     ? integrations.find((item) => item.id === disconnecting.id)
@@ -133,16 +147,29 @@ export function IntegrationsView({
         />
       ) : (
         <div className="grid gap-6">
+          {notice && <ConnectNotice notice={notice} />}
+          {failure && (
+            <Alert variant="destructive" appearance="soft-tone" live>
+              <Icon name="circle-alert" />
+              <AlertDescription>
+                {t.has(`errors.${failure}`)
+                  ? t(`errors.${failure}`)
+                  : t("errors.generic")}
+              </AlertDescription>
+            </Alert>
+          )}
           {nothingConnected && (
             <ScreenEmpty
               icon="plug-zap"
               title={t("emptyTitle")}
               description={t("emptyDescription")}
               action={
-                <Button onClick={() => google[0] && onConnect?.(google[0].id)}>
-                  <Icon name="mail" />
-                  {t("emptyAction")}
-                </Button>
+                firstGoogle && (
+                  <Button onClick={() => onConnect?.(firstGoogle.id)}>
+                    <Icon name="mail" />
+                    {t("emptyAction")}
+                  </Button>
+                )
               }
             />
           )}
@@ -256,7 +283,11 @@ function ServiceRow({
         </ItemTitle>
         <ItemDescription>
           {item.status === "available" ? (
-            t(`service.${item.service}.does`)
+            item.configured === false ? (
+              t("notConfigured")
+            ) : (
+              t(`service.${item.service}.does`)
+            )
           ) : (
             <>
               <span className="break-all">{item.account}</span>
@@ -267,14 +298,16 @@ function ServiceRow({
       </ItemContent>
       <ItemActions>
         {item.status === "available" ? (
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => onConnect?.(item.id)}
-          >
-            <Icon name="plus" />
-            {t("connect")}
-          </Button>
+          item.configured !== false && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => onConnect?.(item.id)}
+            >
+              <Icon name="plus" />
+              {t("connect")}
+            </Button>
+          )
         ) : (
           <>
             {item.status === "attention" ? (
@@ -328,6 +361,29 @@ function ServiceRow({
         </ItemFooter>
       )}
     </Item>
+  )
+}
+
+function ConnectNotice({ notice }: { notice: IntegrationNotice }) {
+  const t = useTranslations("Screens.G2")
+  const service = t(`service.${notice.service}.name`)
+  const done = notice.kind === "connected"
+  return (
+    <Alert
+      variant={done ? "success" : "destructive"}
+      appearance="soft-tone"
+      live
+    >
+      <Icon name={done ? "circle-check" : "circle-alert"} />
+      <AlertTitle>
+        {done
+          ? t("notice.connectedTitle", { service })
+          : t("notice.notConnectedTitle", { service })}
+      </AlertTitle>
+      <AlertDescription>
+        {t(`notice.${notice.kind}`, { service })}
+      </AlertDescription>
+    </Alert>
   )
 }
 

@@ -47,6 +47,7 @@ export const NAV: NavGroup[] = [
     items: [
       { id: "profile", href: "/settings/profile", icon: "user" },
       { id: "context", href: "/settings/context", icon: "sparkle" },
+      { id: "integrations", href: "/settings/integrations", icon: "plug-zap" },
       { id: "appearance", href: "/settings/appearance", icon: "palette" },
       { id: "security", href: "/settings/security", icon: "shield-check" },
       { id: "memory", href: "/settings/memory", icon: "bookmark" },
@@ -57,6 +58,7 @@ export const NAV: NavGroup[] = [
     id: "admin",
     admin: true,
     items: [
+      { id: "setup", href: "/admin/setup", icon: "wrench" },
       { id: "members", href: "/admin/members", icon: "users" },
       { id: "capabilities", href: "/admin/capabilities", icon: "shapes" },
       { id: "providers", href: "/admin/providers", icon: "key" },

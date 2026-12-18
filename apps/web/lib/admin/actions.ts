@@ -27,7 +27,8 @@ import { headers } from "next/headers"
 import { revalidatePath } from "next/cache"
 
 import { recordChange } from "@/lib/admin/audit"
-import { checkProviderKey, keysSecret } from "@/lib/admin/providers"
+import { checkProviderKey } from "@/lib/admin/providers"
+import { serverSecret } from "@/lib/server-secret"
 import { getAuth } from "@/lib/auth"
 import { getSessionTenant } from "@/lib/session"
 import type { ActionResult } from "@/lib/settings/actions"
@@ -337,7 +338,7 @@ export async function saveModelProviderKey(
   const tenant = await manager()
   if (!tenant) return { ok: false, error: "notAllowed" }
   if (!isModelProvider(provider)) return { ok: false, error: "generic" }
-  const secret = keysSecret()
+  const secret = serverSecret()
   if (!secret) return { ok: false, error: "noSecret" }
   const db = getDb()
   try {

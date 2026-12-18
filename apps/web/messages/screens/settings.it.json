@@ -61,7 +61,34 @@
     "emptyTitle": "Ancora nessun servizio collegato",
     "emptyDescription": "Comincia da Gmail e Calendar, così Eve può rispondere alla posta e organizzarti le giornate. Ognuno ti chiede prima il permesso.",
     "emptyAction": "Collega Google",
-    "errorTitle": "Non è stato possibile caricare le integrazioni"
+    "errorTitle": "Non è stato possibile caricare le integrazioni",
+    "checked": {
+      "today": "Controllato oggi alle {time}",
+      "yesterday": "Controllato ieri",
+      "day": "Controllato il {date}"
+    },
+    "lastWorked": {
+      "today": "Ha funzionato l'ultima volta oggi alle {time}",
+      "yesterday": "Ha funzionato l'ultima volta ieri",
+      "day": "Ha funzionato l'ultima volta il {date}"
+    },
+    "notConfigured": "Non ancora attivo su questo server: prima chi gestisce Eve aggiunge la sua app.",
+    "notice": {
+      "connectedTitle": "{service} collegato",
+      "notConnectedTitle": "{service} non è stato collegato",
+      "connected": "Da ora Eve può usarlo. Chiede sempre prima di inviare o cambiare qualcosa.",
+      "denied": "Il permesso non è stato dato nella pagina di {service}, quindi non è cambiato niente.",
+      "failed": "Qualcosa è andato storto durante il collegamento. Riprova tra poco.",
+      "notConfigured": "{service} non è ancora attivo su questo server."
+    },
+    "testDetail": {
+      "passed": "Eve ha raggiunto {account} adesso.",
+      "rejected": "{service} non accetta più l'accesso di Eve, probabilmente perché è stato tolto nelle impostazioni di {service}. Ricollega per riaverlo.",
+      "unreachable": "{service} non ha risposto. Non è cambiato niente: riprova tra poco."
+    },
+    "errors": {
+      "generic": "Non è andato a buon fine. Riprova tra poco."
+    }
   },
   "G3": {
     "title": "Contesto dell'agente",
@@ -124,43 +151,43 @@
     "steps": {
       "protect": {
         "title": "Proteggi l'area di lavoro",
-        "passed": "Solo le persone invitate possono entrare in {target}.",
-        "checking": "Verifico chi può entrare in {target}…",
-        "failed": "Chiunque abbia l'indirizzo può aprire {target}.",
-        "waiting": "Attiva l'accesso, così solo chi inviti può aprire Eve.",
-        "fix": "Apri le impostazioni di accesso",
-        "failedTitle": "L'area di lavoro è aperta a tutti",
-        "failedHow": "Attiva l'accesso nelle impostazioni, poi verifica di nuovo."
+        "passed": "Solo chi inviti può creare un account su {target}.",
+        "checking": "Verifico chi può creare un account su {target}…",
+        "failed": "Chiunque abbia l'indirizzo può creare un account su {target}.",
+        "waiting": "Fai entrare solo chi è invitato.",
+        "fix": "Mostrami come",
+        "failedTitle": "Chiunque può creare un account",
+        "failedHow": "Imposta SIGNUP_MODE su invite dove gira Eve (le sue variabili d'ambiente), rilascia, poi verifica di nuovo. Chi è già dentro mantiene l'accesso."
       },
       "hosting": {
-        "title": "Collega l'hosting",
-        "passed": "Progetto {target} trovato e attivo.",
-        "checking": "Cerco il progetto {target}…",
-        "failed": "Il progetto {target} non risponde.",
-        "waiting": "Collega il progetto su cui gira Eve.",
-        "fix": "Apri il progetto",
-        "failedTitle": "Il progetto non risponde",
-        "failedHow": "Controlla che l'ultimo rilascio sia terminato, poi verifica di nuovo."
+        "title": "Imposta l'indirizzo dell'app",
+        "passed": "Eve gira su {target}.",
+        "checking": "Verifico l'indirizzo di {target}…",
+        "failed": "Eve non conosce il proprio indirizzo, quindi i link nelle email non aprono {target}.",
+        "waiting": "Di' a Eve l'indirizzo che le persone aprono.",
+        "fix": "Mostrami come",
+        "failedTitle": "L'indirizzo dell'app non è impostato",
+        "failedHow": "Imposta BETTER_AUTH_URL sull'indirizzo che le persone aprono, rilascia, poi verifica di nuovo."
       },
       "github": {
-        "title": "Installa l'app GitHub",
-        "passed": "App installata su {target}.",
-        "checking": "Aspetto l'app su {target}…",
-        "failed": "L'app su {target} non può leggere il codice.",
-        "waiting": "Installa l'app sui repository in cui Eve può lavorare.",
-        "fix": "Apri GitHub",
-        "failedTitle": "All'app manca un permesso",
-        "failedHow": "Dalle accesso in lettura al codice nelle impostazioni dell'app, poi verifica di nuovo."
+        "title": "Collega GitHub",
+        "passed": "Collegato a {target}.",
+        "checking": "Verifico il collegamento a {target}…",
+        "failed": "GitHub non accetta più l'accesso di Eve per {target}.",
+        "waiting": "Collega GitHub in Integrazioni, così Eve può lavorare nei tuoi repository.",
+        "fix": "Apri integrazioni",
+        "failedTitle": "GitHub ha rifiutato l'accesso di Eve",
+        "failedHow": "Ricollega GitHub in Integrazioni, poi verifica di nuovo."
       },
       "slack": {
         "title": "Collega Slack",
         "passed": "Collegato all'area di lavoro {target}.",
-        "checking": "Aspetto che l'area di lavoro {target} approvi Eve…",
-        "failed": "L'area di lavoro {target} ha rifiutato una parte dell'accesso che serve a Eve.",
-        "waiting": "Aggiungi Eve alla tua area di lavoro Slack.",
-        "fix": "Apri Slack",
-        "failedTitle": "Eve non può leggere i nomi dei canali",
-        "failedHow": "In Slack approva per Eve il permesso di leggere i nomi dei canali, poi verifica di nuovo. Non serve cambiare altro."
+        "checking": "Verifico il collegamento a {target}…",
+        "failed": "Slack non accetta più l'accesso di Eve per {target}.",
+        "waiting": "Collega Slack in Integrazioni, così Eve può leggere e rispondere lì.",
+        "fix": "Apri integrazioni",
+        "failedTitle": "Slack ha rifiutato l'accesso di Eve",
+        "failedHow": "Ricollega Slack in Integrazioni, poi verifica di nuovo."
       },
       "first-task": {
         "title": "Primo compito",
@@ -175,7 +202,9 @@
     "workspace": "Area di lavoro",
     "region": "Regione",
     "admins": "Amministratori",
-    "errorTitle": "Non è stato possibile caricare la configurazione"
+    "errorTitle": "Non è stato possibile caricare la configurazione",
+    "suggestion": "Riassumi cosa è cambiato da ieri negli strumenti collegati ed elenca tre cose che richiedono me",
+    "regionLocal": "Non su Vercel"
   },
   "G6": {
     "title": "Numero dell'agente",

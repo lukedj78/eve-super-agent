@@ -28,15 +28,29 @@ export function AppPage({
 }) {
   return (
     <div data-slot="app-page" className="flex h-full min-h-0 flex-col">
-      <AppTopBar crumbs={crumbs} actions={barActions ?? (title ? undefined : actions)} />
-      <div data-slot="app-page-scroll" className="min-h-0 flex-1 overflow-y-auto">
+      <AppTopBar
+        crumbs={crumbs}
+        actions={barActions ?? (title ? undefined : actions)}
+      />
+      {/* Focusable, so the page scrolls from the keyboard even when it holds nothing else to focus. */}
+      <div
+        data-slot="app-page-scroll"
+        tabIndex={0}
+        className="min-h-0 flex-1 overflow-y-auto outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+      >
         <div
           className={cn(
             "mx-auto grid w-full gap-8 px-(--page-gutter) pt-4 pb-12 md:pt-6",
-            !wide && "max-w-(--page-max-width)",
+            !wide && "max-w-(--page-max-width)"
           )}
         >
-          {title && <PageHeader title={title} description={description} actions={actions} />}
+          {title && (
+            <PageHeader
+              title={title}
+              description={description}
+              actions={actions}
+            />
+          )}
           {children}
         </div>
       </div>

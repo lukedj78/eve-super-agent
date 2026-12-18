@@ -61,7 +61,34 @@
     "emptyTitle": "Nothing connected yet",
     "emptyDescription": "Start with Gmail and Calendar so Eve can answer mail and plan your days. Each one asks your permission first.",
     "emptyAction": "Connect Google",
-    "errorTitle": "Integrations could not load"
+    "errorTitle": "Integrations could not load",
+    "checked": {
+      "today": "Checked today at {time}",
+      "yesterday": "Checked yesterday",
+      "day": "Checked {date}"
+    },
+    "lastWorked": {
+      "today": "Last worked today at {time}",
+      "yesterday": "Last worked yesterday",
+      "day": "Last worked {date}"
+    },
+    "notConfigured": "Not set up on this server yet: whoever runs Eve adds its app first.",
+    "notice": {
+      "connectedTitle": "{service} connected",
+      "notConnectedTitle": "{service} wasn't connected",
+      "connected": "Eve can use it from now on. It still asks before sending or changing anything.",
+      "denied": "Permission wasn't given on {service}'s page, so nothing changed.",
+      "failed": "Something went wrong while connecting. Try again in a moment.",
+      "notConfigured": "{service} isn't set up on this server yet."
+    },
+    "testDetail": {
+      "passed": "Eve reached {account} just now.",
+      "rejected": "{service} no longer accepts Eve's access, probably because it was removed in {service}'s settings. Reconnect to bring it back.",
+      "unreachable": "{service} didn't answer. Nothing changed: try again in a moment."
+    },
+    "errors": {
+      "generic": "That didn't go through. Try again in a moment."
+    }
   },
   "G3": {
     "title": "Agent context",
@@ -124,43 +151,43 @@
     "steps": {
       "protect": {
         "title": "Protect the workspace",
-        "passed": "Only people you invite can sign in to {target}.",
-        "checking": "Checking who can sign in to {target}…",
-        "failed": "Anyone with the address can open {target}.",
-        "waiting": "Turn on sign-in so only invited people can open Eve.",
-        "fix": "Open access settings",
-        "failedTitle": "The workspace is open to anyone",
-        "failedHow": "Turn on sign-in in the access settings, then check again."
+        "passed": "Only people you invite can make an account on {target}.",
+        "checking": "Checking who can make an account on {target}…",
+        "failed": "Anyone with the address can make an account on {target}.",
+        "waiting": "Make sign-up by invitation only.",
+        "fix": "Show me how",
+        "failedTitle": "Anyone can make an account",
+        "failedHow": "Set SIGNUP_MODE to invite where Eve runs (its environment settings), deploy, then check again. People already in keep their access."
       },
       "hosting": {
-        "title": "Connect hosting",
-        "passed": "Project {target} found and running.",
-        "checking": "Looking for project {target}…",
-        "failed": "Project {target} could not be reached.",
-        "waiting": "Link the project where Eve runs.",
-        "fix": "Open the project",
-        "failedTitle": "The project does not answer",
-        "failedHow": "Make sure the last deployment finished, then check again."
+        "title": "Set the app's address",
+        "passed": "Eve runs at {target}.",
+        "checking": "Checking the address of {target}…",
+        "failed": "Eve doesn't know its own address, so links in emails can't open {target}.",
+        "waiting": "Tell Eve the address people open.",
+        "fix": "Show me how",
+        "failedTitle": "The app's address is not set",
+        "failedHow": "Set BETTER_AUTH_URL to the address people open, deploy, then check again."
       },
       "github": {
-        "title": "Install the GitHub app",
-        "passed": "App installed on {target}.",
-        "checking": "Waiting for the app on {target}…",
-        "failed": "The app on {target} cannot read code.",
-        "waiting": "Install the app on the repositories Eve may work in.",
-        "fix": "Open GitHub",
-        "failedTitle": "The app is missing a permission",
-        "failedHow": "Give it read access to code in the app's settings, then check again."
+        "title": "Connect GitHub",
+        "passed": "Connected to {target}.",
+        "checking": "Checking the connection to {target}…",
+        "failed": "GitHub no longer accepts Eve's access for {target}.",
+        "waiting": "Connect GitHub in Integrations so Eve can work in your repositories.",
+        "fix": "Open integrations",
+        "failedTitle": "GitHub refused Eve's access",
+        "failedHow": "Reconnect GitHub in Integrations, then check again."
       },
       "slack": {
         "title": "Connect Slack",
         "passed": "Connected to the {target} workspace.",
-        "checking": "Waiting for the {target} workspace to approve Eve…",
-        "failed": "The {target} workspace refused part of the access Eve needs.",
-        "waiting": "Add Eve to your Slack workspace.",
-        "fix": "Open Slack",
-        "failedTitle": "Eve cannot read channel names",
-        "failedHow": "In Slack, approve the permission to read channel names for Eve, then check again. Nothing else needs to change."
+        "checking": "Checking the connection to {target}…",
+        "failed": "Slack no longer accepts Eve's access for {target}.",
+        "waiting": "Connect Slack in Integrations so Eve can read and answer there.",
+        "fix": "Open integrations",
+        "failedTitle": "Slack refused Eve's access",
+        "failedHow": "Reconnect Slack in Integrations, then check again."
       },
       "first-task": {
         "title": "Run a first task",
@@ -175,7 +202,9 @@
     "workspace": "Workspace",
     "region": "Region",
     "admins": "Admins",
-    "errorTitle": "Setup could not load"
+    "errorTitle": "Setup could not load",
+    "suggestion": "Summarise what changed in my connected tools since yesterday and list three things that need me",
+    "regionLocal": "Not on Vercel"
   },
   "G6": {
     "title": "Agent number",

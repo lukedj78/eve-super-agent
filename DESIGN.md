@@ -196,6 +196,14 @@ L'item `agent` fornisce bridge, conferma azioni (confirm-store/confirm) e dipend
 - **Nuova e modifica** nello stesso `Dialog` (fuoco sul testo): cosa deve fare Eve, ogni quanto, il giorno (attivo solo per "ogni settimana"), l'ora, dove inviare, "Ask before acting". Un errore di campo sta sotto il campo e sparisce appena il campo cambia. Elimina dal menu della riga chiede conferma con `AlertDialog destructive` e suggerisce di spegnerla invece.
 - **Senza agente, per ora**: le esecuzioni le scrive chi esegue le pianificazioni, collegato all'agente in un passo a parte; per questo il menu non ha ancora "Run now" (la tavola lo mostra).
 
+## Libreria (F7)
+- **Di chi**: un file è del workspace (lo vedono tutti) o solo della persona ("Only you" nella riga sotto il nome); si sceglie caricandolo. Elimina chi l'ha caricato (o per cui Eve l'ha fatto) e, per i file del workspace, proprietari e amministratori; agli altri il menu non offre Delete.
+- **Pagina**: "Upload" `outline` in testata (il giallo è nel dialogo), filtro `SegmentedControl` Tutti, Immagini, Documenti, Dati (i video solo in Tutti) e ricerca per nome a destra (`InputGroup`, 288px, a tutta larghezza sotto 768px). Una `Card size="sm"` per file, quattro colonne da 1536px, tre da 1024, due da 640: icona del tipo, nome troncato, formato e peso ("PNG · 1.4 MB") e data, menu (Open, Download, Open the chat se viene da una chat, Delete dopo un separatore); nel piede chi l'ha fatto (Eve con `sparkles`) e la chat.
+- **Carica** in un `Dialog`: un file con `FileInputDropzone` (formati e tetto di 4 MB detti nel riquadro, il rifiuto sotto il campo prima di caricare), "Who can see it" `SegmentedControl` Workspace / Only me con la frase che lo spiega, "Upload" giallo.
+- **Apri** apre nel browser solo i formati che non eseguono nulla (immagini tranne SVG, PDF, testo, video); gli altri si scaricano. Elimina chiede conferma con `AlertDialog destructive`.
+- **Vuoto**: "Upload" giallo. Filtro o ricerca senza risultati: stato vuoto con "Clear filters" `outline`.
+- **I byte** stanno in Postgres (tabella a parte, tetto di 4 MB): nessun servizio di archiviazione a pagamento; un altro archivio può prenderne il posto dietro le stesse funzioni.
+
 ## Contesto del marchio (F8)
 - **Due colonne da 1024px**: a sinistra il documento in una `Card size="sm"` (versione, quando e chi nella descrizione; le sezioni Tono di voce, Parole da usare ed evitare, Pubblico, Regole visive con il titolo come `eyebrow` e un `Separator` tra l'una e l'altra; una sezione vuota non compare), a destra le versioni (320px): `Item` per versione con data, autore e cosa è cambiato, "Current" `Badge success`, "Restore" `outline sm` sulle altre.
 - **Una versione non si riscrive mai**: Modifica e Restore aggiungono una versione (il ripristino dice "Restored version N"); nessuna conferma serve, perché nulla si perde.

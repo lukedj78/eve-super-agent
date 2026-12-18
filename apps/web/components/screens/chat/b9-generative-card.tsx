@@ -86,96 +86,121 @@ export function GenerativeCardView({
         }
       >
         {error ? (
-          <Alert appearance="soft" size="sm">
-            <Icon name="info" />
-            <AlertDescription>{t("errorDescription")}</AlertDescription>
-          </Alert>
+          <ChartCardFallback />
         ) : building ? (
-          <Card size="sm" aria-busy="true" aria-label={t("building")}>
-            <CardHeader>
-              <Skeleton shape="line" className="h-4 w-40" />
-              <Skeleton shape="line" className="h-3 w-28" />
-            </CardHeader>
-            <CardContent>
-              <div className="grid gap-5">
-                <Skeleton shape="line" className="h-7 w-24" />
-                <div className="flex h-40 items-end gap-3">
-                  {[40, 60, 50, 80, 70, 90, 100].map((height) => (
-                    <Skeleton
-                      key={height}
-                      shape="box"
-                      className="h-full flex-1"
-                    />
-                  ))}
-                </div>
-                <div className="grid gap-2">
-                  <Skeleton shape="line" className="h-3.5 w-full" />
-                  <Skeleton shape="line" className="h-3.5 w-full" />
-                  <Skeleton shape="line" className="h-3.5 w-2/3" />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+          <ChartCardSkeleton />
         ) : (
-          <Card size="sm">
-            <CardHeader>
-              <CardTitle render={<h3 />}>{card.title}</CardTitle>
-              <CardDescription>{card.period}</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="grid gap-5">
-                <Stat size="sm">
-                  <StatLabel>{card.total.label}</StatLabel>
-                  <StatDelta trend="up" tone="positive">
-                    {card.total.delta}
-                  </StatDelta>
-                  <StatValue>{card.total.value}</StatValue>
-                </Stat>
-                <div
-                  className="grid grid-cols-7 items-end gap-2"
-                  role="group"
-                  aria-label={t("chart")}
-                >
-                  {card.days.map((day) => (
-                    <Progress
-                      key={day.label}
-                      orientation="vertical"
-                      value={day.value}
-                      max={card.max}
-                      aria-label={t("day", {
-                        day: day.label,
-                        count: day.value,
-                      })}
-                    >
-                      <ProgressLabel variant="caption">
-                        {day.label}
-                      </ProgressLabel>
-                    </Progress>
-                  ))}
-                </div>
-                <Table aria-label={t("top")} appearance="inset">
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>{t("product")}</TableHead>
-                      <TableHead numeric>{t("sold")}</TableHead>
-                      <TableHead numeric>{t("revenue")}</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {card.rows.map((row) => (
-                      <TableRow key={row.product}>
-                        <TableCell ink>{row.product}</TableCell>
-                        <TableCell numeric>{row.sold}</TableCell>
-                        <TableCell numeric>{row.revenue}</TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
-            </CardContent>
-          </Card>
+          <ChartCard card={card} />
         )}
       </AssistantMessage>
     </ConversationColumn>
+  )
+}
+
+/** The figure, the columns and the table of a generated card: the board's and the live chat's. */
+export function ChartCard({
+  card,
+}: {
+  card: Pick<
+    GeneratedCard,
+    "title" | "period" | "total" | "days" | "max" | "rows"
+  >
+}) {
+  const t = useTranslations("Screens.B9")
+  return (
+    <Card size="sm">
+      <CardHeader>
+        <CardTitle render={<h3 />}>{card.title}</CardTitle>
+        <CardDescription>{card.period}</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <div className="grid gap-5">
+          <Stat size="sm">
+            <StatLabel>{card.total.label}</StatLabel>
+            <StatDelta trend="up" tone="positive">
+              {card.total.delta}
+            </StatDelta>
+            <StatValue>{card.total.value}</StatValue>
+          </Stat>
+          <div
+            className="grid grid-cols-7 items-end gap-2"
+            role="group"
+            aria-label={t("chart")}
+          >
+            {card.days.map((day) => (
+              <Progress
+                key={day.label}
+                orientation="vertical"
+                value={day.value}
+                max={card.max}
+                aria-label={t("day", {
+                  day: day.label,
+                  count: day.value,
+                })}
+              >
+                <ProgressLabel variant="caption">{day.label}</ProgressLabel>
+              </Progress>
+            ))}
+          </div>
+          <Table aria-label={t("top")} appearance="inset">
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t("product")}</TableHead>
+                <TableHead numeric>{t("sold")}</TableHead>
+                <TableHead numeric>{t("revenue")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {card.rows.map((row) => (
+                <TableRow key={row.product}>
+                  <TableCell ink>{row.product}</TableCell>
+                  <TableCell numeric>{row.sold}</TableCell>
+                  <TableCell numeric>{row.revenue}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      </CardContent>
+    </Card>
+  )
+}
+
+/** The card's shape while Eve builds it. */
+export function ChartCardSkeleton() {
+  const t = useTranslations("Screens.B9")
+  return (
+    <Card size="sm" aria-busy="true" aria-label={t("building")}>
+      <CardHeader>
+        <Skeleton shape="line" className="h-4 w-40" />
+        <Skeleton shape="line" className="h-3 w-28" />
+      </CardHeader>
+      <CardContent>
+        <div className="grid gap-5">
+          <Skeleton shape="line" className="h-7 w-24" />
+          <div className="flex h-40 items-end gap-3">
+            {[40, 60, 50, 80, 70, 90, 100].map((height) => (
+              <Skeleton key={height} shape="box" className="h-full flex-1" />
+            ))}
+          </div>
+          <div className="grid gap-2">
+            <Skeleton shape="line" className="h-3.5 w-full" />
+            <Skeleton shape="line" className="h-3.5 w-full" />
+            <Skeleton shape="line" className="h-3.5 w-2/3" />
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  )
+}
+
+/** The note beside the plain answer when the card could not be drawn. */
+export function ChartCardFallback() {
+  const t = useTranslations("Screens.B9")
+  return (
+    <Alert appearance="soft" size="sm">
+      <Icon name="info" />
+      <AlertDescription>{t("errorDescription")}</AlertDescription>
+    </Alert>
   )
 }

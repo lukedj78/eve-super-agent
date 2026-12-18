@@ -12,7 +12,7 @@ import work from "../messages/screens/work.en.json" with { type: "json" }
 import { codeFor, en, expect, newEmail, send, signUp, test } from "./people.ts"
 
 const C1 = voice.C1
-const { B4, B6, B8, B10, B11, B12, B13, B14, B16, B17 } = chat
+const { B4, B6, B8, B9, B10, B11, B12, B13, B14, B15, B16, B17 } = chat
 const { K1, K2, K3 } = support
 const E1 = work.E1
 const E2 = work.E2
@@ -1068,6 +1068,52 @@ for (const colorScheme of ["light", "dark"] as const) {
         member.getByRole("link", { name: B11.checkSetup })
       ).toHaveCount(0)
       await memberContext.close()
+    })
+
+    test("the chat's result cards", async ({ page }) => {
+      await signUp(page)
+      // A chart drawn from what Eve wrote (B9).
+      await page.goto("/en/chat")
+      await send(page, "SHOW chart")
+      await expect(
+        page.getByRole("heading", { name: "Sales this week" })
+      ).toBeVisible()
+      await expect(page.getByRole("group", { name: B9.chart })).toBeVisible()
+      await expect(page.getByRole("table", { name: B9.top })).toBeVisible()
+      await check(page, "a chart in the chat")
+      // A card Eve could not draw: the answer stands, with a note.
+      await page.goto("/en/chat")
+      await send(page, "SHOW broken")
+      await expect(page.getByText(B9.errorDescription)).toBeVisible()
+      // The result cards of B15, each with the Tasks page where it lives.
+      await page.goto("/en/chat")
+      await send(page, "SHOW tasks")
+      await expect(
+        page.getByRole("heading", { name: "This week's tasks" })
+      ).toBeVisible()
+      await expect(
+        page.getByRole("link", { name: B15.openTasks })
+      ).toHaveAttribute("href", "/en/tasks")
+      await check(page, "a task list in the chat")
+      await page.goto("/en/chat")
+      await send(page, "SHOW task")
+      await expect(
+        page.getByRole("heading", { name: "Weekly sales digest" })
+      ).toBeVisible()
+      await expect(page.getByRole("button", { name: B15.stop })).toHaveCount(0)
+      await check(page, "a running task in the chat")
+      await page.goto("/en/chat")
+      await send(page, "SHOW stats")
+      await expect(
+        page.getByRole("heading", { name: "Shop this month" })
+      ).toBeVisible()
+      await check(page, "figures in the chat")
+      await page.goto("/en/chat")
+      await send(page, "SHOW analysis")
+      await expect(
+        page.getByRole("heading", { name: "Customer email" })
+      ).toBeVisible()
+      await check(page, "a text analysis in the chat")
     })
 
     test("all conversations, a shared copy and a session link", async ({

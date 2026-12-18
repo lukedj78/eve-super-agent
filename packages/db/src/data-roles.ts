@@ -247,3 +247,29 @@ async function nameOf(db: Db, row: { kind: DataRoleKind; subject: string }) {
     .limit(1)
   return person?.name ?? ""
 }
+
+/**
+ * What Eve may read when it answers this person, or in this channel (a name with its #): their data role, or the
+ * careful default without one. The agent calls it before every query, with the workspace route auth verified.
+ */
+export async function dataAccessFor(
+  db: Db,
+  organizationId: string,
+  kind: DataRoleKind,
+  subject: string
+): Promise<Record<DataSourceId, DataAccessLevel>> {
+  const key = kind === "channel" ? channelName(subject) : subject
+  if (!key) return defaultDataAccess(kind)
+  const [row] = await db
+    .select({ access: dataRole.access })
+    .from(dataRole)
+    .where(
+      and(
+        eq(dataRole.organizationId, organizationId),
+        eq(dataRole.kind, kind),
+        eq(dataRole.subject, key)
+      )
+    )
+    .limit(1)
+  return row ? accessOf(row.access) : defaultDataAccess(kind)
+}

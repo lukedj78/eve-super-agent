@@ -351,6 +351,20 @@ export async function changeWords() {
         })
       case "support.saved":
         return t("supportSaved")
+      case "agent.action": {
+        // One of Eve's actions (T-16): the kind from the approval policy, then what it did in the words it was asked.
+        const what = (params.what ?? "").replace(/\?$/, "")
+        const kind = h4.has(`action.${params.action}.name`)
+          ? h4(`action.${params.action}.name`)
+          : (params.action ?? "")
+        return params.approvedBy
+          ? t("agentActionApproved", {
+              action: kind,
+              what,
+              name: params.approvedBy,
+            })
+          : t("agentAction", { action: kind, what })
+      }
       case "dataModel.removed":
         return t("dataModelRemoved", { name: params.name ?? "" })
       case "dataRole.removed":

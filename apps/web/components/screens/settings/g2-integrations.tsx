@@ -26,7 +26,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@eve-super-agent/ui/components/card"
-import { Icon, type IconName } from "@eve-super-agent/ui/components/icon"
+import { Icon } from "@eve-super-agent/ui/components/icon"
 import {
   Item,
   ItemActions,
@@ -38,6 +38,8 @@ import {
   ItemSeparator,
   ItemTitle,
 } from "@eve-super-agent/ui/components/item"
+
+import { ICONS } from "@/lib/integrations/icons"
 
 import {
   ScreenEmpty,
@@ -82,16 +84,6 @@ export type IntegrationTest = {
   id: string
   outcome: "passed" | "failed"
   detail: string
-}
-
-const ICONS: Record<IntegrationService, IconName> = {
-  gmail: "mail",
-  calendar: "calendar",
-  contacts: "users",
-  github: "code-xml",
-  slack: "message-square-text",
-  linear: "square-check",
-  notion: "file-text",
 }
 
 export function IntegrationsView({

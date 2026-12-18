@@ -9,7 +9,9 @@ import {
   type ChatChannel,
   type ChatRecord,
   type ChatScope,
+  schema,
 } from "@eve-super-agent/db"
+import { and, asc, desc, eq, inArray } from "drizzle-orm"
 import { getFormatter, getTranslations } from "next-intl/server"
 
 import { isManager } from "@/lib/admin/audit"
@@ -35,6 +37,43 @@ export async function chatScope(): Promise<ChatScope & { me: string }> {
     organizationId: tenant.organizationId,
     userId: isManager(tenant) ? null : tenant.userId,
     me: tenant.userId,
+  }
+}
+
+/**
+ * What the chat needs to tell the caller who can fix a workspace that cannot chat (B11): whether they can open the
+ * setup themselves, and otherwise the name of an owner or admin to ask: the owner ("owner" sorts after "admin").
+ */
+export async function getChatSetup(): Promise<{
+  manager: boolean
+  admin: string
+  workspace: string
+}> {
+  const tenant = await tenantOrThrow()
+  const db = getDb()
+  const [[workspace], [admin]] = await Promise.all([
+    db
+      .select({ name: schema.organization.name })
+      .from(schema.organization)
+      .where(eq(schema.organization.id, tenant.organizationId))
+      .limit(1),
+    db
+      .select({ name: schema.user.name })
+      .from(schema.member)
+      .innerJoin(schema.user, eq(schema.user.id, schema.member.userId))
+      .where(
+        and(
+          eq(schema.member.organizationId, tenant.organizationId),
+          inArray(schema.member.role, ["owner", "admin"])
+        )
+      )
+      .orderBy(desc(schema.member.role), asc(schema.member.createdAt))
+      .limit(1),
+  ])
+  return {
+    manager: isManager(tenant),
+    admin: admin?.name ?? "",
+    workspace: workspace?.name ?? "",
   }
 }
 

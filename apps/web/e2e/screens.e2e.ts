@@ -12,7 +12,7 @@ import work from "../messages/screens/work.en.json" with { type: "json" }
 import { codeFor, en, expect, newEmail, send, signUp, test } from "./people.ts"
 
 const C1 = voice.C1
-const { B4, B6, B8, B12, B13, B14, B17 } = chat
+const { B4, B6, B8, B10, B11, B12, B13, B14, B16, B17 } = chat
 const { K1, K2, K3 } = support
 const E1 = work.E1
 const E2 = work.E2
@@ -978,6 +978,96 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expect(
         page.getByText("Prefers updates on Monday mornings").first()
       ).toBeVisible()
+    })
+
+    test("the chat's stream inspector, connections and setup blocker", async ({
+      page,
+      browser,
+    }) => {
+      await signUp(page)
+      // The connections menu (B10): nothing connected yet, so its one step is the Integrations page.
+      await page.goto("/en/chat")
+      await page.getByRole("button", { name: B10.trigger }).click()
+      const menu = page.getByRole("dialog")
+      await expect(menu.getByText(B10.emptyTitle)).toBeVisible()
+      await check(page, "the chat's connections menu, nothing connected")
+      await page.keyboard.press("Escape")
+      // The stream inspector (B16): the owner opens it under a reply.
+      await send(page, "Hello")
+      await expect(page.getByText("You asked: Hello")).toBeVisible()
+      await page.getByRole("button", { name: en.Chat.message.inspect }).click()
+      await expect(page.getByRole("heading", { name: B16.title })).toBeVisible()
+      await expect(page.getByText(B16.finished, { exact: true })).toBeVisible()
+      await expect(page.getByText(/ finish +completed/)).toBeVisible()
+      await check(page, "the chat's stream inspector")
+      // A failing tool shows as a failed line in the log.
+      await send(page, "CHECK linen sets")
+      await expect(
+        page.getByText("· The stock service did not answer")
+      ).toBeVisible()
+      await page
+        .getByRole("button", { name: en.Chat.message.inspect })
+        .last()
+        .click()
+      await expect(
+        page.getByText(/result +check_stock failed/).last()
+      ).toBeVisible()
+      // The agent does not answer its health check (B11): the new chat says so and the field is off.
+      await page.route("**/eve/v1/health", (route) =>
+        route.fulfill({ status: 503, body: "down" })
+      )
+      await page.goto("/en/chat")
+      await expect(page.getByText(B11.title)).toBeVisible()
+      await expect(
+        page.getByRole("textbox", { name: en.Chat.composer.label })
+      ).toBeDisabled()
+      await expect(
+        page.getByRole("link", { name: B11.checkSetup })
+      ).toHaveAttribute("href", "/en/admin/setup")
+      await check(page, "the chat's setup blocker")
+      // A member: no inspector under their replies, and the blocker names who can fix it.
+      const email = newEmail()
+      const sent = await page.request.post(
+        "/api/auth/organization/invite-member",
+        { data: { email, role: "member" } }
+      )
+      const invitation = (await sent.json()) as {
+        id: string
+        organizationId: string
+      }
+      const memberContext = await browser.newContext()
+      const member = await memberContext.newPage()
+      await signUp(member, { workspace: null, email })
+      for (const [path, data] of [
+        ["accept-invitation", { invitationId: invitation.id }],
+        ["set-active", { organizationId: invitation.organizationId }],
+      ] as const) {
+        const response = await member.request.post(
+          `/api/auth/organization/${path}`,
+          { data }
+        )
+        expect(response.ok(), path).toBe(true)
+      }
+      await member.goto("/en/chat")
+      await send(member, "Hello")
+      await expect(member.getByText("You asked: Hello")).toBeVisible()
+      await expect(
+        member.getByRole("button", { name: en.Chat.message.copy })
+      ).toBeVisible()
+      await expect(
+        member.getByRole("button", { name: en.Chat.message.inspect })
+      ).toHaveCount(0)
+      await member.route("**/eve/v1/health", (route) =>
+        route.fulfill({ status: 503, body: "down" })
+      )
+      await member.goto("/en/chat")
+      await expect(
+        member.getByText(/Maya Rossi can check the setup/)
+      ).toBeVisible()
+      await expect(
+        member.getByRole("link", { name: B11.checkSetup })
+      ).toHaveCount(0)
+      await memberContext.close()
     })
 
     test("all conversations, a shared copy and a session link", async ({

@@ -137,7 +137,11 @@
     "adminDescription": "{workspace} has no AI provider set up. Add one in the workspace settings, then come back to chat.",
     "memberDescription": "{workspace} has no AI provider set up yet. {admin} can add one; chat opens as soon as it is done.",
     "openSetup": "Set up a provider",
-    "placeholder": "Chat opens once a provider is set up"
+    "placeholder": "Chat opens once a provider is set up",
+    "adminAgent": "{workspace} cannot reach Eve's agent service. Check the setup, then come back to chat.",
+    "memberAgent": "{workspace} cannot reach Eve's agent service right now. {admin} can check the setup; chat opens as soon as it answers.",
+    "agentPlaceholder": "Chat opens once Eve answers",
+    "checkSetup": "Open setup"
   },
   "B12": {
     "title": "Save this to memory?",

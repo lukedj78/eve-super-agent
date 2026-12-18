@@ -6,6 +6,7 @@ const db = {
   addPersonalMemories: vi.fn(),
   deletePersonalMemory: vi.fn(),
   addTeamMemory: vi.fn(),
+  dataAccessFor: vi.fn(),
 }
 vi.mock("@eve-super-agent/db", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@eve-super-agent/db")>()),
@@ -25,12 +26,15 @@ const fact = (id: string, text: string) => ({
   createdAt: new Date(0),
   updatedAt: new Date(0),
 })
-const teamFact = (text: string) => ({
+const teamFact = (
+  text: string,
+  author: { kind: "person"; id: string; name: string } | null = null
+) => ({
   id: `t-${text}`,
   text,
   channel: null,
   status: "active" as const,
-  author: null,
+  author,
   createdAt: new Date(0),
   updatedAt: new Date(0),
 })
@@ -64,6 +68,15 @@ beforeEach(() => {
     team: [teamFact("Standup is at 9:30")],
   })
   db.getMemorySettings.mockResolvedValue({ save: true, askFirst: false })
+  db.dataAccessFor.mockResolvedValue(access("read"))
+})
+
+const access = (teamMemory: "read" | "own" | "none") => ({
+  documents: "own",
+  wiki: "own",
+  library: "own",
+  tasks: "own",
+  "team-memory": teamMemory,
 })
 afterEach(() => {
   vi.clearAllMocks()
@@ -94,13 +107,41 @@ describe("recall before each turn", () => {
     expect(text).toContain("Standup is at 9:30")
   })
 
-  it("keeps a person's facts out of a channel other people read", async () => {
+  it("keeps a person's facts, and the team's, out of a channel with no data role", async () => {
     const result = await workspaceMemory().recall["turn.started"](
       ctxFor("org-a", "u1", { type: "shared", id: "C1" })
     )
     const text = JSON.stringify(result)
     expect(text).not.toContain("Prefers short answers")
-    expect(text).toContain("Standup is at 9:30")
+    expect(text).not.toContain("Standup is at 9:30")
+    expect(db.dataAccessFor).not.toHaveBeenCalled()
+  })
+
+  it("reads team facts as the person's data role allows", async () => {
+    db.recallMemories.mockResolvedValue({
+      person: [],
+      team: [
+        teamFact("Standup is at 9:30", { kind: "person", id: "u2", name: "B" }),
+        teamFact("I own billing", { kind: "person", id: "u1", name: "A" }),
+      ],
+    })
+    const recall = () =>
+      workspaceMemory().recall["turn.started"](ctxFor("org-a", "u1"))
+
+    db.dataAccessFor.mockResolvedValue(access("own"))
+    const own = JSON.stringify(await recall())
+    expect(db.dataAccessFor).toHaveBeenCalledWith({}, "org-a", "person", "u1")
+    expect(own).toContain("I own billing")
+    expect(own).not.toContain("Standup is at 9:30")
+
+    db.dataAccessFor.mockResolvedValue(access("none"))
+    const none = JSON.stringify(await recall())
+    expect(none).not.toContain("memory:team")
+
+    db.dataAccessFor.mockResolvedValue(access("read"))
+    const read = JSON.stringify(await recall())
+    expect(read).toContain("I own billing")
+    expect(read).toContain("Standup is at 9:30")
   })
 
   it("fences what people wrote, so a saved line cannot pose as a turn", () => {

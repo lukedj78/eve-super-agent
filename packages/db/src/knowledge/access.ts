@@ -21,6 +21,14 @@ export type KnowledgeReader = {
   userId: string
   /** owner, admin or member (Better Auth may join several with commas). */
   role: string
+  /**
+   * When Eve reads for this person: their data role (H12) for documents and wiki, on top of the rules above. `own`
+   * keeps only what the person added; `none` keeps nothing. Left out for a person reading on the Knowledge pages.
+   */
+  dataRole?: {
+    documents: "read" | "own" | "none"
+    wiki: "read" | "own" | "none"
+  }
 }
 
 /** Owners and admins see and manage everything in their workspace's knowledge. */
@@ -44,15 +52,28 @@ const DOCUMENT = {
   visibility: raw(`"knowledge_document"."visibility"`),
   folderId: raw(`"knowledge_document"."folder_id"`),
   organizationId: raw(`"knowledge_document"."organization_id"`),
+  createdBy: raw(`"knowledge_document"."created_by"`),
 }
 const PAGE = {
   id: raw(`"wiki_page"."id"`),
   visibility: raw(`"wiki_page"."visibility"`),
   organizationId: raw(`"wiki_page"."organization_id"`),
+  createdBy: raw(`"wiki_page"."created_by"`),
 }
 
 const granted = (reader: KnowledgeReader, target: SQL) =>
   sql`exists (select 1 from ${knowledgeGrant} g where g.organization_id = ${reader.organizationId} and g.user_id = ${reader.userId} and ${target})`
+
+/** What a data role (H12) leaves of a source: everything, what the reader added, or nothing. */
+function roleLimit(
+  level: "read" | "own" | "none" | undefined,
+  createdBy: SQL,
+  reader: KnowledgeReader
+): SQL {
+  if (level === "none") return sql`false`
+  if (level === "own") return sql`(${createdBy} = ${reader.userId})`
+  return sql`true`
+}
 
 /** The folder row in scope may be opened by the reader. */
 export function folderReadable(reader: KnowledgeReader): SQL {
@@ -62,20 +83,22 @@ export function folderReadable(reader: KnowledgeReader): SQL {
 
 /** The document row in scope may be opened by the reader: the document, and its folder if it has one. */
 export function documentReadable(reader: KnowledgeReader): SQL {
-  if (isKnowledgeManager(reader)) return sql`true`
-  return sql`((${DOCUMENT.visibility} = 'workspace' or ${granted(
+  const role = roleLimit(reader.dataRole?.documents, DOCUMENT.createdBy, reader)
+  if (isKnowledgeManager(reader)) return role
+  return sql`(${role} and ((${DOCUMENT.visibility} = 'workspace' or ${granted(
     reader,
     sql`g.document_id = ${DOCUMENT.id}`
   )}) and (${DOCUMENT.folderId} is null or exists (select 1 from ${knowledgeFolder} f where f.id = ${DOCUMENT.folderId} and f.organization_id = ${reader.organizationId} and (f.visibility = 'workspace' or ${granted(
     reader,
     sql`g.folder_id = f.id`
-  )}))))`
+  )})))))`
 }
 
 /** The wiki page row in scope may be opened by the reader. */
 export function pageReadable(reader: KnowledgeReader): SQL {
-  if (isKnowledgeManager(reader)) return sql`true`
-  return sql`(${PAGE.visibility} = 'workspace' or ${granted(reader, sql`g.page_id = ${PAGE.id}`)})`
+  const role = roleLimit(reader.dataRole?.wiki, PAGE.createdBy, reader)
+  if (isKnowledgeManager(reader)) return role
+  return sql`(${role} and (${PAGE.visibility} = 'workspace' or ${granted(reader, sql`g.page_id = ${PAGE.id}`)}))`
 }
 
 /**

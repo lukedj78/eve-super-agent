@@ -293,6 +293,8 @@
       "dataModelAdded": "Documented the data model {name}",
       "dataModelAccess": "Changed whether Eve may query {name}: {access}",
       "dataModelRemoved": "Removed the data model {name}",
+      "agentAction": "{action}: {what}",
+      "agentActionApproved": "{action}: {what}, approved by {name}",
       "supportSaved": "Changed the customer support rules"
     },
     "areas": {
@@ -309,6 +311,7 @@
       "dataRoles": "Data roles",
       "sources": "Sources",
       "dataCatalogue": "Data catalogue",
+      "agent": "Eve's actions",
       "support": "Customer support"
     },
     "errors": {

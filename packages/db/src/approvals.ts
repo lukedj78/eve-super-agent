@@ -1,7 +1,10 @@
-import { eq } from "drizzle-orm"
+import { and, eq, inArray, isNull } from "drizzle-orm"
+
+import { recordAudit } from "./audit.ts"
 
 import type { Db } from "./client.ts"
-import { approvalPolicy } from "./schema/approvals.ts"
+import { approvalPolicy, approvalRequest } from "./schema/approvals.ts"
+import { user } from "./schema/auth.ts"
 
 // The approval policy (H4). The defaults are careful: anything that leaves the workspace, changes code or data, or
 // spends money waits for a person; merging and spending wait for an owner; deleting never runs from a chat; reading
@@ -158,4 +161,133 @@ export async function setApprovalSetting<K extends ApprovalSetting>(
       set: { ...column, updatedBy },
     })
   return before
+}
+
+/** How long a request waits for an answer, by the workspace's `expiry` setting. */
+export const APPROVAL_EXPIRY_MS: Record<ApprovalSettings["expiry"], number> = {
+  "1h": 3_600_000,
+  "24h": 86_400_000,
+  "7d": 7 * 86_400_000,
+}
+
+export type ApprovalRequestRecord = {
+  callId: string
+  organizationId: string
+  requestedBy: string
+  sessionId: string
+  toolName: string
+  action: ApprovalActionId
+  rule: ApprovalRuleId
+  answeredBy: ApprovalSettings["answeredBy"]
+  prompt: string
+  expiresAt: Date
+  approvedBy: string | null
+  createdAt: Date
+}
+
+/**
+ * Keeps how the policy decided one of Eve's calls. The policy runs again when an approved call is about to start, so the
+ * first record stands: a request keeps the rule it was made under.
+ */
+export async function recordApprovalRequest(
+  db: Db,
+  input: Omit<ApprovalRequestRecord, "approvedBy" | "createdAt">
+): Promise<void> {
+  if (!isApprovalAction(input.action) || !isApprovalRule(input.rule))
+    throw new Error("Unknown action or rule")
+  await db
+    .insert(approvalRequest)
+    .values({
+      ...input,
+      toolName: input.toolName.slice(0, 200),
+      prompt: input.prompt.slice(0, 300),
+    })
+    .onConflictDoNothing()
+}
+
+/** How the policy decided a call, inside the workspace it was made in; null when it never asked or ran on its own. */
+export async function getApprovalRequest(
+  db: Db,
+  organizationId: string,
+  callId: string
+): Promise<ApprovalRequestRecord | null> {
+  const [row] = await db
+    .select()
+    .from(approvalRequest)
+    .where(
+      and(
+        eq(approvalRequest.callId, callId),
+        eq(approvalRequest.organizationId, organizationId)
+      )
+    )
+    .limit(1)
+  if (!row || !isApprovalAction(row.action) || !isApprovalRule(row.rule))
+    return null
+  return {
+    ...row,
+    action: row.action,
+    rule: row.rule,
+    answeredBy: isApprovalChoice("answeredBy", row.answeredBy)
+      ? (row.answeredBy as ApprovalSettings["answeredBy"])
+      : DEFAULT_APPROVAL_SETTINGS.answeredBy,
+  }
+}
+
+/** Notes who approved a call, once: the first approval that was let through. */
+export async function markApprovalApproved(
+  db: Db,
+  organizationId: string,
+  callId: string,
+  approvedBy: string
+): Promise<void> {
+  await db
+    .update(approvalRequest)
+    .set({ approvedBy })
+    .where(
+      and(
+        eq(approvalRequest.callId, callId),
+        eq(approvalRequest.organizationId, organizationId),
+        isNull(approvalRequest.approvedBy)
+      )
+    )
+}
+
+/**
+ * One of Eve's actions that ran, in the workspace's audit trail (T-16): Eve did it on behalf of the person who asked,
+ * with the kind of action, what it was, and who approved it when someone did. Only actions the policy kept a record of
+ * get here, so reading never fills the trail. Answers the event's id, or null when the call has no record.
+ */
+export async function recordAgentAction(
+  db: Db,
+  organizationId: string,
+  callId: string,
+  label?: string
+): Promise<string | null> {
+  const request = await getApprovalRequest(db, organizationId, callId)
+  if (!request) return null
+  const ids = [request.requestedBy, request.approvedBy].filter(
+    (id): id is string => Boolean(id)
+  )
+  const names = new Map(
+    (
+      await db
+        .select({ id: user.id, name: user.name })
+        .from(user)
+        .where(inArray(user.id, ids))
+    ).map((row) => [row.id, row.name])
+  )
+  return recordAudit(db, organizationId, {
+    actorId: request.requestedBy,
+    actorName: names.get(request.requestedBy) ?? "",
+    byAgent: true,
+    action: "agent.action",
+    area: "agent",
+    params: {
+      action: request.action,
+      what: (label?.trim() || request.prompt || request.toolName).slice(0, 200),
+      ...(request.approvedBy
+        ? { approvedBy: names.get(request.approvedBy) ?? "" }
+        : {}),
+    },
+  })
 }

@@ -1,5 +1,6 @@
 import {
   addDataRole,
+  dataAccessFor,
   dataRoleCandidates,
   DataRoleInputError,
   listDataRoles,
@@ -144,6 +145,30 @@ describe("data roles", () => {
       role: "Owner",
       access: { documents: "none", wiki: "read" },
     })
+  })
+
+  it("tells Eve what to read for a person or a channel, in their workspace only, with careful defaults", async () => {
+    expect(await dataAccessFor(ctx.db, alpha, "person", alice)).toMatchObject({
+      documents: "none",
+      wiki: "read",
+    })
+    expect(await dataAccessFor(ctx.db, beta, "person", alice)).toEqual({
+      documents: "own",
+      wiki: "own",
+      library: "own",
+      tasks: "own",
+      "team-memory": "own",
+    })
+    expect(
+      await dataAccessFor(ctx.db, alpha, "channel", "#Support")
+    ).toMatchObject({ documents: "read", wiki: "none" })
+    for (const [org, channel] of [
+      [alpha, "#general"],
+      [beta, "#support"],
+    ] as const)
+      expect(
+        Object.values(await dataAccessFor(ctx.db, org, "channel", channel))
+      ).toEqual(["none", "none", "none", "none", "none"])
   })
 
   it("drops a person who leaves the workspace", async () => {

@@ -1,5 +1,6 @@
 export * from "./auth.ts"
 export * from "./tenant.ts"
 export * from "./tasks.ts"
+export * from "./knowledge.ts"
 export * from "./memory.ts"
 export * from "./skills.ts"

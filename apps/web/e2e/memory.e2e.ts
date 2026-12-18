@@ -176,6 +176,13 @@ test("memory, skills, schedules, files and the brand stay with their person and 
     member.getByRole("heading", { name: admin.H4.title })
   ).toBeVisible()
   await expect(member.getByRole("combobox")).toHaveCount(0)
+  await member.goto("/en/admin/providers")
+  await expect(
+    member.getByRole("heading", { name: en.System.notFound.title })
+  ).toBeVisible()
+  await expect(
+    member.getByRole("heading", { name: admin.H3.title })
+  ).toHaveCount(0)
   await member.goto("/en/admin/audit")
   await expect(
     member.getByRole("heading", { name: en.System.notFound.title })

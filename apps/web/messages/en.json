@@ -38,7 +38,8 @@
       "capabilities": "Capabilities",
       "audit": "Audit trail",
       "approvals": "Approval policy",
-      "context": "Agent context"
+      "context": "Agent context",
+      "providers": "Model providers"
     },
     "toggleSidebar": "Toggle sidebar",
     "breadcrumb": "Breadcrumb"

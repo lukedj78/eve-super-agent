@@ -92,6 +92,13 @@
       "when": 1797563915591,
       "tag": "0012_agent_context",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797564517751,
+      "tag": "0013_model_providers",
+      "breakpoints": true
     }
   ]
 }

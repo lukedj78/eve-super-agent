@@ -38,7 +38,8 @@
       "capabilities": "Funzioni",
       "audit": "Registro modifiche",
       "approvals": "Regole di approvazione",
-      "context": "Contesto dell'agente"
+      "context": "Contesto dell'agente",
+      "providers": "Fornitori di modelli"
     },
     "toggleSidebar": "Mostra o nascondi la barra laterale",
     "breadcrumb": "Percorso"

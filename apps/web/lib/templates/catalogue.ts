@@ -139,7 +139,7 @@ export const SCREENS = {
   H12: page("/admin/data-roles", "live"),
   I1: channel("slack", "ready"),
   I2: channel("slack", "ready"),
-  I3: channel("email"),
+  I3: channel("email", "ready"),
   I4: channel("texts", "ready"),
   I5: channel("github", "ready"),
   I6: channel("linear", "ready"),

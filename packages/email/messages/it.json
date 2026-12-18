@@ -35,6 +35,29 @@
       "validity": "Il link vale {days} giorni. Accedi con la tua email e un codice, senza password.",
       "fallback": "Se il pulsante non funziona, copia questo indirizzo nel browser:",
       "footer": "Hai ricevuto questa email perché {inviter} ha invitato {email} in {workspace}. Se non lo conosci, ignorala: l’invito scade da solo."
+    },
+    "digest": {
+      "subject": "La tua settimana in {workspace}",
+      "preview": "{done} attività fatte, {waiting} in attesa di te.",
+      "heading": "La tua settimana in {workspace}",
+      "greeting": "Buongiorno {name}. Ecco cosa è successo questa settimana e cosa aspetta te.",
+      "greetingAnonymous": "Buongiorno. Ecco cosa è successo questa settimana e cosa aspetta te.",
+      "done": "Attività fatte",
+      "conversations": "Conversazioni",
+      "waiting": "In attesa di te",
+      "waitingList": "In attesa di te",
+      "nothingWaiting": "Non c'è niente in attesa di te.",
+      "replyHint": "Rispondi con il numero e cosa fare, come \"approva 1\". Eve agisce solo sulle risposte dal tuo indirizzo e conferma in questa conversazione.",
+      "cta": "Apri Eve",
+      "footer": "Ricevi questa email perché fai parte di {workspace} su Eve, come {email}.",
+      "done_reply": "Fatto. {outcome}",
+      "approved": "Approvato: {title}.",
+      "declined": "Rifiutato: {title}.",
+      "stillWaiting": "Ancora in attesa di te: {items}.",
+      "nothingLeft": "Non c'è altro in attesa di te.",
+      "notUnderstood": "Non ho capito cosa fare. Rispondi con il numero e cosa fare, come \"approva 1\" o \"rifiuta 2\".",
+      "unknownItem": "Nell'email a cui hai risposto non c'è il punto {n}.",
+      "alreadyDecided": "Il punto {n} era già deciso."
     }
   }
 }

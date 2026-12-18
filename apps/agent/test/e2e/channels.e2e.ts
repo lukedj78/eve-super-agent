@@ -13,6 +13,7 @@ import {
   type Person,
   SECRET,
 } from "./harness.ts"
+import { sendWeeklyDigests } from "../../agent/lib/channels/digest.ts"
 import { startAgent, startDatabase } from "./stack.ts"
 
 // The channels, end to end (area I): the real agent with its Slack channel, a scripted mock model, and a stand-in for
@@ -147,6 +148,10 @@ function fakeWork() {
         }
       else if (/^\/gh\/repos\/[^/]+\/[^/]+$/.test(path))
         answer = { default_branch: "main", private: true }
+      else if (path.startsWith("/emails/receiving/"))
+        answer = RECEIVED[decodeURIComponent(path.split("/").at(-1)!)] ?? {}
+      else if (path === "/emails" && method === "POST")
+        answer = { id: `em_out_${calls.length}` }
       else if (/\/Accounts\/[^/]+\/Messages\.json$/.test(path))
         answer = { sid: `SM${calls.length}`, status: "queued" }
       else if (path.startsWith("/discord/channels/") && method === "GET")
@@ -169,6 +174,10 @@ function fakeWork() {
 }
 
 const GITHUB_SECRET = "channels-eval-github-secret"
+const RESEND_SECRET = `whsec_${Buffer.from("channels-eval-resend-secret").toString("base64")}`
+const AGENT_EMAIL = "eve@mail.example"
+/** What the stand-in for Resend's receiving API returns, by received email id. */
+const RECEIVED: Record<string, unknown> = {}
 const TWILIO_TOKEN = "channels-eval-twilio-token"
 const AGENT_NUMBER = "+15550142"
 const ALICE_PHONE = "+15550100"
@@ -463,6 +472,13 @@ beforeAll(async () => {
       TWILIO_ACCOUNT_SID: "AC0test",
       TWILIO_AUTH_TOKEN: TWILIO_TOKEN,
       TWILIO_API_BASE_URL: workBase,
+      EVE_AGENT_EMAIL: AGENT_EMAIL,
+      EMAIL_FROM: `Eve <${AGENT_EMAIL}>`,
+      RESEND_API_KEY: "re_test",
+      RESEND_DEV_TO: "alice@alpha.test",
+      RESEND_WEBHOOK_SECRET: RESEND_SECRET,
+      RESEND_API_BASE_URL: workBase,
+      RESEND_BASE_URL: workBase,
     },
   })
 }, 180_000)
@@ -1004,4 +1020,139 @@ describe("Text messages", () => {
     await new Promise((resolve) => setTimeout(resolve, 4_000))
     expect(texts("+15550999")).toEqual([])
   }, 30_000)
+})
+
+/** A received email, announced to the agent's email route as Resend announces it, signed the Svix way. */
+async function received(emailId: string, email: Record<string, unknown>) {
+  RECEIVED[emailId] = email
+  const body = JSON.stringify({
+    type: "email.received",
+    created_at: new Date().toISOString(),
+    data: { email_id: emailId, to: email.to, from: email.from },
+  })
+  const id = `msg_${emailId}`
+  const timestamp = String(Math.floor(Date.now() / 1000))
+  const signature = createHmac(
+    "sha256",
+    Buffer.from(RESEND_SECRET.replace(/^whsec_/, ""), "base64")
+  )
+    .update(`${id}.${timestamp}.${body}`)
+    .digest("base64")
+  const response = await fetch(`${agent.base}/eve/v1/email`, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      "svix-id": id,
+      "svix-timestamp": timestamp,
+      "svix-signature": `v1,${signature}`,
+    },
+    body,
+  })
+  return response.status
+}
+
+/** The emails the agent sent through Resend. */
+const sentEmails = () =>
+  work.calls
+    .filter((call) => call.path === "/emails" && call.method === "POST")
+    .map((call) => call.body as Record<string, unknown>)
+
+describe("Email", () => {
+  it("numbers what waits on Alice on Monday and acts on her reply, as her (I3)", async () => {
+    // Alice asks on the web; the refund waits for her approval.
+    const client = new Client({
+      baseUrl: agent.base,
+      headers: { cookie: alice.cookie },
+    })
+    const { delivery } = await client.sessions.create({
+      message: "REFUND the order of Marta",
+    })
+    expect((await delivery.result()).interactions.length).toBeGreaterThan(0)
+    // Monday: the email lists it, numbered, with a reply address that names this email.
+    const outbox: { to: string; text: string; replyTo?: string }[] = []
+    const deadline = Date.now() + 10_000
+    let line: RegExpExecArray | null = null
+    while (!line && Date.now() < deadline) {
+      outbox.length = 0
+      await sendWeeklyDigests({
+        db: database.db,
+        send: async (email) => void outbox.push(email),
+        agentEmail: AGENT_EMAIL,
+        appUrl: APP_URL,
+      })
+      const text = outbox.find((email) => email.to === "alice@alpha.test")?.text
+      line =
+        [
+          ...(text ?? "").matchAll(
+            /(\d+)\. Refund order #4821 · Marta Rossi · 129\.00 EUR/g
+          ),
+        ].at(-1) ?? null
+      if (!line) await new Promise((resolve) => setTimeout(resolve, 300))
+    }
+    const digest = outbox.find((email) => email.to === "alice@alpha.test")!
+    expect(line, digest?.text).not.toBeNull()
+    expect(digest.text).toContain("Reply with the number and what to do")
+    expect(digest.replyTo).toMatch(/^eve\+d_[A-Za-z0-9_-]+@mail\.example$/)
+    const n = line![1]!
+    const before = sentEmails().length
+
+    // Someone else, or Alice's address without a sender check, moves nothing and hears nothing.
+    expect(
+      await received("em_stranger", {
+        from: "someone@elsewhere.test",
+        to: [digest.replyTo],
+        subject: "Re: Your week at Alpha",
+        text: `approve ${n}`,
+        authentication: { dmarc: "pass" },
+      })
+    ).toBe(204)
+    expect(
+      await received("em_spoofed", {
+        from: "Alice <alice@alpha.test>",
+        to: [digest.replyTo],
+        subject: "Re: Your week at Alpha",
+        text: `approve ${n}`,
+        authentication: { dmarc: "fail" },
+      })
+    ).toBe(204)
+    await new Promise((resolve) => setTimeout(resolve, 3_000))
+    expect(sentEmails().length).toBe(before)
+
+    // Alice replies "approve n" above the quoted email: Eve approves, the refund runs, and Eve answers in the thread.
+    expect(
+      await received("em_alice", {
+        from: "Alice <Alice@Alpha.test>",
+        to: [digest.replyTo],
+        subject: "Re: Your week at Alpha",
+        message_id: "<reply-1@alpha.test>",
+        text: `approve ${n}\n\nOn Mon, Eve <${AGENT_EMAIL}> wrote:\n> ${n}. Refund order #4821\n> decline ${n}`,
+        authentication: { spf: "pass", dkim: "pass", dmarc: "pass" },
+      })
+    ).toBe(204)
+    const answerDeadline = Date.now() + 30_000
+    let answer: Record<string, unknown> | undefined
+    while (!answer && Date.now() < answerDeadline) {
+      answer = sentEmails()
+        .slice(before)
+        .find((email) => String(email.text).includes("Done."))
+      if (!answer) await new Promise((resolve) => setTimeout(resolve, 200))
+    }
+    expect(answer, agent.log().slice(-3000)).toBeTruthy()
+    expect(String(answer!.text)).toContain(
+      "Done. Approved: Refund order #4821. Refund sent."
+    )
+    expect(answer!.subject).toBe("Re: Your week at Alpha")
+    expect(JSON.stringify(answer!.headers)).toContain("<reply-1@alpha.test>")
+    // The request is off Alice's list.
+    const rows = await database.db
+      .select({
+        title: schema.waitingRequest.title,
+        settledAt: schema.waitingRequest.settledAt,
+      })
+      .from(schema.waitingRequest)
+      .where(eq(schema.waitingRequest.userId, alice.userId))
+    const refunds = rows.filter((row) => row.title === "Refund order #4821")
+    expect(refunds.length).toBeGreaterThan(0)
+    expect(refunds.filter((row) => row.settledAt === null)).toEqual([])
+  }, 120_000)
 })

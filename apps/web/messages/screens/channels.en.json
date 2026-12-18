@@ -38,7 +38,7 @@
   },
   "I4": {
     "channel": "Text messages",
-    "linkNote": "Opens on the web, valid for 1 hour",
+    "linkNote": "Opens in Eve on the web, signed in as you",
     "approvedOnWeb": "Approved on the web at {time}",
     "delivered": "Delivered",
     "read": "Read"

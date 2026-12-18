@@ -35,6 +35,29 @@
       "validity": "The link works for {days} days. You sign in with your email and a code, no password.",
       "fallback": "If the button does not work, copy this address into your browser:",
       "footer": "You received this email because {inviter} invited {email} to {workspace}. If you do not know them, ignore it: the invitation expires on its own."
+    },
+    "digest": {
+      "subject": "Your week at {workspace}",
+      "preview": "{done} tasks done, {waiting} waiting on you.",
+      "heading": "Your week at {workspace}",
+      "greeting": "Good morning, {name}. Here is what happened this week and what is waiting for you.",
+      "greetingAnonymous": "Good morning. Here is what happened this week and what is waiting for you.",
+      "done": "Tasks done",
+      "conversations": "Conversations",
+      "waiting": "Waiting on you",
+      "waitingList": "Waiting on you",
+      "nothingWaiting": "Nothing is waiting on you.",
+      "replyHint": "Reply with the number and what to do, like \"approve 1\". Eve acts only on replies from your own address and confirms in this thread.",
+      "cta": "Open Eve",
+      "footer": "You received this email because you are a member of {workspace} on Eve, as {email}.",
+      "done_reply": "Done. {outcome}",
+      "approved": "Approved: {title}.",
+      "declined": "Declined: {title}.",
+      "stillWaiting": "Still waiting on you: {items}.",
+      "nothingLeft": "Nothing else is waiting on you.",
+      "notUnderstood": "I could not tell what to do. Reply with the number and what to do, like \"approve 1\" or \"decline 2\".",
+      "unknownItem": "There is no item {n} in the email you replied to.",
+      "alreadyDecided": "Item {n} was already decided."
     }
   }
 }

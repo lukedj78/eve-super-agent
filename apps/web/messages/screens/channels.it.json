@@ -38,7 +38,7 @@
   },
   "I4": {
     "channel": "Messaggi",
-    "linkNote": "Si apre sul web, vale 1 ora",
+    "linkNote": "Si apre in Eve sul web, con il tuo accesso",
     "approvedOnWeb": "Approvato sul web alle {time}",
     "delivered": "Consegnato",
     "read": "Letto"

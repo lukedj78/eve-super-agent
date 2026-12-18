@@ -68,6 +68,10 @@ puts its keys on the server; nothing is created or paid for here.
 - **Text messages** (I4): the Twilio numbers in the deployment's pool (G6), each with Messaging webhook
   `https://<agent>/eve/v1/twilio/messages`. Keys: `TWILIO_ACCOUNT_SID` and `TWILIO_AUTH_TOKEN` on the agent. A person is
   answered only from the phone saved in their agent context (G3), and approvals open on the web.
+- **Email** (I3): Eve's own address (`EVE_AGENT_EMAIL`) on a domain where Resend receives mail, with a webhook for
+  `email.received` to `https://<agent>/eve/v1/email`. Keys on the agent: `EVE_AGENT_EMAIL`, `EMAIL_FROM`,
+  `RESEND_API_KEY` (sending and reading received mail), `RESEND_WEBHOOK_SECRET`. The Monday email goes out at 08:00
+  Rome time to every member; a reply acts only from the member's own address and with DMARC passing.
 
 ## Resend: limits and slots
 

@@ -215,6 +215,9 @@ importers:
       '@eve-super-agent/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@eve-super-agent/email':
+        specifier: workspace:*
+        version: link:../../packages/email
       ai:
         specifier: 7.1.4
         version: 7.1.4(zod@4.6.7)

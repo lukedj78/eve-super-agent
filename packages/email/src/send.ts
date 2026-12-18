@@ -46,6 +46,8 @@ export function createEmailSender(env: EmailEnv = process.env): SendEmail {
       to,
       subject: redirect ? `[to ${email.to}] ${email.subject}` : email.subject,
       text: redirect ? `To: ${email.to}\n\n${email.text}` : email.text,
+      ...(email.replyTo ? { replyTo: email.replyTo } : {}),
+      ...(email.headers ? { headers: email.headers } : {}),
       html: redirect
         ? `<p style="font:12px sans-serif;color:#6b6b6b">To: ${escapeHtml(email.to)}</p>${email.html}`
         : email.html,

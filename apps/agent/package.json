@@ -20,6 +20,7 @@
   "dependencies": {
     "@eve-super-agent/auth": "workspace:*",
     "@eve-super-agent/db": "workspace:*",
+    "@eve-super-agent/email": "workspace:*",
     "ai": "7.1.4",
     "eve": "1.18.0",
     "zod": "4.6.7"

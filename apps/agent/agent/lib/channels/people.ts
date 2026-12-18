@@ -74,7 +74,7 @@ export async function memberAuth(input: {
  * The same identity as the web app's (app-auth.ts), so the person opens this conversation on the web too: Open in Eve
  * leads to the same session and the same waiting request.
  */
-function personAuth(
+export function personAuth(
   channel: string,
   organizationId: string,
   person: { userId: string; role: string },

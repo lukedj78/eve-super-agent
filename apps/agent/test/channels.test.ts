@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  digestIdOf,
+  readReply,
+  replyAddress,
+} from "../agent/lib/channels/digest"
+
+import {
   approvalOf,
   changeOf,
   codeOf,
@@ -206,5 +212,35 @@ describe("what Eve comments on GitHub", () => {
         })!
       )
     ).toContain("| ![Before](https://x/a.png) | ![After](https://x/b.png) |")
+  })
+})
+
+describe("replies to the Monday email (I3)", () => {
+  it("reads the commands above the quoted email, each number once", () => {
+    expect(
+      readReply(
+        "Approve 1 and decline #3, approve 3 too\n\nOn Mon, Eve wrote:\n> approve 2"
+      )
+    ).toEqual({
+      commands: [
+        { n: 1, answer: "approve" },
+        { n: 3, answer: "deny" },
+      ],
+      locale: "en",
+    })
+    expect(readReply("approva 2\n> rifiuta 1")).toEqual({
+      commands: [{ n: 2, answer: "approve" }],
+      locale: "it",
+    })
+    expect(readReply("Thanks, I'll look later").commands).toEqual([])
+    expect(readReply("approve 12345").commands).toEqual([])
+  })
+
+  it("puts the email's id in the reply address and reads only ours back", () => {
+    const address = replyAddress("eve@mail.example", "d_abcdefghijklmnopqrstuv")
+    expect(address).toBe("eve+d_abcdefghijklmnopqrstuv@mail.example")
+    expect(digestIdOf(`Eve <${address}>`)).toBe("d_abcdefghijklmnopqrstuv")
+    expect(digestIdOf("eve+x@mail.example")).toBeNull()
+    expect(digestIdOf("eve@mail.example")).toBeNull()
   })
 })

@@ -11,7 +11,7 @@ import { codeFor, en, expect, newEmail, send, signUp, test } from "./people.ts"
 const E1 = work.E1
 const E2 = work.E2
 const { F1, F2, F3, F4, F5, F7, F8, F11 } = memory
-const { H2, H3, H4, H5, H6, H7, H8, H9, H10 } = admin
+const { H2, H3, H4, H5, H6, H7, H8, H9, H10, H12 } = admin
 const { G2, G3, G5, G6, G8, G9 } = settings
 const { N1, N2, N3, N5, N6, N7, N8, N9, N10, N11 } = knowledge
 
@@ -511,6 +511,58 @@ for (const colorScheme of ["light", "dark"] as const) {
             .getByText(event.replace("{provider}", anthropic))
             .filter({ visible: true })
         ).toBeVisible()
+    })
+
+    test("data roles", async ({ page }) => {
+      await signUp(page)
+      await page.goto("/en/admin/data-roles")
+      await expect(
+        page.getByRole("heading", { name: H12.title, exact: true })
+      ).toBeVisible()
+      await expect(page.getByText(H12.emptyTitle).first()).toBeVisible()
+      await check(page, "data roles, empty")
+      await page.getByRole("button", { name: H12.add }).first().click()
+      const dialog = page.getByRole("dialog")
+      await dialog.getByLabel(H12.roleLabel).fill("Owner")
+      await dialog
+        .getByRole("combobox", { name: H12.source["team-memory"] })
+        .click()
+      await page.getByRole("option", { name: H12.access.read }).click()
+      await check(page, "the add role dialog")
+      await dialog.getByRole("button", { name: H12.addConfirm }).click()
+      await expect(dialog).toBeHidden()
+      await expect(page.getByText(H12.savedTitle)).toBeVisible()
+      // A channel by its Slack name; one Slack would not allow is refused under the field.
+      await page.getByRole("button", { name: H12.add }).first().click()
+      await dialog.getByRole("radio", { name: H12.channel }).click()
+      await dialog.getByLabel(H12.channel, { exact: true }).fill("Support Team")
+      await dialog.getByLabel(H12.roleLabel).fill("Support")
+      await dialog.getByRole("button", { name: H12.addConfirm }).click()
+      await expect(dialog.getByText(H12.errors.channel)).toBeVisible()
+      await dialog.getByLabel(H12.channel, { exact: true }).fill("#support")
+      await dialog.getByRole("button", { name: H12.addConfirm }).click()
+      await expect(dialog).toBeHidden()
+      await expect(page).toHaveURL(/show=channels/)
+      await expect(
+        page.getByText("#support", { exact: true }).filter({ visible: true })
+      ).toBeVisible()
+      await check(page, "data roles of channels")
+      // Saved: still there after a reload, and in the trail.
+      await page.reload()
+      await page.getByRole("radio", { name: H12.people }).click()
+      await expect(
+        page.getByText(/Owner/).filter({ visible: true }).first()
+      ).toBeVisible()
+      await page.goto("/en/admin/audit")
+      await expect(
+        page
+          .getByText(
+            H5.events.dataRoleSaved
+              .replace("{name}", "#support")
+              .replace("{role}", "Support")
+          )
+          .filter({ visible: true })
+      ).toBeVisible()
     })
 
     test("watched channels", async ({ page }) => {

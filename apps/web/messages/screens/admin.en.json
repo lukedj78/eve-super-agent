@@ -285,7 +285,9 @@
       "accessPersonRemoved": "Took {name} off the list of people with their own rule",
       "watchAdded": "Started watching {name}",
       "watchMode": "Set {name} to {mode}",
-      "watchDefaults": "Changed the runbook defaults"
+      "watchDefaults": "Changed the runbook defaults",
+      "dataRoleSaved": "Gave {name} the data role {role}",
+      "dataRoleRemoved": "Took the data role of {name} away"
     },
     "areas": {
       "capabilities": "Capabilities",
@@ -297,7 +299,8 @@
       "webhooks": "Webhooks",
       "channels": "Channels",
       "access": "Access",
-      "watch": "Watched channels"
+      "watch": "Watched channels",
+      "dataRoles": "Data roles"
     },
     "errors": {
       "generic": "The change wasn't undone. Try again in a moment.",
@@ -656,7 +659,7 @@
   },
   "H12": {
     "title": "Data roles",
-    "description": "Which data Eve may read for each person and in each channel. Eve checks the role before every query.",
+    "description": "Which data Eve may read for each person and in each Slack channel. Eve checks the role before every query.",
     "add": "Add role",
     "filter": "Show",
     "people": "People",
@@ -671,13 +674,56 @@
       "own": "Own records",
       "none": "No access"
     },
+    "source": {
+      "documents": "Documents",
+      "wiki": "Wiki",
+      "library": "Library",
+      "tasks": "Tasks",
+      "team-memory": "Team memory"
+    },
     "reads": "reads {list}",
     "ownOf": "own {name}",
     "nothing": "nothing",
-    "footer": "Every change to a role is recorded in the audit trail.",
+    "footer": "Without a role, Eve reads only a person's own records, and nothing in a channel. Every change is in the audit trail.",
     "emptyTitle": "No data roles yet",
-    "emptyDescription": "Give a person or a channel a role so Eve knows which data it may read for them.",
+    "emptyDescription": "Until you add one, Eve reads only each person's own records, and nothing in a channel.",
+    "noneShown": {
+      "people": "No person has a role",
+      "channels": "No channel has a role"
+    },
+    "noneShownDescription": {
+      "people": "Everyone gets the default: only their own records.",
+      "channels": "Eve reads nothing for a channel until it has a role."
+    },
     "errorTitle": "Data roles could not load",
-    "count": "{count, plural, one {# role} other {# roles}}"
+    "count": "{count, plural, one {# role} other {# roles}}",
+    "savedTitle": "Saved",
+    "savedRole": "{name} now has the role {role}.",
+    "savedRemoved": "{name} is back to the default.",
+    "addTitle": "Add a data role",
+    "addDescription": "For a person, or for a Slack channel, where everyone sees Eve's answer.",
+    "editTitle": "Data role of {name}",
+    "editDescription": "What Eve may read when it answers here.",
+    "forLabel": "For",
+    "channelHint": "Its name in Slack, like #support.",
+    "roleLabel": "Role name",
+    "rolePlaceholder": "Finance, Support lead…",
+    "ownHint": "Own records: what the person who asks added, or what is assigned to them.",
+    "noOneToAdd": "Everyone in the workspace already has a role. Change one from the list, or invite people in Members.",
+    "remove": "Remove role",
+    "save": "Save",
+    "addConfirm": "Add role",
+    "cancel": "Cancel",
+    "closeDialog": "Close",
+    "errors": {
+      "channel": "Use the channel's name in Slack: lowercase letters, digits, - and _.",
+      "subject": "Pick someone in the workspace.",
+      "duplicate": "This already has a role: change it from the list.",
+      "role": "Give the role a name, up to 40 characters.",
+      "notAllowed": "Only owners and admins can change data roles.",
+      "gone": "This role is no longer listed. Reload the page.",
+      "generic": "That didn't go through. Try again."
+    },
+    "readsLabel": "What Eve may read"
   }
 }

@@ -330,6 +330,13 @@ export async function changeWords() {
         })
       case "watch.defaults":
         return t("watchDefaults")
+      case "dataRole.saved":
+        return t("dataRoleSaved", {
+          name: params.name ?? "",
+          role: params.role ?? "",
+        })
+      case "dataRole.removed":
+        return t("dataRoleRemoved", { name: params.name ?? "" })
       case "access.role":
         return t("accessRole", {
           role: h8.has(`role.${params.role}`)

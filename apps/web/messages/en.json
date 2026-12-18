@@ -48,7 +48,8 @@
       "webhooks": "Webhooks",
       "channels": "Channels",
       "access": "Who can use Eve",
-      "watch": "Watched channels"
+      "watch": "Watched channels",
+      "dataRoles": "Data roles"
     },
     "toggleSidebar": "Toggle sidebar",
     "breadcrumb": "Breadcrumb"

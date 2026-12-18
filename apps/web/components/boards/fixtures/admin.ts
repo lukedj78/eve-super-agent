@@ -75,7 +75,7 @@ export const PROVIDERS: readonly Provider[] = [
     id: "gateway",
     name: "Local gateway on the studio server",
     key: "saved",
-    savedBy: "Luca Ferri",
+    savedBy: "Leo Ferri",
     savedOn: "9 Dec",
     status: "working",
     usedFor: ["watches"],
@@ -180,7 +180,7 @@ export const AUDIT: readonly AuditEvent[] = [
     id: "a6",
     when: "Yesterday",
     who: { name: "Eve", agent: true },
-    onBehalfOf: "Luca Ferri",
+    onBehalfOf: "Leo Ferri",
     change: "Saved a memory: “Client Lumen Bakery prefers calls on Tuesdays”",
     where: "Memory",
     undo: "available",
@@ -188,7 +188,7 @@ export const AUDIT: readonly AuditEvent[] = [
   {
     id: "a7",
     when: "15 Dec",
-    who: { name: "Luca Ferri" },
+    who: { name: "Leo Ferri" },
     change: "Replaced the key of the local gateway",
     where: "Model providers",
     undo: "never",
@@ -376,10 +376,11 @@ export const EVAL_RESULTS: readonly EvalResult[] = [
 
 // H12
 export const DATA_SOURCES: readonly DataSource[] = [
-  { id: "orders", name: "Orders" },
-  { id: "billing", name: "Billing" },
-  { id: "customers", name: "Customers" },
-  { id: "docs", name: "Internal docs" },
+  "documents",
+  "wiki",
+  "library",
+  "tasks",
+  "team-memory",
 ]
 export const DATA_ROLES: readonly DataRole[] = [
   {
@@ -388,10 +389,10 @@ export const DATA_ROLES: readonly DataRole[] = [
     name: "Maya Rossi",
     role: "Owner",
     access: {
-      orders: "read",
-      billing: "read",
-      customers: "read",
-      docs: "read",
+      documents: "read",
+      tasks: "read",
+      library: "read",
+      "team-memory": "read",
     },
   },
   {
@@ -400,10 +401,10 @@ export const DATA_ROLES: readonly DataRole[] = [
     name: "Noah Bianchi",
     role: "Operations",
     access: {
-      orders: "read",
-      billing: "none",
-      customers: "read",
-      docs: "read",
+      documents: "read",
+      tasks: "none",
+      library: "read",
+      "team-memory": "read",
     },
   },
   {
@@ -412,25 +413,35 @@ export const DATA_ROLES: readonly DataRole[] = [
     name: "Sara Conti",
     role: "Finance",
     access: {
-      orders: "read",
-      billing: "read",
-      customers: "none",
-      docs: "read",
+      documents: "read",
+      tasks: "read",
+      library: "none",
+      "team-memory": "read",
     },
   },
   {
     id: "r4",
     kind: "person",
-    name: "Luca Ferri",
+    name: "Leo Ferri",
     role: "Support lead",
-    access: { orders: "read", billing: "own", customers: "read", docs: "read" },
+    access: {
+      documents: "read",
+      tasks: "own",
+      library: "read",
+      "team-memory": "read",
+    },
   },
   {
     id: "r5",
     kind: "person",
     name: "Priya Nair",
     role: "Collaborator, northern region account management",
-    access: { orders: "own", billing: "none", customers: "own", docs: "none" },
+    access: {
+      documents: "own",
+      tasks: "none",
+      library: "own",
+      "team-memory": "none",
+    },
   },
   {
     id: "r6",
@@ -438,10 +449,10 @@ export const DATA_ROLES: readonly DataRole[] = [
     name: "Tomás Ortega",
     role: "Contractor",
     access: {
-      orders: "none",
-      billing: "none",
-      customers: "none",
-      docs: "read",
+      documents: "none",
+      tasks: "none",
+      library: "none",
+      "team-memory": "read",
     },
   },
   {
@@ -450,10 +461,10 @@ export const DATA_ROLES: readonly DataRole[] = [
     name: "#support-escalations",
     role: "Support",
     access: {
-      orders: "read",
-      billing: "none",
-      customers: "read",
-      docs: "read",
+      documents: "read",
+      tasks: "none",
+      library: "read",
+      "team-memory": "read",
     },
   },
   {
@@ -462,10 +473,10 @@ export const DATA_ROLES: readonly DataRole[] = [
     name: "#acme-ops",
     role: "Operations",
     access: {
-      orders: "read",
-      billing: "none",
-      customers: "none",
-      docs: "read",
+      documents: "read",
+      tasks: "none",
+      library: "none",
+      "team-memory": "read",
     },
   },
   {
@@ -473,6 +484,11 @@ export const DATA_ROLES: readonly DataRole[] = [
     kind: "channel",
     name: "Customer chat",
     role: "Customers",
-    access: { orders: "own", billing: "own", customers: "none", docs: "none" },
+    access: {
+      documents: "own",
+      tasks: "own",
+      library: "none",
+      "team-memory": "none",
+    },
   },
 ]

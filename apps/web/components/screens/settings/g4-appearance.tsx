@@ -1,8 +1,7 @@
 "use client"
 
-import { useTheme } from "next-themes"
 import { useTranslations } from "next-intl"
-import { useState, useTransition } from "react"
+import { useRef, useState, useTransition } from "react"
 import { Button } from "@eve-super-agent/ui/components/button"
 import {
   Card,
@@ -32,6 +31,7 @@ import {
 } from "@eve-super-agent/ui/components/select"
 import { Skeleton } from "@eve-super-agent/ui/components/skeleton"
 
+import { useThemeChoice } from "@/components/theme-provider"
 import { useClientValue } from "@/hooks/use-client-value"
 import { useRouter } from "@/i18n/navigation"
 import type { ActionResult } from "@/lib/settings/actions"
@@ -89,7 +89,9 @@ export function AppearanceView({
 
 function ThemeCard() {
   const t = useTranslations("Settings")
-  const { theme, setTheme } = useTheme()
+  // The ring slides to the card picked, then the theme follows (useThemeChoice).
+  const [theme, chooseTheme] = useThemeChoice()
+  const group = useRef<HTMLDivElement>(null)
   // The stored theme is known only in the browser: until then nothing is shown as chosen.
   const mounted = useClientValue(() => true, false)
   return (
@@ -100,10 +102,11 @@ function ThemeCard() {
       </CardHeader>
       <CardContent>
         <RadioGroup
+          ref={group}
           aria-labelledby="theme-title"
           cards
           value={mounted ? (theme ?? "system") : null}
-          onValueChange={(next) => next && setTheme(String(next))}
+          onValueChange={(next) => next && chooseTheme(String(next), group.current)}
           className="sm:grid sm:grid-cols-3"
         >
           {THEMES.map(({ value, icon }) => (

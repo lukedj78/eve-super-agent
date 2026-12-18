@@ -296,7 +296,10 @@
       "tag": "Tag",
       "stale": "Needs update",
       "draft": "Draft",
-      "selected": "Selected"
+      "selected": "Selected",
+      "links": "{count, plural, one {# link} other {# links}}",
+      "keys": "Arrow keys move between nodes. Enter opens, Space selects, Escape clears the selection.",
+      "zoomKeys": "Plus and minus zoom, 0 fits the graph."
     }
   },
   "N7": {

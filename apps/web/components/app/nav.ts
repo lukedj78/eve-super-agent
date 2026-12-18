@@ -21,7 +21,10 @@ export type NavGroup = {
 export const NAV: NavGroup[] = [
   {
     id: "chat",
-    items: [{ id: "chat", href: "/chat", icon: "message-square" }],
+    items: [
+      { id: "chat", href: "/chat", icon: "message-square" },
+      { id: "voice", href: "/voice", icon: "mic" },
+    ],
   },
   {
     id: "work",
@@ -35,11 +38,24 @@ export const NAV: NavGroup[] = [
     items: [
       { id: "documents", href: "/knowledge", icon: "file-text" },
       { id: "wiki", href: "/knowledge/wiki", icon: "book-open" },
+      {
+        id: "sources",
+        href: "/knowledge/sources",
+        icon: "plug-zap",
+        admin: true,
+      },
+      {
+        id: "dataCatalogue",
+        href: "/knowledge/data",
+        icon: "database",
+        admin: true,
+      },
       { id: "skills", href: "/knowledge/skills", icon: "file-check" },
       { id: "library", href: "/library", icon: "library" },
       { id: "brand", href: "/knowledge/brand", icon: "megaphone" },
       { id: "schedules", href: "/schedules", icon: "calendar" },
       { id: "ongoingWork", href: "/knowledge/work", icon: "layers" },
+      { id: "repoMemory", href: "/knowledge/repo", icon: "code-xml" },
     ],
   },
   {

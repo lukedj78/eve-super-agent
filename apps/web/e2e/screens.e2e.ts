@@ -5,12 +5,14 @@ import admin from "../messages/screens/admin.en.json" with { type: "json" }
 import knowledge from "../messages/screens/knowledge.en.json" with { type: "json" }
 import settings from "../messages/screens/settings.en.json" with { type: "json" }
 import memory from "../messages/screens/memory.en.json" with { type: "json" }
+import voice from "../messages/screens/voice.en.json" with { type: "json" }
 import work from "../messages/screens/work.en.json" with { type: "json" }
 import { codeFor, en, expect, newEmail, send, signUp, test } from "./people.ts"
 
+const C1 = voice.C1
 const E1 = work.E1
 const E2 = work.E2
-const { F1, F2, F3, F4, F5, F7, F8, F11 } = memory
+const { F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11 } = memory
 const { H2, H3, H4, H5, H6, H7, H8, H9, H10, H11, H12 } = admin
 const { G2, G3, G5, G6, G8, G9 } = settings
 const { N1, N2, N3, N5, N6, N7, N8, N9, N10, N11 } = knowledge
@@ -436,6 +438,22 @@ for (const colorScheme of ["light", "dark"] as const) {
       ).toBeVisible()
     })
 
+    test("a browser session or handoff that is not the person's", async ({
+      page,
+    }) => {
+      await signUp(page)
+      for (const path of [
+        "/en/browser/not-a-session",
+        "/en/handoff/not-a-link",
+      ]) {
+        await page.goto(path)
+        await expect(
+          page.getByRole("heading", { name: en.System.notFound.title })
+        ).toBeVisible()
+      }
+      await check(page, "a handoff link that is not the person's")
+    })
+
     test("the agent context page", async ({ page }) => {
       await signUp(page)
       await page.goto("/en/settings/context")
@@ -839,6 +857,26 @@ for (const colorScheme of ["light", "dark"] as const) {
           )
           .filter({ visible: true })
       ).toBeVisible()
+    })
+
+    test("the voice call page", async ({ page }) => {
+      await signUp(page)
+      await page.goto("/en/voice")
+      // Voice is off for a new workspace: the page says so, and the owner is sent to Capabilities.
+      await expect(page.getByText(C1.notConfiguredTitle)).toBeVisible()
+      await expect(page.getByText(C1.missing.moduleManager)).toBeVisible()
+      await check(page, "voice with the module off")
+      await page.getByRole("button", { name: C1.openCapabilities }).click()
+      await expect(page).toHaveURL(/\/admin\/capabilities/)
+      await page.getByRole("switch", { name: H2.modules.voice.name }).click()
+      await expect(
+        page.getByRole("switch", { name: H2.modules.voice.name })
+      ).toBeChecked()
+      // With the module on, what is missing is the deployment's voice engine.
+      await page.goto("/en/voice")
+      await expect(page.getByText(C1.missing.engine)).toBeVisible()
+      await expect(page.getByRole("button", { name: C1.start })).toHaveCount(0)
+      await check(page, "voice without an engine")
     })
 
     test("the capabilities page and the audit trail", async ({ page }) => {
@@ -1367,6 +1405,168 @@ for (const colorScheme of ["light", "dark"] as const) {
       await check(page, "the ongoing work page, empty")
       await page.getByRole("button", { name: F11.start }).click()
       await expect(page).toHaveURL(/\/chat$/)
+    })
+
+    test("the repository memory page", async ({ page }) => {
+      await signUp(page)
+      await page.goto("/en/knowledge/repo")
+      await expect(
+        page.getByRole("heading", { name: F9.title, exact: true })
+      ).toBeVisible()
+      await expect(page.getByText(F9.noReposTitle)).toBeVisible()
+      await check(page, "repository memory with no repository")
+      await page.getByRole("button", { name: F9.addRepo }).first().click()
+      const dialog = page.getByRole("dialog")
+      await dialog.getByLabel(F9.repo).fill("acme")
+      await dialog.getByRole("button", { name: F9.addRepoConfirm }).click()
+      await expect(dialog.getByText(F9.errors.name)).toBeVisible()
+      await dialog
+        .getByLabel(F9.repo)
+        .fill("https://github.com/acme/web-app.git")
+      await dialog.getByRole("button", { name: F9.addRepoConfirm }).click()
+      await expect(dialog).toBeHidden()
+      await expect(page).toHaveURL(/repo=/)
+      await expect(
+        page.getByText(F9.emptyTitle.replace("{repo}", "acme/web-app"))
+      ).toBeVisible()
+      await page.getByRole("button", { name: F9.add }).first().click()
+      await dialog
+        .getByLabel(F9.textLabel)
+        .fill("Run the e2e tests before merging")
+      await dialog.getByLabel(F9.sourceLabel).fill("PR #12")
+      await dialog.getByRole("button", { name: F9.add }).click()
+      await expect(dialog).toBeHidden()
+      await expect(
+        page.getByText("Run the e2e tests before merging")
+      ).toBeVisible()
+      await check(page, "repository memory with a note")
+      // Edited, still there after a reload, then removed after a yes.
+      await page
+        .getByRole("button", {
+          name: F9.editLabel.replace(
+            "{text}",
+            "Run the e2e tests before merging"
+          ),
+        })
+        .click()
+      await dialog
+        .getByLabel(F9.textLabel)
+        .fill("Run the e2e tests before every merge")
+      await dialog.getByRole("button", { name: F9.save }).click()
+      await expect(dialog).toBeHidden()
+      await page.reload()
+      await expect(
+        page.getByText("Run the e2e tests before every merge")
+      ).toBeVisible()
+      await page
+        .getByRole("button", {
+          name: F9.deleteLabel.replace(
+            "{text}",
+            "Run the e2e tests before every merge"
+          ),
+        })
+        .click()
+      await page
+        .getByRole("alertdialog")
+        .getByRole("button", { name: F9.deleteConfirm })
+        .click()
+      await expect(
+        page.getByText(F9.emptyTitle.replace("{repo}", "acme/web-app"))
+      ).toBeVisible()
+    })
+
+    test("the sources page", async ({ page }) => {
+      await signUp(page)
+      await page.goto("/en/knowledge/sources")
+      await expect(
+        page.getByRole("heading", { name: F6.title, exact: true })
+      ).toBeVisible()
+      await expect(page.getByText(F6.emptyTitle)).toBeVisible()
+      await check(page, "sources with no source")
+      await page.getByRole("button", { name: F6.add }).first().click()
+      const dialog = page.getByRole("dialog")
+      await dialog
+        .getByLabel(F6.locationLabel.helpdesk)
+        .fill("http://acme.example")
+      await dialog.getByLabel(F6.nameLabel).fill("Acme docs")
+      await dialog.getByRole("button", { name: F6.add }).click()
+      await expect(dialog.getByText(F6.errors.location.helpdesk)).toBeVisible()
+      await dialog.getByLabel(F6.locationLabel.helpdesk).fill("acme.example")
+      await dialog.getByRole("button", { name: F6.add }).click()
+      await expect(dialog).toBeHidden()
+      await expect(
+        page.getByText(F6.state.pending).filter({ visible: true })
+      ).toBeVisible()
+      await check(page, "sources with a source")
+      // Renamed, still there after a reload, then removed after a yes.
+      await page
+        .locator("button:visible", { hasText: "Acme docs" })
+        .first()
+        .click()
+      await dialog.getByLabel(F6.nameLabel).fill("Acme website")
+      await dialog.getByRole("button", { name: F6.save }).click()
+      await expect(dialog).toBeHidden()
+      await page.reload()
+      await page
+        .locator("button:visible", { hasText: "Acme website" })
+        .first()
+        .click()
+      await dialog.getByRole("button", { name: F6.remove }).click()
+      await page
+        .getByRole("alertdialog")
+        .getByRole("button", { name: F6.removeConfirm })
+        .click()
+      await expect(page.getByText(F6.emptyTitle)).toBeVisible()
+    })
+
+    test("the data catalogue page", async ({ page }) => {
+      await signUp(page)
+      await page.goto("/en/knowledge/data")
+      await expect(
+        page.getByRole("heading", { name: F10.title, exact: true })
+      ).toBeVisible()
+      await expect(page.getByText(F10.emptyTitle)).toBeVisible()
+      await check(page, "data catalogue with no table")
+      await page.getByRole("button", { name: F10.add }).first().click()
+      const dialog = page.getByRole("dialog")
+      await dialog.getByLabel(F10.nameLabel).fill("analytics.orders")
+      await dialog.getByLabel(F10.columnsLabel).fill("order_id")
+      await dialog.getByRole("button", { name: F10.add }).click()
+      await expect(dialog.getByText(F10.errors.columns)).toBeVisible()
+      await dialog
+        .getByLabel(F10.columnsLabel)
+        .fill("order_id uuid The order\namount_cents integer Total paid")
+      await dialog.getByRole("button", { name: F10.add }).click()
+      await expect(dialog).toBeHidden()
+      await expect(page).toHaveURL(/model=/)
+      await expect(page.getByText("amount_cents")).toBeVisible()
+      await check(page, "data catalogue with a table")
+      // Access saved at once, still there after a reload, then removed after a yes.
+      await page
+        .getByRole("combobox", {
+          name: F10.accessLabel.replace("{name}", "analytics.orders"),
+        })
+        .filter({ visible: true })
+        .click()
+      await page.getByRole("option", { name: F10.access.allowed }).click()
+      await page.reload()
+      await expect(
+        page
+          .getByText(F10.badge.allowed, { exact: true })
+          .filter({ visible: true })
+      ).toBeVisible()
+      await page
+        .getByRole("button", {
+          name: F10.editLabel.replace("{name}", "analytics.orders"),
+        })
+        .filter({ visible: true })
+        .click()
+      await dialog.getByRole("button", { name: F10.remove }).click()
+      await page
+        .getByRole("alertdialog")
+        .getByRole("button", { name: F10.removeConfirm })
+        .click()
+      await expect(page.getByText(F10.emptyTitle)).toBeVisible()
     })
 
     test("the library page", async ({ page }) => {

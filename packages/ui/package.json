@@ -7,7 +7,8 @@
     "lint": "node scripts/lint-changed.mjs eslint --zero design/no-handmade-ui",
     "lint:debt": "node scripts/lint-debt.mjs eslint",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"src/**/*.test.ts\""
   },
   "dependencies": {
     "@fontsource-variable/geist": "5.3.0",

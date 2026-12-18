@@ -71,6 +71,9 @@ export type CallViewProps = {
   capReached?: boolean
   /** Voice calls are not turned on for this workspace. */
   notConfigured?: boolean
+  /** What is missing, in words, and what to do about it; the board's sentence and Open the chat otherwise. */
+  notConfiguredDescription?: string
+  notConfiguredAction?: ReactNode
   error?: ScreenError
   /** Drawn at the end of the transcript: an approval Eve waits on (C2). */
   prompt?: ReactNode
@@ -94,6 +97,8 @@ export function CallView({
   microphoneBlocked,
   capReached,
   notConfigured,
+  notConfiguredDescription,
+  notConfiguredAction,
   error,
   prompt,
   onStart,
@@ -113,12 +118,16 @@ export function CallView({
           <ScreenEmpty
             icon="mic-off"
             title={t("notConfiguredTitle")}
-            description={t("notConfiguredDescription")}
+            description={
+              notConfiguredDescription ?? t("notConfiguredDescription")
+            }
             action={
-              <Button variant="outline" onClick={onOpenChat}>
-                <Icon name="message-square" />
-                {t("openChat")}
-              </Button>
+              notConfiguredAction ?? (
+                <Button variant="outline" onClick={onOpenChat}>
+                  <Icon name="message-square" />
+                  {t("openChat")}
+                </Button>
+              )
             }
           />
         </div>

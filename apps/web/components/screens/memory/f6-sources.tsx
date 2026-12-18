@@ -1,6 +1,6 @@
 "use client"
 
-import { Fragment } from "react"
+import { Fragment, useState, useTransition } from "react"
 import { useTranslations } from "next-intl"
 import {
   Alert,
@@ -17,7 +17,37 @@ import {
   CardHeader,
   CardTitle,
 } from "@eve-super-agent/ui/components/card"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@eve-super-agent/ui/components/dialog"
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@eve-super-agent/ui/components/field"
 import { Icon, type IconName } from "@eve-super-agent/ui/components/icon"
+import { Input } from "@eve-super-agent/ui/components/input"
+import {
+  SegmentedControl,
+  SegmentedControlIndicator,
+  SegmentedControlItem,
+} from "@eve-super-agent/ui/components/segmented-control"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@eve-super-agent/ui/components/select"
+import { Switch } from "@eve-super-agent/ui/components/switch"
 import {
   Item,
   ItemActions,
@@ -55,7 +85,7 @@ import { RowsCardSkeleton } from "./memory-parts"
 
 export type SourceKind =
   "drive" | "notion" | "helpdesk" | "website" | "channels"
-export type SourceStatus = "synced" | "syncing" | "error" | "paused"
+export type SourceStatus = "pending" | "synced" | "syncing" | "error" | "paused"
 
 export type Source = {
   id: string
@@ -68,7 +98,23 @@ export type Source = {
   status: SourceStatus
   /** Who may see answers drawn from it ("Everyone", "Sales team"). */
   audience: string
+  /** The audience as chosen, for editing: everyone, or owners and admins. */
+  audienceId?: SourceAudienceId
 }
+
+export type SourceAudienceId = "everyone" | "managers"
+
+/** The kinds that can be added today. */
+export type AddableKind = "website" | "helpdesk" | "notion" | "channels"
+
+export type SourceDraft = {
+  kind: AddableKind
+  name: string
+  location: string
+  audience: SourceAudienceId
+}
+
+type Result = { ok: true } | { ok: false; error: string }
 
 export type Citation = {
   id: string
@@ -92,6 +138,7 @@ export function SourcesView({
   sources,
   citations = [],
   problem,
+  failure,
   error,
   onAdd,
   onReconnect,
@@ -103,6 +150,8 @@ export function SourcesView({
   citations?: readonly Citation[]
   /** A source that stopped answering: what happened, said once above the list. */
   problem?: { sourceId: string; message: string }
+  /** A change that did not go through: an `errors` key. */
+  failure?: string | null
   error?: ScreenError
   onAdd?: () => void
   onReconnect?: (id: string) => void
@@ -141,6 +190,16 @@ export function SourcesView({
         />
       ) : (
         <div className="grid gap-6">
+          {failure && (
+            <Alert variant="destructive" appearance="soft-tone" live>
+              <Icon name="circle-alert" />
+              <AlertDescription>
+                {t.has(`errors.${failure}`)
+                  ? t(`errors.${failure}`)
+                  : t("errors.generic")}
+              </AlertDescription>
+            </Alert>
+          )}
           {broken && problem && (
             <Alert variant="destructive" live>
               <Icon name="circle-alert" />
@@ -212,7 +271,17 @@ export function SourcesView({
               {sources.map((source, index) => (
                 <Fragment key={source.id}>
                   {index > 0 && <ItemSeparator />}
-                  <Item size="row" nowrap>
+                  <Item
+                    size="row"
+                    nowrap
+                    className="text-start"
+                    render={
+                      <button
+                        type="button"
+                        onClick={() => onOpenSource?.(source.id)}
+                      />
+                    }
+                  >
                     <ItemMedia variant="icon">
                       <Icon name={ICONS[source.kind]} />
                     </ItemMedia>
@@ -287,12 +356,330 @@ function Status({ status }: { status: SourceStatus }) {
         ? "info"
         : status === "error"
           ? "destructive"
-          : "secondary"
+          : status === "pending"
+            ? "outline"
+            : "secondary"
   return (
     <Badge variant={variant}>
       {status === "syncing" && <Icon name="loader-circle" />}
       {t(`state.${status}`)}
     </Badge>
+  )
+}
+
+const KINDS: readonly AddableKind[] = [
+  "website",
+  "helpdesk",
+  "notion",
+  "channels",
+]
+
+/** Adds a source: its kind, a name, where it is, and who may see answers drawn from it. */
+export function AddSourceDialog({
+  open,
+  onClose,
+  onSave,
+}: {
+  open: boolean
+  onClose: () => void
+  onSave: (draft: SourceDraft) => Promise<Result>
+}) {
+  const t = useTranslations("Screens.F6")
+  return (
+    <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
+      <DialogContent closeLabel={t("close")} className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>{t("addTitle")}</DialogTitle>
+          <DialogDescription>{t("addDescription")}</DialogDescription>
+        </DialogHeader>
+        {open && <AddSourceForm onClose={onClose} onSave={onSave} />}
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+const ADD_FIELDS = new Set(["name", "location"])
+
+function AddSourceForm({
+  onClose,
+  onSave,
+}: {
+  onClose: () => void
+  onSave: (draft: SourceDraft) => Promise<Result>
+}) {
+  const t = useTranslations("Screens.F6")
+  const [kind, setKind] = useState<AddableKind>("helpdesk")
+  const [name, setName] = useState("")
+  const [location, setLocation] = useState("")
+  const [audience, setAudience] = useState<SourceAudienceId>("everyone")
+  const [failure, setFailure] = useState<string | null>(null)
+  const [pending, startTransition] = useTransition()
+  const kinds = KINDS.map((value) => ({ value, label: t(`kind.${value}`) }))
+  return (
+    <form
+      noValidate
+      className="grid gap-6"
+      onSubmit={(event) => {
+        event.preventDefault()
+        if (pending) return
+        setFailure(null)
+        if (!name.trim()) return setFailure("name")
+        if (!location.trim()) return setFailure("location")
+        startTransition(async () => {
+          const result = await onSave({ kind, name, location, audience })
+          if (!result.ok) return setFailure(result.error)
+          onClose()
+        })
+      }}
+    >
+      <FieldGroup>
+        {failure && !ADD_FIELDS.has(failure) && (
+          <Alert variant="destructive" appearance="soft-tone" live>
+            <Icon name="circle-alert" />
+            <AlertDescription>
+              {t.has(`errors.${failure}`)
+                ? t(`errors.${failure}`)
+                : t("errors.generic")}
+            </AlertDescription>
+          </Alert>
+        )}
+        <Field>
+          <FieldLabel id="source-kind">{t("kindLabel")}</FieldLabel>
+          <Select
+            items={kinds}
+            value={kind}
+            onValueChange={(next) => {
+              if (!next) return
+              setKind(next as AddableKind)
+              setFailure(null)
+            }}
+          >
+            <SelectTrigger aria-labelledby="source-kind">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {kinds.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <FieldDescription>{t(`kindHint.${kind}`)}</FieldDescription>
+        </Field>
+        <Field invalid={failure === "location"}>
+          <FieldLabel htmlFor="source-location">
+            {t(`locationLabel.${kind}`)}
+          </FieldLabel>
+          <Input
+            id="source-location"
+            autoComplete="off"
+            spellCheck={false}
+            maxLength={500}
+            placeholder={t(`locationPlaceholder.${kind}`)}
+            value={location}
+            onValueChange={(value) => {
+              setLocation(value)
+              setFailure(null)
+            }}
+          />
+          {failure === "location" && (
+            <FieldError>{t(`errors.location.${kind}`)}</FieldError>
+          )}
+        </Field>
+        <Field invalid={failure === "name"}>
+          <FieldLabel htmlFor="source-name">{t("nameLabel")}</FieldLabel>
+          <Input
+            id="source-name"
+            autoComplete="off"
+            maxLength={80}
+            placeholder={t("namePlaceholder")}
+            value={name}
+            onValueChange={(value) => {
+              setName(value)
+              setFailure(null)
+            }}
+          />
+          {failure === "name" && <FieldError>{t("errors.name")}</FieldError>}
+        </Field>
+        <AudienceField value={audience} onChange={setAudience} />
+      </FieldGroup>
+      <DialogFooter>
+        <Button variant="cancel" type="button" onClick={onClose}>
+          {t("cancel")}
+        </Button>
+        <Button type="submit" pending={pending}>
+          {t("add")}
+        </Button>
+      </DialogFooter>
+    </form>
+  )
+}
+
+function AudienceField({
+  value,
+  onChange,
+}: {
+  value: SourceAudienceId
+  onChange: (value: SourceAudienceId) => void
+}) {
+  const t = useTranslations("Screens.F6")
+  return (
+    <Field>
+      <FieldLabel id="source-audience">{t("audience")}</FieldLabel>
+      <SegmentedControl
+        aria-labelledby="source-audience"
+        value={value}
+        onValueChange={(next) => next && onChange(next as SourceAudienceId)}
+      >
+        <SegmentedControlIndicator />
+        <SegmentedControlItem value="everyone">
+          {t("audienceOf.everyone")}
+        </SegmentedControlItem>
+        <SegmentedControlItem value="managers">
+          {t("audienceOf.managers")}
+        </SegmentedControlItem>
+      </SegmentedControl>
+      <FieldDescription>{t("audienceHint")}</FieldDescription>
+    </Field>
+  )
+}
+
+/** A source opened from the list: rename it, change who sees it, pause or resume it, or remove it. */
+export function SourceDialog({
+  source,
+  onClose,
+  onSave,
+  onRemove,
+}: {
+  source: Source | null
+  onClose: () => void
+  onSave: (change: {
+    name: string
+    audience: SourceAudienceId
+    paused: boolean
+  }) => Promise<Result>
+  onRemove: () => void
+}) {
+  const t = useTranslations("Screens.F6")
+  return (
+    <Dialog open={source !== null} onOpenChange={(next) => !next && onClose()}>
+      <DialogContent closeLabel={t("close")} className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>{source?.name}</DialogTitle>
+          <DialogDescription>
+            {source && `${t(`kind.${source.kind}`)} · ${source.location}`}
+          </DialogDescription>
+        </DialogHeader>
+        {source && (
+          <SourceForm
+            key={source.id}
+            source={source}
+            onClose={onClose}
+            onSave={onSave}
+            onRemove={onRemove}
+          />
+        )}
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+function SourceForm({
+  source,
+  onClose,
+  onSave,
+  onRemove,
+}: {
+  source: Source
+  onClose: () => void
+  onSave: (change: {
+    name: string
+    audience: SourceAudienceId
+    paused: boolean
+  }) => Promise<Result>
+  onRemove: () => void
+}) {
+  const t = useTranslations("Screens.F6")
+  const [name, setName] = useState(source.name)
+  const [audience, setAudience] = useState<SourceAudienceId>(
+    source.audienceId ?? "everyone"
+  )
+  const [syncing, setSyncing] = useState(source.status !== "paused")
+  const [failure, setFailure] = useState<string | null>(null)
+  const [pending, startTransition] = useTransition()
+  return (
+    <form
+      noValidate
+      className="grid gap-6"
+      onSubmit={(event) => {
+        event.preventDefault()
+        if (pending) return
+        setFailure(null)
+        if (!name.trim()) return setFailure("name")
+        startTransition(async () => {
+          const result = await onSave({ name, audience, paused: !syncing })
+          if (!result.ok) return setFailure(result.error)
+          onClose()
+        })
+      }}
+    >
+      <FieldGroup>
+        {failure && failure !== "name" && (
+          <Alert variant="destructive" appearance="soft-tone" live>
+            <Icon name="circle-alert" />
+            <AlertDescription>
+              {t.has(`errors.${failure}`)
+                ? t(`errors.${failure}`)
+                : t("errors.generic")}
+            </AlertDescription>
+          </Alert>
+        )}
+        <Field invalid={failure === "name"}>
+          <FieldLabel htmlFor="source-edit-name">{t("nameLabel")}</FieldLabel>
+          <Input
+            id="source-edit-name"
+            autoComplete="off"
+            maxLength={80}
+            value={name}
+            onValueChange={(value) => {
+              setName(value)
+              setFailure(null)
+            }}
+          />
+          {failure === "name" && <FieldError>{t("errors.name")}</FieldError>}
+        </Field>
+        <AudienceField value={audience} onChange={setAudience} />
+        <Field orientation="horizontal">
+          <FieldContent>
+            <FieldLabel htmlFor="source-syncing">{t("syncLabel")}</FieldLabel>
+            <FieldDescription>{t("syncHint")}</FieldDescription>
+          </FieldContent>
+          <Switch
+            id="source-syncing"
+            checked={syncing}
+            onCheckedChange={setSyncing}
+          />
+        </Field>
+      </FieldGroup>
+      <DialogFooter>
+        <Button
+          variant="destructive-outline"
+          type="button"
+          className="w-full sm:w-auto sm:me-auto"
+          disabled={pending}
+          onClick={onRemove}
+        >
+          {t("remove")}
+        </Button>
+        <Button variant="cancel" type="button" onClick={onClose}>
+          {t("cancel")}
+        </Button>
+        <Button type="submit" pending={pending}>
+          {t("save")}
+        </Button>
+      </DialogFooter>
+    </form>
   )
 }
 

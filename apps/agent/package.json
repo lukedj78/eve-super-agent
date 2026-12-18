@@ -27,6 +27,7 @@
     "@eve-super-agent/email": "workspace:*",
     "ai": "7.1.4",
     "eve": "1.18.0",
+    "playwright-core": "1.66.0",
     "zod": "4.6.7"
   },
   "devDependencies": {

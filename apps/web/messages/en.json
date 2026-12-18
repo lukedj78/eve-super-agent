@@ -58,7 +58,10 @@
       "evals": "Evals",
       "support": "Support",
       "supportSettings": "Support settings",
-      "templates": "Eve templates"
+      "templates": "Eve templates",
+      "runs": "Runs",
+      "watches": "Watches",
+      "files": "Files"
     },
     "toggleSidebar": "Toggle sidebar",
     "breadcrumb": "Breadcrumb"

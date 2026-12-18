@@ -14,8 +14,7 @@ import { codeFor, en, expect, newEmail, send, signUp, test } from "./people.ts"
 const C1 = voice.C1
 const { B4, B6, B8, B9, B10, B11, B12, B13, B14, B15, B16, B17 } = chat
 const { K1, K2, K3 } = support
-const E1 = work.E1
-const E2 = work.E2
+const { E1, E2, E3, E10, E13 } = work
 const { F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11 } = memory
 const { H2, H3, H4, H5, H6, H7, H8, H9, H10, H11, H12, H13 } = admin
 const { G2, G3, G5, G6, G8, G9 } = settings
@@ -40,6 +39,13 @@ const PUBLIC = [
   "/en/sign-in/recover",
   "/en/auth/error?error=invalid_token",
 ]
+
+/** A badge that says exactly these words, on screen (a list draws a table on a computer and rows on a phone). */
+const badge = (page: Page, words: string) =>
+  page
+    .locator('[data-slot="badge"]')
+    .filter({ hasText: new RegExp(`^${words}$`) })
+    .filter({ visible: true })
 
 async function check(page: Page, name: string) {
   // A fade in progress is measured half transparent, and fails on contrast for no reason. A dialog's sheet on a phone
@@ -1360,6 +1366,184 @@ for (const colorScheme of ["light", "dark"] as const) {
         .click()
       await expect(
         page.getByRole("heading", { name: E1.emptyTitle })
+      ).toBeVisible()
+    })
+
+    test("the files page", async ({ page }) => {
+      await signUp(page)
+      await page.goto("/en/files")
+      await expect(
+        page.getByRole("heading", { name: E3.emptyTitle })
+      ).toBeVisible()
+      await check(page, "the files page, empty")
+      // A person uploads into the drive; a file too big is refused in words.
+      const chooser = page.waitForEvent("filechooser")
+      await page.getByRole("button", { name: E3.upload }).first().click()
+      await (
+        await chooser
+      ).setFiles({
+        name: "notes.txt",
+        mimeType: "text/plain",
+        buffer: Buffer.from("Launch notes"),
+      })
+      const notes = page
+        .getByText("notes.txt", { exact: true })
+        .filter({ visible: true })
+      await expect(notes).toBeVisible()
+      await expect(badge(page, E3.state.saved)).toBeVisible()
+      const tooBig = page.waitForEvent("filechooser")
+      await page.getByRole("button", { name: E3.upload }).click()
+      await (
+        await tooBig
+      ).setFiles({
+        name: "huge.bin",
+        mimeType: "application/octet-stream",
+        buffer: Buffer.alloc(5 * 1024 * 1024),
+      })
+      await expect(page.getByText(E3.errors.size)).toBeVisible()
+      // Eve changes a file and writes a new one in its copy (the test agent's FILES): they wait until saved.
+      await page.goto("/en/chat")
+      await send(page, "FILES edit")
+      await expect(page.getByText(/Done: /)).toBeVisible()
+      await page.goto("/en/files")
+      await expect(badge(page, E3.state.changed)).toBeVisible()
+      await expect(badge(page, E3.state.new)).toBeVisible()
+      await expect(page.getByText("2 changes", { exact: true })).toBeVisible()
+      await check(page, "the files page with changes")
+      // Another save holds the drive: the page tries three times, then says the changes are safe.
+      await page.goto("/en/chat")
+      await send(page, "FILES hold")
+      await expect(page.getByText(/Done: /)).toBeVisible()
+      await page.goto("/en/files")
+      await page.getByRole("button", { name: E3.save }).click()
+      await expect(page.getByText(E3.busyTitle)).toBeVisible()
+      await check(page, "the files page, drive busy")
+      await expect(page.getByText(E3.failedTitle)).toBeVisible({
+        timeout: 20_000,
+      })
+      await check(page, "the files page, not saved")
+      await page.goto("/en/chat")
+      await send(page, "FILES release")
+      await expect(page.getByText(/Done: /)).toBeVisible()
+      await page.goto("/en/files")
+      await page.getByRole("button", { name: E3.save }).click()
+      await expect(page.getByText(E3.allSaved)).toBeVisible()
+      await expect(badge(page, E3.state.saved)).toHaveCount(2)
+    })
+
+    test("the runs page and a run", async ({ page }) => {
+      await signUp(page)
+      await page.goto("/en/runs")
+      await expect(
+        page.getByRole("heading", { name: E13.emptyTitle })
+      ).toBeVisible()
+      await check(page, "the runs page, empty")
+      await page.goto("/en/runs/not-a-run")
+      await expect(
+        page.getByRole("heading", { name: en.System.notFound.title })
+      ).toBeVisible()
+      // Eve records its browser runs (here the test agent's RUNS); the page reads them.
+      await page.goto("/en/chat")
+      await send(page, "RUNS")
+      await expect(page.getByText(/Done: /)).toBeVisible()
+      await page.goto("/en/runs")
+      const waiting = "Book the meeting room for Thursday's review"
+      await expect(
+        page.getByText(waiting, { exact: true }).filter({ visible: true })
+      ).toBeVisible()
+      await expect(page.getByText(E13.stat.runs).first()).toBeVisible()
+      await check(page, "the runs page")
+      await page.getByRole("radio", { name: E13.failed }).click()
+      await expect(page).toHaveURL(/filter=failed/)
+      await expect(
+        page
+          .getByText("Check the delivery date of order 4471", { exact: true })
+          .filter({ visible: true })
+      ).toBeVisible()
+      await expect(
+        page.getByText(waiting, { exact: true }).filter({ visible: true })
+      ).toHaveCount(0)
+      await page.getByRole("radio", { name: E13.all }).click()
+      await page
+        .getByText(waiting, { exact: true })
+        .filter({ visible: true })
+        .click()
+      await expect(page).toHaveURL(/\/runs\/[\w-]+$/)
+      await expect(
+        page.getByRole("heading", { name: waiting, level: 1 })
+      ).toBeVisible()
+      await expect(
+        page.getByText(E13.signInTitle.replace("{site}", "rooms.example"))
+      ).toBeVisible()
+      // Asked in no browser session of the web: nothing to hand over, so no sign-in button.
+      await expect(page.getByRole("button", { name: E13.signIn })).toHaveCount(
+        0
+      )
+      await check(page, "a run waiting for a sign-in")
+      await page.getByRole("button", { name: E13.stop }).click()
+      await expect(page.getByText(E13.stoppedEvent)).toBeVisible()
+      await expect(page.getByRole("button", { name: E13.stop })).toHaveCount(0)
+      await check(page, "a stopped run")
+    })
+
+    test("the watches page", async ({ page }) => {
+      await signUp(page)
+      await page.goto("/en/watches")
+      await expect(
+        page.getByRole("heading", { name: E10.emptyTitle })
+      ).toBeVisible()
+      await check(page, "the watches page, empty")
+      await page.getByRole("button", { name: E10.create }).click()
+      await expect(page.getByText(E10.errors.what)).toBeVisible()
+      await page
+        .getByRole("textbox", { name: E10.what })
+        .fill("Linen duvet set, sage")
+      await page.getByRole("textbox", { name: E10.when }).fill("Back in stock")
+      await page.getByRole("button", { name: E10.create }).click()
+      await expect(
+        page
+          .getByText("Linen duvet set, sage", { exact: true })
+          .filter({ visible: true })
+      ).toBeVisible()
+      const flight = "https://www.flights.example/ams-lis"
+      await page.getByRole("textbox", { name: E10.what }).fill(flight)
+      await page
+        .getByRole("textbox", { name: E10.when })
+        .fill("Price below €120")
+      await page.getByRole("button", { name: E10.create }).click()
+      await expect(
+        page.getByText(flight, { exact: true }).filter({ visible: true })
+      ).toBeVisible()
+      await expect(page.getByRole("textbox", { name: E10.what })).toHaveValue(
+        ""
+      )
+      await expect(
+        page.getByText(E10.notChecked).filter({ visible: true }).first()
+      ).toBeVisible()
+      await check(page, "the watches page")
+      // Eve checks them (here the test agent's WATCHES): the newest sends an alert, the other cannot reach its page.
+      await page.goto("/en/chat")
+      await send(page, "WATCHES")
+      await expect(page.getByText(/Done: /)).toBeVisible()
+      await page.goto("/en/watches")
+      await expect(
+        page.getByText(E10.state.triggered).filter({ visible: true })
+      ).toBeVisible()
+      await expect(
+        page.getByText(E10.state.failing).filter({ visible: true })
+      ).toBeVisible()
+      await expect(
+        page.getByText(/Dropped to €112, under your €120/)
+      ).toBeVisible()
+      await check(page, "the watches page with an alert")
+      await page.getByRole("radio", { name: E10.kind.stock }).click()
+      await expect(page).toHaveURL(/kind=stock/)
+      // The flight's watch leaves the list; its alert stays beside it.
+      await expect(
+        page.getByText(E10.state.triggered).filter({ visible: true })
+      ).toHaveCount(0)
+      await expect(
+        page.getByText(E10.state.failing).filter({ visible: true })
       ).toBeVisible()
     })
 

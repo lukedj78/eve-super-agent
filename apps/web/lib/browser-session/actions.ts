@@ -9,7 +9,6 @@ import {
   setBrowserDevice,
   stopBrowserSession,
 } from "@eve-super-agent/db"
-import { getTranslations } from "next-intl/server"
 import { revalidatePath } from "next/cache"
 
 import { getSessionTenant } from "@/lib/session"
@@ -85,19 +84,25 @@ export async function answerEve(id: string, answer: string): Promise<Done> {
   )
 }
 
-/** The person asks for the screen: a handoff link of their own; its token, to open it. */
+/**
+ * The person asks for the screen: a handoff link of their own; its token, to open it. The words come from the page, in
+ * the person's language: an action has no locale of its own (next-intl reads it from the route).
+ */
 export async function takeOver(
-  id: string
+  id: string,
+  words: { need: string; steps: string[] }
 ): Promise<{ ok: true; token: string } | { ok: false }> {
   const me = await person()
   if (!me) return { ok: false }
-  const t = await getTranslations("Screens.D2")
   const link = await createHandoff(
     getDb(),
     me.organizationId,
     me.userId,
     String(id),
-    { need: t("askedNeed"), steps: [t("stepTake"), t("stepDo"), t("stepBack")] }
+    {
+      need: String(words?.need ?? ""),
+      steps: Array.isArray(words?.steps) ? words.steps.map(String) : [],
+    }
   )
   return link ? { ok: true, token: link.token } : { ok: false }
 }

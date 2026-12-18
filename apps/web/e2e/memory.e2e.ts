@@ -3,11 +3,11 @@ import type { Page } from "@playwright/test"
 import memory from "../messages/screens/memory.en.json" with { type: "json" }
 import { expect, newEmail, signUp, test } from "./people.ts"
 
-// Memory (F1, F2), skills (F4), schedules (F5) and the brand context (F8) keep to their owner: a person's facts and
-// schedules are theirs alone, in their workspace; team facts, skills and the brand context reach every member of that
-// workspace, and only owners and admins change them. Another workspace sees none of it.
+// Memory (F1, F2), skills (F4), schedules (F5), the library (F7) and the brand context (F8) keep to their owner: a
+// person's facts, schedules and personal files are theirs alone, in their workspace; team facts, skills, workspace
+// files and the brand context reach every member of that workspace. Another workspace sees none of it.
 
-const { F1, F2, F3, F4, F5, F8 } = memory
+const { F1, F2, F3, F4, F5, F7, F8 } = memory
 
 async function importFacts(page: Page, facts: string[]) {
   await page.goto("/en/settings/memory/import")
@@ -49,6 +49,20 @@ async function writeBrand(page: Page, voice: string) {
   await expect(dialog).toBeHidden()
 }
 
+async function uploadFile(page: Page, name: string, personal: boolean) {
+  await page.goto("/en/library")
+  await page.getByRole("button", { name: F7.upload }).first().click()
+  const dialog = page.getByRole("dialog")
+  await dialog.locator('input[type="file"]').setInputFiles({
+    name,
+    mimeType: "text/plain",
+    buffer: Buffer.from(name),
+  })
+  if (personal) await dialog.getByRole("radio", { name: F7.onlyMe }).click()
+  await dialog.getByRole("button", { name: F7.uploadAction }).click()
+  await expect(dialog).toBeHidden()
+}
+
 async function addSchedule(page: Page, task: string) {
   await page.goto("/en/schedules")
   await page.getByRole("button", { name: F5.new }).first().click()
@@ -58,7 +72,7 @@ async function addSchedule(page: Page, task: string) {
   await expect(dialog).toBeHidden()
 }
 
-test("memory, skills, schedules and the brand stay with their person and workspace, and members only read the shared ones", async ({
+test("memory, skills, schedules, files and the brand stay with their person and workspace, and members only read the shared ones", async ({
   page,
   browser,
 }) => {
@@ -74,6 +88,8 @@ test("memory, skills, schedules and the brand stay with their person and workspa
   await addSchedule(page, schedule)
   const voice = "Friendly, precise, never pushy"
   await writeBrand(page, voice)
+  await uploadFile(page, "Team handbook.txt", false)
+  await uploadFile(page, "My notes.txt", true)
 
   // A member of the same workspace: none of the owner's own facts, the team's to read only.
   const email = newEmail()
@@ -118,6 +134,17 @@ test("memory, skills, schedules and the brand stay with their person and workspa
   await member.goto("/en/knowledge/brand")
   await expect(member.getByText(voice)).toBeVisible()
   await expect(member.getByRole("button", { name: F8.edit })).toHaveCount(0)
+  await member.goto("/en/library")
+  await expect(member.getByText("Team handbook.txt")).toBeVisible()
+  await expect(member.getByText("My notes.txt")).toHaveCount(0)
+  // A workspace file the member did not upload: no Delete.
+  await member
+    .getByRole("button", {
+      name: F7.menu.replace("{name}", "Team handbook.txt"),
+    })
+    .click()
+  await expect(member.getByRole("menuitem", { name: F7.delete })).toHaveCount(0)
+  await member.keyboard.press("Escape")
   // Schedules are the owner's own: the member has none, and none of the owner's.
   await member.goto("/en/schedules")
   await expect(
@@ -149,6 +176,10 @@ test("memory, skills, schedules and the brand stay with their person and workspa
     other.getByRole("heading", { name: F8.emptyTitle })
   ).toBeVisible()
   await expect(other.getByText(voice)).toHaveCount(0)
+  await other.goto("/en/library")
+  await expect(
+    other.getByRole("heading", { name: F7.emptyTitle })
+  ).toBeVisible()
   await other.goto("/en/schedules")
   await expect(
     other.getByRole("heading", { name: F5.emptyTitle })

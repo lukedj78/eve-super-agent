@@ -33,7 +33,8 @@
       "skills": "Skills",
       "schedules": "Schedules",
       "brand": "Brand",
-      "ongoingWork": "Ongoing work"
+      "ongoingWork": "Ongoing work",
+      "library": "Library"
     },
     "toggleSidebar": "Toggle sidebar",
     "breadcrumb": "Breadcrumb"

@@ -8,7 +8,7 @@ import { codeFor, en, expect, newEmail, send, signUp, test } from "./people.ts"
 
 const E1 = work.E1
 const E2 = work.E2
-const { F1, F2, F3, F4, F5, F8, F11 } = memory
+const { F1, F2, F3, F4, F5, F7, F8, F11 } = memory
 const { N1, N2, N3, N5, N6, N7, N8, N9, N10, N11 } = knowledge
 
 /**
@@ -722,6 +722,53 @@ for (const colorScheme of ["light", "dark"] as const) {
       await check(page, "the ongoing work page, empty")
       await page.getByRole("button", { name: F11.start }).click()
       await expect(page).toHaveURL(/\/chat$/)
+    })
+
+    test("the library page", async ({ page }) => {
+      await signUp(page)
+      await page.goto("/en/library")
+      await expect(
+        page.getByRole("heading", { name: F7.emptyTitle })
+      ).toBeVisible()
+      await check(page, "the library page, empty")
+      await page.getByRole("button", { name: F7.upload }).click()
+      const dialog = page.getByRole("dialog")
+      // Nothing chosen: the form says so under the field.
+      await dialog.getByRole("button", { name: F7.uploadAction }).click()
+      await expect(dialog.getByText(F7.errors.file)).toBeVisible()
+      await dialog.locator('input[type="file"]').setInputFiles({
+        name: "Pricing notes.csv",
+        mimeType: "text/csv",
+        buffer: Buffer.from("plan,price\nPro,19\nTeam,29\n"),
+      })
+      await check(page, "the upload dialog")
+      await dialog.getByRole("button", { name: F7.uploadAction }).click()
+      await expect(dialog).toBeHidden()
+      await expect(page.getByText("Pricing notes.csv")).toBeVisible()
+      await check(page, "the library page")
+      // The file comes back as it went in.
+      const menu = page.getByRole("button", {
+        name: F7.menu.replace("{name}", "Pricing notes.csv"),
+      })
+      await menu.click()
+      const download = page.waitForEvent("download")
+      await page.getByRole("menuitem", { name: F7.download }).click()
+      expect((await download).suggestedFilename()).toBe("Pricing notes.csv")
+      // Filtered to images: nothing, and the way back.
+      await page.getByRole("radio", { name: F7.kinds.image }).click()
+      await expect(
+        page.getByRole("heading", { name: F7.noMatchTitle })
+      ).toBeVisible()
+      await page.getByRole("button", { name: F7.clear }).click()
+      await menu.click()
+      await page.getByRole("menuitem", { name: F7.delete }).click()
+      await page
+        .getByRole("alertdialog")
+        .getByRole("button", { name: F7.deleteConfirm })
+        .click()
+      await expect(
+        page.getByRole("heading", { name: F7.emptyTitle })
+      ).toBeVisible()
     })
 
     test("the invitation page", async ({ page, browser }) => {

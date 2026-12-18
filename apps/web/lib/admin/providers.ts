@@ -2,6 +2,7 @@ import "server-only"
 
 import {
   getDb,
+  getModelProviderStatus,
   getModelRouting,
   listProviderKeys,
   MODEL_JOBS,
@@ -15,7 +16,11 @@ import {
 } from "@eve-super-agent/db"
 import { getFormatter } from "next-intl/server"
 
-import type { Provider, Routing } from "@/components/screens/admin/h3-providers"
+import type {
+  DeploymentStatus,
+  Provider,
+  Routing,
+} from "@/components/screens/admin/h3-providers"
 import { isManager } from "@/lib/admin/audit"
 import { personTimeZone } from "@/lib/schedules/data"
 import { serverSecret } from "@/lib/server-secret"
@@ -27,6 +32,8 @@ import { getSessionTenant } from "@/lib/session"
 export type ProvidersPage = {
   providers: Provider[]
   routing: Routing[]
+  /** How Eve's own models were last reached; null before the agent's first answer. */
+  deployment: DeploymentStatus | null
   /** The providers without a key yet: what Add offers. */
   addable: { id: string; name: string }[]
 }
@@ -39,9 +46,10 @@ export async function getProvidersPage(
   if (!tenant) throw new Error("Not signed in")
   if (!isManager(tenant)) return null
   const db = getDb()
-  const [keys, routing, timeZone, format] = await Promise.all([
+  const [keys, routing, deployment, timeZone, format] = await Promise.all([
     listProviderKeys(db, tenant.organizationId),
     getModelRouting(db, tenant.organizationId),
+    getModelProviderStatus(db),
     personTimeZone(tenant.userId),
     getFormatter(),
   ])
@@ -72,6 +80,10 @@ export async function getProvidersPage(
       job,
       provider: routing[job] ?? "default",
     })),
+    deployment: deployment && {
+      provider: deployment.provider,
+      skipped: deployment.skipped,
+    },
     addable: MODEL_PROVIDERS.filter(
       (id) => !keys.some((key) => key.provider === id)
     ).map((id) => ({ id, name: MODEL_PROVIDER_NAMES[id] })),

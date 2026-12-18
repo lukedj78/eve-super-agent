@@ -46,3 +46,20 @@ export const providerKey = pgTable(
     ),
   ]
 )
+
+/**
+ * How the deployment reaches its models (T-21, T-22), one row: the provider the agent answers through and the ones it
+ * passed over, with why (no key on the server, or the key was refused). Written by the agent when that changes, read
+ * by the Model providers page (H3) for its notice. Names of providers only: never a key.
+ */
+export const modelProviderStatus = pgTable("model_provider_status", {
+  id: text("id").primaryKey().default("deployment"),
+  provider: text("provider"),
+  skipped: jsonb("skipped")
+    .$type<{ provider: string; reason: string }[]>()
+    .default([])
+    .notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+})

@@ -42,6 +42,28 @@ Development with no account at all: `pnpm --filter @eve-super-agent/db db:dev-se
 (PGlite, the real migrations applied) on port 5433; put
 `DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5433/postgres` in `apps/web/.env.local`.
 
+## Models: where Eve's answers come from
+
+The agent tries the deployment's providers in order and answers through the first one that works
+(`apps/agent/agent/lib/models.ts`, T-21):
+
+| Order | Provider | Needs | Notes |
+|---|---|---|---|
+| 1 | Anthropic | `ANTHROPIC_API_KEY` | Model ids written as the Gateway does (`anthropic/claude-sonnet-5.5`) are sent as Anthropic's own (`claude-sonnet-5-5`). |
+| 2 | Vercel AI Gateway | on Vercel, the project's OIDC token (no key); elsewhere `AI_GATEWAY_API_KEY` | Bills through the Vercel team. |
+| 3 | OpenCode Go | `OPENCODE_API_KEY` | OpenAI-compatible API at `https://opencode.ai/inference/go/v1` (checked in OpenCode's docs, December 2026); model `OPENCODE_GO_MODEL` (default `kimi-k3`), context `OPENCODE_GO_CONTEXT_TOKENS`. It is a flat monthly plan meant for coding agents: read its terms before sending a product's traffic through it. |
+
+`EVE_MODEL_PROVIDERS` (for example `gateway,anthropic`) changes the order or leaves a provider out. A provider without
+what it needs is skipped. A key is checked with the provider's free list-of-models call, never a model call, at most
+every ten minutes; only a 401 or 403 counts as refused, and a refused key is skipped too. The result (provider names
+and reasons, never a key) is kept in `model_provider_status`, and the Model providers page (H3) shows a notice when a
+key was refused and Eve moved on, or when no provider can answer (T-22). A workspace that saved its own Anthropic key
+on H3 and sent the chat to it runs on that key.
+
+The keys are set by the person running the app: `bash scripts/setup-env.sh` asks for each, hidden, and sends it to
+Vercel on stdin. `.env.example` lists the names only, and CI runs `node scripts/check-secrets.mjs`, which fails when a
+tracked file holds anything shaped like a key (or `.env.example` holds a value).
+
 ## Channels: switching one on
 
 A channel's code is in the agent (`apps/agent/agent/channels/`) and is tested against a stand-in for the service

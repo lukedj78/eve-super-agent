@@ -95,9 +95,20 @@ export type ProvidersNotice = {
   provider: string
 }
 
+/** How the deployment reaches Eve's own models (T-22): the provider it answers through, and the ones passed over. */
+export type DeploymentStatus = {
+  provider: DeploymentProvider | null
+  skipped: readonly {
+    provider: DeploymentProvider
+    reason: "missing" | "refused"
+  }[]
+}
+export type DeploymentProvider = "anthropic" | "gateway" | "opencode-go"
+
 export function ProvidersView({
   providers,
   routing,
+  deployment,
   notice,
   failure,
   error,
@@ -110,6 +121,8 @@ export function ProvidersView({
 }: {
   providers: readonly Provider[]
   routing: readonly Routing[]
+  /** Shown only when Eve's own models fell back or can't answer. */
+  deployment?: DeploymentStatus | null
   notice?: ProvidersNotice
   /** A message key (Screens.H3.errors) when a change did not go through. */
   failure?: string | null
@@ -168,19 +181,23 @@ export function ProvidersView({
           title={t("errorTitle")}
         />
       ) : empty ? (
-        <ScreenEmpty
-          icon="key"
-          title={t("emptyTitle")}
-          description={t("emptyDescription")}
-          action={
-            <Button variant="outline" onClick={onAdd}>
-              <Icon name="plus" />
-              {t("add")}
-            </Button>
-          }
-        />
+        <div className="grid gap-4">
+          <DeploymentNotice status={deployment} />
+          <ScreenEmpty
+            icon="key"
+            title={t("emptyTitle")}
+            description={t("emptyDescription")}
+            action={
+              <Button variant="outline" onClick={onAdd}>
+                <Icon name="plus" />
+                {t("add")}
+              </Button>
+            }
+          />
+        </div>
       ) : (
         <div className="grid gap-4">
+          <DeploymentNotice status={deployment} />
           {notice?.kind === "rejected" && (
             <Notice
               tone="destructive"
@@ -312,6 +329,36 @@ export function ProvidersView({
         </div>
       )}
     </ScreenPage>
+  )
+}
+
+/**
+ * Where Eve's own models answer from, said only when it matters: a key on the server was refused and Eve moved on to
+ * the next provider (`warning`), or no provider can answer at all (`destructive`). A provider left without a key is a
+ * choice of whoever runs the app, so on its own it says nothing.
+ */
+function DeploymentNotice({ status }: { status?: DeploymentStatus | null }) {
+  const t = useTranslations("Screens.H3.deployment")
+  if (!status) return null
+  const refused = status.skipped.filter((s) => s.reason === "refused")
+  if (status.provider && refused.length === 0) return null
+  const why = status.skipped
+    .map((s) => t(s.reason, { name: t(`names.${s.provider}`) }))
+    .join(" ")
+  if (!status.provider)
+    return (
+      <Notice tone="destructive" icon="circle-alert" title={t("noneTitle")}>
+        {why ? t("noneDescription", { why }) : t("noneEmpty")}
+      </Notice>
+    )
+  return (
+    <Notice
+      tone="warning"
+      icon="triangle-alert"
+      title={t("fallbackTitle", { name: t(`names.${status.provider}`) })}
+    >
+      {t("fallbackDescription", { why })}
+    </Notice>
   )
 }
 

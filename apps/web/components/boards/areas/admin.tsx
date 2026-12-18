@@ -136,6 +136,7 @@ export const ADMIN: BoardArea = {
                   : undefined
             }
             error={error(state)}
+            onAdd={noop}
             onRetry={noop}
           />
         ),

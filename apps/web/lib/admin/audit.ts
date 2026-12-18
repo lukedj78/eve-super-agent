@@ -3,6 +3,7 @@ import "server-only"
 import {
   APPROVAL_ACTIONS,
   CORE_MODULES,
+  MODEL_PROVIDER_NAMES,
   getApprovalPolicy,
   getDb,
   getEnabledModules,
@@ -231,9 +232,10 @@ export async function auditView(
 
 /** A change in words, from its action and parameters. An undo words the change it reverted. */
 export async function changeWords() {
-  const [t, h2, h4, admin, settings] = await Promise.all([
+  const [t, h2, h3, h4, admin, settings] = await Promise.all([
     getTranslations("Screens.H5.events"),
     getTranslations("Screens.H2.modules"),
+    getTranslations("Screens.H3"),
     getTranslations("Screens.H4"),
     getTranslations("Admin.roles"),
     getTranslations("Settings.appearance.models"),
@@ -246,6 +248,10 @@ export async function changeWords() {
       ? settings(key).split(" · ")[0]!
       : t("defaultModel")
   }
+  const providerName = (id = "") =>
+    id === "default"
+      ? h3("defaultProvider")
+      : ((MODEL_PROVIDER_NAMES as Record<string, string>)[id] ?? id)
   const words = (action: string, params: Record<string, string>): string => {
     switch (action) {
       case "module.on":
@@ -294,6 +300,27 @@ export async function changeWords() {
               : (params.value ?? ""),
         })
       }
+      case "provider.saved":
+      case "provider.replaced":
+      case "provider.removed":
+        return t(
+          {
+            "provider.saved": "providerKeySaved",
+            "provider.replaced": "providerKeyReplaced",
+            "provider.removed": "providerRemoved",
+          }[action],
+          { provider: providerName(params.provider) }
+        )
+      case "model.route":
+        return t("modelRoute", {
+          job:
+            params.job === "fallback"
+              ? h3("fallback")
+              : h2.has(`${params.job}.name`)
+                ? h2(`${params.job}.name`)
+                : (params.job ?? ""),
+          provider: providerName(params.provider),
+        })
       case "audit.undone": {
         const { action: original = "", ...rest } = params
         return t("undone", { change: words(original, rest) })

@@ -84,7 +84,8 @@
       "working": "Working",
       "rejected": "Key rejected",
       "missing": "Not set",
-      "checking": "Checking key…"
+      "checking": "Checking key…",
+      "unchecked": "Not checked"
     },
     "rejectedTitle": "{name} rejected its key",
     "rejectedDescription": "Jobs that use it now go to {fallback}, so nothing stops, but answers may be slower. Replace the key to bring it back.",
@@ -95,9 +96,31 @@
     "fallback": "When a provider fails",
     "fallbackDescription": "Eve retries the job with this provider",
     "routeConfirm": "Change the provider used for {job}",
-    "emptyTitle": "No model provider yet",
-    "emptyDescription": "Add a provider and paste its key so Eve has a model to think with.",
-    "errorTitle": "Providers could not load"
+    "emptyTitle": "No key of your own yet",
+    "emptyDescription": "Eve uses its own models for now. Add a provider and paste its key to use your company's account instead.",
+    "errorTitle": "Providers could not load",
+    "defaultProvider": "Eve's own models",
+    "unreachableTitle": "Key saved for {name}, not checked yet",
+    "unreachableDescription": "{name} couldn't be reached to check the key. Use Check now in a moment: until the key works, no job can use it.",
+    "close": "Close",
+    "addTitle": "Add a model provider",
+    "replaceTitle": "Replace the key for {name}",
+    "dialogDescription": "Paste a key from the provider's console. Eve checks it right away by asking for the list of models, which costs nothing.",
+    "keyLabel": "API key",
+    "keyHint": "Stored encrypted. It won't be shown again, not even in part.",
+    "cancel": "Cancel",
+    "saveKey": "Save key",
+    "removeTitle": "Remove {name}?",
+    "removeDescription": "Its key is deleted and the jobs that use it go back to Eve's own models.",
+    "removeConfirm": "Remove",
+    "errors": {
+      "generic": "That didn't go through. Try again in a moment.",
+      "empty": "Paste the key.",
+      "tooLong": "This doesn't look like a key: no spaces, and at most 512 characters.",
+      "notAllowed": "Only owners and admins can manage model providers.",
+      "notWorking": "Only a provider whose key works can be chosen.",
+      "noSecret": "Keys can't be saved yet: the server has no secret to encrypt them with."
+    }
   },
   "H4": {
     "title": "Approval policy",
@@ -244,14 +267,19 @@
       "undone": "Undid: {change}",
       "signin": "Signed in",
       "approvalRule": "Set “{action}” to {rule}",
-      "approvalDefault": "Set “{setting}” to {value}"
+      "approvalDefault": "Set “{setting}” to {value}",
+      "providerKeySaved": "Saved a key for {provider}",
+      "providerKeyReplaced": "Replaced the key for {provider}",
+      "providerRemoved": "Removed {provider}",
+      "modelRoute": "Set {job} to {provider}"
     },
     "areas": {
       "capabilities": "Capabilities",
       "members": "Members",
       "settings": "Workspace model",
       "signin": "Sign-in",
-      "approvals": "Approval policy"
+      "approvals": "Approval policy",
+      "providers": "Model providers"
     },
     "errors": {
       "generic": "The change wasn't undone. Try again in a moment.",

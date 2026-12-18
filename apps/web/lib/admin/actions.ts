@@ -2,6 +2,12 @@
 
 import {
   getAuditEvent,
+  isModelJob,
+  isModelProvider,
+  ProviderKeyInputError,
+  removeProviderKey,
+  saveProviderKey,
+  setModelRoute,
   isApprovalAction,
   isApprovalChoice,
   isApprovalRule,
@@ -21,6 +27,7 @@ import { headers } from "next/headers"
 import { revalidatePath } from "next/cache"
 
 import { recordChange } from "@/lib/admin/audit"
+import { checkProviderKey, keysSecret } from "@/lib/admin/providers"
 import { getAuth } from "@/lib/auth"
 import { getSessionTenant } from "@/lib/session"
 import type { ActionResult } from "@/lib/settings/actions"
@@ -318,6 +325,113 @@ export async function saveApprovalDefault(
   return { ok: true }
 }
 
+export type KeyResult =
+  | { ok: true; status: "working" | "rejected" | "unreachable" }
+  | { ok: false; error: string }
+
+/** H3: seals and saves a provider's key, then checks it at once. The key is never sent back. */
+export async function saveModelProviderKey(
+  provider: string,
+  key: string
+): Promise<KeyResult> {
+  const tenant = await manager()
+  if (!tenant) return { ok: false, error: "notAllowed" }
+  if (!isModelProvider(provider)) return { ok: false, error: "generic" }
+  const secret = keysSecret()
+  if (!secret) return { ok: false, error: "noSecret" }
+  const db = getDb()
+  try {
+    const [me] = await db
+      .select({ name: schema.user.name })
+      .from(schema.user)
+      .where(eq(schema.user.id, tenant.userId))
+      .limit(1)
+    const replaced = await saveProviderKey(
+      db,
+      secret,
+      tenant.organizationId,
+      { id: tenant.userId, name: me?.name ?? "" },
+      provider,
+      String(key ?? "")
+    )
+    await recordChange(tenant, {
+      action: replaced ? "provider.replaced" : "provider.saved",
+      area: "providers",
+      params: { provider },
+    })
+  } catch (error) {
+    if (error instanceof ProviderKeyInputError)
+      return { ok: false, error: error.code === "empty" ? "empty" : "tooLong" }
+    return { ok: false, error: "generic" }
+  }
+  const status = await checkProviderKey(tenant.organizationId, provider)
+  revalidatePath("/admin/providers", "page")
+  return { ok: true, status }
+}
+
+/** H3: checks a saved key again. */
+export async function checkModelProvider(provider: string): Promise<KeyResult> {
+  const tenant = await manager()
+  if (!tenant) return { ok: false, error: "notAllowed" }
+  if (!isModelProvider(provider)) return { ok: false, error: "generic" }
+  const status = await checkProviderKey(tenant.organizationId, provider)
+  revalidatePath("/admin/providers", "page")
+  return { ok: true, status }
+}
+
+/** H3: deletes a provider's key; its jobs go back to Eve's own models. */
+export async function removeModelProvider(
+  provider: string
+): Promise<ActionResult> {
+  const tenant = await manager()
+  if (!tenant) return fail("notAllowed")
+  if (!isModelProvider(provider)) return fail("generic")
+  try {
+    if (await removeProviderKey(getDb(), tenant.organizationId, provider))
+      await recordChange(tenant, {
+        action: "provider.removed",
+        area: "providers",
+        params: { provider },
+      })
+  } catch {
+    return fail("generic")
+  }
+  revalidatePath("/admin/providers", "page")
+  return { ok: true }
+}
+
+/** H3: which provider does a job (`default`: Eve's own models). The trail can put it back. */
+export async function routeModelJob(
+  job: string,
+  provider: string
+): Promise<ActionResult> {
+  const tenant = await manager()
+  if (!tenant) return fail("notAllowed")
+  const target = provider === "default" ? null : provider
+  if (!isModelJob(job) || (target !== null && !isModelProvider(target)))
+    return fail("generic")
+  try {
+    const before = await setModelRoute(
+      getDb(),
+      tenant.organizationId,
+      tenant.userId,
+      job,
+      target
+    )
+    if (before !== target)
+      await recordChange(tenant, {
+        action: "model.route",
+        area: "providers",
+        params: { job, provider: target ?? "default" },
+        undo: { type: "route", job, provider: before ?? "default" },
+      })
+  } catch {
+    return fail("notWorking")
+  }
+  revalidatePath("/admin/providers", "page")
+  return { ok: true }
+}
+
 /**
  * H5: puts a change back, once. Only what the trail knows how to revert: a module's switch, the workspace's model, an
  * approval rule or default, a member's role (Better Auth checks that role change again). The undo is recorded too.
@@ -366,6 +480,14 @@ export async function undoAuditEvent(id: string): Promise<ActionResult> {
         tenant.userId,
         undo.setting,
         undo.value as never
+      )
+    } else if (undo.type === "route" && isModelJob(undo.job)) {
+      await setModelRoute(
+        db,
+        tenant.organizationId,
+        tenant.userId,
+        undo.job,
+        isModelProvider(undo.provider) ? undo.provider : null
       )
     } else if (undo.type === "role" && undo.memberId && undo.role) {
       if (!(await memberOf(tenant.organizationId, undo.memberId)))

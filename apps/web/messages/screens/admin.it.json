@@ -84,7 +84,8 @@
       "working": "Funziona",
       "rejected": "Chiave rifiutata",
       "missing": "Non impostato",
-      "checking": "Verifica in corso…"
+      "checking": "Verifica in corso…",
+      "unchecked": "Non verificata"
     },
     "rejectedTitle": "{name} ha rifiutato la chiave",
     "rejectedDescription": "I lavori che lo usano passano a {fallback}: niente si ferma, ma le risposte possono arrivare più lente. Sostituisci la chiave per ripristinarlo.",
@@ -95,9 +96,31 @@
     "fallback": "Se un fornitore non risponde",
     "fallbackDescription": "Eve riprova il lavoro con questo fornitore",
     "routeConfirm": "Cambia il fornitore usato per {job}",
-    "emptyTitle": "Nessun fornitore di modelli",
-    "emptyDescription": "Aggiungi un fornitore e incolla la sua chiave, così Eve ha un modello con cui ragionare.",
-    "errorTitle": "Non è stato possibile caricare i fornitori"
+    "emptyTitle": "Ancora nessuna chiave vostra",
+    "emptyDescription": "Per ora Eve usa i suoi modelli. Aggiungi un fornitore e incolla la sua chiave per usare invece l’account della tua azienda.",
+    "errorTitle": "Non è stato possibile caricare i fornitori",
+    "defaultProvider": "I modelli di Eve",
+    "unreachableTitle": "Chiave salvata per {name}, non ancora verificata",
+    "unreachableDescription": "Non è stato possibile raggiungere {name} per verificare la chiave. Usa Verifica ora tra poco: finché la chiave non funziona, nessun lavoro può usarla.",
+    "close": "Chiudi",
+    "addTitle": "Aggiungi un fornitore di modelli",
+    "replaceTitle": "Sostituisci la chiave di {name}",
+    "dialogDescription": "Incolla una chiave dalla console del fornitore. Eve la verifica subito chiedendo l’elenco dei modelli, che non costa nulla.",
+    "keyLabel": "Chiave API",
+    "keyHint": "Salvata cifrata. Non verrà più mostrata, nemmeno in parte.",
+    "cancel": "Annulla",
+    "saveKey": "Salva la chiave",
+    "removeTitle": "Togliere {name}?",
+    "removeDescription": "La sua chiave viene cancellata e i lavori che la usano tornano ai modelli di Eve.",
+    "removeConfirm": "Togli",
+    "errors": {
+      "generic": "Non è andato a buon fine. Riprova tra poco.",
+      "empty": "Incolla la chiave.",
+      "tooLong": "Non sembra una chiave: niente spazi e al massimo 512 caratteri.",
+      "notAllowed": "Solo i proprietari e gli amministratori possono gestire i fornitori di modelli.",
+      "notWorking": "Si può scegliere solo un fornitore la cui chiave funziona.",
+      "noSecret": "Le chiavi non si possono ancora salvare: il server non ha un segreto con cui cifrarle."
+    }
   },
   "H4": {
     "title": "Regole di approvazione",
@@ -244,14 +267,19 @@
       "undone": "Ha annullato: {change}",
       "signin": "Ha effettuato l’accesso",
       "approvalRule": "Ha impostato «{action}» su {rule}",
-      "approvalDefault": "Ha impostato «{setting}» su {value}"
+      "approvalDefault": "Ha impostato «{setting}» su {value}",
+      "providerKeySaved": "Ha salvato una chiave per {provider}",
+      "providerKeyReplaced": "Ha sostituito la chiave di {provider}",
+      "providerRemoved": "Ha tolto {provider}",
+      "modelRoute": "Ha impostato {job} su {provider}"
     },
     "areas": {
       "capabilities": "Funzioni",
       "members": "Membri",
       "settings": "Modello dell’area di lavoro",
       "signin": "Accesso",
-      "approvals": "Regole di approvazione"
+      "approvals": "Regole di approvazione",
+      "providers": "Fornitori di modelli"
     },
     "errors": {
       "generic": "La modifica non è stata annullata. Riprova tra poco.",

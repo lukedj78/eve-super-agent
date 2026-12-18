@@ -21,6 +21,11 @@ export const tenantSettings = pgTable("tenant_settings", {
     .$type<string[]>()
     .default([])
     .notNull(),
+  /** Which provider does each job (H3): job → provider id; a job not listed uses the product's default. */
+  modelRouting: jsonb("model_routing")
+    .$type<Record<string, string>>()
+    .default({})
+    .notNull(),
   /** The optional modules (H2) an owner or admin turned on; every other optional module is off. */
   enabledModules: jsonb("enabled_modules")
     .$type<string[]>()

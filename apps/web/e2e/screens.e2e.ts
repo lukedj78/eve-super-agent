@@ -11,7 +11,7 @@ import { codeFor, en, expect, newEmail, send, signUp, test } from "./people.ts"
 const E1 = work.E1
 const E2 = work.E2
 const { F1, F2, F3, F4, F5, F7, F8, F11 } = memory
-const { H2, H4, H5 } = admin
+const { H2, H3, H4, H5 } = admin
 const { G3 } = settings
 const { N1, N2, N3, N5, N6, N7, N8, N9, N10, N11 } = knowledge
 
@@ -267,6 +267,55 @@ for (const colorScheme of ["light", "dark"] as const) {
         page.getByRole("switch", { name: G3.useAddress })
       ).toBeChecked()
       await check(page, "the agent context page")
+    })
+
+    test("the model providers page", async ({ page }) => {
+      await signUp(page)
+      await page.goto("/en/admin/providers")
+      await expect(page.getByRole("heading", { name: H3.title })).toBeVisible()
+      await expect(page.getByText(H3.emptyTitle)).toBeVisible()
+      await check(page, "the model providers page, empty")
+      await page.getByRole("button", { name: H3.add }).first().click()
+      const dialog = page.getByRole("dialog", { name: H3.addTitle })
+      await dialog.getByRole("button", { name: H3.saveKey }).click()
+      await expect(dialog.getByText(H3.errors.empty)).toBeVisible()
+      await check(page, "the add provider dialog with an error")
+      // A made-up key: the provider refuses it, or cannot be reached from here. Either way it is saved and never shown.
+      await dialog.getByLabel(H3.keyLabel).fill("made-up-key-for-browser-tests")
+      await dialog.getByRole("button", { name: H3.saveKey }).click()
+      await expect(dialog).toBeHidden()
+      const anthropic = "Anthropic"
+      await expect(
+        page.getByText(
+          new RegExp(
+            `${H3.rejectedTitle.replace("{name}", anthropic)}|${H3.unreachableTitle.replace("{name}", anthropic)}`
+          )
+        )
+      ).toBeVisible({ timeout: 15_000 })
+      await expect(page.getByText("made-up-key-for-browser-tests")).toHaveCount(
+        0
+      )
+      await check(page, "the model providers page")
+      await page
+        .getByRole("button", { name: H3.menu.replace("{name}", anthropic) })
+        .filter({ visible: true })
+        .click()
+      await page.getByRole("menuitem", { name: H3.remove }).click()
+      await page
+        .getByRole("alertdialog")
+        .getByRole("button", { name: H3.removeConfirm })
+        .click()
+      await expect(page.getByText(H3.emptyTitle)).toBeVisible()
+      await page.goto("/en/admin/audit")
+      for (const event of [
+        H5.events.providerKeySaved,
+        H5.events.providerRemoved,
+      ])
+        await expect(
+          page
+            .getByText(event.replace("{provider}", anthropic))
+            .filter({ visible: true })
+        ).toBeVisible()
     })
 
     test("the approval policy", async ({ page }) => {

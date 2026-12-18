@@ -1,6 +1,8 @@
 "use client"
 
+import { useState, useTransition } from "react"
 import { useTranslations } from "next-intl"
+import { Alert, AlertDescription } from "@eve-super-agent/ui/components/alert"
 import { Badge } from "@eve-super-agent/ui/components/badge"
 import { Button } from "@eve-super-agent/ui/components/button"
 import { Card } from "@eve-super-agent/ui/components/card"
@@ -12,7 +14,23 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@eve-super-agent/ui/components/dropdown-menu"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@eve-super-agent/ui/components/dialog"
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@eve-super-agent/ui/components/field"
 import { Icon } from "@eve-super-agent/ui/components/icon"
+import { Input } from "@eve-super-agent/ui/components/input"
 import {
   Item,
   ItemActions,
@@ -21,6 +39,13 @@ import {
   ItemGroup,
   ItemTitle,
 } from "@eve-super-agent/ui/components/item"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@eve-super-agent/ui/components/select"
 import { Spinner } from "@eve-super-agent/ui/components/spinner"
 import {
   Table,
@@ -55,20 +80,26 @@ export type Provider = {
   /** Who saved the key, and when. */
   savedBy?: string
   savedOn?: string
-  status: "working" | "rejected" | "missing" | "checking"
+  /** `unchecked`: saved, but the provider could not be reached to check it. */
+  status: "working" | "rejected" | "missing" | "checking" | "unchecked"
   /** The jobs that use it. */
   usedFor: readonly ModuleId[]
   lastCheck?: string
 }
 
+/** `provider`: a provider's id, or `default` for Eve's own models. */
 export type Routing = { job: ModuleId | "fallback"; provider: string }
 
-export type ProvidersNotice = { kind: "rejected" | "saved"; provider: string }
+export type ProvidersNotice = {
+  kind: "rejected" | "saved" | "unreachable"
+  provider: string
+}
 
 export function ProvidersView({
   providers,
   routing,
   notice,
+  failure,
   error,
   onAdd,
   onReplaceKey,
@@ -80,6 +111,8 @@ export function ProvidersView({
   providers: readonly Provider[]
   routing: readonly Routing[]
   notice?: ProvidersNotice
+  /** A message key (Screens.H3.errors) when a change did not go through. */
+  failure?: string | null
   error?: ScreenError
   onAdd?: () => void
   onReplaceKey?: (id: string) => void
@@ -92,6 +125,19 @@ export function ProvidersView({
   const modules = useTranslations("Screens.H2.modules")
   const empty = providers.length === 0 && !error
   const working = providers.filter((p) => p.status === "working")
+  const nameOf = (id: string) =>
+    id === "default"
+      ? t("defaultProvider")
+      : (providers.find((p) => p.id === id)?.name ?? id)
+  // Where a job goes when its provider fails: the fallback's provider while it works, else Eve's own models.
+  const fallbackRoute = routing.find((route) => route.job === "fallback")
+  const fallback =
+    fallbackRoute &&
+    working.some(
+      (p) => p.id === fallbackRoute.provider && p.id !== notice?.provider
+    )
+      ? nameOf(fallbackRoute.provider)
+      : t("defaultProvider")
   const jobName = (job: Routing["job"]) =>
     job === "fallback" ? t("fallback") : modules(`${job}.name`)
   const used = (p: Provider) =>
@@ -107,10 +153,12 @@ export function ProvidersView({
       title={t("title")}
       description={t("description")}
       actions={
-        <Button onClick={onAdd}>
-          <Icon name="plus" />
-          {t("add")}
-        </Button>
+        onAdd && (
+          <Button onClick={onAdd}>
+            <Icon name="plus" />
+            {t("add")}
+          </Button>
+        )
       }
     >
       {error ? (
@@ -137,7 +185,7 @@ export function ProvidersView({
             <Notice
               tone="destructive"
               icon="circle-alert"
-              title={t("rejectedTitle", { name: notice.provider })}
+              title={t("rejectedTitle", { name: nameOf(notice.provider) })}
               action={
                 <Button
                   variant="outline"
@@ -148,17 +196,35 @@ export function ProvidersView({
                 </Button>
               }
             >
-              {t("rejectedDescription", { fallback: working[0]?.name ?? "" })}
+              {t("rejectedDescription", { fallback })}
             </Notice>
           )}
           {notice?.kind === "saved" && (
             <Notice
               tone="success"
               icon="circle-check"
-              title={t("savedTitle", { name: notice.provider })}
+              title={t("savedTitle", { name: nameOf(notice.provider) })}
             >
               {t("savedDescription")}
             </Notice>
+          )}
+          {notice?.kind === "unreachable" && (
+            <Notice
+              icon="circle-help"
+              title={t("unreachableTitle", { name: nameOf(notice.provider) })}
+            >
+              {t("unreachableDescription", { name: nameOf(notice.provider) })}
+            </Notice>
+          )}
+          {failure && (
+            <Alert variant="destructive" appearance="soft-tone" live>
+              <Icon name="circle-alert" />
+              <AlertDescription>
+                {t.has(`errors.${failure}`)
+                  ? t(`errors.${failure}`)
+                  : t("errors.generic")}
+              </AlertDescription>
+            </Alert>
           )}
           <Card size="sm" className="max-md:hidden">
             <Table aria-label={t("title")} appearance="card">
@@ -204,7 +270,7 @@ export function ProvidersView({
           <Card size="sm" className="md:hidden">
             <ItemGroup bleed>
               {providers.map((p) => (
-                <Item key={p.id} size="row">
+                <Item key={p.id} size="row" nowrap>
                   <ItemContent>
                     <ItemTitle>{p.name}</ItemTitle>
                     <ItemDescription>{keyLine(p)}</ItemDescription>
@@ -234,7 +300,10 @@ export function ProvidersView({
               control: {
                 type: "select",
                 value: route.provider,
-                options: working.map((p) => ({ value: p.id, label: p.name })),
+                options: [
+                  ...working.map((p) => ({ value: p.id, label: p.name })),
+                  { value: "default", label: t("defaultProvider") },
+                ],
                 confirm: t("routeConfirm", { job: jobName(route.job) }),
                 onChange: (value) => onRoute?.(route.job, value),
               },
@@ -255,6 +324,7 @@ function Status({ status }: { status: Provider["status"] }) {
         {t("checking")}
       </Badge>
     )
+  if (status === "unchecked") return <Badge variant="solid">{t(status)}</Badge>
   const variant =
     status === "working"
       ? "success"
@@ -313,12 +383,162 @@ function RowMenu({
   )
 }
 
-/** The shape of the loaded page: the head, five providers, the routing card. */
-export function ProvidersSkeleton() {
+/**
+ * Add a provider's key, or replace one: the provider (fixed when replacing) and the key, typed once into a password
+ * field. The key is checked as soon as it is saved; a key the form refuses says why under the field.
+ */
+export function ProviderKeyDialog({
+  open,
+  providers,
+  provider,
+  onClose,
+  onSave,
+}: {
+  open: boolean
+  /** The providers that can be added: id and name. */
+  providers: readonly { id: string; name: string }[]
+  /** Replacing this provider's key; undefined: adding one. */
+  provider?: { id: string; name: string }
+  onClose: () => void
+  onSave: (
+    provider: string,
+    key: string
+  ) => Promise<{ ok: true } | { ok: false; error: string }>
+}) {
+  const t = useTranslations("Screens.H3")
+  return (
+    <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
+      <DialogContent closeLabel={t("close")} className="sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>
+            {provider
+              ? t("replaceTitle", { name: provider.name })
+              : t("addTitle")}
+          </DialogTitle>
+          <DialogDescription>{t("dialogDescription")}</DialogDescription>
+        </DialogHeader>
+        {open && (
+          <KeyForm
+            providers={providers}
+            provider={provider}
+            onClose={onClose}
+            onSave={onSave}
+          />
+        )}
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+const KEY_ERRORS = new Set(["empty", "tooLong"])
+
+function KeyForm({
+  providers,
+  provider,
+  onClose,
+  onSave,
+}: {
+  providers: readonly { id: string; name: string }[]
+  provider?: { id: string; name: string }
+  onClose: () => void
+  onSave: (
+    provider: string,
+    key: string
+  ) => Promise<{ ok: true } | { ok: false; error: string }>
+}) {
+  const t = useTranslations("Screens.H3")
+  const [chosen, setChosen] = useState(provider?.id ?? providers[0]?.id ?? "")
+  const [key, setKey] = useState("")
+  const [failure, setFailure] = useState<string | null>(null)
+  const [pending, startTransition] = useTransition()
+  const keyError = failure && KEY_ERRORS.has(failure)
+  const items = providers.map((p) => ({ value: p.id, label: p.name }))
+  return (
+    <form
+      noValidate
+      className="grid gap-6"
+      onSubmit={(event) => {
+        event.preventDefault()
+        if (pending) return
+        if (!key.trim()) return setFailure("empty")
+        setFailure(null)
+        startTransition(async () => {
+          const result = await onSave(chosen, key)
+          if (!result.ok) return setFailure(result.error)
+          onClose()
+        })
+      }}
+    >
+      <FieldGroup>
+        {failure && !keyError && (
+          <Alert variant="destructive" appearance="soft-tone" live>
+            <Icon name="circle-alert" />
+            <AlertDescription>
+              {t.has(`errors.${failure}`)
+                ? t(`errors.${failure}`)
+                : t("errors.generic")}
+            </AlertDescription>
+          </Alert>
+        )}
+        {!provider && (
+          <Field>
+            <FieldLabel id="provider-choice">{t("provider")}</FieldLabel>
+            <Select
+              items={items}
+              value={chosen}
+              onValueChange={(next) => next && setChosen(String(next))}
+            >
+              <SelectTrigger aria-labelledby="provider-choice">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {items.map((item) => (
+                  <SelectItem key={item.value} value={item.value}>
+                    {item.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Field>
+        )}
+        <Field invalid={Boolean(keyError)}>
+          <FieldLabel htmlFor="provider-key">{t("keyLabel")}</FieldLabel>
+          <Input
+            id="provider-key"
+            type="password"
+            autoComplete="off"
+            spellCheck={false}
+            value={key}
+            onValueChange={(value) => {
+              setKey(value)
+              setFailure(null)
+            }}
+          />
+          {keyError ? (
+            <FieldError>{t(`errors.${failure}`)}</FieldError>
+          ) : (
+            <FieldDescription>{t("keyHint")}</FieldDescription>
+          )}
+        </Field>
+      </FieldGroup>
+      <DialogFooter>
+        <Button variant="cancel" type="button" onClick={onClose}>
+          {t("cancel")}
+        </Button>
+        <Button type="submit" pending={pending}>
+          {t("saveKey")}
+        </Button>
+      </DialogFooter>
+    </form>
+  )
+}
+
+/** The shape of the loaded page: the head, the providers, the routing card. */
+export function ProvidersSkeleton({ rows = 5 }: { rows?: number }) {
   return (
     <ScreenPageSkeleton>
       <div className="grid gap-4">
-        <ListCardSkeleton rows={5} cells={4} />
+        <ListCardSkeleton rows={rows} cells={4} />
         <SettingsCardSkeleton rows={4} control="select" />
       </div>
     </ScreenPageSkeleton>

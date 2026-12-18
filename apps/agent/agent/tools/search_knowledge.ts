@@ -32,7 +32,6 @@ export default defineDynamic(async (ctx) => {
         .max(500)
         .describe("The question, in the words a document would use."),
     }),
-    approval: askFor("read"),
     async execute({ question }) {
       const passages = await searchKnowledge(
         getDb(),

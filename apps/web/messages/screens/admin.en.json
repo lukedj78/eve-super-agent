@@ -282,7 +282,10 @@
       "accessRole": "Set {role} to {level}",
       "accessChannel": "Set whom Eve answers on {channel} to {who}",
       "accessPerson": "Set {name} to {level}",
-      "accessPersonRemoved": "Took {name} off the list of people with their own rule"
+      "accessPersonRemoved": "Took {name} off the list of people with their own rule",
+      "watchAdded": "Started watching {name}",
+      "watchMode": "Set {name} to {mode}",
+      "watchDefaults": "Changed the runbook defaults"
     },
     "areas": {
       "capabilities": "Capabilities",
@@ -293,7 +296,8 @@
       "providers": "Model providers",
       "webhooks": "Webhooks",
       "channels": "Channels",
-      "access": "Access"
+      "access": "Access",
+      "watch": "Watched channels"
     },
     "errors": {
       "generic": "The change wasn't undone. Try again in a moment.",
@@ -544,7 +548,6 @@
     "watch": "Watch a channel",
     "channelsTitle": "Channels Eve watches",
     "channelsDescription": "How far Eve may go in each channel.",
-    "channelLine": "{purpose} · {count, plural, =0 {no alerts this week} one {# alert this week} other {# alerts this week}}",
     "mode": {
       "off": "Not watched",
       "watch": "Read only",
@@ -564,7 +567,7 @@
       "page": "Investigate and page the person on call"
     },
     "collect": "Evidence to collect",
-    "collectDescription": "Listed in the thread, each with its source",
+    "collectDescription": "Collected and listed in the alert's thread, each with its source",
     "evidence": {
       "logs": "Logs",
       "deploys": "Recent deploys",
@@ -579,7 +582,42 @@
     "closeDescription": "With a summary of what happened",
     "emptyTitle": "No channels watched yet",
     "emptyDescription": "Pick a Slack channel where alerts arrive, and Eve will read them and start the runbook.",
-    "errorTitle": "Watched channels could not load"
+    "errorTitle": "Watched channels could not load",
+    "noPurpose": "No purpose given",
+    "blocked": {
+      "module": {
+        "title": "Watches are off",
+        "description": "Eve reads no channel until the Watches and incidents module is on in Capabilities.",
+        "action": "Open Capabilities"
+      },
+      "slack": {
+        "title": "Slack is not set up",
+        "description": "Eve watches Slack channels: add it to the workspace in Channels first.",
+        "action": "Open Channels"
+      }
+    },
+    "savedTitle": "Saved",
+    "savedMode": "{name}: {mode}.",
+    "savedRunbook": "Runbook defaults updated.",
+    "savedWatch": "Eve now reads {name}, read only.",
+    "watchTitle": "Watch a channel",
+    "watchDescription": "Eve starts read only: it reads alerts and posts nothing until you let it.",
+    "nameLabel": "Channel",
+    "nameHint": "Its name in Slack, like #alerts. Eve must be in the channel to read it.",
+    "purposeLabel": "What arrives there",
+    "purposeHint": "Optional: alerts and deploys, customer issues…",
+    "watchConfirm": "Watch channel",
+    "closeDialog": "Close",
+    "cancel": "Cancel",
+    "errors": {
+      "name": "Use the channel's name in Slack: lowercase letters, digits, - and _.",
+      "duplicate": "Eve already watches this channel.",
+      "purpose": "Keep it under 120 characters.",
+      "time": "Use a time like 22:00.",
+      "notAllowed": "Only owners and admins can change watched channels.",
+      "gone": "This channel is no longer listed. Reload the page.",
+      "generic": "That didn't go through. Try again."
+    }
   },
   "H11": {
     "title": "Evals",

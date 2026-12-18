@@ -325,31 +325,27 @@ export const WATCHED: readonly WatchedChannel[] = [
     id: "c1",
     name: "#acme-ops",
     purpose: "Alerts and deploys",
-    alerts: 12,
     mode: "draft",
   },
   {
     id: "c2",
     name: "#support-escalations",
     purpose: "Customer issues",
-    alerts: 5,
     mode: "watch",
   },
   {
     id: "c3",
     name: "#payments-alerts",
     purpose: "Failed payments and refunds",
-    alerts: 3,
     mode: "reply",
   },
   {
     id: "c4",
     name: "#infra-monitoring-europe-west-and-staging-clusters",
     purpose: "Uptime and latency",
-    alerts: 27,
     mode: "watch",
   },
-  { id: "c5", name: "#random", purpose: "Social", alerts: 0, mode: "off" },
+  { id: "c5", name: "#random", purpose: "Social", mode: "off" },
 ]
 export const RUNBOOK: RunbookDefaults = {
   onAlert: "investigate",

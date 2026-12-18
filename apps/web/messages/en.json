@@ -47,7 +47,8 @@
       "setup": "Setup",
       "webhooks": "Webhooks",
       "channels": "Channels",
-      "access": "Who can use Eve"
+      "access": "Who can use Eve",
+      "watch": "Watched channels"
     },
     "toggleSidebar": "Toggle sidebar",
     "breadcrumb": "Breadcrumb"

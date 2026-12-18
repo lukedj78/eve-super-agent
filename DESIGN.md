@@ -255,6 +255,15 @@ L'item `agent` fornisce bridge, conferma azioni (confirm-store/confirm) e dipend
 - **Add person** giallo in testata: un `Dialog` con la persona (membri e amministratori non ancora in elenco; i proprietari no) e cosa può fare. Senza nessuno da aggiungere il dialog lo dice e rimanda a Members. Elenco vuoto: una frase in fondo alla carta.
 - **Nel registro**: ogni regola cambiata entra in H5 senza annullamento. L'agente la legge prima di rispondere in un passo a parte.
 
+## Canali sorvegliati (H10)
+- **Solo proprietari e amministratori**: decidono dove Eve legge e fin dove risponde per tutto il workspace, quindi per un membro la pagina non esiste (non trovata), come nella barra laterale.
+- **Canali**: una `SettingsList` `compact` con il nome Slack (`#nome`, minuscole, cifre, - e _) e cosa arriva lì (o "No purpose given"), a destra un `Select` a toni: `neutral` Not watched, `info` Read only, `violet` Draft replies, `success` Auto reply. La scelta vale subito; un avviso `success` dice cosa è cambiato, una che non tiene torna indietro con un `Alert destructive soft-tone`. In fondo alla carta: le bozze aspettano una persona nel thread.
+- **Cambiato dalla tavola**: niente conteggio degli avvisi per canale (lo conterà l'agente quando legge i canali), e le prove da raccogliere sono quattro `Switch` (Logs, Recent deploys, Metrics, Similar incidents) invece di una riga di chip, così ciascuna si legge e si spegne da sola.
+- **Runbook di base**: cosa fa Eve quando scatta un avviso (`Select`: riassume, indaga e posta le prove, indaga e chiama chi è di turno), le quattro prove, le ore di quiete (due campi ora, 22:00–07:00 di base) e chiudere il thread quando l'avviso rientra. Ogni cambio vale subito ed entra in H5.
+- **Cosa manca prima**: se il modulo Watches and incidents è spento in H6, o Slack non è installato in H7, un avviso per ciascuno sopra l'elenco (il `Notice` della pagina, con il bottone che porta alla pagina giusta) dice cosa fare. La pagina resta usabile: i canali si preparano prima.
+- **Watch a channel** giallo in testata (e nello stato vuoto, `outline`): un `Dialog` con il canale (`Input`, il # è facoltativo) e cosa arriva lì (facoltativo, 120 caratteri); l'errore va sotto il campo, un canale già in elenco lo dice. Un canale nuovo parte sempre Read only.
+- **Vuoto**: `Empty` con la campana e l'azione, il runbook resta sotto. Lettura dei canali e risposte nel thread sono il collegamento con l'agente, un passo a parte.
+
 ## Webhook (H9)
 - **Solo proprietari e amministratori**: un indirizzo fa partire lavoro per tutto il workspace, quindi per un membro la pagina non esiste (non trovata), come nella barra laterale.
 - **Un indirizzo per sistema**: nome, cosa avvia (una frase per Eve), l'indirizzo `/api/hooks/{id}` (id corto e casuale), le ultime quattro lettere del token, l'ultima chiamata e lo stato (`Badge success` Active, `solid` Paused, `destructive` Failing quando le ultime tre chiamate sono state rifiutate). Da 768px una `Table appearance="card"`; sotto, una `Card` di `Item size="row"` con stato e menu. Menu della riga: Make a new token, Pause o Resume, Delete endpoint (`destructive`).

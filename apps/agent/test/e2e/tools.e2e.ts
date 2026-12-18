@@ -2,6 +2,8 @@ import {
   addDataRole,
   addDocument,
   createPage,
+  createSchedule,
+  latestScheduleRun,
   indexDocument,
   type KnowledgeReader,
   listPersonalMemories,
@@ -376,5 +378,75 @@ describe("knowledge tools", () => {
       call("search_knowledge", { question: "zebra" })
     )
     expect(turn.text).not.toContain("ZEBRA-BETA")
+  }, 60_000)
+})
+
+describe("scheduled runs", () => {
+  const runNow = (person: Person | null, id: string) =>
+    fetch(`${agent.base}/eve/v1/schedules/${id}/run`, {
+      method: "POST",
+      headers: person ? { cookie: person.cookie } : {},
+    })
+
+  async function waitForRun(person: Person, organizationId: string) {
+    const deadline = Date.now() + 30_000
+    for (;;) {
+      const run = await latestScheduleRun(
+        database.db,
+        organizationId,
+        person.userId
+      )
+      if (run) return run
+      if (Date.now() > deadline) throw new Error("no run recorded")
+      await new Promise((resolve) => setTimeout(resolve, 200))
+    }
+  }
+
+  it("run now as the schedule's own person, and keep the result for the page", async () => {
+    const schedule = await createSchedule(database.db, beta, bob.userId, {
+      task: "Say hello to the team",
+      repeat: "daily",
+      time: "08:00",
+      timeZone: "Europe/Rome",
+      deliver: "chat",
+      askFirst: true,
+    })
+    expect((await runNow(null, schedule.id)).status).toBe(401)
+    expect((await runNow(alice, schedule.id)).status).toBe(404)
+    const started = await runNow(bob, schedule.id)
+    expect(started.status).toBe(202)
+    const run = await waitForRun(bob, beta)
+    expect(run).toMatchObject({ scheduleId: schedule.id, status: "done" })
+    expect(run.output.join(" ")).toContain("results:")
+    expect(await latestScheduleRun(database.db, alpha, alice.userId)).toBeNull()
+  }, 60_000)
+
+  it("stop and wait for the person when a step needs their yes", async () => {
+    await saveMemorySettings(database.db, alpha, alice.userId, {
+      save: true,
+      askFirst: true,
+    })
+    const schedule = await createSchedule(database.db, alpha, alice.userId, {
+      task: call("memory__remember", {
+        text: "Alice reviews metrics on Mondays",
+        category: "work",
+      }),
+      repeat: "weekly",
+      day: "mon",
+      time: "08:00",
+      timeZone: "Europe/Rome",
+      deliver: "chat",
+      askFirst: true,
+    })
+    expect((await runNow(alice, schedule.id)).status).toBe(202)
+    const run = await waitForRun(alice, alpha)
+    expect(run).toMatchObject({ scheduleId: schedule.id, status: "waiting" })
+    expect(run.question?.text).toContain("Alice reviews metrics on Mondays")
+    expect(run.question?.options.length).toBeGreaterThan(0)
+    // Nothing was saved while the run waits.
+    const texts = (
+      await listPersonalMemories(database.db, alpha, alice.userId)
+    ).map((m) => m.text)
+    expect(texts).not.toContain("Alice reviews metrics on Mondays")
   }, 60_000)
 })

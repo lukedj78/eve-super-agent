@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm"
+import { and, asc, desc, eq, inArray, isNotNull, isNull } from "drizzle-orm"
 
 import type { Db } from "./client.ts"
 import { member } from "./schema/auth.ts"
@@ -543,4 +543,269 @@ export async function answerScheduleRun(
     .where(and(eq(scheduleRun.id, runId), isNull(scheduleRun.answer)))
     .returning({ id: scheduleRun.id })
   return rows.length > 0
+}
+
+// ---- The runner ----
+
+/** One run id per schedule and occurrence: the same run claimed twice (two ticks, a retry) is still one run. */
+export async function scheduleRunId(
+  scheduleId: string,
+  occurrence: Date
+): Promise<string> {
+  const bytes = new Uint8Array(
+    await crypto.subtle.digest(
+      "SHA-256",
+      new TextEncoder().encode(`${scheduleId}@${occurrence.toISOString()}`)
+    )
+  ).slice(0, 16)
+  bytes[6] = (bytes[6]! & 0x0f) | 0x50
+  bytes[8] = (bytes[8]! & 0x3f) | 0x80
+  const hex = [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("")
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`
+}
+
+export type DueScheduleRun = {
+  runId: string
+  scheduleId: string
+  organizationId: string
+  userId: string
+  task: string
+  deliver: ScheduleDeliver
+  askFirst: boolean
+  /** The time it was due. A run the runner missed for longer than a tick runs once, for the latest time it was due. */
+  occurrence: Date
+}
+
+/**
+ * Every active schedule of every workspace that is due by `now` and has not run for that time yet. Only the runner calls
+ * this: it acts for the deployment, and starts each run as the schedule's own person in its own workspace.
+ */
+export async function dueScheduleRuns(
+  db: Db,
+  now: Date = new Date()
+): Promise<DueScheduleRun[]> {
+  const rows = await db
+    .select({
+      ...columns,
+      organizationId: schedule.organizationId,
+      userId: schedule.userId,
+      createdAt: schedule.createdAt,
+      updatedAt: schedule.updatedAt,
+    })
+    .from(schedule)
+    .innerJoin(
+      member,
+      and(
+        eq(member.organizationId, schedule.organizationId),
+        eq(member.userId, schedule.userId)
+      )
+    )
+    .where(eq(schedule.active, true))
+  const lastStarted = new Map<string, Date>()
+  if (rows.length) {
+    const runs = await db
+      .selectDistinctOn([scheduleRun.scheduleId], {
+        scheduleId: scheduleRun.scheduleId,
+        at: scheduleRun.startedAt,
+      })
+      .from(scheduleRun)
+      .where(
+        inArray(
+          scheduleRun.scheduleId,
+          rows.map((r) => r.id)
+        )
+      )
+      .orderBy(scheduleRun.scheduleId, desc(scheduleRun.startedAt))
+    for (const run of runs) lastStarted.set(run.scheduleId, new Date(run.at))
+  }
+  const due: DueScheduleRun[] = []
+  for (const row of rows) {
+    const rule = { ...row, day: row.day as ScheduleDay | null }
+    // From the last run, or from the last change of the schedule: a new or edited schedule never runs for a time
+    // before it was saved.
+    const changed = new Date(row.updatedAt)
+    const last = lastStarted.get(row.id)
+    let from = last && last > changed ? last : changed
+    let occurrence: Date | null = null
+    for (let i = 0; i < 400; i++) {
+      const next = nextScheduleRun(rule, from)
+      if (next > now) break
+      occurrence = next
+      from = next
+    }
+    if (!occurrence) continue
+    due.push({
+      runId: await scheduleRunId(row.id, occurrence),
+      scheduleId: row.id,
+      organizationId: row.organizationId,
+      userId: row.userId,
+      task: row.task,
+      deliver: row.deliver,
+      askFirst: row.askFirst,
+      occurrence,
+    })
+  }
+  return due
+}
+
+export type ScheduleRunResult = {
+  status: ScheduleRunStatus
+  output: string[]
+  question?: { text: string; options: string[] } | null
+  sentTo?: string | null
+}
+
+/**
+ * Records a run the runner claimed, under its own id. False when a run with that id is already recorded (another tick
+ * got there first), so the work is never recorded twice.
+ */
+export async function claimScheduleRun(
+  db: Db,
+  organizationId: string,
+  scheduleId: string,
+  runId: string,
+  run: ScheduleRunResult & { startedAt: Date; finishedAt: Date }
+): Promise<boolean> {
+  const [owner] = await db
+    .select({ id: schedule.id })
+    .from(schedule)
+    .where(
+      and(
+        eq(schedule.organizationId, organizationId),
+        eq(schedule.id, scheduleId)
+      )
+    )
+    .limit(1)
+  if (!owner) return false
+  const rows = await db
+    .insert(scheduleRun)
+    .values({
+      id: runId,
+      organizationId,
+      scheduleId,
+      status: run.status,
+      startedAt: run.startedAt,
+      finishedAt: run.finishedAt,
+      sentTo: run.sentTo ?? null,
+      output: run.output,
+      question: run.status === "waiting" ? (run.question ?? null) : null,
+    })
+    .onConflictDoNothing({ target: scheduleRun.id })
+    .returning({ id: scheduleRun.id })
+  return rows.length > 0
+}
+
+/** A run that stopped to ask and has its person's answer: the runner carries on from it. */
+export type AnsweredScheduleRun = {
+  runId: string
+  scheduleId: string
+  organizationId: string
+  userId: string
+  question: { text: string; options: string[] }
+  answer: string
+  answeredAt: Date
+}
+
+export async function answeredScheduleRuns(
+  db: Db
+): Promise<AnsweredScheduleRun[]> {
+  const rows = await db
+    .select({
+      runId: scheduleRun.id,
+      scheduleId: scheduleRun.scheduleId,
+      organizationId: scheduleRun.organizationId,
+      userId: schedule.userId,
+      question: scheduleRun.question,
+      answer: scheduleRun.answer,
+      answeredAt: scheduleRun.answeredAt,
+    })
+    .from(scheduleRun)
+    .innerJoin(
+      schedule,
+      and(
+        eq(schedule.id, scheduleRun.scheduleId),
+        eq(schedule.organizationId, scheduleRun.organizationId)
+      )
+    )
+    .innerJoin(
+      member,
+      and(
+        eq(member.organizationId, schedule.organizationId),
+        eq(member.userId, schedule.userId)
+      )
+    )
+    .where(
+      and(eq(scheduleRun.status, "waiting"), isNotNull(scheduleRun.answer))
+    )
+  return rows.map((row) => ({
+    ...row,
+    question: row.question ?? { text: "", options: [] },
+    answer: row.answer!,
+    answeredAt: new Date(row.answeredAt ?? Date.now()),
+  }))
+}
+
+/**
+ * What the run did after the answer: finished, failed, or stopped to ask again (the new question replaces the answered
+ * one). Only a run still waiting with this exact answer changes, so carrying on twice records once.
+ */
+export async function continueScheduleRun(
+  db: Db,
+  organizationId: string,
+  runId: string,
+  answeredAt: Date,
+  result: ScheduleRunResult & { finishedAt: Date }
+): Promise<boolean> {
+  const rows = await db
+    .update(scheduleRun)
+    .set({
+      status: result.status,
+      finishedAt: result.finishedAt,
+      output: result.output,
+      sentTo: result.sentTo ?? null,
+      question: result.status === "waiting" ? (result.question ?? null) : null,
+      ...(result.status === "waiting"
+        ? { answer: null, answeredAt: null }
+        : {}),
+    })
+    .where(
+      and(
+        eq(scheduleRun.id, runId),
+        eq(scheduleRun.organizationId, organizationId),
+        eq(scheduleRun.status, "waiting"),
+        eq(scheduleRun.answeredAt, answeredAt)
+      )
+    )
+    .returning({ id: scheduleRun.id })
+  return rows.length > 0
+}
+
+/** One of the person's schedules, for "Run now": its task, and the run id of this moment. */
+export async function scheduleForRunNow(
+  db: Db,
+  organizationId: string,
+  userId: string,
+  id: string,
+  now: Date = new Date()
+): Promise<DueScheduleRun | null> {
+  await assertMember(db, organizationId, userId).catch(() => {
+    throw new Error("Not a member of this workspace")
+  })
+  const [row] = await db
+    .select({ ...columns, organizationId: schedule.organizationId })
+    .from(schedule)
+    .where(mine(organizationId, userId, id))
+    .limit(1)
+  if (!row) return null
+  const occurrence = new Date(Math.floor(now.getTime() / 1000) * 1000)
+  return {
+    runId: await scheduleRunId(row.id, occurrence),
+    scheduleId: row.id,
+    organizationId,
+    userId,
+    task: row.task,
+    deliver: row.deliver,
+    askFirst: row.askFirst,
+    occurrence,
+  }
 }

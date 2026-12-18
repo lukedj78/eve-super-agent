@@ -14,7 +14,10 @@
     "errorTitle": "Non è stato possibile aprire la sessione",
     "expiredTitle": "Questo link non funziona più",
     "expiredDescription": "La sessione a cui portava è stata chiusa o eliminata. Chiedi un nuovo link a chi l'ha condiviso, oppure inizia una chat tua.",
-    "newChat": "Nuova chat"
+    "newChat": "Nuova chat",
+    "privateTitle": "Questa sessione è di {owner}",
+    "privateDescription": "Solo {owner} può continuarla. Chiedi di condividerne una copia in sola lettura dal menu Condividi della chat, oppure inizia una chat tua.",
+    "pageTitle": "Sessione condivisa"
   },
   "B14": {
     "badge": "Sola lettura",
@@ -27,7 +30,9 @@
     "errorTitle": "Non è stato possibile aprire la copia",
     "removedTitle": "Questa copia non è più condivisa",
     "removedDescription": "{name} ha smesso di condividerla. Chiedi un nuovo link, oppure inizia una chat tua.",
-    "startChat": "Inizia una chat"
+    "startChat": "Inizia una chat",
+    "continueDraft": "Riprendi dalla conversazione condivisa “{title}”. L'ultima risposta era: {answer}",
+    "pageTitle": "Conversazione condivisa"
   },
   "B5": {
     "thinking": "Sto pensando",
@@ -238,10 +243,14 @@
     "conversation": "Conversazione",
     "person": "Avviata da",
     "last": "Ultimo messaggio",
-    "rowDetail": "{messages} messaggi · {tokens} token · {last}",
+    "rowDetail": "{messages, plural, one {# messaggio} other {# messaggi}} · {tokens} token · {last}",
     "emptyTitle": "Ancora nessuna conversazione",
     "emptyDescription": "Inizia una chat, oppure parla con Eve su Slack o al telefono: ogni conversazione compare qui.",
     "newChat": "Nuova chat",
-    "errorTitle": "Non è stato possibile caricare le conversazioni"
+    "errorTitle": "Non è stato possibile caricare le conversazioni",
+    "noMatch": "Nessuna conversazione corrisponde alla ricerca.",
+    "untitled": "Conversazione senza titolo",
+    "none": "–",
+    "rowDetailNoUsage": "{messages, plural, one {# messaggio} other {# messaggi}} · {last}"
   }
 }

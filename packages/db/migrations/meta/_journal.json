@@ -204,6 +204,13 @@
       "when": 1797584934128,
       "tag": "0028_support",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1797588658082,
+      "tag": "0029_chats",
+      "breakpoints": true
     }
   ]
 }

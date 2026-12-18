@@ -87,7 +87,9 @@ export const ADMIN: BoardArea = {
         ) : (
           <CapabilitiesView
             modules={MODULES}
+            workspace={WORKSPACE}
             error={error(state)}
+            onOpenEvals={noop}
             onRetry={noop}
           />
         ),

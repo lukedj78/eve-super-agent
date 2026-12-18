@@ -1,17 +1,28 @@
 "use server"
 
-import { getDb, schema } from "@eve-super-agent/db"
+import {
+  getAuditEvent,
+  getDb,
+  isOptionalModule,
+  isTenantModel,
+  markAuditUndone,
+  saveTenantSettings,
+  schema,
+  setModule,
+} from "@eve-super-agent/db"
 import { and, eq } from "drizzle-orm"
 import { headers } from "next/headers"
 import { revalidatePath } from "next/cache"
 
+import { recordChange } from "@/lib/admin/audit"
 import { getAuth } from "@/lib/auth"
 import { getSessionTenant } from "@/lib/session"
 import type { ActionResult } from "@/lib/settings/actions"
 
-// The members page's writes (H1). Owners and admins only, in the workspace the session is active in; Better Auth's
-// organization plugin checks the same permissions again (an admin cannot touch an owner). The answer names a message
-// key (Admin.errors), never a technical message.
+// The admin pages' writes: members (H1), modules (H2) and undo in the audit trail (H5). Owners and admins only, in the
+// workspace the session is active in; Better Auth's organization plugin checks the members' permissions again (an admin
+// cannot touch an owner). Each change that goes through is recorded in the trail, with how to put it back where that
+// is possible. The answer names a message key (Admin.errors), never a technical message.
 
 const fail = (error: string): ActionResult => ({ ok: false, error })
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -73,6 +84,11 @@ export async function inviteMember(input: {
   } catch (error) {
     return fail(errorOf(error))
   }
+  await recordChange(tenant, {
+    action: "member.invited",
+    area: "members",
+    params: { email, role: input.role },
+  })
   return done()
 }
 
@@ -108,7 +124,19 @@ export async function resendInvitation(id: string): Promise<ActionResult> {
 }
 
 export async function cancelInvitation(id: string): Promise<ActionResult> {
-  if (!(await manager())) return fail("notAllowed")
+  const tenant = await manager()
+  if (!tenant) return fail("notAllowed")
+  const [row] = await getDb()
+    .select({ email: schema.invitation.email })
+    .from(schema.invitation)
+    .where(
+      and(
+        eq(schema.invitation.id, id),
+        eq(schema.invitation.organizationId, tenant.organizationId)
+      )
+    )
+    .limit(1)
+  if (!row) return fail("generic")
   try {
     await getAuth().api.cancelInvitation({
       headers: await headers(),
@@ -117,7 +145,28 @@ export async function cancelInvitation(id: string): Promise<ActionResult> {
   } catch (error) {
     return fail(errorOf(error))
   }
+  await recordChange(tenant, {
+    action: "invitation.cancelled",
+    area: "members",
+    params: { email: row.email },
+  })
   return done()
+}
+
+/** A member of the caller's workspace, with their name and role: what the trail says about them. */
+async function memberOf(organizationId: string, memberId: string) {
+  const [row] = await getDb()
+    .select({ role: schema.member.role, name: schema.user.name })
+    .from(schema.member)
+    .innerJoin(schema.user, eq(schema.user.id, schema.member.userId))
+    .where(
+      and(
+        eq(schema.member.id, memberId),
+        eq(schema.member.organizationId, organizationId)
+      )
+    )
+    .limit(1)
+  return row ?? null
 }
 
 export async function changeRole(
@@ -127,6 +176,8 @@ export async function changeRole(
   const tenant = await manager()
   if (!tenant) return fail("notAllowed")
   if (role !== "member" && role !== "admin") return fail("generic")
+  const before = await memberOf(tenant.organizationId, memberId)
+  if (!before) return fail("generic")
   try {
     await getAuth().api.updateMemberRole({
       headers: await headers(),
@@ -135,12 +186,21 @@ export async function changeRole(
   } catch (error) {
     return fail(errorOf(error))
   }
+  if (before.role !== role)
+    await recordChange(tenant, {
+      action: "member.role",
+      area: "members",
+      params: { name: before.name, role },
+      undo: { type: "role", memberId, role: before.role, name: before.name },
+    })
   return done()
 }
 
 export async function removeMember(memberId: string): Promise<ActionResult> {
   const tenant = await manager()
   if (!tenant) return fail("notAllowed")
+  const before = await memberOf(tenant.organizationId, memberId)
+  if (!before) return fail("generic")
   try {
     await getAuth().api.removeMember({
       headers: await headers(),
@@ -152,5 +212,95 @@ export async function removeMember(memberId: string): Promise<ActionResult> {
   } catch (error) {
     return fail(errorOf(error))
   }
+  await recordChange(tenant, {
+    action: "member.removed",
+    area: "members",
+    params: { name: before.name },
+  })
   return done()
+}
+
+/** H2: turns an optional module on or off for the whole workspace. The trail can turn it back. */
+export async function toggleModule(
+  id: string,
+  on: boolean
+): Promise<ActionResult> {
+  const tenant = await manager()
+  if (!tenant) return fail("notAllowed")
+  if (!isOptionalModule(id)) return fail("generic")
+  try {
+    const changed = await setModule(
+      getDb(),
+      tenant.organizationId,
+      tenant.userId,
+      id,
+      on
+    )
+    if (changed)
+      await recordChange(tenant, {
+        action: on ? "module.on" : "module.off",
+        area: "capabilities",
+        params: { module: id },
+        undo: { type: "module", module: id, on: on ? "false" : "true" },
+      })
+  } catch {
+    return fail("generic")
+  }
+  revalidatePath("/admin/capabilities", "page")
+  revalidatePath("/admin/audit", "page")
+  return { ok: true }
+}
+
+/**
+ * H5: puts a change back, once. Only what the trail knows how to revert: a module's switch, the workspace's model, a
+ * member's role (Better Auth checks that role change again). The undo is recorded too.
+ */
+export async function undoAuditEvent(id: string): Promise<ActionResult> {
+  const tenant = await manager()
+  if (!tenant) return fail("notAllowed")
+  const db = getDb()
+  const event = await getAuditEvent(db, tenant.organizationId, id)
+  if (!event?.undo) return fail("cannotUndo")
+  if (event.undoneAt) return fail("alreadyUndone")
+  const undo = event.undo
+  try {
+    if (undo.type === "module" && isOptionalModule(undo.module)) {
+      await setModule(
+        db,
+        tenant.organizationId,
+        tenant.userId,
+        undo.module,
+        undo.on === "true"
+      )
+    } else if (undo.type === "model") {
+      await saveTenantSettings(db, tenant.organizationId, tenant.userId, {
+        model: isTenantModel(undo.model) ? undo.model : null,
+      })
+    } else if (undo.type === "role" && undo.memberId && undo.role) {
+      if (!(await memberOf(tenant.organizationId, undo.memberId)))
+        return fail("memberGone")
+      await getAuth().api.updateMemberRole({
+        headers: await headers(),
+        body: {
+          memberId: undo.memberId,
+          role: undo.role,
+          organizationId: tenant.organizationId,
+        },
+      })
+    } else {
+      return fail("cannotUndo")
+    }
+  } catch (error) {
+    return fail(errorOf(error))
+  }
+  if (!(await markAuditUndone(db, tenant.organizationId, id, tenant.userId)))
+    return fail("alreadyUndone")
+  await recordChange(tenant, {
+    action: "audit.undone",
+    area: event.area,
+    params: { action: event.action, ...event.params },
+  })
+  revalidatePath("/admin", "layout")
+  revalidatePath("/settings/appearance", "page")
+  return { ok: true }
 }

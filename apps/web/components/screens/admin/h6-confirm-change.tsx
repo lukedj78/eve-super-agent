@@ -150,6 +150,8 @@ export function ConfirmChangeView({
     <>
       <CapabilitiesView
         modules={shown}
+        workspace={workspace}
+        onOpenEvals={() => undefined}
         notice={
           done ? (
             <Notice

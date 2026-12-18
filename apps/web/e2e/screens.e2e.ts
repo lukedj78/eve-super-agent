@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright"
 import type { Page } from "@playwright/test"
 
+import admin from "../messages/screens/admin.en.json" with { type: "json" }
 import knowledge from "../messages/screens/knowledge.en.json" with { type: "json" }
 import memory from "../messages/screens/memory.en.json" with { type: "json" }
 import work from "../messages/screens/work.en.json" with { type: "json" }
@@ -9,6 +10,7 @@ import { codeFor, en, expect, newEmail, send, signUp, test } from "./people.ts"
 const E1 = work.E1
 const E2 = work.E2
 const { F1, F2, F3, F4, F5, F7, F8, F11 } = memory
+const { H2, H5 } = admin
 const { N1, N2, N3, N5, N6, N7, N8, N9, N10, N11 } = knowledge
 
 /**
@@ -233,6 +235,45 @@ for (const colorScheme of ["light", "dark"] as const) {
       await check(page, "the open invitations")
       await page.getByRole("tab", { name: en.Admin.members.tabRoles }).click()
       await check(page, "the roles")
+    })
+
+    test("the capabilities page and the audit trail", async ({ page }) => {
+      await signUp(page)
+      await page.goto("/en/admin/capabilities")
+      await expect(page.getByRole("heading", { name: H2.title })).toBeVisible()
+      await check(page, "the capabilities page")
+      const voice = page.getByRole("switch", { name: H2.modules.voice.name })
+      await expect(voice).not.toBeChecked()
+      await voice.click()
+      await expect(voice).toBeChecked()
+      const turnedOn = H5.events.moduleOn.replace(
+        "{module}",
+        H2.modules.voice.name
+      )
+      // The trail has it, and Undo puts it back.
+      await page.goto("/en/admin/audit")
+      await expect(page.getByRole("heading", { name: H5.title })).toBeVisible()
+      await expect(
+        page.getByText(turnedOn).filter({ visible: true })
+      ).toBeVisible()
+      await check(page, "the audit trail")
+      await page
+        .getByRole("button", {
+          name: H5.undoName.replace("{change}", turnedOn),
+        })
+        .filter({ visible: true })
+        .click()
+      await expect(page.getByText(H5.undoneTitle)).toBeVisible()
+      await check(page, "the audit trail after an undo")
+      await page.getByRole("radio", { name: H5.agent }).click()
+      await expect(
+        page.getByRole("heading", { name: H5.nomatchTitle })
+      ).toBeVisible()
+      await check(page, "the audit trail with nothing matching")
+      await page.goto("/en/admin/capabilities")
+      await expect(
+        page.getByRole("switch", { name: H2.modules.voice.name })
+      ).not.toBeChecked()
     })
 
     test("the tasks page", async ({ page }) => {

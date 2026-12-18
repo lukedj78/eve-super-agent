@@ -1,7 +1,8 @@
 {
   "H2": {
     "title": "Funzioni",
-    "description": "Scegli cosa può fare Eve in Acme Studio. Un modulo spento sparisce dalla barra laterale per tutti ed Eve smette di usarne gli strumenti.",
+    "description": "Scegli cosa può fare Eve in {workspace}. Un modulo spento sparisce dalla barra laterale per tutti ed Eve smette di usarne gli strumenti.",
+    "descriptionAny": "Scegli cosa può fare Eve in quest’area di lavoro. Un modulo spento sparisce dalla barra laterale per tutti ed Eve smette di usarne gli strumenti.",
     "evals": "Vedi i risultati dei test",
     "listTitle": "Moduli",
     "listDescription": "Le modifiche valgono per tutta l’area di lavoro appena sposti un interruttore.",
@@ -51,7 +52,14 @@
         "description": "Parla con Eve in tempo reale dal browser o dal telefono"
       }
     },
-    "coreDescription": "Il cuore di Eve. Ogni altro modulo si appoggia a questi due."
+    "coreDescription": "Il cuore di Eve. Ogni altro modulo si appoggia a questi due.",
+    "on": "Acceso",
+    "off": "Spento",
+    "readOnlyDescription": "Solo i proprietari e gli amministratori possono accendere o spegnere i moduli.",
+    "errors": {
+      "generic": "L’interruttore non ha tenuto. Riprova tra poco.",
+      "notAllowed": "Solo i proprietari e gli amministratori possono accendere o spegnere i moduli."
+    }
   },
   "H3": {
     "title": "Fornitori di modelli",
@@ -195,10 +203,51 @@
     "cannotUndo": "Non annullabile",
     "undoneTitle": "Modifica annullata",
     "undoneDescription": "{change}: ripristinato. Anche l’annullamento è nel registro.",
-    "emptyTitle": "Nessuna modifica negli ultimi 7 giorni",
+    "emptyTitle": {
+      "today": "Nessuna modifica oggi",
+      "7d": "Nessuna modifica negli ultimi 7 giorni",
+      "30d": "Nessuna modifica negli ultimi 30 giorni",
+      "all": "Ancora nessuna modifica"
+    },
     "emptyDescription": "Le modifiche delle persone e di Eve compaiono qui man mano. Guarda più indietro per vedere quelle passate.",
-    "emptyAction": "Mostra gli ultimi 30 giorni",
-    "errorTitle": "Non è stato possibile caricare il registro"
+    "emptyAction": {
+      "today": "Mostra gli ultimi 7 giorni",
+      "7d": "Mostra gli ultimi 30 giorni",
+      "30d": "Mostra tutto"
+    },
+    "errorTitle": "Non è stato possibile caricare il registro",
+    "emptyDescriptionAll": "Le modifiche delle persone e di Eve compaiono qui man mano.",
+    "nomatchTitle": "Nessuna modifica corrisponde",
+    "nomatchDescription": "In questo periodo niente corrisponde a ciò che hai scelto. Prova altre parole o mostra tutte le modifiche.",
+    "clear": "Mostra tutte le modifiche",
+    "yesterday": "Ieri",
+    "someone": "Qualcuno",
+    "events": {
+      "moduleOn": "Ha acceso il modulo {module}",
+      "moduleOff": "Ha spento il modulo {module}",
+      "modelChanged": "Ha cambiato il modello dell’area di lavoro in {model}",
+      "defaultModel": "il modello predefinito",
+      "memberInvited": "Ha invitato {email} come {role}",
+      "memberRole": "Ha cambiato il ruolo di {name} in {role}",
+      "memberRemoved": "Ha tolto {name} dall’area di lavoro",
+      "invitationCancelled": "Ha annullato l’invito per {email}",
+      "undone": "Ha annullato: {change}",
+      "signin": "Ha effettuato l’accesso"
+    },
+    "areas": {
+      "capabilities": "Funzioni",
+      "members": "Membri",
+      "settings": "Modello dell’area di lavoro",
+      "signin": "Accesso"
+    },
+    "errors": {
+      "generic": "La modifica non è stata annullata. Riprova tra poco.",
+      "notAllowed": "Solo i proprietari e gli amministratori possono annullare le modifiche.",
+      "cannotUndo": "Questa modifica non si può annullare.",
+      "alreadyUndone": "Questa modifica è già stata annullata.",
+      "memberGone": "Questa persona non è più nell’area di lavoro: il suo ruolo non si può ripristinare.",
+      "lastOwner": "Un’area di lavoro ha bisogno di almeno un proprietario."
+    }
   },
   "H6": {
     "title": "Spegnere {name}?",

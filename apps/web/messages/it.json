@@ -34,7 +34,9 @@
       "schedules": "Pianificazioni",
       "brand": "Marchio",
       "ongoingWork": "Lavori in corso",
-      "library": "Libreria"
+      "library": "Libreria",
+      "capabilities": "Funzioni",
+      "audit": "Registro modifiche"
     },
     "toggleSidebar": "Mostra o nascondi la barra laterale",
     "breadcrumb": "Percorso"

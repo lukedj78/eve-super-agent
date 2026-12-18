@@ -1,6 +1,7 @@
 "use client"
 
 import { useTranslations } from "next-intl"
+import { Alert, AlertDescription } from "@eve-super-agent/ui/components/alert"
 import { Badge } from "@eve-super-agent/ui/components/badge"
 import { Button } from "@eve-super-agent/ui/components/button"
 import { Card } from "@eve-super-agent/ui/components/card"
@@ -53,26 +54,42 @@ import { ListCardSkeleton, Notice, Who } from "./admin-parts"
 export type AuditEvent = {
   id: string
   when: string
+  /** The moment, in ISO form, for the export. */
+  at?: string
   who: { name: string; agent?: boolean }
   /** For Eve's changes: the person it acted for. */
   onBehalfOf?: string
+  kind?: "change" | "signin"
   change: string
   where: string
-  undo: "available" | "undone" | "never"
+  /** `none`: not a change (a sign-in), so nothing to undo or say. */
+  undo: "available" | "undone" | "never" | "none"
 }
 
 export type AuditFilter = "all" | "agent" | "people" | "signins"
 export type AuditRange = "today" | "7d" | "30d" | "all"
 
+/** The next period out, offered when one is empty. */
+const WIDER: Partial<Record<AuditRange, AuditRange>> = {
+  today: "7d",
+  "7d": "30d",
+  "30d": "all",
+}
+
 export function AuditView({
   events,
   filter = "all",
   range = "7d",
+  query,
+  filtered,
   undone,
+  undoing,
+  failure,
   error,
   onFilterChange,
   onRangeChange,
   onSearch,
+  onClearFilters,
   onUndo,
   onExport,
   onRetry,
@@ -80,18 +97,29 @@ export function AuditView({
   events: readonly AuditEvent[]
   filter?: AuditFilter
   range?: AuditRange
+  /** The search's words, when the page holds them. */
+  query?: string
+  /** The period has events, but none matches the filter or the search. */
+  filtered?: boolean
   /** The change just undone: the page says so. */
   undone?: string
+  /** The event whose undo is on its way. */
+  undoing?: string
+  /** A message key (Screens.H5.errors) when an undo did not go through. */
+  failure?: string | null
   error?: ScreenError
   onFilterChange?: (filter: AuditFilter) => void
   onRangeChange?: (range: AuditRange) => void
   onSearch?: (query: string) => void
+  onClearFilters?: () => void
   onUndo?: (id: string) => void
+  /** Without it the page has no Export. */
   onExport?: () => void
   onRetry?: () => void
 }) {
   const t = useTranslations("Screens.H5")
   const empty = events.length === 0 && !error
+  const wider = WIDER[range]
   const ranges = (["today", "7d", "30d", "all"] as const).map((value) => ({
     value,
     label: t(`range.${value}`),
@@ -105,10 +133,16 @@ export function AuditView({
       title={t("title")}
       description={t("description")}
       actions={
-        <Button variant="outline" onClick={onExport}>
-          <Icon name="download" />
-          {t("export")}
-        </Button>
+        onExport && (
+          <Button
+            variant="outline"
+            onClick={onExport}
+            disabled={events.length === 0}
+          >
+            <Icon name="download" />
+            {t("export")}
+          </Button>
+        )
       }
     >
       {error ? (
@@ -147,6 +181,7 @@ export function AuditView({
                 type="search"
                 aria-label={t("search")}
                 placeholder={t("search")}
+                value={query}
                 onValueChange={(value) => onSearch?.(value)}
                 className="min-w-0 flex-1 max-md:basis-full"
               />
@@ -178,18 +213,43 @@ export function AuditView({
               {t("undoneDescription", { change: undone })}
             </Notice>
           )}
-          {empty ? (
+          {failure && (
+            <Alert variant="destructive" appearance="soft-tone" live>
+              <Icon name="circle-alert" />
+              <AlertDescription>
+                {t.has(`errors.${failure}`)
+                  ? t(`errors.${failure}`)
+                  : t("errors.generic")}
+              </AlertDescription>
+            </Alert>
+          )}
+          {empty && filtered ? (
+            <ScreenEmpty
+              icon="search"
+              title={t("nomatchTitle")}
+              description={t("nomatchDescription")}
+              action={
+                <Button variant="outline" onClick={onClearFilters}>
+                  {t("clear")}
+                </Button>
+              }
+            />
+          ) : empty ? (
             <ScreenEmpty
               icon="rows-3"
-              title={t("emptyTitle")}
-              description={t("emptyDescription")}
+              title={t(`emptyTitle.${range}`)}
+              description={
+                wider ? t("emptyDescription") : t("emptyDescriptionAll")
+              }
               action={
-                <Button
-                  variant="outline"
-                  onClick={() => onRangeChange?.("30d")}
-                >
-                  {t("emptyAction")}
-                </Button>
+                wider && (
+                  <Button
+                    variant="outline"
+                    onClick={() => onRangeChange?.(wider)}
+                  >
+                    {t(`emptyAction.${range}`)}
+                  </Button>
+                )
               }
             />
           ) : (
@@ -219,7 +279,11 @@ export function AuditView({
                         <TableCell ink>{event.change}</TableCell>
                         <TableCell>{event.where}</TableCell>
                         <TableCell>
-                          <UndoCell event={event} onUndo={onUndo} />
+                          <UndoCell
+                            event={event}
+                            pending={undoing === event.id}
+                            onUndo={onUndo}
+                          />
                         </TableCell>
                       </TableRow>
                     ))}
@@ -236,9 +300,15 @@ export function AuditView({
                           {event.when} · {who(event)} · {event.where}
                         </ItemDescription>
                       </ItemContent>
-                      <ItemActions>
-                        <UndoCell event={event} onUndo={onUndo} />
-                      </ItemActions>
+                      {event.undo !== "none" && (
+                        <ItemActions>
+                          <UndoCell
+                            event={event}
+                            pending={undoing === event.id}
+                            onUndo={onUndo}
+                          />
+                        </ItemActions>
+                      )}
                     </Item>
                   ))}
                 </ItemGroup>
@@ -253,12 +323,15 @@ export function AuditView({
 
 function UndoCell({
   event,
+  pending,
   onUndo,
 }: {
   event: AuditEvent
+  pending?: boolean
   onUndo?: (id: string) => void
 }) {
   const t = useTranslations("Screens.H5")
+  if (event.undo === "none") return null
   if (event.undo === "undone")
     return <Badge variant="success">{t("wasUndone")}</Badge>
   if (event.undo === "never")
@@ -268,6 +341,7 @@ function UndoCell({
       variant="outline"
       size="sm"
       aria-label={t("undoName", { change: event.change })}
+      pending={pending}
       onClick={() => onUndo?.(event.id)}
     >
       <Icon name="rotate-ccw" />

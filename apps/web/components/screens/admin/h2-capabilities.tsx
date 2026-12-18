@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react"
 import { useTranslations } from "next-intl"
+import { Alert, AlertDescription } from "@eve-super-agent/ui/components/alert"
 import { Button } from "@eve-super-agent/ui/components/button"
 import { Icon } from "@eve-super-agent/ui/components/icon"
 
@@ -45,55 +46,77 @@ export type Module = {
 
 export function CapabilitiesView({
   modules,
+  workspace,
   notice,
+  readOnly,
+  failure,
   error,
   onToggle,
   onOpenEvals,
   onRetry,
 }: {
   modules: readonly Module[]
+  workspace: string
   /** A notice above the modules: a change just made (H6). */
   notice?: ReactNode
+  /** A member's view: each module says whether it is on, with no switch. */
+  readOnly?: boolean
+  /** A message key (Screens.H2.errors) when a switch did not hold. */
+  failure?: string | null
   error?: ScreenError
   onToggle?: (id: ModuleId, on: boolean) => void
+  /** The eval results (H11); without it the page has no action. */
   onOpenEvals?: () => void
   onRetry?: () => void
 }) {
   const t = useTranslations("Screens.H2")
+  // The fact under a module: what it still needs, that it is off, or its use this week when it is counted.
+  const fact = (module: Module) =>
+    module.needs
+      ? t(`needs.${module.needs}`)
+      : module.state === "off"
+        ? t("offNote")
+        : module.uses !== undefined
+          ? t("uses", { count: module.uses })
+          : null
   const row = (module: Module): SettingRow => ({
     id: module.id,
     label: t(`modules.${module.id}.name`),
     description: (
       <>
         {t(`modules.${module.id}.description`)}
-        <span className="block">
-          {module.needs
-            ? t(`needs.${module.needs}`)
-            : module.state === "off"
-              ? t("offNote")
-              : t("uses", { count: module.uses ?? 0 })}
-        </span>
+        {fact(module) && <span className="block">{fact(module)}</span>}
       </>
     ),
     control:
       module.state === "always"
         ? { type: "fixed", label: t("alwaysOn"), icon: "lock" }
-        : {
-            type: "switch",
-            checked: module.state === "on",
-            confirm: t("confirm", { name: t(`modules.${module.id}.name`) }),
-            onChange: (on) => onToggle?.(module.id, on),
-          },
+        : readOnly
+          ? {
+              type: "fixed",
+              label: module.state === "on" ? t("on") : t("off"),
+              tone: module.state === "on" ? "success" : undefined,
+            }
+          : {
+              type: "switch",
+              checked: module.state === "on",
+              confirm: t("confirm", { name: t(`modules.${module.id}.name`) }),
+              onChange: (on) => onToggle?.(module.id, on),
+            },
   })
   return (
     <ScreenPage
       title={t("title")}
-      description={t("description")}
+      description={
+        workspace ? t("description", { workspace }) : t("descriptionAny")
+      }
       actions={
-        <Button variant="outline" onClick={onOpenEvals}>
-          <Icon name="chart-column" />
-          {t("evals")}
-        </Button>
+        onOpenEvals && (
+          <Button variant="outline" onClick={onOpenEvals}>
+            <Icon name="chart-column" />
+            {t("evals")}
+          </Button>
+        )
       }
     >
       {error ? (
@@ -105,6 +128,12 @@ export function CapabilitiesView({
       ) : (
         <div className="grid gap-4">
           {notice}
+          {failure && (
+            <Alert variant="destructive" appearance="soft-tone" live>
+              <Icon name="circle-alert" />
+              <AlertDescription>{t(`errors.${failure}`)}</AlertDescription>
+            </Alert>
+          )}
           <SettingsList
             title={t("core")}
             description={t("coreDescription")}
@@ -113,10 +142,12 @@ export function CapabilitiesView({
           />
           <SettingsList
             title={t("optional")}
-            description={t("listDescription")}
+            description={
+              readOnly ? t("readOnlyDescription") : t("listDescription")
+            }
             density="compact"
             rows={modules.filter((m) => m.state !== "always").map(row)}
-            footer={t("footer")}
+            footer={readOnly ? undefined : t("footer")}
           />
         </div>
       )}

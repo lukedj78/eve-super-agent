@@ -184,25 +184,21 @@ export function GraphView({
             )}
           </div>
           <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
-            <Card size="sm">
-              <CardContent>
-                <KnowledgeGraph
-                  nodes={[...graph.nodes]}
-                  edges={[...graph.edges]}
-                  kinds={kinds}
-                  query={query}
-                  selectedId={selected}
-                  focusId={focus && depth !== "all" ? focus : null}
-                  depth={Number(depth) || undefined}
-                  onSelect={setSelected}
-                  onDeselect={() => setSelected(null)}
-                  onOpen={open}
-                  text={text}
-                  aria-label={t("label", { count: pages })}
-                  className="h-[min(640px,calc(100svh-320px))] min-h-80"
-                />
-              </CardContent>
-            </Card>
+            <KnowledgeGraph
+              nodes={[...graph.nodes]}
+              edges={[...graph.edges]}
+              kinds={kinds}
+              query={query}
+              selectedId={selected}
+              focusId={focus && depth !== "all" ? focus : null}
+              depth={Number(depth) || undefined}
+              onSelect={setSelected}
+              onDeselect={() => setSelected(null)}
+              onOpen={open}
+              text={text}
+              aria-label={t("label", { count: pages })}
+              className="h-[min(640px,calc(100svh-320px))] min-h-80"
+            />
             <Card size="sm">
               {node ? (
                 <>

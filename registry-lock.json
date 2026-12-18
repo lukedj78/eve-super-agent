@@ -45,17 +45,17 @@
       "snapshot": "vendor/registry/ui-agent/base.json",
       "sha256": "b2fa53d5c2640e7978ede0bf6e173867bd24145868b5fd62d54946c7d955cf74",
       "tier": "low",
-      "reviewed_at": "2026-12-17T21:18:13+00:00",
+      "reviewed_at": "2026-12-18T21:28:17+00:00",
       "findings": [
         "block:C1"
       ],
       "accepted": {
-        "C1": "only keyframes already in packages/ui globals.css, and base/button already installed and tuned to DESIGN.md"
+        "C1": "only from base and button, already installed and tuned to DESIGN.md; the graph itself adds no tokens"
       },
       "approved_by": "Luca",
-      "approved_at": "2026-12-17T21:18:13+00:00",
-      "note": "Luca chose 'Si, installa i tre' on the decision card, 17 Dec",
-      "via": "@ui-agent/file-input",
+      "approved_at": "2026-12-18T21:28:17+00:00",
+      "note": "Luca chose 'Si, approva e installa' on the decision card, 18 Dec",
+      "via": "@ui-agent/knowledge-graph",
       "requires": [
         "@ui-agent/utils"
       ],
@@ -76,22 +76,22 @@
           "created": "2023-05-21T15:59:14.779Z"
         }
       },
-      "installed_at": "2026-12-17T21:19:49+00:00"
+      "installed_at": "2026-12-18T21:28:50+00:00"
     },
     "@ui-agent/utils": {
       "source": "https://ui-agent-lab.vercel.app/r/utils.json",
       "snapshot": "vendor/registry/ui-agent/utils.json",
       "sha256": "cf003f3bcd372620d7768e87cc4293af61d2a0519e1bed3e79c43a4c37faf3b9",
       "tier": "low",
-      "reviewed_at": "2026-12-17T21:18:13+00:00",
+      "reviewed_at": "2026-12-18T21:28:17+00:00",
       "findings": [
         "info:D8"
       ],
       "accepted": {},
       "approved_by": "Luca",
-      "approved_at": "2026-12-17T21:18:13+00:00",
-      "note": "Luca chose 'Si, installa i tre' on the decision card, 17 Dec",
-      "via": "@ui-agent/file-input",
+      "approved_at": "2026-12-18T21:28:17+00:00",
+      "note": "Luca chose 'Si, approva e installa' on the decision card, 18 Dec",
+      "via": "@ui-agent/knowledge-graph",
       "requires": [],
       "dependencies": {
         "cn": {
@@ -100,20 +100,20 @@
           "created": "2026-09-01T12:17:43.869Z"
         }
       },
-      "installed_at": "2026-12-17T21:19:49+00:00"
+      "installed_at": "2026-12-18T21:28:50+00:00"
     },
     "@ui-agent/agent-link": {
       "source": "https://ui-agent-lab.vercel.app/r/agent-link.json",
       "snapshot": "vendor/registry/ui-agent/agent-link.json",
       "sha256": "e38939b374375ff9933af68860aa807d34fef886adfd974a5cc8da528020d0fe",
       "tier": "low",
-      "reviewed_at": "2026-12-17T21:18:10+00:00",
+      "reviewed_at": "2026-12-18T21:28:17+00:00",
       "findings": [],
       "accepted": {},
       "approved_by": "Luca",
-      "approved_at": "2026-12-17T21:18:10+00:00",
-      "note": "Luca chose 'Si, installa i tre' on the decision card, 17 Dec",
-      "via": null,
+      "approved_at": "2026-12-18T21:28:17+00:00",
+      "note": "Luca chose 'Si, approva e installa' on the decision card, 18 Dec",
+      "via": "@ui-agent/knowledge-graph",
       "requires": [
         "@ui-agent/base",
         "@ui-agent/button"
@@ -121,28 +121,28 @@
       "dependencies": {
         "@ui-sdk/react": {
           "license": "Apache-2.0",
-          "version": "0.1.0-beta.25",
+          "version": "0.1.0-beta.26",
           "created": "2026-11-12T17:06:25.955Z"
         }
       },
-      "installed_at": "2026-12-17T21:19:46+00:00"
+      "installed_at": "2026-12-18T21:28:50+00:00"
     },
     "@ui-agent/button": {
       "source": "https://ui-agent-lab.vercel.app/r/button.json",
       "snapshot": "vendor/registry/ui-agent/button.json",
       "sha256": "ba9b9a3582d3a793fd2821d7fb5139fd6e41457ec648bf11083afbed59c87977",
       "tier": "low",
-      "reviewed_at": "2026-12-17T21:18:13+00:00",
+      "reviewed_at": "2026-12-18T21:28:17+00:00",
       "findings": [
         "block:C1"
       ],
       "accepted": {
-        "C1": "only keyframes already in packages/ui globals.css, and base/button already installed and tuned to DESIGN.md"
+        "C1": "only from base and button, already installed and tuned to DESIGN.md; the graph itself adds no tokens"
       },
       "approved_by": "Luca",
-      "approved_at": "2026-12-17T21:18:13+00:00",
-      "note": "Luca chose 'Si, installa i tre' on the decision card, 17 Dec",
-      "via": "@ui-agent/file-input",
+      "approved_at": "2026-12-18T21:28:17+00:00",
+      "note": "Luca chose 'Si, approva e installa' on the decision card, 18 Dec",
+      "via": "@ui-agent/knowledge-graph",
       "requires": [
         "@ui-agent/base",
         "@ui-agent/utils"
@@ -150,7 +150,7 @@
       "dependencies": {
         "@ui-sdk/react": {
           "license": "Apache-2.0",
-          "version": "0.1.0-beta.25",
+          "version": "0.1.0-beta.26",
           "created": "2026-11-12T17:06:25.955Z"
         },
         "class-variance-authority": {
@@ -159,7 +159,7 @@
           "created": "2022-01-26T16:09:55.669Z"
         }
       },
-      "installed_at": "2026-12-17T21:19:49+00:00"
+      "installed_at": "2026-12-18T21:28:50+00:00"
     },
     "@ui-agent/file-input": {
       "source": "https://ui-agent-lab.vercel.app/r/file-input.json",
@@ -193,7 +193,7 @@
       "snapshot": "vendor/registry/ui-agent/icon.json",
       "sha256": "f7793882c88d83f302bc2b94a35d833549cdddace5e5eb0a6df342f76ba09345",
       "tier": "low",
-      "reviewed_at": "2026-12-17T21:18:13+00:00",
+      "reviewed_at": "2026-12-18T21:28:17+00:00",
       "findings": [
         "review:S3"
       ],
@@ -201,9 +201,9 @@
         "S3": "icon is already installed"
       },
       "approved_by": "Luca",
-      "approved_at": "2026-12-17T21:18:13+00:00",
-      "note": "Luca chose 'Si, installa i tre' on the decision card, 17 Dec",
-      "via": "@ui-agent/file-input",
+      "approved_at": "2026-12-18T21:28:17+00:00",
+      "note": "Luca chose 'Si, approva e installa' on the decision card, 18 Dec",
+      "via": "@ui-agent/knowledge-graph",
       "requires": [
         "@ui-agent/base",
         "@ui-agent/utils"
@@ -230,7 +230,60 @@
           "created": "2020-10-19T19:44:16.730Z"
         }
       },
-      "installed_at": "2026-12-17T21:19:49+00:00"
+      "installed_at": "2026-12-18T21:28:50+00:00"
+    },
+    "@ui-agent/knowledge-graph": {
+      "source": "https://ui-agent-lab.vercel.app/r/knowledge-graph.json",
+      "snapshot": "vendor/registry/ui-agent/knowledge-graph.json",
+      "sha256": "05f0cad05edb0421f2504f2101b792dfca585e85474802e2919796c737b22da4",
+      "tier": "low",
+      "reviewed_at": "2026-12-18T21:28:17+00:00",
+      "findings": [],
+      "accepted": {},
+      "approved_by": "Luca",
+      "approved_at": "2026-12-18T21:28:17+00:00",
+      "note": "Luca chose 'Si, approva e installa' on the decision card, 18 Dec",
+      "via": null,
+      "requires": [
+        "@ui-agent/agent-link",
+        "@ui-agent/base",
+        "@ui-agent/button",
+        "@ui-agent/icon",
+        "@ui-agent/typography",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "@ui-sdk/core": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:05:52.769Z"
+        },
+        "@ui-sdk/react": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:06:25.955Z"
+        }
+      },
+      "installed_at": "2026-12-18T21:28:50+00:00"
+    },
+    "@ui-agent/typography": {
+      "source": "https://ui-agent-lab.vercel.app/r/typography.json",
+      "snapshot": "vendor/registry/ui-agent/typography.json",
+      "sha256": "e9bba5313eb25e8297c5c96b8e5d7605fb7bc0936e47b83c4f426fa267ffb79b",
+      "tier": "low",
+      "reviewed_at": "2026-12-18T21:28:17+00:00",
+      "findings": [],
+      "accepted": {},
+      "approved_by": "Luca",
+      "approved_at": "2026-12-18T21:28:17+00:00",
+      "note": "Luca chose 'Si, approva e installa' on the decision card, 18 Dec",
+      "via": "@ui-agent/knowledge-graph",
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {},
+      "installed_at": "2026-12-18T21:28:50+00:00"
     }
   },
   "design_lint_caps": {}

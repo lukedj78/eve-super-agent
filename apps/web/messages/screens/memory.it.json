@@ -231,6 +231,7 @@
     "menu": "Altro per {name}",
     "edit": "Modifica",
     "runNow": "Esegui ora",
+    "started": "Eve ha avviato “{name}”. Il risultato compare qui quando l’esecuzione finisce.",
     "delete": "Elimina",
     "run": {
       "done": "Fatta",

@@ -231,6 +231,7 @@
     "menu": "More for {name}",
     "edit": "Edit",
     "runNow": "Run now",
+    "started": "Eve started “{name}”. Its result shows here when the run ends.",
     "delete": "Delete",
     "run": {
       "done": "Done",

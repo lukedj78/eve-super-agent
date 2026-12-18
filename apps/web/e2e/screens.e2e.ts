@@ -2195,6 +2195,19 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expect(
         page.getByText("Every day at 08:30").filter({ visible: true })
       ).toBeVisible()
+      // Run now: the agent runs it on the spot, the page says so, and the run shows when it ends.
+      await menu.click()
+      await page.getByRole("menuitem", { name: F5.runNow }).click()
+      await expect(
+        page.getByText(F5.started.replace("{name}", name))
+      ).toBeVisible()
+      await check(page, "the schedules page, a run started")
+      await expect(
+        page.getByText(F5.run.done).filter({ visible: true }).first()
+      ).toBeVisible({ timeout: 45_000 })
+      await expect(
+        page.getByText(F5.started.replace("{name}", name))
+      ).toBeHidden()
       // Deleted after the question: the page is empty again.
       await menu.click()
       await page.getByRole("menuitem", { name: F5.delete }).click()

@@ -46,6 +46,8 @@ import {
 } from "@eve-super-agent/ui/components/stat"
 import { Trace } from "@eve-super-agent/ui/components/trace"
 
+import { Link } from "@/i18n/navigation"
+
 import {
   AssistantMessage,
   ComposerShape,
@@ -150,6 +152,9 @@ export function ResultCardsView({
   )
 }
 
+const linkTo = (href: string | undefined) =>
+  href ? { render: <Link href={href} /> } : {}
+
 function Status({ status }: { status: ResultTask["status"] }) {
   const t = useTranslations("Screens.B15")
   const variant =
@@ -161,19 +166,29 @@ function Status({ status }: { status: ResultTask["status"] }) {
   return <Badge variant={variant}>{t(`state.${status}`)}</Badge>
 }
 
-function TaskListCard({ tasks }: { tasks: readonly ResultTask[] }) {
+export function TaskListCard({
+  tasks,
+  title,
+  openHref,
+}: {
+  tasks: readonly ResultTask[]
+  /** The live card's own title; the board's comes from its words. */
+  title?: string | undefined
+  /** The live chat links to the Tasks page; the board draws the button alone. */
+  openHref?: string | undefined
+}) {
   const t = useTranslations("Screens.B15")
   const open = tasks.filter((task) => task.status !== "done").length
   return (
     <Card size="sm">
       <CardHeader>
-        <CardTitle render={<h3 />}>{t("tasksTitle")}</CardTitle>
+        <CardTitle render={<h3 />}>{title ?? t("tasksTitle")}</CardTitle>
         <CardDescription>
           {t("tasksDescription", { open, count: tasks.length })}
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <ItemGroup bleed aria-label={t("tasksTitle")}>
+        <ItemGroup bleed aria-label={title ?? t("tasksTitle")}>
           {tasks.map((task) => (
             <Item key={task.id} size="xs">
               <ItemContent>
@@ -192,7 +207,7 @@ function TaskListCard({ tasks }: { tasks: readonly ResultTask[] }) {
         </ItemGroup>
       </CardContent>
       <CardFooter>
-        <Button variant="ghost" size="sm">
+        <Button variant="ghost" size="sm" {...linkTo(openHref)}>
           {t("openTasks")}
           <Icon name="arrow-right" />
         </Button>
@@ -201,7 +216,16 @@ function TaskListCard({ tasks }: { tasks: readonly ResultTask[] }) {
   )
 }
 
-function TaskCard({ task }: { task: ResultSet["task"] }) {
+export function TaskCard({
+  task,
+  openHref,
+  stoppable = true,
+}: {
+  task: ResultSet["task"]
+  openHref?: string | undefined
+  /** The board shows Stop; the live chat only when the task can be stopped from it. */
+  stoppable?: boolean
+}) {
   const t = useTranslations("Screens.B15")
   return (
     <Card size="sm">
@@ -230,10 +254,12 @@ function TaskCard({ task }: { task: ResultSet["task"] }) {
       </CardContent>
       <CardFooter>
         <div className="flex w-full flex-wrap justify-end gap-2">
-          <Button variant="ghost" size="sm">
-            {t("stop")}
-          </Button>
-          <Button variant="outline" size="sm">
+          {stoppable && (
+            <Button variant="ghost" size="sm">
+              {t("stop")}
+            </Button>
+          )}
+          <Button variant="outline" size="sm" {...linkTo(openHref)}>
             {t("openTask")}
             <Icon name="arrow-right" />
           </Button>
@@ -243,20 +269,25 @@ function TaskCard({ task }: { task: ResultSet["task"] }) {
   )
 }
 
-function StatisticsCard({
+export function StatisticsCard({
   statistics,
+  title,
 }: {
   statistics: ResultSet["statistics"]
+  title?: string | undefined
 }) {
   const t = useTranslations("Screens.B15")
   return (
     <Card size="sm">
       <CardHeader>
-        <CardTitle render={<h3 />}>{t("statsTitle")}</CardTitle>
+        <CardTitle render={<h3 />}>{title ?? t("statsTitle")}</CardTitle>
         <CardDescription>{statistics.period}</CardDescription>
       </CardHeader>
       <CardContent>
-        <StatGroup aria-label={t("statsTitle")} className="[--stat-min:9rem]">
+        <StatGroup
+          aria-label={title ?? t("statsTitle")}
+          className="[--stat-min:9rem]"
+        >
           {statistics.figures.map((figure) => (
             <Stat key={figure.label} size="compact">
               <StatLabel>{figure.label}</StatLabel>
@@ -273,12 +304,18 @@ function StatisticsCard({
   )
 }
 
-function AnalysisCard({ analysis }: { analysis: ResultSet["analysis"] }) {
+export function AnalysisCard({
+  analysis,
+  title,
+}: {
+  analysis: ResultSet["analysis"]
+  title?: string | undefined
+}) {
   const t = useTranslations("Screens.B15")
   return (
     <Card size="sm">
       <CardHeader>
-        <CardTitle render={<h3 />}>{t("analysisTitle")}</CardTitle>
+        <CardTitle render={<h3 />}>{title ?? t("analysisTitle")}</CardTitle>
         <CardDescription>{analysis.source}</CardDescription>
       </CardHeader>
       <CardContent>
@@ -321,7 +358,7 @@ function AnalysisCard({ analysis }: { analysis: ResultSet["analysis"] }) {
   )
 }
 
-function ResultSkeleton() {
+export function ResultSkeleton() {
   return (
     <Card size="sm" aria-busy="true">
       <CardHeader>

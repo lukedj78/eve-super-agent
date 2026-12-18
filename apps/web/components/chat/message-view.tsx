@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { Fragment, useState } from "react"
 import { useLocale, useTranslations } from "next-intl"
 import type {
   EveMessage,
@@ -24,13 +24,27 @@ import {
 
 import { StreamInspectorCard } from "@/components/screens/chat/b16-stream-inspector"
 import type { TurnInspection } from "@/lib/chat/inspect"
+import { resultOf } from "@/lib/chat/results"
 
 import { Attachments } from "./attachments"
 import { InteractionCard, type Answer } from "./interaction-card"
 import { Markdown } from "./markdown"
 import { MessageActions } from "./message-actions"
+import {
+  ResultCard,
+  ResultCardFallback,
+  ResultCardSkeleton,
+} from "./result-card"
 
 export type { Answer } from "./interaction-card"
+
+/** The tool that draws a card from what the model writes (B9): its card's shape shows while it runs. */
+const RENDER_UI = "render_ui"
+const RUNNING = new Set<EveToolPart["state"]>([
+  "streaming",
+  "requested",
+  "running",
+])
 
 const statusOf: Record<EveToolPart["state"], TraceStatus | undefined> = {
   streaming: "running",
@@ -230,18 +244,32 @@ export function MessageView({
             (part): part is EveToolPart => part.type === "tool"
           )
           return (
-            <Trace key={index}>
-              {block.parts.map((part, at) =>
-                part.type === "reasoning" ? (
-                  <Reasoning
-                    key={part.id ?? at}
-                    text={part.text}
-                    streaming={streaming && part.state === "streaming"}
-                  />
+            <Fragment key={index}>
+              <Trace>
+                {block.parts.map((part, at) =>
+                  part.type === "reasoning" ? (
+                    <Reasoning
+                      key={part.id ?? at}
+                      text={part.text}
+                      streaming={streaming && part.state === "streaming"}
+                    />
+                  ) : null
+                )}
+                {tools.length > 0 && <ToolGroup parts={tools} />}
+              </Trace>
+              {tools.map((part) => {
+                if (part.name === RENDER_UI && RUNNING.has(part.state))
+                  return <ResultCardSkeleton key={part.callId} chart />
+                const result =
+                  part.state === "completed" ? resultOf(part.output) : null
+                if (result)
+                  return <ResultCard key={part.callId} result={result} />
+                // A card Eve meant to draw and could not: the plain answer stands, with a note.
+                return part.name === RENDER_UI && !RUNNING.has(part.state) ? (
+                  <ResultCardFallback key={part.callId} />
                 ) : null
-              )}
-              {tools.length > 0 && <ToolGroup parts={tools} />}
-            </Trace>
+              })}
+            </Fragment>
           )
         })}
         {((!streaming && written.trim()) || inspection) && (

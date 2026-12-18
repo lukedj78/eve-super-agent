@@ -132,6 +132,9 @@ export function useGraphText() {
     stale: t("stale"),
     draft: t("draft"),
     selected: t("selected"),
+    links: (count: number) => t("links", { count }),
+    keys: t("keys"),
+    zoomKeys: t("zoomKeys"),
   }
 }
 

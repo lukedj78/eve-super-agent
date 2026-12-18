@@ -46,6 +46,132 @@ const EDGES: KnowledgeGraphEdge[] = [
   { source: "warranty", target: "tag-policy", kind: "tag" },
 ]
 
+// A larger notebook, to see density, hubs and loose pages: five areas around a hub each, a few links across, sources,
+// tags and three pages nothing links to.
+const AREAS: [string, ...string[]][] = [
+  [
+    "Customer care",
+    "Refunds",
+    "Returns",
+    "Lost parcels",
+    "Warranty claims",
+    "Escalations",
+    "Response times",
+    "Chat macros",
+    "Complaints",
+    "Damaged items",
+  ],
+  [
+    "Pricing",
+    "Discounts",
+    "Enterprise plan",
+    "Quotes",
+    "Renewals",
+    "Partner program",
+    "Sales playbook",
+  ],
+  [
+    "Roadmap",
+    "Release notes",
+    "Feature flags",
+    "Beta program",
+    "Mobile app",
+    "Integrations",
+    "API limits",
+  ],
+  [
+    "Onboarding checklist",
+    "Holidays",
+    "Expenses",
+    "Remote work",
+    "Equipment",
+    "Code of conduct",
+  ],
+  [
+    "Shipping",
+    "Carriers",
+    "Warehouses",
+    "Customs",
+    "Packaging",
+    "Delivery times",
+  ],
+]
+const ACROSS: [string, string][] = [
+  ["Refunds", "Pricing"],
+  ["Returns", "Shipping"],
+  ["Lost parcels", "Carriers"],
+  ["Damaged items", "Packaging"],
+  ["Onboarding checklist", "Customer care"],
+  ["Release notes", "Customer care"],
+  ["Integrations", "API limits"],
+  ["Enterprise plan", "API limits"],
+  ["Refunds", "Returns"],
+  ["Escalations", "Response times"],
+  ["Discounts", "Renewals"],
+  ["Delivery times", "Response times"],
+  ["Equipment", "Expenses"],
+]
+const SOURCES: [string, string][] = [
+  ["Refund policy v4.md", "Refunds"],
+  ["Shipping terms.md", "Shipping"],
+  ["Carrier contract.pdf", "Carriers"],
+  ["Handbook 2027.pdf", "Onboarding checklist"],
+  ["Price list 2027.xlsx", "Pricing"],
+  ["API reference.md", "API limits"],
+]
+const TAGS: [string, string[]][] = [
+  ["policy", ["Refunds", "Returns", "Warranty claims", "Code of conduct"]],
+  ["sales", ["Pricing", "Quotes", "Renewals"]],
+  ["people", ["Holidays", "Remote work", "Expenses"]],
+]
+const LOOSE = ["Meeting notes 12 Dec", "Ideas backlog", "Glossary"]
+const slug = (title: string) => title.toLowerCase().replace(/[^a-z0-9]+/g, "-")
+const BIG_NODES: KnowledgeGraphNode[] = [
+  ...AREAS.flat().map((title) => ({
+    id: slug(title),
+    label: title,
+    status:
+      title === "Warranty claims" || title === "Customs"
+        ? ("stale" as const)
+        : title === "Beta program" || title === "Remote work"
+          ? ("draft" as const)
+          : undefined,
+  })),
+  ...LOOSE.map((title) => ({ id: slug(title), label: title })),
+  ...SOURCES.map(([title]) => ({
+    id: slug(title),
+    label: title,
+    kind: "document" as const,
+  })),
+  ...TAGS.map(([tag]) => ({
+    id: `tag-${tag}`,
+    label: tag,
+    kind: "tag" as const,
+  })),
+]
+const BIG_EDGES: KnowledgeGraphEdge[] = [
+  ...AREAS.flatMap(([hub, ...pages]) =>
+    pages.map((page, i) => ({
+      // Most pages link the hub; every third links the page before it instead, so an area is not a plain star.
+      source: slug(page),
+      target: slug(i % 3 === 2 ? pages[i - 1]! : hub),
+    }))
+  ),
+  ...ACROSS.map(([a, b]) => ({ source: slug(a), target: slug(b) })),
+  ...SOURCES.map(([doc, page]) => ({
+    source: slug(page),
+    target: slug(doc),
+    kind: "source" as const,
+  })),
+  ...TAGS.flatMap(([tag, pages]) =>
+    pages.map((page) => ({
+      source: slug(page),
+      target: `tag-${tag}`,
+      kind: "tag" as const,
+    }))
+  ),
+]
+
 const NOTE = `Customers get a refund within **30 days** of payment.
 
 Goods that come back follow [[Returns]]; for lost parcels see [[Lost parcels|the parcel page]].
@@ -74,9 +200,17 @@ export function Knowledge() {
             edges={EDGES}
             selectedId={selected}
             onSelect={setSelected}
+            onDeselect={() => setSelected(null)}
             aria-label="Graph of 7 notes, 2 documents and 1 tag"
           />
         </div>
+      </Demo>
+      <Demo title="A larger notebook" items={["knowledge-graph"]} wide>
+        <Caption>
+          Hubs named first, the rest as you zoom in; three pages nothing links
+          to wait on the ring outside; arrow keys move between nodes
+        </Caption>
+        <BigGraph />
       </Demo>
       <Demo title="Local graph and a search" items={["knowledge-graph"]}>
         <Caption>Two steps around Returns, still; a search for ship</Caption>
@@ -108,6 +242,22 @@ export function Knowledge() {
         <WikilinkDemo />
       </Demo>
     </Section>
+  )
+}
+
+function BigGraph() {
+  const [selected, setSelected] = useState<string | null>(null)
+  return (
+    <div className="h-[30rem]">
+      <KnowledgeGraph
+        nodes={BIG_NODES}
+        edges={BIG_EDGES}
+        selectedId={selected}
+        onSelect={setSelected}
+        onDeselect={() => setSelected(null)}
+        aria-label={`Graph of ${BIG_NODES.length} notes, documents and tags`}
+      />
+    </div>
   )
 }
 

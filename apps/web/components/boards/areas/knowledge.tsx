@@ -13,12 +13,18 @@ import {
   IndexingView,
 } from "@/components/screens/knowledge/n5-indexing"
 import { AskSkeleton, AskView } from "@/components/screens/knowledge/n6-ask"
-import { WikiIndexSkeleton, WikiIndexView } from "@/components/screens/knowledge/n7-wiki"
+import {
+  WikiIndexSkeleton,
+  WikiIndexView,
+} from "@/components/screens/knowledge/n7-wiki"
 import {
   WikiEditorSkeleton,
   WikiEditorView,
 } from "@/components/screens/knowledge/n8-editor"
-import { GraphSkeleton, GraphView } from "@/components/screens/knowledge/n10-graph"
+import {
+  GraphSkeleton,
+  GraphView,
+} from "@/components/screens/knowledge/n10-graph"
 import {
   WikiPageSkeleton,
   WikiPageView,
@@ -235,10 +241,7 @@ export const KNOWLEDGE: BoardArea = {
           <WikiEditorSkeleton />
         ) : state === "extra-new" ? (
           // A new page while [[ is typed: the pages it can link to, the first one picked by Tab or Enter.
-          <WikiEditorView
-            page={null}
-            completions={WIKI_PAGES.slice(0, 4)}
-          />
+          <WikiEditorView page={null} completions={WIKI_PAGES.slice(0, 4)} />
         ) : (
           <WikiEditorView
             page={
@@ -286,7 +289,7 @@ export const KNOWLEDGE: BoardArea = {
       route: "/knowledge/wiki/graph",
       nav: "wiki",
       crumbs: ["Knowledge", "Wiki", "Graph"],
-      states: [...STATES, "extra-focus"],
+      states: [...STATES, "extra-focus", "extra-selected", "extra-search"],
       render: (state) =>
         state === "loading" ? (
           <GraphSkeleton />
@@ -298,6 +301,8 @@ export const KNOWLEDGE: BoardArea = {
                 : WIKI_GRAPH
             }
             focus={state === "extra-focus" ? "p2" : null}
+            selected={state === "extra-selected" ? "p4" : undefined}
+            query={state === "extra-search" ? "ship" : undefined}
             error={state === "error" ? LOAD_ERROR : undefined}
             onRetry={noop}
           />
@@ -334,7 +339,13 @@ export const KNOWLEDGE: BoardArea = {
               backlinks: [],
               mentions: [],
               sources: [],
-              versions: [{ version: 1, byline: "Today, 08:02, Maya Rossi", byAgent: false }],
+              versions: [
+                {
+                  version: 1,
+                  byline: "Today, 08:02, Maya Rossi",
+                  byAgent: false,
+                },
+              ],
               proposals: [],
             }}
             manager

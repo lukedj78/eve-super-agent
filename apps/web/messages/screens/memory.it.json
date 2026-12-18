@@ -21,7 +21,8 @@
     "fromChat": "da «{chat}»",
     "from": {
       "import": "importato",
-      "you": "aggiunto da te"
+      "you": "aggiunto da te",
+      "chat": "da una chat"
     },
     "editLabel": "Modifica: {text}",
     "deleteLabel": "Dimentica: {text}",
@@ -33,7 +34,18 @@
     "deleteConfirm": "Dimentica",
     "emptyTitle": "Nessun ricordo per ora",
     "emptyDescription": "Eve salva qui i fatti che durano mentre chatti. Puoi anche portarli da un altro assistente.",
-    "errorTitle": "Non è stato possibile caricare i tuoi ricordi"
+    "errorTitle": "Non è stato possibile caricare i tuoi ricordi",
+    "noMatchesTitle": "Nessun ricordo trovato",
+    "noMatchesDescription": "Niente di ciò che Eve ricorda contiene «{query}».",
+    "clearSearch": "Cancella ricerca",
+    "errors": {
+      "text": "Scrivi il ricordo in non più di 500 caratteri.",
+      "category": "Scegli uno dei tipi di ricordo.",
+      "missing": "Quel ricordo non c’è più: forse è stato dimenticato in un’altra scheda.",
+      "tooLong": "È troppo in una volta. Importalo in parti più piccole.",
+      "signedOut": "La sessione è scaduta. Accedi di nuovo per salvare.",
+      "generic": "Qualcosa è andato storto e non è stato salvato nulla. Riprova."
+    }
   },
   "F2": {
     "title": "Memoria del team",
@@ -64,7 +76,40 @@
     "deleteConfirm": "Elimina",
     "emptyTitle": "Nessun ricordo del team",
     "emptyDescription": "Aggiungi i fatti che l’Eve di ogni membro deve sapere, come chi gestisce le escalation o quando parte il blocco dei rilasci.",
-    "errorTitle": "Non è stato possibile caricare la memoria del team"
+    "errorTitle": "Non è stato possibile caricare la memoria del team",
+    "emptyReadOnly": "Gli amministratori aggiungono i fatti che l’Eve di ogni membro deve sapere. Li troverai qui.",
+    "none": {
+      "all": "Nessun ricordo del team",
+      "workspace": "Niente per tutta l’area di lavoro",
+      "channels": "Niente per un singolo canale"
+    },
+    "noneDescription": {
+      "all": "Aggiungi un fatto per tutta l’area di lavoro o per un canale.",
+      "workspace": "Questi fatti valgono in ogni chat. Aggiungine uno, o guarda quelli dei canali.",
+      "channels": "Questi fatti valgono solo nel loro canale. Aggiungine uno, o guarda quelli dell’area di lavoro."
+    },
+    "noneReadOnly": "Li aggiungono gli amministratori. Li troverai qui.",
+    "close": "Chiudi",
+    "addTitle": "Aggiungi un ricordo del team",
+    "editTitle": "Modifica il ricordo del team",
+    "formDescription": "L’Eve di ogni membro lo saprà. I membri non ricevono avvisi quando cambia.",
+    "textLabel": "Ricordo",
+    "textHint": "Un fatto, scritto come Eve deve saperlo. Fino a 500 caratteri.",
+    "wholeWorkspace": "Tutta l’area di lavoro",
+    "oneChannel": "Un canale",
+    "channelLabel": "Canale",
+    "channelPlaceholder": "supporto",
+    "save": "Salva",
+    "eve": "Eve",
+    "former": "Ex membro",
+    "errors": {
+      "text": "Scrivi il ricordo in non più di 500 caratteri.",
+      "channel": "Scrivi il nome del canale, senza spazi.",
+      "missing": "Quel ricordo non c’è più: forse qualcuno l’ha eliminato.",
+      "notAllowed": "Solo proprietari e amministratori possono cambiare la memoria del team.",
+      "signedOut": "La sessione è scaduta. Accedi di nuovo per salvare.",
+      "generic": "Qualcosa è andato storto e non è stato salvato nulla. Riprova."
+    }
   },
   "F3": {
     "title": "Importa ricordi",
@@ -94,7 +139,13 @@
     "save": "{count, plural, =0 {Salva} one {Salva # ricordo} other {Salva # ricordi}}",
     "cancel": "Annulla",
     "done": "Fatto",
-    "promptTitle": "Messaggio da inviare"
+    "promptTitle": "Messaggio da inviare",
+    "errors": {
+      "nothing": "Eve non ha trovato fatti in questo testo. Incolla l’elenco scritto dall’altro assistente, un fatto per riga.",
+      "tooLong": "È troppo in una volta. Incollalo in parti più piccole.",
+      "signedOut": "La sessione è scaduta. Accedi di nuovo per importare.",
+      "generic": "Qualcosa è andato storto e non è stato salvato nulla. Riprova."
+    }
   },
   "F4": {
     "title": "Competenze",

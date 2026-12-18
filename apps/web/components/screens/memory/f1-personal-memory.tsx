@@ -3,6 +3,7 @@
 import { Fragment } from "react"
 import { useTranslations } from "next-intl"
 import { SettingsList } from "@/components/blocks/settings-list-01/settings-list"
+import { Alert, AlertDescription } from "@eve-super-agent/ui/components/alert"
 import { Badge } from "@eve-super-agent/ui/components/badge"
 import { Button } from "@eve-super-agent/ui/components/button"
 import {
@@ -72,12 +73,15 @@ const ICONS: Record<MemoryCategory, IconName> = {
 
 export function PersonalMemoryView({
   memories,
+  total = memories.length,
   settings,
   query = "",
+  failure,
   editingId,
   deletingId,
   error,
   onQueryChange,
+  onClearQuery,
   onSettingsChange,
   onImport,
   onEdit,
@@ -88,15 +92,21 @@ export function PersonalMemoryView({
   onCancelDelete,
   onRetry,
 }: {
+  /** The facts to show: all of them, or those the search matches. */
   memories: readonly Memory[]
+  /** How many facts the person has, whatever the search. */
+  total?: number
   settings: MemorySettings
   query?: string
+  /** A write that failed, by its key in Screens.F1.errors. */
+  failure?: string | null
   /** The fact open for editing in its row. */
   editingId?: string
   /** The fact waiting for the confirmation to forget it. */
   deletingId?: string
   error?: ScreenError
   onQueryChange?: (query: string) => void
+  onClearQuery?: () => void
   onSettingsChange?: (settings: MemorySettings) => void
   onImport?: () => void
   onEdit?: (id: string) => void
@@ -108,14 +118,14 @@ export function PersonalMemoryView({
   onRetry?: () => void
 }) {
   const t = useTranslations("Screens.F1")
-  const empty = memories.length === 0 && !error
+  const empty = total === 0 && !error
   const deleting = memories.find((memory) => memory.id === deletingId)
   return (
     <ScreenPage
       title={t("title")}
       description={t("description")}
       actions={
-        empty ? undefined : (
+        empty || error ? undefined : (
           <Button variant="outline" onClick={onImport}>
             <Icon name="upload" />
             {t("import")}
@@ -131,6 +141,12 @@ export function PersonalMemoryView({
         />
       ) : (
         <div className="grid gap-6">
+          {failure && (
+            <Alert variant="destructive" appearance="soft-tone" live>
+              <Icon name="circle-alert" />
+              <AlertDescription>{t(`errors.${failure}`)}</AlertDescription>
+            </Alert>
+          )}
           {empty ? (
             <ScreenEmpty
               icon="bookmark"
@@ -161,6 +177,18 @@ export function PersonalMemoryView({
                   {t("count", { count: memories.length })}
                 </span>
               </div>
+              {memories.length === 0 && (
+                <ScreenEmpty
+                  icon="search"
+                  title={t("noMatchesTitle")}
+                  description={t("noMatchesDescription", { query })}
+                  action={
+                    <Button variant="outline" onClick={onClearQuery}>
+                      {t("clearSearch")}
+                    </Button>
+                  }
+                />
+              )}
               <div className="grid items-start gap-4 lg:grid-cols-2">
                 {ORDER.map((category) => {
                   const rows = memories.filter(
@@ -260,8 +288,8 @@ function MemoryRow({
 }) {
   const t = useTranslations("Screens.F1")
   const source =
-    memory.source.kind === "chat"
-      ? t("fromChat", { chat: memory.source.label ?? "" })
+    memory.source.kind === "chat" && memory.source.label
+      ? t("fromChat", { chat: memory.source.label })
       : t(`from.${memory.source.kind}`)
   return (
     <Item size="row" nowrap>

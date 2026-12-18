@@ -1,0 +1,91 @@
+import type { Page } from "@playwright/test"
+
+import memory from "../messages/screens/memory.en.json" with { type: "json" }
+import { expect, newEmail, signUp, test } from "./people.ts"
+
+// Memory (F1, F2) keeps to its owner: a person's facts are theirs alone, in their workspace; team facts reach every
+// member of that workspace, and only owners and admins change them. Another workspace sees none of it.
+
+const { F1, F2, F3 } = memory
+
+async function importFacts(page: Page, facts: string[]) {
+  await page.goto("/en/settings/memory/import")
+  const dialog = page.getByRole("dialog")
+  await dialog.getByLabel(F3.pasteLabel).fill(facts.join("\n"))
+  await dialog.getByRole("button", { name: F3.read }).click()
+  await dialog.getByRole("button", { name: /^Save \d/ }).click()
+  await dialog.getByRole("button", { name: F3.done }).click()
+  await expect(page).toHaveURL(/\/settings\/memory$/)
+}
+
+async function addTeamFact(page: Page, text: string) {
+  await page.goto("/en/settings/team-memory")
+  await page.getByRole("button", { name: F2.add }).click()
+  const dialog = page.getByRole("dialog")
+  await dialog.getByLabel(F2.textLabel).fill(text)
+  await dialog.getByRole("button", { name: F2.add }).click()
+  await expect(dialog).toBeHidden()
+}
+
+test("memory stays with its person and workspace, and members only read team memory", async ({
+  page,
+  browser,
+}) => {
+  await signUp(page)
+  const mine = "Prefers to be called Maya"
+  const team = "Our brand voice is friendly and concise"
+  await importFacts(page, [mine])
+  await expect(page.getByText(mine, { exact: true })).toBeVisible()
+  await addTeamFact(page, team)
+
+  // A member of the same workspace: none of the owner's own facts, the team's to read only.
+  const email = newEmail()
+  const sent = await page.request.post("/api/auth/organization/invite-member", {
+    data: { email, role: "member" },
+  })
+  const invitation = (await sent.json()) as {
+    id: string
+    organizationId: string
+  }
+  const memberContext = await browser.newContext()
+  const member = await memberContext.newPage()
+  await signUp(member, { workspace: null, email })
+  for (const [path, data] of [
+    ["accept-invitation", { invitationId: invitation.id }],
+    ["set-active", { organizationId: invitation.organizationId }],
+  ] as const) {
+    const response = await member.request.post(
+      `/api/auth/organization/${path}`,
+      { data }
+    )
+    expect(response.ok(), path).toBe(true)
+  }
+  await member.goto("/en/settings/memory")
+  await expect(
+    member.getByRole("heading", { name: F1.emptyTitle })
+  ).toBeVisible()
+  await member.goto("/en/settings/team-memory")
+  await expect(
+    member.getByText(team, { exact: true }).filter({ visible: true })
+  ).toBeVisible()
+  await expect(member.getByRole("button", { name: F2.add })).toHaveCount(0)
+  await expect(
+    member.getByRole("button", { name: F2.menu.replace("{text}", team) })
+  ).toHaveCount(0)
+  await memberContext.close()
+
+  // Another workspace: nothing of either.
+  const otherContext = await browser.newContext()
+  const other = await otherContext.newPage()
+  await signUp(other, { workspace: "Northwind" })
+  await other.goto("/en/settings/memory")
+  await expect(
+    other.getByRole("heading", { name: F1.emptyTitle })
+  ).toBeVisible()
+  await other.goto("/en/settings/team-memory")
+  await expect(
+    other.getByRole("heading", { name: F2.emptyTitle })
+  ).toBeVisible()
+  await expect(other.getByText(team)).toHaveCount(0)
+  await otherContext.close()
+})

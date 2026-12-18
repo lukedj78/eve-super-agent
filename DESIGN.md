@@ -40,7 +40,7 @@ colors:
     primary-foreground: "#0c0a08"
     selected: "#272735"
     selected-foreground: "#ededf3"
-    destructive: "#ff6467"
+    destructive: "#ff7375"
     success: "#5fd08a"
     warning: "#fbbf24"
     info: "#8f9cff"
@@ -76,7 +76,7 @@ Stile scelto da Luca: **Ramp** su bianco puro per il tema chiaro, **Mercury** pe
 `--page/--background/--card/--popover/--foreground/--muted-foreground/--border/--border-muted/--ring/--brand/--primary/--selected/--destructive/--success/--warning/--info/--violet` e i loro `-foreground`/`-soft` come da `docs/ui-agent-registry/base.json`. Le varianti `-soft` si ricavano con 12% di opacita' del colore di stato.
 
 ## Contrasto
-Testo `#0c0a08` su `#e4f222` e su bianco supera 15:1; `#6d6c6b` su bianco ~5:1 (AA). Nel tema scuro `#c3c3cc` su `#171721` ~9:1 e `#0c0a08` su giallo `#e4f222` ~17:1.
+Testo `#0c0a08` su `#e4f222` e su bianco supera 15:1; `#6d6c6b` su bianco ~5:1 (AA). Nel tema scuro `#c3c3cc` su `#171721` ~9:1 e `#0c0a08` su giallo `#e4f222` ~17:1. Il `destructive` scuro è `#ff7375`, non il `#ff6467` della base: quel rosso, sulla sua tinta del 12% sopra un `popover` (`#272735`), si ferma a 4,33:1, e un `Alert inset` di errore in un `Dialog` non passava AA; `#ff7375` ci arriva a 4,6:1 (5,2:1 sulle carte).
 
 ## Componenti agente
 L'item `agent` fornisce bridge, conferma azioni (confirm-store/confirm) e dipende da alert, alert-dialog, button e `@ui-sdk/react`. La conferma di azioni sensibili usa il bottone primario (giallo in entrambi i temi).
@@ -171,4 +171,12 @@ L'item `agent` fornisce bridge, conferma azioni (confirm-store/confirm) e dipend
 - **Due colonne da 1024px**: a sinistra la `Card size="sm"` degli endpoint raggruppati (etichetta di sezione, righe `Item size="xs"` con il metodo come `Badge square`, `destructive` solo per DELETE, il percorso in mono; quella aperta `muted`); a destra l'endpoint aperto: metodo e percorso, cosa fa, la chiamata da terminale, il corpo e la risposta in `CodeBlock` con Copia. Sotto 1024px l'endpoint aperto va sotto l'elenco e la pagina ci scorre quando lo si sceglie.
 - Le righe dell'elenco sono bottoni che scelgono, non un elenco da leggere: niente ruoli di lista, ognuna si annuncia come bottone.
 - Gli esempi sono gli stessi della spec scaricabile e dei test (`lib/api/spec.ts`).
+
+## Memoria (F1, F2, F3)
+- **Memoria personale (F1)**, in Impostazioni: testata con "Import" `outline`, ricerca (`InputGroup`) con il conteggio a destra, poi una `Card size="sm"` per tipo (Preferenze, Persone, Progetti, Abitudini; due colonne da 1024px) con le righe: il fatto, quando e da dove è arrivato (una chat per titolo, importato, aggiunto da te), Modifica e Dimentica `ghost icon-sm`. Modifica apre la riga in un `Textarea` con Annulla e Salva; Dimentica chiede conferma in un `AlertDialog` `destructive`. Sotto, `SettingsList` con i due interruttori (ricordare dalle chat, chiedere prima di salvare), salvati per persona e workspace.
+- **Ricerca senza risultati**: stato vuoto con "Clear search" `outline` al posto delle carte. **Nessun ricordo**: stato vuoto con "Import" giallo come azione, senza il bottone in testata.
+- **Importa (F3)**: un `Dialog` sopra F1, anche all'indirizzo `/settings/memory/import`; il fuoco va nel campo dove incollare. Il testo si legge sul server senza modelli, una riga per fatto (titoli ed elenchi puntati riconosciuti); le righe che non sono fatti si dicono per numero in un `Alert inset destructive`, i fatti già noti restano non spuntati con il `Badge` "Already known". Nessun fatto: lo stesso `Alert` sopra il campo, il testo resta.
+- **Memoria del team (F2)**: chi la cambia sono proprietari e amministratori; i membri la leggono, senza "Add memory", senza menu della riga e senza i fatti da rivedere. In cima la `Card` dei fatti che Eve ha sentito nei canali (Tieni `outline`, Scarta `ghost`), poi il filtro `SegmentedControl` Tutti, Area di lavoro, Canali, poi la tabella (da 768px) o la `Card` di righe. Un filtro vuoto mette uno stato vuoto senza azione al posto della tabella.
+- **Aggiungere e modificare** in un `Dialog`: il fatto (`Textarea`, 500 caratteri), dove vale (`SegmentedControl` Tutta l'area di lavoro, Un canale) e il nome del canale con `#` come addon, salvato in minuscolo. Gli errori di un campo sotto il campo, gli altri in un `Alert soft-tone`.
+- **Errore di caricamento**: la testata senza azioni e l'`Alert destructive` con "Try again".
 

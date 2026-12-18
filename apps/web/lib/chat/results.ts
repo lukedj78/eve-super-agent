@@ -6,8 +6,7 @@ import type {
 
 // B9 and B15: what a tool returns, drawn as a card in the reply when it says which card it is. A tool's output with
 // `ui` set to one of the kinds below, and the fields that kind needs, becomes that card; anything else stays a step
-// line. The agent's own tools adopt this shape with its wiring (roadmap P-8); the browser tests' `render_ui` already
-// does. Every field is checked, since an output is whatever the tool sent.
+// line. The agent's `list_tasks` returns a task-list; the browser tests' `render_ui` draws every kind. Every field is checked, since an output is whatever the tool sent.
 
 export type ChatResult =
   | ({ ui: "chart" } & Pick<

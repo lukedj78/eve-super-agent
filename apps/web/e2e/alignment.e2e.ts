@@ -25,6 +25,16 @@ test("every page lines up with the others", async ({ page }) => {
   for (const board of boards) {
     await page.goto(board)
     await page.evaluate(() => document.fonts.ready)
+    // A box still scaling in (an Alert's entrance) is measured smaller than it ends up.
+    await page.waitForFunction(() =>
+      document
+        .getAnimations()
+        .every(
+          (a) =>
+            a.playState !== "running" ||
+            a.effect?.getComputedTiming().endTime === Infinity
+        )
+    )
     const found = await page.evaluate(() => {
       const column = document.querySelector<HTMLElement>(
         "[data-slot=app-page-scroll] > div"

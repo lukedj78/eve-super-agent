@@ -12,9 +12,9 @@ export const generateMetadata = pageTitle("Screens.H13", "title")
 export default async function TemplatesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ show?: string }>
+  searchParams: Promise<{ show?: string; view?: string }>
 }) {
-  const [t, h13, page, { show }] = await Promise.all([
+  const [t, h13, page, { show, view }] = await Promise.all([
     getTranslations("Admin"),
     getTranslations("Screens.H13"),
     getTemplatesPage(),
@@ -25,6 +25,7 @@ export default async function TemplatesPage({
     <AppPage crumbs={[{ label: t("area") }, { label: h13("title") }]}>
       <TemplatesScreen
         boards={page.boards}
+        view={view === "list" || show ? "list" : "map"}
         filter={show === "web" || show === "channels" ? show : "all"}
       />
     </AppPage>

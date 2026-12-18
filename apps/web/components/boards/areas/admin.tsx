@@ -380,13 +380,20 @@ export const ADMIN: BoardArea = {
       nav: "admin",
       crumbs: ["Admin", "Eve templates"],
       // Never empty: the catalogue is static. "empty" is a search with no match.
-      states: [...STATES, "extra-web"],
+      states: [...STATES, "extra-template", "extra-screen", "extra-list"],
       render: (state) =>
         state === "loading" ? (
           <TemplatesSkeleton />
         ) : (
           <TemplatesView
-            filter={state === "extra-web" ? "web" : "all"}
+            view={state === "empty" || state === "extra-list" ? "list" : "map"}
+            selected={
+              state === "extra-template"
+                ? "T6"
+                : state === "extra-screen"
+                  ? "s:F5"
+                  : null
+            }
             query={state === "empty" ? "spreadsheet" : ""}
             error={error(state)}
             onRetry={noop}

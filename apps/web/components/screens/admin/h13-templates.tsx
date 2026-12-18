@@ -32,6 +32,12 @@ import {
   SegmentedControlItem,
 } from "@eve-super-agent/ui/components/segmented-control"
 import { Skeleton } from "@eve-super-agent/ui/components/skeleton"
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@eve-super-agent/ui/components/tabs"
 
 import { Link } from "@/i18n/navigation"
 import {
@@ -51,6 +57,7 @@ import {
   ScreenPageSkeleton,
   type ScreenError,
 } from "../parts"
+import { TemplatesMap } from "./h13-map"
 
 // H13 · Eve templates (/admin/templates): where each Eve template lives in this app, for whoever builds the product.
 // Ours (owner request, 18 December): no template explains itself against another app. One card per template, grouped
@@ -58,6 +65,7 @@ import {
 // it with how far each is built, and what we do differently. The facts are in lib/templates/catalogue.ts.
 
 export type TemplateFilter = "all" | "web" | "channels"
+export type TemplatesTab = "map" | "list"
 
 const STATE_BADGE: Record<ScreenState, "success" | "solid" | "outline"> = {
   live: "success",
@@ -86,13 +94,16 @@ export function filterTemplates(
 }
 
 export function TemplatesView({
+  view = "map",
   filter = "all",
   query = "",
+  selected = null,
   boards,
   error,
   onFilterChange,
   onSearch,
   onRetry,
+  onViewChange,
 }: {
   filter?: TemplateFilter
   query?: string
@@ -102,6 +113,11 @@ export function TemplatesView({
   onFilterChange?: (filter: TemplateFilter) => void
   onSearch?: (query: string) => void
   onRetry?: () => void
+  /** Map or the list of cards (`?view=list`). */
+  view?: TemplatesTab
+  /** The node chosen on the map when it opens (a board shows one). */
+  selected?: string | null
+  onViewChange?: (view: TemplatesTab) => void
 }) {
   const t = useTranslations("Screens.H13")
   const h2 = useTranslations("Screens.H2")
@@ -134,105 +150,119 @@ export function TemplatesView({
           title={t("errorTitle")}
         />
       ) : (
-        <div className="grid gap-8">
-          <Alert variant="primary" appearance="outline">
-            <Icon name="circle-help" />
-            <AlertTitle>{t("guideTitle")}</AlertTitle>
-            <AlertDescription>
-              <span className="block">{t("guideModules")}</span>
-              <span className="block">{t("guideStates")}</span>
-              <span className="block">{t("guideCopy")}</span>
-            </AlertDescription>
-          </Alert>
-          <div className="grid gap-6">
-            <div className="flex flex-wrap items-center gap-3">
-              <SegmentedControl
-                aria-label={t("filter")}
-                value={filter}
-                onValueChange={(next) =>
-                  next && onFilterChange?.(next as TemplateFilter)
-                }
-                className="max-md:w-full"
-              >
-                <SegmentedControlIndicator />
-                <SegmentedControlItem value="all">
-                  {t("show.all")}
-                </SegmentedControlItem>
-                <SegmentedControlItem value="web">
-                  {t("show.web")}
-                </SegmentedControlItem>
-                <SegmentedControlItem value="channels">
-                  {t("show.channels")}
-                </SegmentedControlItem>
-              </SegmentedControl>
-              <Input
-                type="search"
-                aria-label={t("search")}
-                placeholder={t("search")}
-                value={query}
-                onValueChange={(value) => onSearch?.(value)}
-                className="min-w-0 flex-1 max-md:basis-full md:max-w-80"
-              />
-              <p
-                aria-live="polite"
-                className="m-0 text-sm text-muted-foreground md:ms-auto"
-              >
-                {t("shown", { count: shown.length })}
-              </p>
+        <Tabs
+          value={view}
+          onValueChange={(next) => onViewChange?.(next as TemplatesTab)}
+        >
+          <TabsList variant="line" indicator="underline">
+            <TabsTrigger value="map">{t("tabs.map")}</TabsTrigger>
+            <TabsTrigger value="list">{t("tabs.list")}</TabsTrigger>
+          </TabsList>
+          <TabsContent value="map">
+            <TemplatesMap initialSelected={selected} />
+          </TabsContent>
+          <TabsContent value="list">
+            <div className="grid gap-8">
+              <Alert variant="primary" appearance="outline">
+                <Icon name="circle-help" />
+                <AlertTitle>{t("guideTitle")}</AlertTitle>
+                <AlertDescription>
+                  <span className="block">{t("guideModules")}</span>
+                  <span className="block">{t("guideStates")}</span>
+                  <span className="block">{t("guideCopy")}</span>
+                </AlertDescription>
+              </Alert>
+              <div className="grid gap-6">
+                <div className="flex flex-wrap items-center gap-3">
+                  <SegmentedControl
+                    aria-label={t("filter")}
+                    value={filter}
+                    onValueChange={(next) =>
+                      next && onFilterChange?.(next as TemplateFilter)
+                    }
+                    className="max-md:w-full"
+                  >
+                    <SegmentedControlIndicator />
+                    <SegmentedControlItem value="all">
+                      {t("show.all")}
+                    </SegmentedControlItem>
+                    <SegmentedControlItem value="web">
+                      {t("show.web")}
+                    </SegmentedControlItem>
+                    <SegmentedControlItem value="channels">
+                      {t("show.channels")}
+                    </SegmentedControlItem>
+                  </SegmentedControl>
+                  <Input
+                    type="search"
+                    aria-label={t("search")}
+                    placeholder={t("search")}
+                    value={query}
+                    onValueChange={(value) => onSearch?.(value)}
+                    className="min-w-0 flex-1 max-md:basis-full md:max-w-80"
+                  />
+                  <p
+                    aria-live="polite"
+                    className="m-0 text-sm text-muted-foreground md:ms-auto"
+                  >
+                    {t("shown", { count: shown.length })}
+                  </p>
+                </div>
+                {shown.length === 0 ? (
+                  <ScreenEmpty
+                    icon="search"
+                    title={t("nomatchTitle")}
+                    description={t("nomatchDescription")}
+                    action={
+                      <Button
+                        variant="outline"
+                        onClick={() => {
+                          onSearch?.("")
+                          onFilterChange?.("all")
+                        }}
+                      >
+                        {t("clear")}
+                      </Button>
+                    }
+                  />
+                ) : (
+                  MODULE_ORDER.map((module) => {
+                    const group = shown.filter((tpl) => tpl.module === module)
+                    if (group.length === 0) return null
+                    return (
+                      <section
+                        key={module}
+                        aria-labelledby={`h13-${module}`}
+                        className="grid gap-4"
+                      >
+                        <div className="grid gap-1">
+                          <h2 id={`h13-${module}`} className="m-0 eyebrow">
+                            {h2(`modules.${module}.name`)}
+                          </h2>
+                          <p className="m-0 text-sm text-muted-foreground">
+                            {t("moduleLine", {
+                              description: h2(`modules.${module}.description`),
+                              count: group.length,
+                            })}
+                          </p>
+                        </div>
+                        <div className="grid gap-4 lg:grid-cols-2">
+                          {group.map((template) => (
+                            <TemplateCard
+                              key={template.id}
+                              template={template}
+                              boards={boards}
+                            />
+                          ))}
+                        </div>
+                      </section>
+                    )
+                  })
+                )}
+              </div>
             </div>
-            {shown.length === 0 ? (
-              <ScreenEmpty
-                icon="search"
-                title={t("nomatchTitle")}
-                description={t("nomatchDescription")}
-                action={
-                  <Button
-                    variant="outline"
-                    onClick={() => {
-                      onSearch?.("")
-                      onFilterChange?.("all")
-                    }}
-                  >
-                    {t("clear")}
-                  </Button>
-                }
-              />
-            ) : (
-              MODULE_ORDER.map((module) => {
-                const group = shown.filter((tpl) => tpl.module === module)
-                if (group.length === 0) return null
-                return (
-                  <section
-                    key={module}
-                    aria-labelledby={`h13-${module}`}
-                    className="grid gap-4"
-                  >
-                    <div className="grid gap-1">
-                      <h2 id={`h13-${module}`} className="m-0 eyebrow">
-                        {h2(`modules.${module}.name`)}
-                      </h2>
-                      <p className="m-0 text-sm text-muted-foreground">
-                        {t("moduleLine", {
-                          description: h2(`modules.${module}.description`),
-                          count: group.length,
-                        })}
-                      </p>
-                    </div>
-                    <div className="grid gap-4 lg:grid-cols-2">
-                      {group.map((template) => (
-                        <TemplateCard
-                          key={template.id}
-                          template={template}
-                          boards={boards}
-                        />
-                      ))}
-                    </div>
-                  </section>
-                )
-              })
-            )}
-          </div>
-        </div>
+          </TabsContent>
+        </Tabs>
       )}
     </ScreenPage>
   )
@@ -344,28 +374,25 @@ function TemplateCard({
   )
 }
 
-/** The shape of the loaded page: the head, the guide, the filters, then two rows of template cards. */
+/** The shape of the loaded page: the head, the tabs, then the map's controls, the graph and its panel. */
 export function TemplatesSkeleton() {
   return (
     <ScreenPageSkeleton actions={0}>
-      <div className="grid gap-8">
-        <Skeleton shape="block" className="h-28" />
-        <div className="grid gap-6">
-          <div className="flex flex-wrap gap-3">
-            <Skeleton shape="field" className="w-72 max-md:w-full" />
-            <Skeleton shape="field" className="w-80 max-md:w-full" />
-          </div>
-          <div className="grid gap-4">
-            <div className="grid gap-1">
-              <Skeleton shape="line" className="h-3 w-32" />
-              <Skeleton shape="line" className="h-3.5 w-80 max-w-full" />
-            </div>
-            <div className="grid gap-4 lg:grid-cols-2">
-              {Array.from({ length: 4 }, (_, i) => (
-                <Skeleton key={i} shape="block" className="h-96" />
-              ))}
-            </div>
-          </div>
+      <div className="grid gap-4">
+        <div className="flex gap-6">
+          <Skeleton shape="line" className="h-5 w-12" />
+          <Skeleton shape="line" className="h-5 w-36" />
+        </div>
+        <div className="flex flex-wrap gap-3">
+          <Skeleton shape="field" className="w-80 max-md:w-full" />
+          <Skeleton shape="field" className="w-72 max-md:w-full" />
+        </div>
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+          <Skeleton
+            shape="block"
+            className="h-[min(680px,calc(100svh-300px))] min-h-96 max-md:h-88 max-md:min-h-0"
+          />
+          <Skeleton shape="block" className="h-56" />
         </div>
       </div>
     </ScreenPageSkeleton>

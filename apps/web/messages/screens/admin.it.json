@@ -995,6 +995,37 @@
       "N6": "Chiedere alla base di conoscenza",
       "N8": "Editor della wiki",
       "N9": "Impostazioni della conoscenza"
+    },
+    "tabs": {
+      "map": "Mappa",
+      "list": "Template per template"
+    },
+    "map": {
+      "find": "Cerca un template, un modulo o una schermata",
+      "show": "Mostra",
+      "showdocument": "Template",
+      "showtag": "Moduli",
+      "shownote": "Nostre schermate",
+      "depth": "Passi",
+      "all": "Tutto",
+      "kinds": {
+        "template": "Template Eve",
+        "module": "Modulo",
+        "screen": "Nostra schermata"
+      },
+      "notInApp": "non ancora nell'app",
+      "label": "Mappa dei {templates} template Eve, dei loro moduli e delle {screens} nostre schermate che vengono da lì",
+      "noneTitle": "Scegli un punto della mappa",
+      "noneDescription": "Scegli un template per vedere il suo modulo e le nostre schermate che vengono da lì, oppure una nostra schermata per vedere quali template si incontrano lì.",
+      "legend": "I quadrati sono i template Eve, i rombi i moduli, i cerchi le nostre schermate. Un anello vuol dire che la schermata non è ancora nell'app. Trascina per spostarti, usa la rotella o i pulsanti per lo zoom.",
+      "itsScreens": "Modulo e {count, plural, one {# schermata} other {# schermate}}",
+      "itsTemplates": "{count, plural, one {# template} other {# template}} in questo modulo",
+      "comesFrom": "Viene da {count, plural, one {# template} other {# template}}",
+      "meet": "In questa schermata si incontrano {count} template: la nostra versione prende un pezzo da ognuno.",
+      "open": "Apri la pagina",
+      "template": "Template",
+      "focus": "Solo questo",
+      "showAll": "Mostra tutto"
     }
   }
 }

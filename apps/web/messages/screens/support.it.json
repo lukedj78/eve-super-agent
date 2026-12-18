@@ -10,7 +10,8 @@
     "status": {
       "escalated": "Serve a te",
       "specialist": "Con uno specialista",
-      "eve": "Risponde Eve"
+      "eve": "Risponde Eve",
+      "resolved": "Risolta"
     },
     "order": "Ordine {order}",
     "whyTitle": "Perché Eve l'ha passata a te",
@@ -27,7 +28,43 @@
     "emptyTitle": "Nessuna conversazione in attesa",
     "emptyDescription": "Quando un cliente ha bisogno di una persona, Eve ti passa la conversazione e la trovi qui.",
     "seeResolved": "Vedi le conversazioni risolte",
-    "errorTitle": "Non è stato possibile caricare la coda"
+    "errorTitle": "Non è stato possibile caricare la coda",
+    "backToQueue": "Torna alla coda",
+    "resolvedQueue": "Conversazioni risolte",
+    "resolvedQueueDescription": "Le più recenti per prime",
+    "resolvedAgo": "risolta {time} fa",
+    "resolvedEmptyTitle": "Ancora nessuna conversazione risolta",
+    "resolvedEmptyDescription": "Le conversazioni che risolvi compaiono qui, in sola lettura.",
+    "resolvedOn": "Risolta {time}.",
+    "heldBy": "{name} ha preso in carico la conversazione. Solo questa persona può rispondere o restituirla a Eve.",
+    "heldFooter": "{name} sta rispondendo a questo cliente.",
+    "failureTitle": "Non è andato a buon fine",
+    "eve": "Eve",
+    "duration": {
+      "minutes": "{count} min",
+      "hours": "{count} h",
+      "days": "{count, plural, one {# giorno} other {# giorni}}"
+    },
+    "channel": {
+      "web": "Chat sul sito",
+      "email": "Email",
+      "sms": "SMS"
+    },
+    "errors": {
+      "taken": "Un'altra persona ha appena preso in carico questa conversazione. Ricarica per vedere chi.",
+      "resolved": "Questa conversazione era già risolta.",
+      "notFound": "Questa conversazione non c'è più.",
+      "notYours": "Prendi in carico la conversazione prima di rispondere.",
+      "empty": "Scrivi prima una risposta.",
+      "generic": "Riprova tra poco."
+    },
+    "off": {
+      "title": "L'assistenza clienti è spenta",
+      "manager": "Accendi l'assistenza clienti in Funzioni ed Eve inizia a rispondere ai tuoi clienti sui canali che scegli, passando a voi quello che non riesce a risolvere.",
+      "member": "L'assistenza clienti è spenta in questo workspace. Chiedi a un owner o a un admin di accenderla in Funzioni.",
+      "open": "Apri Funzioni"
+    },
+    "someone": "Qualcuno"
   },
   "K2": {
     "title": "Ordini",
@@ -68,7 +105,39 @@
     "emptyDescription": "Cerca per email o numero d'ordine per vedere i suoi ordini e cosa consentono le regole.",
     "noMatchTitle": "Nessun cliente trovato",
     "noMatchDescription": "Nessun risultato per «{query}». Controlla come l'hai scritto o prova con il numero d'ordine.",
-    "errorTitle": "Non è stato possibile caricare gli ordini"
+    "errorTitle": "Non è stato possibile caricare gli ordini",
+    "errors": {
+      "generic": "Riprova tra poco."
+    },
+    "check": {
+      "cancel": "Annullare l'ordine",
+      "address": "Cambiare l'indirizzo di consegna",
+      "return": "Aprire un reso",
+      "refund": "Rimborsare {amount}",
+      "refundAlone": "Rimborsare fino a {amount}",
+      "refundFull": "Rimborsare tutti i {amount}"
+    },
+    "reason": {
+      "cancelInWarehouse": "Non ha ancora lasciato il magazzino, quindi si può ancora annullare.",
+      "cancelOff": "La tua policy chiede a Eve di sentire il team di assistenza prima di annullare.",
+      "cancelShipped": "È stato spedito il {date}. Si possono annullare solo gli ordini ancora in magazzino.",
+      "closed": "L'ordine è chiuso: è stato reso o annullato.",
+      "addressInWarehouse": "Non è ancora stato spedito, quindi l'indirizzo si può ancora cambiare.",
+      "addressAfterOn": "La tua policy permette a Eve di cambiare l'indirizzo dopo la spedizione.",
+      "addressShipped": "Gli ordini spediti mantengono il loro indirizzo. Eve può proporre un punto di ritiro.",
+      "addressDelivered": "È già stato consegnato.",
+      "returnNotShipped": "Non è ancora stato spedito: annullarlo è più semplice.",
+      "returnWindowClosed": "I resi chiudono {days} giorni dopo la consegna; per questo ordine hanno chiuso il {date}.",
+      "returnOff": "La tua policy fa decidere i resi al team di assistenza.",
+      "returnInWindow": "I resi sono aperti per {days} giorni dalla consegna, fino al {date}.",
+      "returnNotDelivered": "I resi sono aperti per {days} giorni dalla consegna; non è ancora stato consegnato.",
+      "refundDone": "L'ordine è chiuso: non resta nulla da rimborsare.",
+      "refundNoReturn": "Il rimborso segue un reso, e questo ordine non si può rendere.",
+      "refundBelowLimit": "Entro i {limit} che Eve può rimborsare da sola, quando l'ordine torna o viene annullato.",
+      "refundUpToLimit": "Sotto il limite Eve può rimborsare da sola, una volta ricevuto il reso.",
+      "refundTeam": "Sopra {limit} decide il team di assistenza.",
+      "refundOwner": "Sopra {limit} decide l'owner del workspace."
+    }
   },
   "K3": {
     "title": "Impostazioni dell'assistenza",
@@ -109,6 +178,41 @@
     "testNow": "Prova ora",
     "testFailedTitle": "L'help desk non ha risposto",
     "testFailedDescription": "Le richieste restano nella coda di Eve finché non funziona. Verifica l'indirizzo con chi gestisce il vostro help desk, poi riprova.",
-    "errorTitle": "Non è stato possibile caricare le impostazioni"
+    "errorTitle": "Non è stato possibile caricare le impostazioni",
+    "targetEmail": "Casella dell'assistenza",
+    "targetEmailDetail": "Ogni passaggio di mano arriva qui come email",
+    "targetEmailPlaceholder": "assistenza@iltuonegozio.it",
+    "targetWebhook": "Indirizzo dell'help desk",
+    "targetWebhookDetail": "Eve invia qui ogni passaggio di mano, in https",
+    "targetWebhookPlaceholder": "https://",
+    "testing": "Prova in corso…",
+    "failureTitle": "Non salvato",
+    "channel": {
+      "web": {
+        "name": "Chat sul sito",
+        "detail": "Sulle pagine del tuo negozio"
+      },
+      "email": {
+        "name": "Email",
+        "detail": "I clienti scrivono alla casella dell'assistenza"
+      },
+      "sms": {
+        "name": "SMS",
+        "detail": "I clienti scrivono al numero del tuo agente"
+      },
+      "updates": {
+        "name": "Aggiornamenti sugli ordini",
+        "detail": "Eve scrive per prima quando un ordine parte o è in ritardo"
+      }
+    },
+    "errors": {
+      "refundDays": "La finestra di rimborso è un numero di giorni, fino a 365.",
+      "refundLimit": "Scrivi il limite di rimborso come importo, per esempio 100 o 100,00.",
+      "currency": "Scegli un simbolo di valuta di massimo tre caratteri.",
+      "overLimit": "Scegli chi decide un rimborso più alto.",
+      "ticketTarget": "Scrivi l'indirizzo della casella dell'assistenza, o un indirizzo dell'help desk che inizi con https://.",
+      "notAllowed": "Solo owner e admin possono cambiare le impostazioni dell'assistenza.",
+      "generic": "Riprova tra poco."
+    }
   }
 }

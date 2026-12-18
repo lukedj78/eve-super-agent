@@ -1,5 +1,6 @@
 "use client"
 
+import type { ReactNode } from "react"
 import { useTranslations } from "next-intl"
 import {
   Alert,
@@ -52,7 +53,7 @@ import {
 // Ours: the reason for the escalation sits on top of the conversation, the queue says how long each case has waited,
 // and the reply box only opens while takeover is on, so nobody answers over Eve.
 
-export type SupportCaseStatus = "escalated" | "specialist" | "eve"
+export type SupportCaseStatus = "escalated" | "specialist" | "eve" | "resolved"
 
 export type SupportCase = {
   id: string
@@ -75,21 +76,29 @@ export type SupportMessage = {
 
 export type SupportConversation = {
   caseId: string
-  /** Why Eve handed it over, in a sentence. */
-  escalation: string
+  /** Why Eve handed it over, in a sentence; none when Eve never did. */
+  escalation?: string
   messages: readonly SupportMessage[]
+  /** Another person holds it: their name. The takeover switch is theirs. */
+  heldBy?: string
+  /** When it was resolved, for a resolved one. */
+  resolvedOn?: string
 }
 
 const caseVariant = {
   escalated: "warning",
   specialist: "info",
   eve: "secondary",
+  resolved: "success",
 } as const
 
 export function SupportConsoleView({
   cases,
   conversation,
   takeover = false,
+  resolved = false,
+  off,
+  failure,
   error,
   onSelect,
   onTakeoverChange,
@@ -102,17 +111,25 @@ export function SupportConsoleView({
   /** The open conversation: one of the cases. */
   conversation?: SupportConversation
   takeover?: boolean
+  /** The resolved conversations, the latest first, read only. */
+  resolved?: boolean
+  /** The support module is off in this workspace: what the page says instead (SupportOff). */
+  off?: ReactNode
+  /** The last change did not go through: why, in a sentence. */
+  failure?: string
   error?: ScreenError
   onSelect?: (caseId: string) => void
   onTakeoverChange?: (on: boolean) => void
-  onReply?: (text: string) => void
+  onReply?: (text: string) => void | boolean | Promise<boolean>
   onResolve?: () => void
   onShowResolved?: () => void
   onRetry?: () => void
 }) {
   const t = useTranslations("Screens.K1")
   const empty = cases.length === 0 && !error
-  const waiting = cases.filter((c) => c.status === "escalated").length
+  const waiting = resolved
+    ? 0
+    : cases.filter((c) => c.status === "escalated").length
   const open = cases.find((c) => c.id === conversation?.caseId)
   return (
     <ScreenPage
@@ -121,6 +138,7 @@ export function SupportConsoleView({
       description={t("description")}
       badges={
         !error &&
+        !off &&
         !empty &&
         waiting > 0 && (
           <Badge variant="warning">
@@ -129,84 +147,125 @@ export function SupportConsoleView({
         )
       }
       actions={
-        <Button variant="outline" onClick={onShowResolved}>
-          <Icon name="circle-check" />
-          {t("resolved")}
-        </Button>
+        !off &&
+        (resolved ? (
+          <Button variant="outline" onClick={onShowResolved}>
+            <Icon name="inbox" />
+            {t("backToQueue")}
+          </Button>
+        ) : (
+          <Button variant="outline" onClick={onShowResolved}>
+            <Icon name="circle-check" />
+            {t("resolved")}
+          </Button>
+        ))
       }
     >
-      {error ? (
+      {off ? (
+        off
+      ) : error ? (
         <ScreenErrorAlert
           error={error}
           title={t("errorTitle")}
           onRetry={onRetry}
         />
       ) : empty ? (
-        <ScreenEmpty
-          icon="inbox"
-          title={t("emptyTitle")}
-          description={t("emptyDescription")}
-          action={
-            <Button variant="outline" onClick={onShowResolved}>
-              {t("seeResolved")}
-            </Button>
-          }
-        />
+        resolved ? (
+          <ScreenEmpty
+            icon="circle-check"
+            title={t("resolvedEmptyTitle")}
+            description={t("resolvedEmptyDescription")}
+            action={
+              <Button variant="outline" onClick={onShowResolved}>
+                {t("backToQueue")}
+              </Button>
+            }
+          />
+        ) : (
+          <ScreenEmpty
+            icon="inbox"
+            title={t("emptyTitle")}
+            description={t("emptyDescription")}
+            action={
+              <Button variant="outline" onClick={onShowResolved}>
+                {t("seeResolved")}
+              </Button>
+            }
+          />
+        )
       ) : (
-        <div className="grid items-start gap-6 lg:grid-cols-[26rem_minmax(0,1fr)]">
-          <Card size="sm" role="region" aria-labelledby="k1-queue">
-            <CardHeader>
-              <CardTitle id="k1-queue">{t("queue")}</CardTitle>
-              <CardDescription>{t("queueDescription")}</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <ItemGroup bleed>
-                {cases.map((c) => (
-                  <Item
-                    key={c.id}
-                    size="row"
-                    variant={c.id === open?.id ? "muted" : "default"}
-                    aria-current={c.id === open?.id ? "true" : undefined}
-                    nowrap
-                    render={
-                      <a
-                        href={`?case=${c.id}`}
-                        onClick={(event) => {
-                          if (!onSelect) return
-                          event.preventDefault()
-                          onSelect(c.id)
-                        }}
-                      />
-                    }
-                  >
-                    <ItemContent>
-                      <ItemTitle>
-                        <span className="truncate">{c.topic}</span>
-                      </ItemTitle>
-                      <ItemDescription>
-                        {c.customer} · {t("waited", { time: c.waiting })}
-                      </ItemDescription>
-                    </ItemContent>
-                    <ItemActions>
-                      <Badge variant={caseVariant[c.status]} size="sm">
-                        {t(`status.${c.status}`)}
-                      </Badge>
-                    </ItemActions>
-                  </Item>
-                ))}
-              </ItemGroup>
-            </CardContent>
-          </Card>
-          {open && conversation && (
-            <Conversation
-              open={open}
-              conversation={conversation}
-              takeover={takeover}
-              onTakeoverChange={onTakeoverChange}
-              onReply={onReply}
-              onResolve={onResolve}
-            />
+        <div className="grid gap-6">
+          {failure && (
+            <Alert variant="destructive" live>
+              <Icon name="circle-alert" />
+              <AlertTitle>{t("failureTitle")}</AlertTitle>
+              <AlertDescription>{failure}</AlertDescription>
+            </Alert>
           )}
+          <div className="grid items-start gap-6 lg:grid-cols-[26rem_minmax(0,1fr)]">
+            <Card size="sm" role="region" aria-labelledby="k1-queue">
+              <CardHeader>
+                <CardTitle id="k1-queue">
+                  {resolved ? t("resolvedQueue") : t("queue")}
+                </CardTitle>
+                <CardDescription>
+                  {resolved
+                    ? t("resolvedQueueDescription")
+                    : t("queueDescription")}
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ItemGroup bleed>
+                  {cases.map((c) => (
+                    <Item
+                      key={c.id}
+                      size="row"
+                      variant={c.id === open?.id ? "muted" : "default"}
+                      aria-current={c.id === open?.id ? "true" : undefined}
+                      nowrap
+                      render={
+                        <a
+                          href={`?case=${c.id}`}
+                          onClick={(event) => {
+                            if (!onSelect) return
+                            event.preventDefault()
+                            onSelect(c.id)
+                          }}
+                        />
+                      }
+                    >
+                      <ItemContent>
+                        <ItemTitle>
+                          <span className="truncate">{c.topic}</span>
+                        </ItemTitle>
+                        <ItemDescription>
+                          {c.customer} ·{" "}
+                          {resolved
+                            ? t("resolvedAgo", { time: c.waiting })
+                            : t("waited", { time: c.waiting })}
+                        </ItemDescription>
+                      </ItemContent>
+                      <ItemActions>
+                        <Badge variant={caseVariant[c.status]} size="sm">
+                          {t(`status.${c.status}`)}
+                        </Badge>
+                      </ItemActions>
+                    </Item>
+                  ))}
+                </ItemGroup>
+              </CardContent>
+            </Card>
+            {open && conversation && (
+              <Conversation
+                open={open}
+                conversation={conversation}
+                takeover={takeover}
+                onTakeoverChange={onTakeoverChange}
+                onReply={onReply}
+                onResolve={onResolve}
+              />
+            )}
+          </div>
         </div>
       )}
     </ScreenPage>
@@ -225,10 +284,11 @@ function Conversation({
   conversation: SupportConversation
   takeover: boolean
   onTakeoverChange?: (on: boolean) => void
-  onReply?: (text: string) => void
+  onReply?: (text: string) => void | boolean | Promise<boolean>
   onResolve?: () => void
 }) {
   const t = useTranslations("Screens.K1")
+  const closed = open.status === "resolved"
   return (
     <Card size="sm" role="region" aria-labelledby="k1-conversation">
       <CardHeader>
@@ -250,11 +310,13 @@ function Conversation({
       </CardHeader>
       <CardContent>
         <div className="grid gap-5">
-          <Alert variant="warning" inset>
-            <Icon name="triangle-alert" />
-            <AlertTitle>{t("whyTitle")}</AlertTitle>
-            <AlertDescription>{conversation.escalation}</AlertDescription>
-          </Alert>
+          {conversation.escalation && (
+            <Alert variant="warning" inset>
+              <Icon name="triangle-alert" />
+              <AlertTitle>{t("whyTitle")}</AlertTitle>
+              <AlertDescription>{conversation.escalation}</AlertDescription>
+            </Alert>
+          )}
           <section aria-label={t("messages")} className="flex flex-col gap-4">
             {conversation.messages.map((m) => (
               <Message
@@ -281,35 +343,52 @@ function Conversation({
               </Message>
             ))}
           </section>
-          <Item variant="outline" size="sm">
-            <ItemMedia variant="icon">
-              <Icon name="hand" />
-            </ItemMedia>
-            <ItemContent>
-              <ItemTitle>{t("takeover")}</ItemTitle>
-              <ItemDescription>
-                {takeover ? t("takeoverOn") : t("takeoverOff")}
-              </ItemDescription>
-            </ItemContent>
-            <ItemActions>
-              <Switch
-                aria-label={t("takeover")}
-                checked={takeover}
-                onCheckedChange={(on) => onTakeoverChange?.(on)}
-              />
-            </ItemActions>
-          </Item>
+          {!closed && (
+            <Item variant="outline" size="sm">
+              <ItemMedia variant="icon">
+                <Icon name="hand" />
+              </ItemMedia>
+              <ItemContent>
+                <ItemTitle>{t("takeover")}</ItemTitle>
+                <ItemDescription>
+                  {conversation.heldBy
+                    ? t("heldBy", { name: conversation.heldBy })
+                    : takeover
+                      ? t("takeoverOn")
+                      : t("takeoverOff")}
+                </ItemDescription>
+              </ItemContent>
+              <ItemActions>
+                <Switch
+                  aria-label={t("takeover")}
+                  checked={takeover || !!conversation.heldBy}
+                  disabled={!!conversation.heldBy}
+                  onCheckedChange={(on) => onTakeoverChange?.(on)}
+                />
+              </ItemActions>
+            </Item>
+          )}
         </div>
       </CardContent>
       <CardFooter>
-        {takeover ? (
+        {closed ? (
+          <span className="text-sm text-muted-foreground">
+            {t("resolvedOn", { time: conversation.resolvedOn ?? "" })}
+          </span>
+        ) : conversation.heldBy ? (
+          <span className="text-sm text-muted-foreground">
+            {t("heldFooter", { name: conversation.heldBy })}
+          </span>
+        ) : takeover ? (
           <form
             className="grid w-full gap-3"
-            onSubmit={(event) => {
+            onSubmit={async (event) => {
               event.preventDefault()
-              const text = new FormData(event.currentTarget).get("reply")
-              if (typeof text === "string" && text.trim())
-                onReply?.(text.trim())
+              const form = event.currentTarget
+              const text = new FormData(form).get("reply")
+              if (typeof text !== "string" || !text.trim()) return
+              // The reply box empties once the reply went through; a refused one stays to be sent again.
+              if ((await onReply?.(text.trim())) !== false) form.reset()
             }}
           >
             <Textarea

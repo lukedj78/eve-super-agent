@@ -292,7 +292,8 @@
       "sourceRemoved": "Removed the source {name}",
       "dataModelAdded": "Documented the data model {name}",
       "dataModelAccess": "Changed whether Eve may query {name}: {access}",
-      "dataModelRemoved": "Removed the data model {name}"
+      "dataModelRemoved": "Removed the data model {name}",
+      "supportSaved": "Changed the customer support rules"
     },
     "areas": {
       "capabilities": "Capabilities",
@@ -307,7 +308,8 @@
       "watch": "Watched channels",
       "dataRoles": "Data roles",
       "sources": "Sources",
-      "dataCatalogue": "Data catalogue"
+      "dataCatalogue": "Data catalogue",
+      "support": "Customer support"
     },
     "errors": {
       "generic": "The change wasn't undone. Try again in a moment.",

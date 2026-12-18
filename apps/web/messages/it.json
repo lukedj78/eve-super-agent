@@ -54,7 +54,9 @@
       "access": "Chi usa Eve",
       "watch": "Canali sorvegliati",
       "dataRoles": "Ruoli dati",
-      "evals": "Test di qualità"
+      "evals": "Test di qualità",
+      "support": "Assistenza",
+      "supportSettings": "Impostazioni assistenza"
     },
     "toggleSidebar": "Mostra o nascondi la barra laterale",
     "breadcrumb": "Percorso"

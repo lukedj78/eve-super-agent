@@ -114,7 +114,7 @@ const footerClass = 'flex flex-col gap-(--space-8) p-(--space-8)'
 const contentClass = [
   'relative isolate flex flex-1 flex-col gap-(--space-8) min-h-0 overflow-x-hidden overflow-y-auto [.c-sidebar[data-collapsible=icon]_&]:overflow-hidden',
   '[anchor-scope:--kit-sidebar-item] [&_:is(.c-sidebar-menu-button[data-active]:not(.c-sidebar-menu-item:has(.c-sidebar-menu-sub-button[data-active])_*),.c-sidebar-menu-sub-button[data-active])]:[anchor-name:--kit-sidebar-item] supports-[anchor-name:--kit-sidebar-item]:[&_:is(.c-sidebar-menu-button[data-active]:not(.c-sidebar-menu-item:has(.c-sidebar-menu-sub-button[data-active])_*),.c-sidebar-menu-sub-button[data-active])]:bg-transparent',
-  "before:content-[''] before:pointer-events-none before:absolute before:-z-1 before:rounded-[var(--radius-sm)] before:bg-selected before:opacity-0",
+  "before:content-[''] before:pointer-events-none before:absolute before:-z-1 before:rounded-[var(--radius-sm)] before:bg-[color-mix(in_srgb,var(--foreground)_8%,transparent)] before:opacity-0",
   'before:[position-anchor:--kit-sidebar-item] before:top-[anchor(top)] before:right-[anchor(right)] before:bottom-[anchor(bottom)] before:left-[anchor(left)]',
   'before:[transition:top_calc(260ms*var(--motion-speed))_var(--ease-glide),right_calc(260ms*var(--motion-speed))_var(--ease-glide),bottom_calc(260ms*var(--motion-speed))_var(--ease-glide),left_calc(260ms*var(--motion-speed))_var(--ease-glide),opacity_calc(160ms*var(--motion-speed))_var(--ease-out)] motion-reduce:before:transition-none!',
   'supports-[anchor-name:--kit-sidebar-item]:has-[:is(.c-sidebar-menu-button,.c-sidebar-menu-sub-button)[data-active]]:before:opacity-100 [&:has([hidden]_.c-sidebar-menu-sub-button[data-active])]:before:opacity-0!',
@@ -159,9 +159,10 @@ const itemBase = [
   // Hover: a touch darker than the inset rail (the text colour at 6%), where the muted line under a name still reads at
   // 4.5:1; the kit's accent was a step too dark for it.
   'not-data-active:hover:bg-[color-mix(in_srgb,var(--foreground)_6%,var(--background))] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-(--ring) focus-visible:-outline-offset-2',
-  // The active item is a card on the rail: the card's fill with a hairline, so it shows on the tinted rail of the
-  // inset variant in both themes (--selected matches the rail's tint in the light theme and would vanish).
-  'data-active:bg-(--card) data-active:shadow-[inset_0_0_0_1px_var(--border-muted)] data-active:text-selected-foreground data-active:font-label data-active:[&>svg]:text-(--selected-icon)',
+  // The active item is a grey pill on the rail (DESIGN.md, Shell): the text colour at 8% over the rail, no hairline,
+  // text and icon in the text colour at weight 500. Transparent, so it reads one step darker than the tinted rail in
+  // both themes, and darker than hover.
+  'data-active:bg-[color-mix(in_srgb,var(--foreground)_8%,transparent)] data-active:text-foreground data-active:font-label data-active:[&>svg]:text-foreground',
   'aria-disabled:opacity-50 aria-disabled:pointer-events-none disabled:opacity-50 disabled:pointer-events-none',
   '[--sidebar-press:calc(260ms*var(--motion-speed))] active:[--sidebar-press:calc(100ms*var(--motion-speed))] active:scale-[0.97]',
 ].join(' ')

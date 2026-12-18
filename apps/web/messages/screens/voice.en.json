@@ -1,1 +1,64 @@
-{}
+{
+  "C1": {
+    "startTitle": "Start a call with Eve",
+    "startDescription": "Talk instead of typing. Your browser will ask for the microphone, and a call lasts up to {minutes} minutes.",
+    "start": "Start call",
+    "headTitle": "Call with Eve",
+    "headTime": "{elapsed} of {limit}",
+    "headCapReached": "Ended at the {limit} limit",
+    "timeUsed": "Call time used",
+    "status": {
+      "connecting": "Connecting",
+      "live": "Live",
+      "muted": "Muted",
+      "ended": "Ended"
+    },
+    "transcript": "Live transcript",
+    "you": "You",
+    "eve": "Eve",
+    "connectingWave": "Connecting the call",
+    "connectingNote": "Connecting you to Eve…",
+    "blockedTitle": "Eve can't hear you",
+    "blockedDescription": "Your browser blocked the microphone. Allow it from the icon in the address bar, then try again.",
+    "tryAgain": "Try again",
+    "mutedTitle": "You're muted",
+    "mutedDescription": "Eve can't hear you until you unmute. You can still type a message.",
+    "capTitle": "The call ended after {minutes} minutes",
+    "capDescription": "Calls have a time limit. Start a new call to carry on; the transcript stays here.",
+    "errorTitle": "The call dropped",
+    "notConfiguredTitle": "Voice calls are not set up yet",
+    "notConfiguredDescription": "Ask whoever runs your workspace to turn on voice calls. Until then you can ask Eve the same things in the chat.",
+    "openChat": "Open the chat",
+    "bar": {
+      "idle": "Ready to call",
+      "ended": "Call ended",
+      "connecting": "Connecting…",
+      "listening": "Listening",
+      "thinking": "Thinking",
+      "talking": "Speaking",
+      "mute": "Mute",
+      "keyboard": "Type a message",
+      "start": "Call again",
+      "end": "End",
+      "message": "Your message",
+      "messagePlaceholder": "Type a message to Eve…",
+      "send": "Send",
+      "waveLive": "Your voice",
+      "waveProcessing": "Waiting for Eve",
+      "waveIdle": "Microphone off"
+    }
+  },
+  "C2": {
+    "waiting": "Waiting for your answer",
+    "approved": "Approved",
+    "rejected": "Rejected",
+    "listening": "Say \"approve\" or \"reject\", or tap a button.",
+    "unclear": "Eve heard \"{heard}\". Say \"approve\" or \"reject\", or tap a button.",
+    "approvedByVoice": "You said \"approve\". Eve sent the message.",
+    "approvedByTap": "You tapped Approve. Eve sent the message.",
+    "rejectedByVoice": "You said \"reject\". Nothing was sent.",
+    "rejectedByTap": "You tapped Reject. Nothing was sent.",
+    "approve": "Approve",
+    "reject": "Reject"
+  }
+}

@@ -1,4 +1,4 @@
-import { jsonb, pgTable, text, timestamp } from "drizzle-orm/pg-core"
+import { index, jsonb, pgTable, text, timestamp } from "drizzle-orm/pg-core"
 
 import { organization, user } from "./auth.ts"
 
@@ -25,3 +25,39 @@ export const approvalPolicy = pgTable("approval_policy", {
     .$onUpdate(() => new Date())
     .notNull(),
 })
+
+/**
+ * One of Eve's actions as the approval policy decided it (T-15): the rule and who may answer when the call was made,
+ * kept so a request already waiting keeps the rule it was made under, and so the audit trail can say who approved it.
+ * Keyed by the tool call; written by the agent's approval policy, read by its answer policy and its audit hook.
+ */
+export const approvalRequest = pgTable(
+  "approval_request",
+  {
+    callId: text("call_id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    /** Who asked: the person whose turn made the call. */
+    requestedBy: text("requested_by")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    sessionId: text("session_id").notNull(),
+    toolName: text("tool_name").notNull(),
+    action: text("action").notNull(),
+    rule: text("rule").notNull(),
+    answeredBy: text("answered_by").notNull(),
+    /** The sentence the person was shown. */
+    prompt: text("prompt").notNull().default(""),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    approvedBy: text("approved_by").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index("approval_request_org_idx").on(table.organizationId, table.createdAt),
+  ]
+)

@@ -1127,6 +1127,19 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expect(
         page.getByText("Here is the screen as it is now.")
       ).toBeVisible()
+      // A sign-in waiting for the person (G7): the card links to its approval page.
+      await send(page, "SIGNIN")
+      await expect(
+        page.getByText(
+          en.Chat.browser.signInTitle.replace(
+            "{site}",
+            "portal.supplier.example"
+          )
+        )
+      ).toBeVisible()
+      await expect(
+        page.getByRole("link", { name: en.Chat.browser.review, exact: true })
+      ).toHaveAttribute("href", /\/en\/approve\/x{43}$/)
       // A step only the person can do: the card links to the handoff (D2), until the link expires.
       await send(page, "HANDOFF")
       await expect(page.getByText(en.Chat.browser.handoffTitle)).toBeVisible()
@@ -1136,10 +1149,16 @@ for (const colorScheme of ["light", "dark"] as const) {
         )
       ).toBeVisible()
       await check(page, "Eve's browser in the chat")
+      await page.screenshot({
+        path: `../../docs/screens/browser/browser-live-chat-${test.info().project.name}-${colorScheme}.png`,
       // D1: the steps Eve took and the screenshots its browser kept, as pictures.
-      await page.getByRole("link", { name: en.Chat.browser.watch, exact: true }).click()
+      await page
+        .getByRole("link", { name: en.Chat.browser.watch, exact: true })
+        .click()
       await expect(page).toHaveURL(/\/browser\/[\w-]+$/)
-      await expect(page.getByText(/^Opened http:\/\/localhost/).first()).toBeVisible()
+      await expect(
+        page.getByText(/^Opened http:\/\/localhost/).first()
+      ).toBeVisible()
       await expect(badge(page, D1.status.waiting)).toBeVisible()
       const picture = page
         .locator('img[src^="/api/browser/shots/"]')
@@ -1154,7 +1173,9 @@ for (const colorScheme of ["light", "dark"] as const) {
       await check(page, "Eve's browser session")
       // D2: the last screenshot until the live view of a hosted browser, then hand back and Eve hears it in the chat.
       await page.goto(chat)
-      await page.getByRole("link", { name: en.Chat.browser.takeOver, exact: true }).click()
+      await page
+        .getByRole("link", { name: en.Chat.browser.takeOver, exact: true })
+        .click()
       await expect(page).toHaveURL(/\/handoff\/[\w-]+$/)
       await expect(
         page

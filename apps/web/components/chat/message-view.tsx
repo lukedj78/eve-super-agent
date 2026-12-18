@@ -314,11 +314,15 @@ export function MessageView({
                     />
                   )
                 const browser =
-                  part.state === "completed"
-                    ? browserCardOf(part.output)
-                    : null
+                  part.state === "completed" ? browserCardOf(part.output) : null
                 if (browser)
-                  return <BrowserCard key={part.callId} card={browser} />
+                  return (
+                    <BrowserCard
+                      key={part.callId}
+                      card={browser}
+                      latest={latest}
+                    />
+                  )
                 if (part.name === RENDER_UI && RUNNING.has(part.state))
                   return <ResultCardSkeleton key={part.callId} chart />
                 const result =

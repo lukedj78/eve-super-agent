@@ -19,7 +19,14 @@ import type { BrowserCard as BrowserCardData } from "@/lib/chat/answer-parts"
 // the step it hands to the person, with Take over (the D2 link, the turn's main action), or a sign-in waiting for the
 // person's approval (G7), with Review; the links say until when they work.
 
-export function BrowserCard({ card }: { card: BrowserCardData }) {
+export function BrowserCard({
+  card,
+  latest,
+}: {
+  card: BrowserCardData
+  /** Under the conversation's last reply: its link is the turn's main action (yellow); an older one is outline. */
+  latest: boolean
+}) {
   const t = useTranslations("Chat.browser")
   const format = useFormatter()
   if (card.kind === "task")
@@ -66,7 +73,11 @@ export function BrowserCard({ card }: { card: BrowserCardData }) {
           <ItemDescription>{until}</ItemDescription>
         </ItemContent>
         <ItemActions>
-          <Button size="sm" render={<Link href={card.path} />}>
+          <Button
+            size="sm"
+            variant={latest ? "default" : "outline"}
+            render={<Link href={card.path} />}
+          >
             <Icon name="key" />
             {t("review")}
           </Button>
@@ -84,7 +95,11 @@ export function BrowserCard({ card }: { card: BrowserCardData }) {
         <ItemDescription>{until}</ItemDescription>
       </ItemContent>
       <ItemActions>
-        <Button size="sm" render={<Link href={card.path} />}>
+        <Button
+          size="sm"
+          variant={latest ? "default" : "outline"}
+          render={<Link href={card.path} />}
+        >
           <Icon name="hand" />
           {t("takeOver")}
         </Button>

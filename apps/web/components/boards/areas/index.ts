@@ -3,6 +3,7 @@ import { ADMIN } from "./admin"
 import { BROWSER } from "./browser"
 import { CHANNELS } from "./channels"
 import { CHAT } from "./chat"
+import { KNOWLEDGE } from "./knowledge"
 import { MEMORY } from "./memory"
 import { SETTINGS } from "./settings"
 import { SUPPORT } from "./support"
@@ -18,6 +19,7 @@ export const BOARD_AREAS: readonly BoardArea[] = [
   VOICE,
   BROWSER,
   MEMORY,
+  KNOWLEDGE,
   SETTINGS,
   ADMIN,
   CHANNELS,

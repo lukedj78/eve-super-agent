@@ -776,6 +776,7 @@
     "channelMessage": "Messaggio {channel}",
     "state": {
       "live": "Nell'app",
+      "ready": "Pronta da collegare",
       "drawn": "Disegnata",
       "planned": "Prevista"
     },

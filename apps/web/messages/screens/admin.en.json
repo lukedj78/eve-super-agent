@@ -776,6 +776,7 @@
     "channelMessage": "{channel} message",
     "state": {
       "live": "In the app",
+      "ready": "Ready to connect",
       "drawn": "Drawn",
       "planned": "Planned"
     },

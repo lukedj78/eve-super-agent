@@ -90,6 +90,7 @@ export async function startAgent({
   secret,
   appUrl,
   port: wantedPort,
+  env: extraEnv,
 }: {
   name: string
   fixture: URL
@@ -99,6 +100,8 @@ export async function startAgent({
   secret: string
   appUrl: string
   port?: number
+  /** Settings for this suite only, such as a channel's keys and a stand-in for its service. */
+  env?: Record<string, string>
 }) {
   const workDir = `${agentDir}.isolation/${name}/`
   rmSync(workDir, { recursive: true, force: true })
@@ -126,6 +129,7 @@ export async function startAgent({
     BETTER_AUTH_SECRET: secret,
     BETTER_AUTH_URL: appUrl,
     EVE_TELEMETRY_DISABLED: "1",
+    ...extraEnv,
   }
   await run(bin, ["build"], { cwd: workDir, env, maxBuffer: 64 * 1024 * 1024 })
   const port = wantedPort ?? (await freePort())

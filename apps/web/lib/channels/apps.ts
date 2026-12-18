@@ -12,7 +12,12 @@ import type { ChannelKindInstalled } from "@eve-super-agent/db"
 
 /** What a check found: where it is installed when the service answered, `rejected` when it refused. */
 export type ChannelCheck =
-  | { outcome: "passed"; account: string }
+  | {
+      outcome: "passed"
+      account: string
+      /** The service's own id for where it is installed, which the agent's channel finds the workspace by. */
+      externalId: string
+    }
   | { outcome: "rejected" | "unreachable" }
 
 /** The server settings each channel needs, by name: shown to admins when a channel is not set up. */
@@ -51,7 +56,7 @@ export function installUrl(
       {
         client_id: env("SLACK_CLIENT_ID"),
         scope:
-          "app_mentions:read,channels:history,channels:read,chat:write,im:history,im:read,im:write,users:read",
+          "app_mentions:read,channels:history,channels:read,chat:write,files:read,groups:history,im:history,im:read,im:write,mpim:history,users:read,users:read.email",
       },
     ],
     discord: [
@@ -90,13 +95,21 @@ export async function completeInstall(
   kind: ChannelKindInstalled,
   query: URLSearchParams,
   redirectUri: string
-): Promise<{ account: string; secret: Record<string, string> } | null> {
+): Promise<{
+  account: string
+  externalId: string
+  secret: Record<string, string>
+} | null> {
   if (kind === "github") {
     const installation = query.get("installation_id") ?? ""
     if (!/^\d+$/.test(installation)) return null
     const check = await checkChannel("github", { installation })
     return check.outcome === "passed"
-      ? { account: check.account, secret: { installation } }
+      ? {
+          account: check.account,
+          externalId: check.externalId,
+          secret: { installation },
+        }
       : null
   }
   const code = query.get("code")
@@ -152,7 +165,7 @@ export async function completeInstall(
   if (!stored) return null
   const check = await checkChannel(kind, stored)
   return check.outcome === "passed"
-    ? { account: check.account, secret: stored }
+    ? { account: check.account, externalId: check.externalId, secret: stored }
     : null
 }
 
@@ -171,7 +184,11 @@ export async function checkChannel(
         if (!response.ok) return { outcome: "unreachable" }
         const body = (await response.json()) as Record<string, unknown>
         if (body.ok === true)
-          return { outcome: "passed", account: String(body.team ?? "") }
+          return {
+            outcome: "passed",
+            account: String(body.team ?? ""),
+            externalId: String(body.team_id ?? ""),
+          }
         return ["invalid_auth", "token_revoked", "account_inactive"].includes(
           String(body.error)
         )
@@ -183,7 +200,10 @@ export async function checkChannel(
           `https://discord.com/api/v10/guilds/${encodeURIComponent(secret.guild ?? "")}`,
           { headers: { authorization: `Bot ${env("DISCORD_BOT_TOKEN")}` } }
         )
-        return answer(response, (body) => String(body.name ?? ""))
+        return answer(response, (body) => [
+          String(body.name ?? ""),
+          String(body.id ?? ""),
+        ])
       }
       case "linear": {
         const response = await call("https://api.linear.app/graphql", {
@@ -192,14 +212,18 @@ export async function checkChannel(
             authorization: `Bearer ${secret.access}`,
             "content-type": "application/json",
           },
-          body: JSON.stringify({ query: "{ organization { name } }" }),
+          body: JSON.stringify({ query: "{ organization { id name } }" }),
         })
-        return answer(response, (body) =>
-          String(
-            (body.data as { organization?: { name?: unknown } } | undefined)
-              ?.organization?.name ?? ""
-          )
-        )
+        return answer(response, (body) => {
+          const organization = (
+            body.data as
+              { organization?: { id?: unknown; name?: unknown } } | undefined
+          )?.organization
+          return [
+            String(organization?.name ?? ""),
+            String(organization?.id ?? ""),
+          ]
+        })
       }
       case "github": {
         const jwt = appJwt()
@@ -213,9 +237,12 @@ export async function checkChannel(
             },
           }
         )
-        return answer(response, (body) =>
-          String((body.account as { login?: unknown } | undefined)?.login ?? "")
-        )
+        return answer(response, (body) => [
+          String(
+            (body.account as { login?: unknown } | undefined)?.login ?? ""
+          ),
+          String(body.id ?? ""),
+        ])
       }
     }
   } catch {
@@ -276,7 +303,8 @@ const call = (url: string, init: RequestInit) =>
 
 async function answer(
   response: Response,
-  account: (body: Record<string, unknown>) => string
+  /** Where it is installed, in words and as the service's id. */
+  place: (body: Record<string, unknown>) => [string, string]
 ): Promise<ChannelCheck> {
   if (
     response.status === 401 ||
@@ -285,10 +313,10 @@ async function answer(
   )
     return { outcome: "rejected" }
   if (!response.ok) return { outcome: "unreachable" }
-  return {
-    outcome: "passed",
-    account: account((await response.json()) as Record<string, unknown>),
-  }
+  const [account, externalId] = place(
+    (await response.json()) as Record<string, unknown>
+  )
+  return { outcome: "passed", account, externalId }
 }
 
 /** The GitHub App's own token: a JWT signed with its private key, good for nine minutes. */

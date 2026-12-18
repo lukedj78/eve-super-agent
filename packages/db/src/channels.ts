@@ -1,7 +1,7 @@
-import { and, eq } from "drizzle-orm"
+import { and, eq, sql } from "drizzle-orm"
 
 import type { Db } from "./client.ts"
-import { user } from "./schema/auth.ts"
+import { member, user } from "./schema/auth.ts"
 import { workspaceChannel } from "./schema/channels.ts"
 import { openSecret, sealSecret } from "./secrets.ts"
 
@@ -55,7 +55,12 @@ export async function saveWorkspaceChannel(
   organizationId: string,
   userId: string,
   kind: ChannelKindInstalled,
-  input: { account: string; secret: Record<string, string> }
+  input: {
+    account: string
+    secret: Record<string, string>
+    /** The service's id for where it is installed (Slack team, Discord server, GitHub installation, Linear org). */
+    externalId?: string
+  }
 ): Promise<boolean> {
   const [existing] = await db
     .select({ kind: workspaceChannel.kind })
@@ -70,6 +75,7 @@ export async function saveWorkspaceChannel(
   const now = new Date()
   const values = {
     account: input.account.slice(0, 200),
+    externalId: input.externalId?.slice(0, 200) || null,
     sealed: sealSecret(
       serverSecret,
       PURPOSE,
@@ -114,13 +120,69 @@ export async function readWorkspaceChannelSecret(
   ) as Record<string, string>
 }
 
+/** The workspace whose channel the service installed under this id, or null: how a channel knows whose event it is. */
+export async function findChannelWorkspace(
+  db: Db,
+  kind: ChannelKindInstalled,
+  externalId: string
+): Promise<{ organizationId: string; status: "connected" | "expired" } | null> {
+  if (!externalId) return null
+  const [row] = await db
+    .select({
+      organizationId: workspaceChannel.organizationId,
+      status: workspaceChannel.status,
+    })
+    .from(workspaceChannel)
+    .where(
+      and(
+        eq(workspaceChannel.kind, kind),
+        eq(workspaceChannel.externalId, externalId)
+      )
+    )
+    .limit(1)
+  return row ?? null
+}
+
+export type ChannelMember = {
+  userId: string
+  name: string
+  role: string
+}
+
+/**
+ * The member of the workspace with this email, or null: who a message on a channel comes from. A channel knows a
+ * person by the email the service holds for them (a Slack profile, a mail's sender), so only people of the workspace
+ * reach Eve there, as themselves; everyone else gets no answer.
+ */
+export async function findChannelMember(
+  db: Db,
+  organizationId: string,
+  email: string
+): Promise<ChannelMember | null> {
+  const address = email.trim().toLowerCase()
+  if (!address.includes("@")) return null
+  const [row] = await db
+    .select({ userId: user.id, name: user.name, role: member.role })
+    .from(member)
+    .innerJoin(user, eq(user.id, member.userId))
+    .where(
+      and(
+        eq(member.organizationId, organizationId),
+        sql`lower(${user.email}) = ${address}`
+      )
+    )
+    .limit(1)
+  return row ?? null
+}
+
 /** Records how a check went: connected (with the account the service named) or expired. */
 export async function setWorkspaceChannelStatus(
   db: Db,
   organizationId: string,
   kind: ChannelKindInstalled,
   status: "connected" | "expired",
-  account?: string
+  account?: string,
+  externalId?: string
 ): Promise<void> {
   await db
     .update(workspaceChannel)
@@ -128,6 +190,7 @@ export async function setWorkspaceChannelStatus(
       status,
       checkedAt: new Date(),
       ...(account ? { account: account.slice(0, 200) } : {}),
+      ...(externalId ? { externalId: externalId.slice(0, 200) } : {}),
     })
     .where(
       and(

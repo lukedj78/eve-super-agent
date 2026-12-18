@@ -67,8 +67,12 @@ import { TemplatesMap } from "./h13-map"
 export type TemplateFilter = "all" | "web" | "channels"
 export type TemplatesTab = "map" | "list"
 
-const STATE_BADGE: Record<ScreenState, "success" | "solid" | "outline"> = {
+const STATE_BADGE: Record<
+  ScreenState,
+  "success" | "info" | "solid" | "outline"
+> = {
   live: "success",
+  ready: "info",
   drawn: "solid",
   planned: "outline",
 }

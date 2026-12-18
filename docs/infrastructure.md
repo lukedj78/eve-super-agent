@@ -42,6 +42,19 @@ Development with no account at all: `pnpm --filter @eve-super-agent/db db:dev-se
 (PGlite, the real migrations applied) on port 5433; put
 `DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5433/postgres` in `apps/web/.env.local`.
 
+## Channels: switching one on
+
+A channel's code is in the agent (`apps/agent/agent/channels/`) and is tested against a stand-in for the service
+(`apps/agent/test/e2e/channels.e2e.ts`). It answers nobody until the person running Eve creates the service's app and
+puts its keys on the server; nothing is created or paid for here.
+
+- **Slack** (I1, I2, I8): one Slack app for every workspace. In its settings, OAuth redirect
+  `https://<app>/api/channels/slack/callback`; Request URL `https://<agent>/eve/v1/slack` under Event Subscriptions
+  (`app_mention`, `message.channels`, `message.groups`, `message.im`, `message.mpim`, `agent_session_stopped`),
+  Interactivity and each slash command; code channels on. Keys: `SLACK_CLIENT_ID` and `SLACK_CLIENT_SECRET` on the web
+  app, `SLACK_SIGNING_SECRET` on the agent. An admin then adds it from H7, which keeps the workspace's bot token
+  sealed and the Slack team id the agent finds the workspace by.
+
 ## Resend: limits and slots
 
 Checked on 17 December 2026 against Resend's own pages (`resend.com/pricing.md` and the account quotas page).

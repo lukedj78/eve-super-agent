@@ -1,0 +1,148 @@
+import { describe, expect, it } from "vitest"
+
+import {
+  approvalOf,
+  changeOf,
+  codeOf,
+  sourcesOf,
+} from "../agent/lib/channels/contract"
+import {
+  approvalDetails,
+  changeMessage,
+  codeBar,
+  escape,
+  sourcesBlock,
+} from "../agent/lib/channels/slack-blocks"
+import { channelLocale, wordsFor } from "../agent/lib/channels/words"
+
+const en = wordsFor("en")
+
+describe("what tools hand a channel", () => {
+  it("reads sources from every call, numbered, each once, https links only", () => {
+    expect(
+      sourcesOf([
+        { sources: [{ n: 2, title: "Handbook", where: "Notion" }] },
+        null,
+        {
+          sources: [
+            { n: 1, title: "Policy", where: "Drive", url: "https://x.test/p" },
+            { title: "Policy", where: "Drive", url: "https://x.test/p" },
+            { title: "Bad", where: "Web", url: "javascript:alert(1)" },
+            { title: "", where: "nowhere" },
+          ],
+        },
+      ])
+    ).toEqual([
+      { n: 1, title: "Policy", where: "Drive", url: "https://x.test/p" },
+      { n: 2, title: "Handbook", where: "Notion" },
+      { n: 3, title: "Bad", where: "Web" },
+    ])
+  })
+  it("reads an approval only when it says what, and who may approve", () => {
+    expect(
+      approvalOf({ approval: { title: "Refund", details: [] } })
+    ).toBeNull()
+    expect(
+      approvalOf({
+        approval: {
+          title: "Refund",
+          approvers: "the leads",
+          details: [{ label: "Amount", value: "9 EUR" }, { label: 3 }],
+          expiresAt: "not a date",
+        },
+      })
+    ).toEqual({
+      title: "Refund",
+      approvers: "the leads",
+      details: [{ label: "Amount", value: "9 EUR" }],
+    })
+  })
+  it("reads a code context and a change, and refuses half of one", () => {
+    expect(
+      codeOf({
+        code: { repo: "a/b", branch: "x", files: 2, status: "working" },
+      })
+    ).toEqual({
+      repo: "a/b",
+      branch: "x",
+      files: 2,
+      behind: 0,
+      status: "working",
+    })
+    expect(
+      codeOf({ code: { repo: "a/b", branch: "x", files: 2, status: "green" } })
+    ).toBeNull()
+    expect(
+      changeOf({ change: { file: "a.ts", added: 1, removed: 0, lines: [] } })
+    ).toBeNull()
+  })
+})
+
+describe("what Eve posts in Slack", () => {
+  it("escapes what a person or a tool wrote", () => {
+    expect(escape("<@U1> & <!channel>")).toBe(
+      "&lt;@U1&gt; &amp; &lt;!channel&gt;"
+    )
+    const block = sourcesBlock(
+      [{ n: 1, title: "A|B <x>", where: "<!here>", url: "https://x.test/a|b" }],
+      en
+    )
+    expect(JSON.stringify(block)).toContain(
+      "<https://x.test/a%7Cb|A¦B &lt;x&gt;> · &lt;!here&gt;"
+    )
+  })
+  it("puts the approval's facts, who may approve and Open in Eve in its details", () => {
+    const message = approvalDetails(
+      {
+        title: "Refund",
+        approvers: "the leads",
+        details: [{ label: "Amount", value: "9 EUR" }],
+        expiresAt: "2026-12-19T16:00:00.000Z",
+      },
+      wordsFor("it"),
+      "https://eve.test/s/abc"
+    )
+    const text = JSON.stringify(message)
+    expect(text).toContain("Possono approvare solo the leads.")
+    expect(text).toContain("<!date^1797696000^")
+    expect(text).toContain('"url":"https://eve.test/s/abc"')
+    expect(text).not.toContain("eve_input:")
+    expect(
+      JSON.stringify(
+        approvalDetails({ title: "R", approvers: "x", details: [] }, en, null)
+      )
+    ).not.toContain("actions")
+  })
+  it("draws the code bar and a diff with Open pull request as the main action", () => {
+    expect(
+      JSON.stringify(
+        codeBar(
+          { repo: "a/b", branch: "x", files: 1, behind: 0, status: "failing" },
+          en
+        )
+      )
+    ).toContain("*a/b* · `x` · 1 file changed · Tests fail")
+    const message = changeMessage(
+      {
+        file: "a.ts",
+        added: 1,
+        removed: 1,
+        lines: [
+          { kind: "removed", text: "old ```" },
+          { kind: "added", text: "new" },
+        ],
+      },
+      en
+    )
+    const text = JSON.stringify(message)
+    expect(text).toContain("```diff\\n- old ʼʼʼ\\n+ new\\n```")
+    expect(text).toContain('"style":"primary"')
+    expect(text).toContain("Open pull request")
+  })
+  it("speaks Italian to an Italian profile, English to anyone else", () => {
+    expect(channelLocale("it-IT")).toBe("it")
+    expect(channelLocale("it")).toBe("it")
+    expect(channelLocale("ita")).toBe("en")
+    expect(channelLocale(undefined)).toBe("en")
+  })
+})

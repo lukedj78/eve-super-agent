@@ -39,7 +39,7 @@ export async function recordChat(
   organizationId: string,
   userId: string,
   id: string,
-  change: { title?: string; sent?: boolean },
+  change: { title?: string; sent?: boolean; channel?: ChatChannel },
   now: Date = new Date()
 ): Promise<boolean> {
   const title = clean(change.title, CHAT_TITLE_LENGTH)
@@ -51,6 +51,7 @@ export async function recordChat(
       organizationId,
       userId,
       title,
+      ...(change.channel ? { channel: change.channel } : {}),
       messages: sent,
       createdAt: now,
       updatedAt: now,

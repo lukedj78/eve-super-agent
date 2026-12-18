@@ -316,6 +316,13 @@
       "when": 1797632512332,
       "tag": "0041_page_watch_fingerprint",
       "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1797632669921,
+      "tag": "0042_login_request_used",
+      "breakpoints": true
     }
   ]
 }

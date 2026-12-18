@@ -171,3 +171,51 @@ export async function screenshot(page: Page): Promise<Uint8Array> {
   if (first.byteLength <= 600 * 1024) return first
   return page.screenshot({ type: "jpeg", quality: 30 })
 }
+
+const VISIBLE = ":visible"
+const USERNAME =
+  'input[autocomplete="username"], input[type="email"], input[name*="user" i], input[name*="email" i], input[name*="login" i], input[id*="user" i], input[id*="email" i], input[type="text"]'
+
+/**
+ * Signs in on the page with a saved login (G7): the username field, then the password field (waiting for it when the
+ * site asks for the username first), then Enter. The password goes from the vault to the page and nowhere else: never
+ * to the model, the log or a screenshot's label. False when the page has no login form.
+ */
+export async function fillLogin(
+  page: Page,
+  login: { username: string; password: string }
+): Promise<boolean> {
+  const password = page.locator(`input[type="password"]${VISIBLE}`).first()
+  const user = page
+    .locator(
+      USERNAME.split(", ")
+        .map((s) => `${s}${VISIBLE}`)
+        .join(", ")
+    )
+    .first()
+  if (!(await password.count())) {
+    // A two-step sign-in: the username first, then the password on the next screen.
+    if (!(await user.count())) return false
+    await user.fill(login.username, { timeout: 5_000 })
+    await user.press("Enter")
+    const next = await password
+      .waitFor({ state: "visible", timeout: 10_000 })
+      .then(() => true)
+      .catch(() => false)
+    if (!next) return false
+  } else if (await user.count()) {
+    await user.fill(login.username, { timeout: 5_000 })
+  }
+  await password.fill(login.password, { timeout: 5_000 })
+  await password.press("Enter")
+  await page
+    .waitForLoadState("domcontentloaded", { timeout: 10_000 })
+    .catch(() => {})
+  await page.waitForTimeout(500)
+  return true
+}
+
+/** Whether the page still asks for a password: the sign-in did not go through. */
+export async function asksForPassword(page: Page): Promise<boolean> {
+  return (await page.locator(`input[type="password"]${VISIBLE}`).count()) > 0
+}

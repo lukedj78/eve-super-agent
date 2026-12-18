@@ -291,7 +291,9 @@
     "tryAgain": "Try again",
     "fromEveVault": "Your vault in Eve",
     "minutes": "{count, plural, one {# minute} other {# minutes}}",
-    "failed": "Your answer could not be saved. Try again; the link still works until it expires."
+    "failed": "Your answer could not be saved. Try again; the link still works until it expires.",
+    "approvedSay": "I approved the sign-in to {site}. Go ahead.",
+    "deniedSay": "I denied the sign-in to {site}. Go on without it, or ask me how."
   },
   "G8": {
     "title": "Browser",

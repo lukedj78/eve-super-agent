@@ -1,9 +1,12 @@
 import { createServer, type Server } from "node:http"
 import type { AddressInfo } from "node:net"
 import {
+  decideLoginRequest,
   getBrowserSession,
   getBrowserShotImage,
+  listBrowserIdentities,
   listRuns,
+  saveVaultItem,
 } from "@eve-super-agent/db"
 import { Client } from "eve/client"
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
@@ -23,9 +26,41 @@ const SITE = `<!doctype html><title>Rooms</title>
   <button type="submit">Book</button>
 </form>`
 
+const LOGIN = `<!doctype html><title>Supplier</title>
+<h1>Sign in</h1>
+<form action="/account" method="post">
+  <label for="user">Email</label><input id="user" name="user" type="email" autocomplete="username">
+  <label for="pass">Password</label><input id="pass" name="pass" type="password">
+  <button type="submit">Sign in</button>
+</form>`
+
+const ACCOUNT = `<!doctype html><title>Checkout</title>
+<h1>Welcome alice@alpha.test</h1>
+<p>Office chair, total €90.00, paid with the card on file.</p>
+<form action="/ordered" method="get"><button type="submit">Place order</button></form>`
+
 function site() {
   const server: Server = createServer((request, response) => {
     response.setHeader("content-type", "text/html")
+    if (request.url === "/login") return response.end(LOGIN)
+    if (request.url === "/account" && request.method === "POST") {
+      let body = ""
+      request.on("data", (chunk) => (body += chunk))
+      request.on("end", () => {
+        const form = new URLSearchParams(body)
+        response.end(
+          form.get("user") === "alice@alpha.test" &&
+            form.get("pass") === "correct horse"
+            ? ACCOUNT
+            : LOGIN
+        )
+      })
+      return
+    }
+    if (request.url?.startsWith("/ordered"))
+      return response.end(
+        "<!doctype html><title>Ordered</title><p>Order placed</p>"
+      )
     if (request.url?.startsWith("/booked"))
       return response.end(
         `<!doctype html><title>Booked</title><p>Booked for ${new URL(request.url, "http://x").searchParams.get("who")}</p>`
@@ -215,6 +250,104 @@ describe("Eve's browser (D1, D2, E13)", () => {
       run!.sessionId!
     )
     expect(task?.status).toBe("waiting")
+  }, 120_000)
+
+  it("signs in with the saved login once the person approves, and pays under the limit", async () => {
+    await saveVaultItem(getDbOf(), SECRET, alpha, alice.userId, {
+      kind: "login",
+      site: "127.0.0.1",
+      username: "alice@alpha.test",
+      password: "correct horse",
+    })
+    const client = new Client({
+      baseUrl: agent.base,
+      headers: { cookie: alice.cookie },
+    })
+    const { session, delivery } = await client.sessions.create({
+      message: call("browser_open", {
+        task: "order the chair",
+        url: `${base}/login`,
+      }),
+    })
+    const asked = await delivery.result()
+    await (
+      await session.respond(
+        asked.interactions.map((request) => ({
+          interactionId: request.interactionId,
+          optionId: "approve",
+        }))
+      )
+    ).result()
+    // "Ask before signing in" is on by default: a card with the approval link, and Eve waits.
+    const waiting = await (
+      await session.send(
+        call("browser_sign_in", { reason: "To place the chair order" })
+      )
+    ).result()
+    expect(waiting.reply).toContain("card to approve signing in")
+    const token = /\/approve\/([A-Za-z0-9_-]+)/.exec(
+      JSON.stringify(await session.snapshot())
+    )?.[1]
+    expect(token).toBeTruthy()
+    await decideLoginRequest(getDbOf(), token!, alice.userId, "approved")
+    // Approved: the vault login fills the form; the password never reaches the model.
+    const signedIn = await (
+      await session.send(
+        call("browser_sign_in", { reason: "To place the chair order" })
+      )
+    ).result()
+    expect(signedIn.reply).toContain("Signed in.")
+    expect(signedIn.reply).toContain("Welcome alice@alpha.test")
+    expect(JSON.stringify(await session.snapshot())).not.toContain(
+      "correct horse"
+    )
+    expect(
+      await listBrowserIdentities(getDbOf(), alpha, alice.userId)
+    ).toMatchObject([
+      { site: "127.0.0.1", login: "alice@alpha.test", status: "signed-in" },
+    ])
+    // Over the purchase limit (100 by default): refused.
+    const over = await (
+      await session.send(
+        call("browser_purchase", {
+          item: "Office chair",
+          seller: "Supplier",
+          total: "€150.00",
+          n: 1,
+        })
+      )
+    ).result()
+    // The limit is in the tool's words; a payment over it that the person still approves is refused all the same.
+    const refused = await (
+      await session.respond(
+        over.interactions.map((request) => ({
+          interactionId: request.interactionId,
+          optionId: "approve",
+        }))
+      )
+    ).result()
+    expect(refused.reply).toContain("over the person's purchase limit")
+    // Under it: the person approves this payment, then Eve places the order.
+    const pay = await (
+      await session.send(
+        call("browser_purchase", {
+          item: "Office chair",
+          seller: "Supplier",
+          total: "€90.00",
+          n: 1,
+        })
+      )
+    ).result()
+    expect(pay.interactions).toHaveLength(1)
+    const paid = await (
+      await session.respond(
+        pay.interactions.map((request) => ({
+          interactionId: request.interactionId,
+          optionId: "approve",
+        }))
+      )
+    ).result()
+    expect(paid.reply).toContain("Order placed")
   }, 120_000)
 })
 

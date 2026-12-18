@@ -242,7 +242,10 @@
       "watch": "Guarda",
       "handoffTitle": "Eve ha bisogno di te sullo schermo",
       "takeOver": "Prendi il controllo",
-      "expires": "Il link vale fino alle {time}."
+      "expires": "Il link vale fino alle {time}.",
+      "signInTitle": "Eve chiede di accedere a {site}",
+      "signInDescription": "Con il tuo login salvato {account}. Eve non vede mai la password.",
+      "review": "Rivedi"
     }
   },
   "Auth": {

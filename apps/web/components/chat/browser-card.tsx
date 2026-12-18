@@ -16,7 +16,8 @@ import { Link } from "@/i18n/navigation"
 import type { BrowserCard as BrowserCardData } from "@/lib/chat/answer-parts"
 
 // Eve's browser in the chat, under the step that started it: the task it works on, with Watch to follow it on D1,
-// or the step it hands to the person, with Take over (the D2 link, the turn's main action) and until when it works.
+// the step it hands to the person, with Take over (the D2 link, the turn's main action), or a sign-in waiting for the
+// person's approval (G7), with Review; the links say until when they work.
 
 export function BrowserCard({ card }: { card: BrowserCardData }) {
   const t = useTranslations("Chat.browser")
@@ -45,6 +46,33 @@ export function BrowserCard({ card }: { card: BrowserCardData }) {
         </ItemActions>
       </Item>
     )
+  const until = t("expires", {
+    time: format.dateTime(card.expiresAt, {
+      hour: "2-digit",
+      minute: "2-digit",
+    }),
+  })
+  if (card.kind === "sign-in")
+    return (
+      <Item variant="outline" size="sm" tone="warning">
+        <ItemMedia variant="icon">
+          <Icon name="key" />
+        </ItemMedia>
+        <ItemContent>
+          <ItemTitle>{t("signInTitle", { site: card.site })}</ItemTitle>
+          <ItemDescription>
+            {t("signInDescription", { account: card.account })}
+          </ItemDescription>
+          <ItemDescription>{until}</ItemDescription>
+        </ItemContent>
+        <ItemActions>
+          <Button size="sm" render={<Link href={card.path} />}>
+            <Icon name="key" />
+            {t("review")}
+          </Button>
+        </ItemActions>
+      </Item>
+    )
   return (
     <Item variant="outline" size="sm" tone="warning">
       <ItemMedia variant="icon">
@@ -53,14 +81,7 @@ export function BrowserCard({ card }: { card: BrowserCardData }) {
       <ItemContent>
         <ItemTitle>{t("handoffTitle")}</ItemTitle>
         <ItemDescription>{card.need}</ItemDescription>
-        <ItemDescription>
-          {t("expires", {
-            time: format.dateTime(card.expiresAt, {
-              hour: "2-digit",
-              minute: "2-digit",
-            }),
-          })}
-        </ItemDescription>
+        <ItemDescription>{until}</ItemDescription>
       </ItemContent>
       <ItemActions>
         <Button size="sm" render={<Link href={card.path} />}>

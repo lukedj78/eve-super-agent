@@ -29,6 +29,13 @@
       "when": 1797550301719,
       "tag": "0003_tasks",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797552968070,
+      "tag": "0004_memory",
+      "breakpoints": true
     }
   ]
 }

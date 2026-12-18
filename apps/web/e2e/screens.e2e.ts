@@ -1,11 +1,13 @@
 import AxeBuilder from "@axe-core/playwright"
 import type { Page } from "@playwright/test"
 
+import memory from "../messages/screens/memory.en.json" with { type: "json" }
 import work from "../messages/screens/work.en.json" with { type: "json" }
 import { codeFor, en, expect, newEmail, send, signUp, test } from "./people.ts"
 
 const E1 = work.E1
 const E2 = work.E2
+const { F1, F2, F3 } = memory
 
 /**
  * Every screen, in both themes and at both widths (the two projects of playwright.config.ts): axe finds no WCAG 2.1 AA
@@ -298,6 +300,145 @@ for (const colorScheme of ["light", "dark"] as const) {
         page.getByText(E2.operations.create.summary).filter({ visible: true })
       ).toBeVisible()
       await check(page, "the API docs page, an endpoint with a body")
+    })
+
+    test("the memory page and its import", async ({ page }) => {
+      await signUp(page)
+      await page.goto("/en/settings/memory")
+      await expect(
+        page.getByRole("heading", { name: F1.emptyTitle })
+      ).toBeVisible()
+      await check(page, "the memory page, empty")
+      await page.getByRole("button", { name: F1.import }).click()
+      const dialog = page.getByRole("dialog")
+      await expect(dialog.getByLabel(F3.pasteLabel)).toBeFocused()
+      await check(page, "the import dialog")
+      // A list as another assistant writes it: a heading, bullets, and one line that is not a fact.
+      await dialog
+        .getByLabel(F3.pasteLabel)
+        .fill(
+          [
+            "Preferences:",
+            "- Prefers short answers with bullet points",
+            "- Works with Noah, the design lead",
+            "- 12/04 -- 15:30",
+            "- Stand-up every Monday at 9:30",
+          ].join("\n")
+        )
+      await dialog.getByRole("button", { name: F3.read }).click()
+      await expect(
+        dialog.getByText("Eve found 3 facts", { exact: true })
+      ).toBeVisible()
+      await expect(
+        dialog.getByText("Line 4 could not be read", { exact: true })
+      ).toBeVisible()
+      await check(page, "the import dialog, the facts found")
+      await dialog
+        .getByRole("checkbox", { name: "Works with Noah, the design lead" })
+        .click()
+      await dialog.getByRole("button", { name: "Save 2 memories" }).click()
+      await expect(dialog.getByText("2 memories imported")).toBeVisible()
+      await check(page, "the import dialog, saved")
+      await dialog.getByRole("button", { name: F3.done }).click()
+      await expect(dialog).toBeHidden()
+      const fact = "Prefers short answers with bullet points"
+      await expect(page.getByText(fact, { exact: true })).toBeVisible()
+      await expect(
+        page.getByText("Works with Noah, the design lead")
+      ).toHaveCount(0)
+      await check(page, "the memory page")
+      // Corrected in place.
+      await page
+        .getByRole("button", { name: F1.editLabel.replace("{text}", fact) })
+        .click()
+      await page.getByLabel(F1.editField).fill("Prefers short answers")
+      await page.getByRole("button", { name: F1.save }).click()
+      await expect(
+        page.getByText("Prefers short answers", { exact: true })
+      ).toBeVisible()
+      // A search that finds nothing says so.
+      await page.getByRole("textbox", { name: F1.search }).fill("invoices")
+      await expect(
+        page.getByRole("heading", { name: F1.noMatchesTitle })
+      ).toBeVisible()
+      await check(page, "the memory page, no match")
+      await page.getByRole("button", { name: F1.clearSearch }).click()
+      // Forgotten after the question.
+      await page
+        .getByRole("button", {
+          name: F1.deleteLabel.replace("{text}", "Prefers short answers"),
+        })
+        .click()
+      await check(page, "the forget confirmation")
+      await page
+        .getByRole("alertdialog")
+        .getByRole("button", { name: F1.deleteConfirm })
+        .click()
+      await expect(
+        page.getByText("Prefers short answers", { exact: true })
+      ).toBeHidden()
+      // The switches are saved: still on after a reload.
+      const ask = page.getByRole("switch", { name: F1.askLabel })
+      await ask.click()
+      await expect(ask).toBeChecked()
+      await page.waitForLoadState("networkidle")
+      await page.reload()
+      await expect(
+        page.getByRole("switch", { name: F1.askLabel })
+      ).toBeChecked()
+    })
+
+    test("the team memory page", async ({ page }) => {
+      await signUp(page)
+      await page.goto("/en/settings/team-memory")
+      await expect(
+        page.getByRole("heading", { name: F2.emptyTitle })
+      ).toBeVisible()
+      await check(page, "the team memory page, empty")
+      await page.getByRole("button", { name: F2.add }).click()
+      const dialog = page.getByRole("dialog")
+      const fact = "Refunds under 50 euros need no approval"
+      await dialog.getByLabel(F2.textLabel).fill(fact)
+      await dialog.getByRole("radio", { name: F2.oneChannel }).click()
+      await dialog.getByLabel(F2.channelLabel).fill("Support")
+      await check(page, "the add dialog")
+      await dialog.getByRole("button", { name: F2.add }).click()
+      await expect(dialog).toBeHidden()
+      await expect(
+        page.getByText(fact, { exact: true }).filter({ visible: true })
+      ).toBeVisible()
+      await expect(
+        page.getByText("#support").filter({ visible: true })
+      ).toBeVisible()
+      await check(page, "the team memory page")
+      await page.getByRole("radio", { name: F2.workspace }).click()
+      await expect(
+        page.getByRole("heading", { name: F2.none.workspace })
+      ).toBeVisible()
+      await check(page, "the team memory page, nothing for the workspace")
+      await page.getByRole("radio", { name: F2.all }).click()
+      const menu = () =>
+        page
+          .getByRole("button", { name: F2.menu.replace("{text}", fact) })
+          .filter({ visible: true })
+          .click()
+      await menu()
+      await page.getByRole("menuitem", { name: F2.edit }).click()
+      await dialog.getByRole("radio", { name: F2.wholeWorkspace }).click()
+      await dialog.getByRole("button", { name: F2.save }).click()
+      await expect(dialog).toBeHidden()
+      await expect(
+        page.getByText("#support").filter({ visible: true })
+      ).toHaveCount(0)
+      await menu()
+      await page.getByRole("menuitem", { name: F2.delete }).click()
+      await page
+        .getByRole("alertdialog")
+        .getByRole("button", { name: F2.deleteConfirm })
+        .click()
+      await expect(
+        page.getByRole("heading", { name: F2.emptyTitle })
+      ).toBeVisible()
     })
 
     test("the invitation page", async ({ page, browser }) => {

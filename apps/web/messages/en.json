@@ -24,7 +24,9 @@
       "security": "Security",
       "members": "Members",
       "tasks": "Tasks",
-      "apiDocs": "API docs"
+      "apiDocs": "API docs",
+      "memory": "Memory",
+      "teamMemory": "Team memory"
     },
     "toggleSidebar": "Toggle sidebar",
     "breadcrumb": "Breadcrumb"

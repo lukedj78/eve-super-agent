@@ -594,7 +594,7 @@
     --muted-foreground: #c3c3cc;
     --accent: rgb(250 250 250 / 0.06);
     --accent-foreground: oklch(0.985 0 0);
-    --destructive: #ff6467;
+    --destructive: #ff7375;
     --border: #70707d;
     --input: oklch(1 0 0 / 15%);
     --ring: #8f9cff;
@@ -626,7 +626,7 @@
     --brand-foreground: #0c0a08;
     --brand-soft: rgb(228 242 34 / 0.12);
     --destructive-foreground: #0c0a08;
-    --destructive-soft: rgb(255 100 103 / 0.12);
+    --destructive-soft: rgb(255 115 117 / 0.12);
     --success: #5fd08a;
     --success-foreground: #0c0a08;
     --success-soft: rgb(95 208 138 / 0.12);

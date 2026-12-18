@@ -23,7 +23,8 @@
       "appearance": "Appearance",
       "security": "Security",
       "members": "Members",
-      "tasks": "Tasks"
+      "tasks": "Tasks",
+      "apiDocs": "API docs"
     },
     "toggleSidebar": "Toggle sidebar",
     "breadcrumb": "Breadcrumb"

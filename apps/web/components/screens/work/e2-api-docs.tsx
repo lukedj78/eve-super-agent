@@ -69,6 +69,7 @@ export function ApiDocsView({
   error,
   onSelect,
   onDownload,
+  downloadHref,
   onOpenStatus,
   onRetry,
 }: {
@@ -79,6 +80,8 @@ export function ApiDocsView({
   error?: ScreenError
   onSelect?: (id: string) => void
   onDownload?: () => void
+  /** Where Download spec saves the spec from: a link, so it downloads as a file. */
+  downloadHref?: string
   onOpenStatus?: () => void
   onRetry?: () => void
 }) {
@@ -93,7 +96,13 @@ export function ApiDocsView({
       description={t("description")}
       actions={
         !empty && !error ? (
-          <Button variant="outline" onClick={onDownload}>
+          <Button
+            variant="outline"
+            onClick={onDownload}
+            render={
+              downloadHref ? <a href={downloadHref} download /> : undefined
+            }
+          >
             <Icon name="download" />
             {t("download")}
           </Button>
@@ -143,7 +152,9 @@ export function ApiDocsView({
                     className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1"
                   >
                     <SectionLabel>{group}</SectionLabel>
-                    <ItemGroup bleed>
+                    {/* Buttons that pick the open endpoint, not a list to read: no list roles, so each one is
+                        announced as the button it is (a listitem role on a button hides it). */}
+                    <ItemGroup bleed role={undefined}>
                       {endpoints
                         .filter((endpoint) => endpoint.group === group)
                         .map((endpoint) => (
@@ -157,6 +168,7 @@ export function ApiDocsView({
                             aria-current={
                               endpoint.id === selected?.id ? "true" : undefined
                             }
+                            role={undefined}
                             render={
                               <button
                                 type="button"
@@ -198,9 +210,20 @@ function EndpointDetail({
   baseUrl: string
 }) {
   const t = useTranslations("Screens.E2")
-  const call = `curl -X ${endpoint.method} ${baseUrl}${endpoint.path.replace("/api", "")}`
+  const url = `${baseUrl}${endpoint.path.replace("/api", "")}`
+  // A body goes as JSON on one line, quoted for the shell; the session is the browser's, hence the cookie.
+  const call = [
+    `curl -X ${endpoint.method} ${url}`,
+    `  -b "better-auth.session_token=…"`,
+    ...(endpoint.request
+      ? [
+          `  -H "content-type: application/json"`,
+          `  -d '${oneLine(endpoint.request)}'`,
+        ]
+      : []),
+  ].join(" \\\n")
   return (
-    <Card size="sm">
+    <Card size="sm" id="endpoint-detail" className="scroll-mt-4">
       <CardHeader>
         <CardTitle>
           <span className="flex min-w-0 items-center gap-2">
@@ -232,6 +255,15 @@ function EndpointDetail({
       </CardContent>
     </Card>
   )
+}
+
+/** JSON on one line, for a terminal. */
+function oneLine(text: string) {
+  try {
+    return JSON.stringify(JSON.parse(text))
+  } catch {
+    return text.replace(/\s+/g, " ")
+  }
 }
 
 function Example({ title, code }: { title: string; code: string }) {
@@ -272,7 +304,7 @@ export function ApiDocsSkeleton() {
               <Skeleton shape="line" className="h-3.5 w-20" />
             </div>
             <div className="grid gap-4">
-              {[3, 2, 2].map((rows, g) => (
+              {[5].map((rows, g) => (
                 <div key={g} className="grid gap-3">
                   <Skeleton shape="line" className="h-3 w-16" />
                   {Array.from({ length: rows }, (_, i) => (

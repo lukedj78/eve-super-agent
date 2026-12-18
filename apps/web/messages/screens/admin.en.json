@@ -1,1 +1,443 @@
-{}
+{
+  "H2": {
+    "title": "Capabilities",
+    "description": "Choose what Eve can do in Acme Studio. A module that is off leaves the sidebar for everyone, and Eve stops using its tools.",
+    "evals": "See eval results",
+    "listTitle": "Modules",
+    "listDescription": "Changes apply to everyone in the workspace as soon as you flip a switch.",
+    "core": "Always on",
+    "optional": "Modules you can turn off",
+    "alwaysOn": "Always on",
+    "uses": "{count, plural, =0 {Not used this week} one {Used once this week} other {Used # times this week}}",
+    "offNote": "Off: Eve doesn't use its tools",
+    "needs": {
+      "github": "Needs the GitHub channel",
+      "slack": "Needs the Slack channel"
+    },
+    "confirm": "Turn {name} on or off for the whole workspace",
+    "footer": "Turning a module off keeps its history. Only the browser agent deletes something when it goes off: its saved sign-ins, so Eve asks you to confirm first.",
+    "errorTitle": "Modules could not load",
+    "modules": {
+      "chat": {
+        "name": "Chat and memory",
+        "description": "Conversations, what Eve remembers about people and projects"
+      },
+      "knowledge": {
+        "name": "Knowledge base",
+        "description": "Documents, wiki and cited answers"
+      },
+      "browser": {
+        "name": "Browser agent",
+        "description": "Opens pages, signs in and fills forms, with approval"
+      },
+      "code": {
+        "name": "Code and pull requests",
+        "description": "Reads repositories, opens and reviews pull requests"
+      },
+      "watches": {
+        "name": "Watches and incidents",
+        "description": "Reads alert channels and starts the runbook"
+      },
+      "analyst": {
+        "name": "Data analyst",
+        "description": "Queries your data with a cost estimate before it runs"
+      },
+      "support": {
+        "name": "Customer support",
+        "description": "Answers customers, escalates, hands over to a person"
+      },
+      "voice": {
+        "name": "Voice",
+        "description": "Talk to Eve in real time from the browser or the phone"
+      }
+    },
+    "coreDescription": "The core of Eve. Every other module builds on these two."
+  },
+  "H3": {
+    "title": "Model providers",
+    "description": "The companies Eve's models come from, whether each key works, and which provider each job uses. Keys are never shown here once saved.",
+    "add": "Add provider",
+    "provider": "Provider",
+    "key": "Key",
+    "usedFor": "Used for",
+    "lastCheck": "Last check",
+    "status": "Status",
+    "actions": "Actions",
+    "keySaved": "Saved by {who}, {date}",
+    "keyMissing": "No key yet",
+    "unused": "Not used",
+    "never": "Never",
+    "menu": "More for {name}",
+    "replaceKey": "Replace key",
+    "addKey": "Add key",
+    "checkNow": "Check now",
+    "remove": "Remove provider",
+    "state": {
+      "working": "Working",
+      "rejected": "Key rejected",
+      "missing": "Not set",
+      "checking": "Checking key…"
+    },
+    "rejectedTitle": "{name} rejected its key",
+    "rejectedDescription": "Jobs that use it now go to {fallback}, so nothing stops, but answers may be slower. Replace the key to bring it back.",
+    "savedTitle": "Key saved for {name}",
+    "savedDescription": "Eve checked it and it works. The key is stored encrypted and won't be shown again.",
+    "routingTitle": "Which provider does each job",
+    "routingDescription": "Only providers whose key works can be chosen.",
+    "fallback": "When a provider fails",
+    "fallbackDescription": "Eve retries the job with this provider",
+    "routeConfirm": "Change the provider used for {job}",
+    "emptyTitle": "No model provider yet",
+    "emptyDescription": "Add a provider and paste its key so Eve has a model to think with.",
+    "errorTitle": "Providers could not load"
+  },
+  "H4": {
+    "title": "Approval policy",
+    "description": "Which of Eve's actions run on their own and which wait for a person. A rule applies to everyone in the workspace, in every channel.",
+    "add": "Add rule",
+    "defaultsTitle": "Defaults",
+    "newTools": "A new tool or skill",
+    "newToolsDescription": "Until it has a rule of its own",
+    "short": {
+      "ask": "Ask",
+      "auto": "Run",
+      "block": "Block"
+    },
+    "expiry": "A request waits",
+    "expiryDescription": "Then it closes and Eve tells the person who asked",
+    "expiryOption": {
+      "1h": "1 hour",
+      "24h": "24 hours",
+      "7d": "7 days"
+    },
+    "answeredBy": "Who can answer",
+    "answeredByDescription": "Owners can always answer, whatever you choose",
+    "answeredByOption": {
+      "requester": "The person who asked",
+      "owner": "Owners only",
+      "anyone": "Any member"
+    },
+    "answeredByConfirm": "Change who can answer Eve's approval requests",
+    "rulesTitle": "Rules by action",
+    "rulesDescription": "Each kind of action Eve can take, and what happens before it runs.",
+    "rule": {
+      "ask": "Ask first",
+      "auto": "Automatic",
+      "owner": "Owner only",
+      "block": "Blocked"
+    },
+    "asked": "{count, plural, =0 {Not requested this week} one {Requested once this week} other {Requested # times this week}}",
+    "ruleConfirm": "Change the approval rule for “{action}”",
+    "footer": "A change applies to new requests. Requests already waiting keep the rule they were made under.",
+    "savedTitle": "Rule saved for “{action}”",
+    "savedDescription": "From now on only an owner can approve it. The 2 requests already waiting keep their old rule.",
+    "errorTitle": "The approval policy could not load",
+    "action": {
+      "send": {
+        "name": "Send an email or a message",
+        "description": "To people outside the workspace"
+      },
+      "post": {
+        "name": "Post in a team channel",
+        "description": "Slack, Discord and email threads inside the workspace"
+      },
+      "pr": {
+        "name": "Open a pull request",
+        "description": "On repositories connected through GitHub"
+      },
+      "merge": {
+        "name": "Merge a pull request",
+        "description": "Changes reach the main branch"
+      },
+      "spend": {
+        "name": "Spend money",
+        "description": "Purchases, bookings and paid queries over $50"
+      },
+      "browser": {
+        "name": "Fill a form in the browser",
+        "description": "Sign-ins, orders and sign-ups on other sites"
+      },
+      "delete": {
+        "name": "Delete data",
+        "description": "Files, records, memories and messages"
+      },
+      "read": {
+        "name": "Read and search",
+        "description": "Files, channels and documents Eve can already see"
+      }
+    }
+  },
+  "H5": {
+    "title": "Audit trail",
+    "description": "Every change in the workspace, by a person or by Eve on someone's behalf. Undo puts things back where that is still possible.",
+    "export": "Export",
+    "filter": "Show",
+    "all": "All",
+    "agent": "Eve's changes",
+    "people": "People",
+    "signins": "Sign-ins",
+    "search": "Search changes",
+    "rangeLabel": "Period",
+    "range": {
+      "today": "Today",
+      "7d": "Last 7 days",
+      "30d": "Last 30 days",
+      "all": "All time"
+    },
+    "when": "When",
+    "who": "Who",
+    "change": "Change",
+    "where": "Where",
+    "undo": "Undo",
+    "undoName": "Undo: {change}",
+    "eveFor": "Eve for {name}",
+    "wasUndone": "Undone",
+    "cannotUndo": "Can't be undone",
+    "undoneTitle": "Change undone",
+    "undoneDescription": "{change}: reverted. The undo is in the trail too.",
+    "emptyTitle": "No changes in the last 7 days",
+    "emptyDescription": "Changes made by people and by Eve appear here as they happen. Look further back to see older ones.",
+    "emptyAction": "Show the last 30 days",
+    "errorTitle": "The audit trail could not load"
+  },
+  "H6": {
+    "title": "Turn off {name}?",
+    "cannotUndo": "This can't be undone: turning it on again starts with no sign-ins.",
+    "loses": {
+      "browser": "Eve will sign out of {count, plural, one {the saved browser identity} other {# saved browser identities}} and delete their cookies and sessions."
+    },
+    "typeLabel": "Type {workspace} to confirm",
+    "typeHint": "This makes sure nobody, Eve included, does it with a single click.",
+    "cancel": "Cancel",
+    "confirm": "Turn off and delete",
+    "error": "The change didn't go through and nothing was deleted. Try again in a moment.",
+    "doneTitle": "{name} is off",
+    "doneDescription": "The saved sign-ins were deleted. The change is in the audit trail."
+  },
+  "H7": {
+    "title": "Channels",
+    "description": "Where people reach Eve and where Eve posts. Each channel answers only the people allowed on the access page.",
+    "count": "{count} of {total} connected",
+    "notSet": "Not set up yet",
+    "actionName": "{action} {name}",
+    "action": {
+      "connected": "Manage",
+      "setup": "Set up",
+      "expired": "Reconnect",
+      "connecting": "Connecting"
+    },
+    "state": {
+      "connected": "Connected",
+      "setup": "Not set up",
+      "expired": "Access expired",
+      "connecting": "Connecting…"
+    },
+    "expiredTitle": "{name} stopped working",
+    "expiredDescription": "Its access expired on {date}. Eve can't read or update issues until someone reconnects it.",
+    "connectedTitle": "{name} connected",
+    "errorTitle": "Channels could not load",
+    "kind": {
+      "slack": {
+        "name": "Slack",
+        "does": "Answers mentions and direct messages"
+      },
+      "discord": {
+        "name": "Discord",
+        "does": "Catches up and answers when asked"
+      },
+      "email": {
+        "name": "Email",
+        "does": "Reads and replies from its own address"
+      },
+      "imessage": {
+        "name": "iMessage",
+        "does": "Texts with the owner from a phone number"
+      },
+      "github": {
+        "name": "GitHub",
+        "does": "Reviews pull requests and answers comments"
+      },
+      "linear": {
+        "name": "Linear",
+        "does": "Creates and updates issues"
+      },
+      "webhook": {
+        "name": "Webhooks",
+        "does": "Starts work when another system calls"
+      }
+    }
+  },
+  "H8": {
+    "title": "Who can use Eve",
+    "description": "Who may ask Eve for something and who may approve what it does, by role, by channel and for people listed by name.",
+    "add": "Add person",
+    "rolesTitle": "By role",
+    "rolesDescription": "What each role in the workspace may do with Eve.",
+    "role": {
+      "owner": "Owners",
+      "member": "Members",
+      "collaborator": "Collaborators",
+      "guest": "Guests"
+    },
+    "people": "{count, plural, one {# person} other {# people}}",
+    "level": {
+      "approve": "Can approve",
+      "ask": "Ask only",
+      "none": "No access"
+    },
+    "roleConfirm": "Change what {role} may do with Eve",
+    "rolesFooter": "Owners can always ask and approve. On GitHub Eve answers only owners, members and collaborators of the repository.",
+    "placesTitle": "By channel",
+    "placesDescription": "Who Eve answers in each channel it is in.",
+    "placeLine": "{channel} · {count, plural, one {# member} other {# members}}",
+    "who": {
+      "everyone": "Everyone",
+      "members": "Members",
+      "nobody": "Nobody"
+    },
+    "listedTitle": "People listed by name",
+    "listedDescription": "Their own rule, over the one of their role.",
+    "personConfirm": "Change what {name} may do with Eve",
+    "savedTitle": "Access updated",
+    "errorTitle": "Access rules could not load"
+  },
+  "H9": {
+    "title": "Webhooks",
+    "description": "Addresses other systems call to start Eve's work: a deploy, a payment, a form. Each has its own token.",
+    "create": "New endpoint",
+    "endpoint": "Endpoint",
+    "starts": "What it starts",
+    "token": "Token",
+    "last": "Last delivery",
+    "status": "Status",
+    "actions": "Actions",
+    "tokenEnd": "…{end}",
+    "never": "Never",
+    "menu": "More for {name}",
+    "rotate": "Make a new token",
+    "pause": "Pause",
+    "resume": "Resume",
+    "delete": "Delete endpoint",
+    "state": {
+      "active": "Active",
+      "paused": "Paused",
+      "failing": "Failing"
+    },
+    "deliveries": "Recent deliveries",
+    "result": {
+      "delivered": "Started",
+      "rejected": "Refused",
+      "ignored": "Nothing to do"
+    },
+    "tokenTitle": "New token for {endpoint}",
+    "tokenDescription": "Copy it now and paste it in the other system. You won't see it again: after this, only its last four characters.",
+    "copy": "Copy",
+    "emptyTitle": "No webhooks yet",
+    "emptyDescription": "Create an endpoint so a deploy, a payment or a form can start Eve's work on its own.",
+    "errorTitle": "Webhooks could not load"
+  },
+  "H10": {
+    "title": "Watched channels",
+    "description": "Slack channels where Eve reads alerts, and what it does by default when one fires.",
+    "watch": "Watch a channel",
+    "channelsTitle": "Channels Eve watches",
+    "channelsDescription": "How far Eve may go in each channel.",
+    "channelLine": "{purpose} · {count, plural, =0 {no alerts this week} one {# alert this week} other {# alerts this week}}",
+    "mode": {
+      "off": "Not watched",
+      "watch": "Read only",
+      "draft": "Draft replies",
+      "reply": "Auto reply"
+    },
+    "modeConfirm": "Change how far Eve may go in {name}",
+    "channelsFooter": "Draft replies wait for a person in the thread before they are posted.",
+    "runbookTitle": "Runbook defaults",
+    "runbookDescription": "What Eve does when an alert fires, unless the channel's own runbook says otherwise.",
+    "onAlert": "When an alert fires",
+    "onAlertDescription": "In the alert's thread",
+    "onAlertConfirm": "Change what Eve does when an alert fires",
+    "alert": {
+      "summarise": "Summarise the alert",
+      "investigate": "Investigate and post the evidence",
+      "page": "Investigate and page the person on call"
+    },
+    "collect": "Evidence to collect",
+    "collectDescription": "Listed in the thread, each with its source",
+    "evidence": {
+      "logs": "Logs",
+      "deploys": "Recent deploys",
+      "metrics": "Metrics",
+      "incidents": "Similar incidents"
+    },
+    "quiet": "Quiet hours",
+    "quietDescription": "Eve investigates but pages nobody",
+    "quietFrom": "Quiet from",
+    "quietTo": "Quiet until",
+    "close": "Close the thread when the alert resolves",
+    "closeDescription": "With a summary of what happened",
+    "emptyTitle": "No channels watched yet",
+    "emptyDescription": "Pick a Slack channel where alerts arrive, and Eve will read them and start the runbook.",
+    "errorTitle": "Watched channels could not load"
+  },
+  "H11": {
+    "title": "Evals",
+    "description": "How each module does on its test cases, against its target. Run them after changing a model, a prompt or a tool.",
+    "run": "Run evals",
+    "latest": "Latest run",
+    "overall": "Overall pass rate",
+    "points": "{change} pts",
+    "runOn": "Run of {when}",
+    "cases": "Cases run",
+    "modulesCount": "{count, plural, one {# module} other {# modules}}",
+    "failing": "Failing cases",
+    "failingNote": "Open a module to see them",
+    "below": "Modules below target",
+    "belowNote": "Fix these before the next release",
+    "tableName": "Results per module",
+    "module": "Module",
+    "passRate": "Pass rate",
+    "target": "Target",
+    "casesColumn": "Cases",
+    "change": "Since last run",
+    "status": "Status",
+    "passRateOf": "Pass rate of {name}",
+    "mobileLine": "{rate}% of {cases} cases · target {target}%",
+    "state": {
+      "passing": "On target",
+      "below": "Below target",
+      "failing": "Failing"
+    },
+    "history": "See earlier runs",
+    "runningTitle": "Evals are running",
+    "runningLine": "{done} of {total} cases done. The results below are from the last finished run.",
+    "emptyTitle": "No eval runs yet",
+    "emptyDescription": "Run the evals once to see how each module does against its test cases.",
+    "errorTitle": "Eval results could not load"
+  },
+  "H12": {
+    "title": "Data roles",
+    "description": "Which data Eve may read for each person and in each channel. Eve checks the role before every query.",
+    "add": "Add role",
+    "filter": "Show",
+    "people": "People",
+    "channels": "Channels",
+    "person": "Person",
+    "channel": "Channel",
+    "role": "Role",
+    "edit": "Edit",
+    "editName": "Edit the data role of {name}",
+    "access": {
+      "read": "Can read",
+      "own": "Own records",
+      "none": "No access"
+    },
+    "reads": "reads {list}",
+    "ownOf": "own {name}",
+    "nothing": "nothing",
+    "footer": "Every change to a role is recorded in the audit trail.",
+    "emptyTitle": "No data roles yet",
+    "emptyDescription": "Give a person or a channel a role so Eve knows which data it may read for them.",
+    "errorTitle": "Data roles could not load",
+    "count": "{count, plural, one {# role} other {# roles}}"
+  }
+}

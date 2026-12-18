@@ -23,7 +23,8 @@
       "appearance": "Aspetto",
       "security": "Sicurezza",
       "members": "Membri",
-      "tasks": "Attività"
+      "tasks": "Attività",
+      "apiDocs": "Documentazione API"
     },
     "toggleSidebar": "Mostra o nascondi la barra laterale",
     "breadcrumb": "Percorso"

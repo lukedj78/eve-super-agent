@@ -6,6 +6,8 @@ import type { ServiceCheck, ServiceStatus, StatsResult } from "@/components/scre
 import type { AgentRun, RunEvent, RunStats } from "@/components/screens/work/e13-runs"
 import type { FactoryPullRequest, FactoryRepo, FactoryWeek } from "@/components/screens/work/e15-factory"
 import type { BoardThread, ThreadMessage } from "@/components/screens/work/e16-board"
+import { TASKS_API } from "@/lib/api/spec"
+import work from "@/messages/screens/work.en.json"
 
 // Sample data for the boards of area E (work surfaces). Names and companies are invented.
 
@@ -22,15 +24,17 @@ export const LOAD_ERROR = { digest: "e7f2a91c" }
 
 // E2 · API docs
 export const API_BASE = "https://acme-studio.example.com/api"
-export const API_ENDPOINTS: readonly ApiEndpoint[] = [
-  { id: "a1", group: "Tasks", method: "GET", path: "/api/tasks", summary: "List the workspace's tasks, newest first. Filter with ?status=open or ?status=done.", status: 200, response: '{\n  "tasks": [\n    { "id": "t_1042", "title": "Review the pricing page copy", "status": "open" }\n  ]\n}' },
-  { id: "a2", group: "Tasks", method: "POST", path: "/api/tasks", summary: "Create a task in the Acme Studio workspace. People and Eve see it on the Tasks page at once.", request: '{\n  "title": "Review the pricing page copy",\n  "due": "2026-12-19",\n  "owner": "maya.rossi"\n}', status: 201, response: '{\n  "id": "t_1042",\n  "status": "open",\n  "created_at": "2026-12-17T09:12:00Z"\n}' },
-  { id: "a3", group: "Tasks", method: "PATCH", path: "/api/tasks/{id}", summary: "Change a task's title, due date or status.", request: '{ "status": "done" }', status: 200, response: '{ "id": "t_1042", "status": "done" }' },
-  { id: "a4", group: "Tasks", method: "DELETE", path: "/api/tasks/{id}", summary: "Delete a task. When Eve does it from the chat, it asks first.", status: 204, response: "(no content)" },
-  { id: "a5", group: "Tasks", method: "GET", path: "/api/workspaces/{workspaceId}/tasks/{taskId}/history", summary: "Every change made to a task, by people and by Eve, oldest first.", status: 200, response: '{\n  "changes": [\n    { "by": "eve", "field": "status", "to": "done" }\n  ]\n}' },
-  { id: "a6", group: "Statistics", method: "POST", path: "/api/stats", summary: "Count, mean, median, lowest, highest and spread of a list of numbers.", request: '{ "values": [12, 18, 9, 31, 22, 27, 15] }', status: 200, response: '{ "count": 7, "mean": 19.14, "median": 18 }' },
-  { id: "a7", group: "Text", method: "POST", path: "/api/text/analyze", summary: "Words, sentences, reading time and tone of a text.", request: '{ "text": "Today we are releasing a faster editor." }', status: 200, response: '{ "words": 7, "sentences": 1, "tone": "neutral" }' },
-]
+// The real tasks API (lib/api/spec.ts), with its English summaries: the board shows what the page shows.
+export const API_ENDPOINTS: readonly ApiEndpoint[] = TASKS_API.map((endpoint) => ({
+  id: endpoint.id,
+  method: endpoint.method,
+  path: endpoint.path,
+  group: "Tasks",
+  summary: work.E2.operations[endpoint.id].summary,
+  request: endpoint.request,
+  status: endpoint.status,
+  response: endpoint.response ?? work.E2.noContent,
+}))
 
 // E12 · Service status
 export const SERVICE_STATUS: ServiceStatus = {

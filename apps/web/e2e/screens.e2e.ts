@@ -436,6 +436,22 @@ for (const colorScheme of ["light", "dark"] as const) {
       ).toBeVisible()
     })
 
+    test("a browser session or handoff that is not the person's", async ({
+      page,
+    }) => {
+      await signUp(page)
+      for (const path of [
+        "/en/browser/not-a-session",
+        "/en/handoff/not-a-link",
+      ]) {
+        await page.goto(path)
+        await expect(
+          page.getByRole("heading", { name: en.System.notFound.title })
+        ).toBeVisible()
+      }
+      await check(page, "a handoff link that is not the person's")
+    })
+
     test("the agent context page", async ({ page }) => {
       await signUp(page)
       await page.goto("/en/settings/context")

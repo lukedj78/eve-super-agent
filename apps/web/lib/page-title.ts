@@ -8,6 +8,7 @@ export function pageTitle(
     | "Auth"
     | "Chat"
     | "Screens.C1"
+    | "Screens.D2"
     | "Screens.E1"
     | "Screens.E2"
     | "Screens.F1"

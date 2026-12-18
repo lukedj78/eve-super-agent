@@ -20,6 +20,7 @@
     },
     "nav": {
       "chat": "Chat",
+      "chatHistory": "Tutte le conversazioni",
       "voice": "Chiamata vocale",
       "profile": "Profilo",
       "appearance": "Aspetto",
@@ -54,7 +55,10 @@
       "access": "Chi usa Eve",
       "watch": "Canali sorvegliati",
       "dataRoles": "Ruoli dati",
-      "evals": "Test di qualità"
+      "evals": "Test di qualità",
+      "support": "Assistenza",
+      "supportSettings": "Impostazioni assistenza",
+      "templates": "Template Eve"
     },
     "toggleSidebar": "Mostra o nascondi la barra laterale",
     "breadcrumb": "Percorso"
@@ -135,7 +139,6 @@
         "expired": "Scaduto."
       }
     },
-    "linkCopied": "Link copiato",
     "list": {
       "label": "Chat",
       "title": "Chat",
@@ -160,14 +163,22 @@
     },
     "catchingUp": "Recupero la risposta in corso",
     "crumb": "Chat",
-    "share": "Condividi",
     "greetings": {
       "morning": "Buongiorno, {name}",
       "afternoon": "Buon pomeriggio, {name}",
       "evening": "Buonasera, {name}"
     },
     "workOn": "Su cosa deve lavorare Eve per {workspace}?",
-    "loading": "Apertura della chat"
+    "loading": "Apertura della chat",
+    "shareMenu": {
+      "label": "Condividi",
+      "shareCopy": "Condividi una copia in sola lettura",
+      "shareAgain": "Condividi la conversazione com'è ora",
+      "stop": "Smetti di condividere",
+      "copied": "Link copiato",
+      "stopped": "Non più condivisa",
+      "failed": "Condivisione non riuscita"
+    }
   },
   "Auth": {
     "brand": "Eve",

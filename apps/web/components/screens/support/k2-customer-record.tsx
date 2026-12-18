@@ -1,5 +1,6 @@
 "use client"
 
+import type { ReactNode } from "react"
 import { useTranslations } from "next-intl"
 import { Badge } from "@eve-super-agent/ui/components/badge"
 import { Button } from "@eve-super-agent/ui/components/button"
@@ -103,6 +104,7 @@ const verdictVariant = {
 export function CustomerRecordView({
   query = "",
   record,
+  off,
   error,
   onSearch,
   onSelectOrder,
@@ -111,6 +113,8 @@ export function CustomerRecordView({
   query?: string
   /** The customer found; none before a search, or when nothing matched. */
   record?: CustomerRecord
+  /** The support module is off in this workspace: what the page says instead (SupportOff). */
+  off?: ReactNode
   error?: ScreenError
   onSearch?: (query: string) => void
   onSelectOrder?: (number: string) => void
@@ -120,7 +124,9 @@ export function CustomerRecordView({
   const search = <Search query={query} onSearch={onSearch} />
   return (
     <ScreenPage title={t("title")} description={t("description")}>
-      {error ? (
+      {off ? (
+        off
+      ) : error ? (
         <ScreenErrorAlert
           error={error}
           title={t("errorTitle")}
@@ -270,35 +276,37 @@ export function CustomerRecordView({
                 </>
               )}
             </div>
-            <Card size="sm" role="region" aria-labelledby="k2-policy">
-              <CardHeader>
-                <CardTitle id="k2-policy">
-                  {t("policyTitle", { order: record.selected })}
-                </CardTitle>
-                <CardDescription>{t("policyDescription")}</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <ItemGroup bleed>
-                  {record.checks.map((check) => (
-                    <Item key={check.id} size="row" nowrap>
-                      <ItemContent>
-                        <ItemTitle>{check.action}</ItemTitle>
-                        <ItemDescription>{check.reason}</ItemDescription>
-                      </ItemContent>
-                      <ItemActions>
-                        <VerdictBadge verdict={check.verdict} />
-                      </ItemActions>
-                    </Item>
-                  ))}
-                </ItemGroup>
-              </CardContent>
-              <CardFooter>
-                <p className="flex gap-2 text-caption text-muted-foreground">
-                  <Icon name="shield-check" />
-                  {t("policyFooter")}
-                </p>
-              </CardFooter>
-            </Card>
+            {record.selected && (
+              <Card size="sm" role="region" aria-labelledby="k2-policy">
+                <CardHeader>
+                  <CardTitle id="k2-policy">
+                    {t("policyTitle", { order: record.selected })}
+                  </CardTitle>
+                  <CardDescription>{t("policyDescription")}</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <ItemGroup bleed>
+                    {record.checks.map((check) => (
+                      <Item key={check.id} size="row" nowrap>
+                        <ItemContent>
+                          <ItemTitle>{check.action}</ItemTitle>
+                          <ItemDescription>{check.reason}</ItemDescription>
+                        </ItemContent>
+                        <ItemActions>
+                          <VerdictBadge verdict={check.verdict} />
+                        </ItemActions>
+                      </Item>
+                    ))}
+                  </ItemGroup>
+                </CardContent>
+                <CardFooter>
+                  <p className="flex gap-2 text-caption text-muted-foreground">
+                    <Icon name="shield-check" />
+                    {t("policyFooter")}
+                  </p>
+                </CardFooter>
+              </Card>
+            )}
           </div>
         </div>
       )}

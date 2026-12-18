@@ -2,18 +2,22 @@ import AxeBuilder from "@axe-core/playwright"
 import type { Page } from "@playwright/test"
 
 import admin from "../messages/screens/admin.en.json" with { type: "json" }
+import chat from "../messages/screens/chat.en.json" with { type: "json" }
 import knowledge from "../messages/screens/knowledge.en.json" with { type: "json" }
 import settings from "../messages/screens/settings.en.json" with { type: "json" }
 import memory from "../messages/screens/memory.en.json" with { type: "json" }
+import support from "../messages/screens/support.en.json" with { type: "json" }
 import voice from "../messages/screens/voice.en.json" with { type: "json" }
 import work from "../messages/screens/work.en.json" with { type: "json" }
 import { codeFor, en, expect, newEmail, send, signUp, test } from "./people.ts"
 
 const C1 = voice.C1
+const { B4, B14, B17 } = chat
+const { K1, K2, K3 } = support
 const E1 = work.E1
 const E2 = work.E2
 const { F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11 } = memory
-const { H2, H3, H4, H5, H6, H7, H8, H9, H10, H11, H12 } = admin
+const { H2, H3, H4, H5, H6, H7, H8, H9, H10, H11, H12, H13 } = admin
 const { G2, G3, G5, G6, G8, G9 } = settings
 const { N1, N2, N3, N5, N6, N7, N8, N9, N10, N11 } = knowledge
 
@@ -38,13 +42,15 @@ const PUBLIC = [
 ]
 
 async function check(page: Page, name: string) {
-  // A fade in progress is measured half transparent, and fails on contrast for no reason.
+  // A fade in progress is measured half transparent, and fails on contrast for no reason. A dialog's sheet on a phone
+  // follows its scroll (a ScrollTimeline), which runs as long as the sheet is open: only the clock's animations end.
   await page.waitForFunction(() =>
     document
       .getAnimations()
       .every(
         (a) =>
           a.playState !== "running" ||
+          !(a.timeline instanceof DocumentTimeline) ||
           a.effect?.getComputedTiming().endTime === Infinity
       )
   )
@@ -550,6 +556,29 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expect(dialog).toBeHidden()
     })
 
+    test("eve templates", async ({ page }) => {
+      await signUp(page)
+      await page.goto("/en/admin/templates")
+      await expect(
+        page.getByRole("heading", { name: H13.title, exact: true })
+      ).toBeVisible()
+      await expect(page.getByText(H13.templates.T27.summary)).toBeVisible()
+      await check(page, "eve templates")
+      // A live screen's row opens its page.
+      await expect(
+        page.getByRole("link", { name: /K1 Support console/ }).first()
+      ).toHaveAttribute("href", "/en/support")
+      // Only the templates with web pages; then a search with no match, cleared.
+      await page.getByRole("radio", { name: H13.show.web }).click()
+      await expect(page).toHaveURL(/show=web/)
+      await expect(page.getByText(H13.templates.T1.summary)).toBeHidden()
+      await page.getByLabel(H13.search).fill("spreadsheet")
+      await expect(page.getByText(H13.nomatchTitle)).toBeVisible()
+      await check(page, "eve templates, no match")
+      await page.getByRole("button", { name: H13.clear }).click()
+      await expect(page.getByText(H13.templates.T1.summary)).toBeVisible()
+    })
+
     test("data roles", async ({ page }) => {
       await signUp(page)
       await page.goto("/en/admin/data-roles")
@@ -875,6 +904,157 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expect(page.getByText(C1.missing.engine)).toBeVisible()
       await expect(page.getByRole("button", { name: C1.start })).toHaveCount(0)
       await check(page, "voice without an engine")
+    })
+
+    test("all conversations, a shared copy and a session link", async ({
+      page,
+      context,
+    }) => {
+      await context.grantPermissions(["clipboard-read", "clipboard-write"])
+      await signUp(page)
+      await page.goto("/en/chat/history")
+      await expect(
+        page.getByRole("heading", { name: B17.emptyTitle })
+      ).toBeVisible()
+      await check(page, "all conversations, empty")
+      // A chat is recorded as it starts, and its Share menu shares a read-only copy and copies its link.
+      await page.goto("/en/chat")
+      await send(page, "Plan the spring launch")
+      await expect(
+        page.getByText("You asked: Plan the spring launch")
+      ).toBeVisible()
+      await expect(page).toHaveURL(/\/en\/chat\/[^/]+$/)
+      const conversation = page.url()
+      const share = page.getByRole("button", { name: en.Chat.shareMenu.label })
+      await share.click()
+      await page
+        .getByRole("menuitem", { name: en.Chat.shareMenu.shareCopy })
+        .click()
+      await expect(
+        page.getByText(en.Chat.shareMenu.copied).filter({ visible: true })
+      ).toBeVisible()
+      const link = await page.evaluate(() => navigator.clipboard.readText())
+      expect(link).toMatch(/\/en\/share\/[A-Za-z0-9_-]{32}$/)
+      // The history lists it, and its search narrows the rows.
+      await page.goto("/en/chat/history")
+      await expect(
+        page
+          // On a phone the whole row is the link (a row of the list, as the kit's rows are).
+          .locator("a")
+          .filter({ hasText: "Plan the spring launch", visible: true })
+      ).toBeVisible()
+      await check(page, "all conversations")
+      await page
+        .getByRole("searchbox", { name: B17.search })
+        .filter({ visible: true })
+        .fill("nothing like it")
+      await expect(
+        page.getByText(B17.noMatch).filter({ visible: true })
+      ).toBeVisible()
+      // The copy reads as it was shared, and goes once sharing stops.
+      await page.goto(link)
+      await expect(
+        page.getByText("You asked: Plan the spring launch")
+      ).toBeVisible()
+      await expect(page.getByText(B14.badge)).toBeVisible()
+      await check(page, "a shared copy")
+      await page.goto(conversation)
+      await expect(
+        page.getByText("You asked: Plan the spring launch")
+      ).toBeVisible()
+      await share.click()
+      await page.getByRole("menuitem", { name: en.Chat.shareMenu.stop }).click()
+      await expect(
+        page.getByText(en.Chat.shareMenu.stopped).filter({ visible: true })
+      ).toBeVisible()
+      await page.goto(link)
+      await expect(
+        page.getByRole("heading", { name: B14.removedTitle })
+      ).toBeVisible()
+      await check(page, "a copy no longer shared")
+      // A session link that leads nowhere says so.
+      await page.goto("/en/s/no-such-session")
+      await expect(
+        page.getByRole("heading", { name: B4.expiredTitle })
+      ).toBeVisible()
+      await check(page, "a session link that leads nowhere")
+    })
+
+    test("the support pages", async ({ page }) => {
+      await signUp(page)
+      await page.goto("/en/support")
+      // Customer support is off for a new workspace: the console says so, and the owner is sent to Capabilities.
+      await expect(
+        page.getByText(K1.off.title).filter({ visible: true })
+      ).toBeVisible()
+      await expect(
+        page.getByText(K1.off.manager).filter({ visible: true })
+      ).toBeVisible()
+      await check(page, "support with the module off")
+      await page.getByRole("button", { name: K1.off.open }).click()
+      await expect(page).toHaveURL(/\/admin\/capabilities/)
+      const supportModule = page.getByRole("switch", {
+        name: H2.modules.support.name,
+      })
+      await supportModule.click()
+      await expect(supportModule).toBeChecked()
+      // On, with nobody handed over yet: the empty queue, and the resolved ones.
+      await page.goto("/en/support")
+      await expect(
+        page.getByText(K1.emptyTitle).filter({ visible: true })
+      ).toBeVisible()
+      await check(page, "the empty support queue")
+      await page.getByRole("button", { name: K1.seeResolved }).click()
+      await expect(
+        page.getByText(K1.resolvedEmptyTitle).filter({ visible: true })
+      ).toBeVisible()
+      await expect(page).toHaveURL(/view=resolved/)
+      // Orders: the search goes in the address, and nothing matches a stranger.
+      await page.goto("/en/support/orders")
+      await expect(
+        page.getByRole("heading", { name: K2.emptyTitle })
+      ).toBeVisible()
+      // While the page settles a second copy of the search can be in the tree for a moment: use the one on screen.
+      const search = page
+        .getByRole("searchbox", { name: K2.search })
+        .filter({ visible: true })
+        .first()
+      await search.fill("nobody@example.com")
+      await search.press("Enter")
+      await expect(
+        page.getByRole("heading", { name: K2.noMatchTitle })
+      ).toBeVisible()
+      await check(page, "orders with no match")
+      // Settings: a wrong inbox is refused, a right one is saved and its test passes.
+      await page.goto("/en/admin/support")
+      await expect(page.getByRole("heading", { name: K3.title })).toBeVisible()
+      await check(page, "the support settings")
+      await page.getByRole("combobox", { name: K3.system }).click()
+      await page.getByRole("option", { name: K3.systemEmail }).click()
+      const inbox = page.getByRole("textbox", { name: K3.targetEmail })
+      await inbox.fill("not an address")
+      await page.getByRole("button", { name: K3.save }).click()
+      await expect(
+        page.getByText(K3.errors.ticketTarget).filter({ visible: true })
+      ).toBeVisible()
+      await inbox.fill("help@shop.example")
+      await page.getByRole("button", { name: K3.save }).click()
+      await expect(
+        page.getByText(K3.savedTitle, { exact: true }).filter({ visible: true })
+      ).toBeVisible()
+      await page
+        .getByRole("button", { name: `${K3.testNow}: ${K3.test}` })
+        .click()
+      await expect(
+        page.getByText(/^Working · tested at/).filter({ visible: true })
+      ).toBeVisible()
+      await page.reload()
+      await expect(
+        page.getByRole("textbox", { name: K3.targetEmail })
+      ).toHaveValue("help@shop.example")
+      await expect(
+        page.getByText(/^Working · tested at/).filter({ visible: true })
+      ).toBeVisible()
     })
 
     test("the capabilities page and the audit trail", async ({ page }) => {

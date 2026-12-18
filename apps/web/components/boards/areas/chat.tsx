@@ -70,6 +70,7 @@ export const CHAT: BoardArea = {
         "error",
         "extra-catching-up",
         "extra-expired",
+        "extra-private",
       ],
       render: (state) =>
         state === "loading" ? (
@@ -79,6 +80,9 @@ export const CHAT: BoardArea = {
             session={SHARED_SESSION}
             catchingUp={state === "extra-catching-up"}
             expired={state === "extra-expired"}
+            privateOf={
+              state === "extra-private" ? SHARED_SESSION.owner : undefined
+            }
             error={state === "error" ? LOAD_ERROR : undefined}
             onRetry={noop}
           />

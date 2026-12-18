@@ -7,6 +7,9 @@ export function pageTitle(
     | "Admin"
     | "Auth"
     | "Chat"
+    | "Screens.B4"
+    | "Screens.B14"
+    | "Screens.B17"
     | "Screens.C1"
     | "Screens.D2"
     | "Screens.E1"
@@ -39,6 +42,10 @@ export function pageTitle(
     | "Screens.H10"
     | "Screens.H11"
     | "Screens.H12"
+    | "Screens.H13"
+    | "Screens.K1"
+    | "Screens.K2"
+    | "Screens.K3"
     | `Screens.N${number}`
     | "Settings"
     | "Showcase",

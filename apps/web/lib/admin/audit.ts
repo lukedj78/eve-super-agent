@@ -349,6 +349,8 @@ export async function changeWords() {
             ? f10(`access.${params.access}`)
             : (params.access ?? ""),
         })
+      case "support.saved":
+        return t("supportSaved")
       case "dataModel.removed":
         return t("dataModelRemoved", { name: params.name ?? "" })
       case "dataRole.removed":

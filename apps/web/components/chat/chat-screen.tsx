@@ -12,6 +12,13 @@ import {
 } from "@eve-super-agent/ui/components/alert"
 import { Button } from "@eve-super-agent/ui/components/button"
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuItemIcon,
+  DropdownMenuTrigger,
+} from "@eve-super-agent/ui/components/dropdown-menu"
+import {
   Empty,
   EmptyContent,
   EmptyDescription,
@@ -37,6 +44,12 @@ import {
   startNewChat,
   useChats,
 } from "@/lib/chat-history"
+import {
+  isSharing,
+  noteChat,
+  shareCopy,
+  stopSharing,
+} from "@/lib/chats/actions"
 
 import { Composer } from "./composer"
 import { ConversationSkeleton } from "./conversation-skeleton"
@@ -107,6 +120,7 @@ export function ChatScreen({
       if (!session || session.sessionId === known.current) return
       known.current = session.sessionId
       saveChat(session.sessionId, firstText.current ?? "")
+      void noteChat(session.sessionId, firstText.current ?? "", true)
       setActiveChat(session.sessionId)
       // Change the address with the browser's own replaceState, not Next's router: the router would
       // mount the /chat/[id] page anew and cut off the reply that is streaming (eve's Next.js guide).
@@ -162,7 +176,10 @@ export function ChatScreen({
 
   const send = async (text: string, files: File[] = []) => {
     firstText.current ??= (text || files[0]?.name || "").slice(0, TITLE_LENGTH)
-    if (known.current) saveChat(known.current, firstText.current)
+    if (known.current) {
+      saveChat(known.current, firstText.current)
+      void noteChat(known.current, firstText.current, true)
+    }
     if (files.length === 0) {
       void agent.send(text)
       return
@@ -182,7 +199,15 @@ export function ChatScreen({
           { label: t("crumb"), href: "/chat" },
           { label: entry?.title || t("title") },
         ]}
-        actions={id ? <CopyLink /> : undefined}
+        actions={
+          id && agent.messages.length > 0 ? (
+            <ShareMenu
+              id={id}
+              title={entry?.title || userText || ""}
+              turns={() => turnsOf(agent.messages)}
+            />
+          ) : undefined
+        }
       />
       {missing ? (
         <div className="grid flex-1 place-items-center p-6">
@@ -293,30 +318,124 @@ export function ChatScreen({
   )
 }
 
-/** The address of the chat is its share link: whoever can reach this agent and open it sees the conversation. */
-function CopyLink() {
-  const t = useTranslations("Chat")
-  const [copied, setCopied] = useState(false)
+type Turn =
+  | {
+      role: "user"
+      text: string
+      files: { name: string; type: string }[]
+    }
+  | { role: "assistant"; text: string[] }
+
+/** The conversation as it reads now, for a read-only copy: the person's words and files, the answers' text. */
+function turnsOf(
+  messages: readonly {
+    role: string
+    parts: readonly {
+      type: string
+      text?: string
+      filename?: string
+      mediaType?: string
+    }[]
+  }[]
+): Turn[] {
+  return messages.flatMap((message): Turn[] => {
+    const text = message.parts.flatMap((part) =>
+      part.type === "text" && part.text ? [part.text] : []
+    )
+    if (message.role === "user")
+      return [
+        {
+          role: "user",
+          text: text.join(" "),
+          files: message.parts.flatMap((part) =>
+            part.type === "file"
+              ? [{ name: part.filename ?? "", type: part.mediaType ?? "" }]
+              : []
+          ),
+        },
+      ]
+    return message.role === "assistant" && text.length > 0
+      ? [{ role: "assistant", text }]
+      : []
+  })
+}
+
+type Shared = "copied" | "stopped" | "failed"
+
+/**
+ * Share (B14): a read-only copy of the conversation as it is now, for anyone signed in to the workspace, its link
+ * copied; sharing again replaces the copy, and Stop sharing takes it down. The chat itself stays the person's own:
+ * eve gives a session to whoever started it.
+ */
+function ShareMenu({
+  id,
+  title,
+  turns,
+}: {
+  id: string
+  title: string
+  turns: () => Turn[]
+}) {
+  const t = useTranslations("Chat.shareMenu")
+  const locale = useLocale()
+  const [sharing, setSharing] = useState(false)
+  const [done, setDone] = useState<Shared | null>(null)
   useEffect(() => {
-    if (!copied) return
-    const timer = window.setTimeout(() => setCopied(false), 2000)
+    if (!done) return
+    const timer = window.setTimeout(() => setDone(null), 2500)
     return () => window.clearTimeout(timer)
-  }, [copied])
+  }, [done])
+
+  const share = async () => {
+    const result = await shareCopy(id, title, turns()).catch(() => null)
+    if (!result?.ok) return setDone("failed")
+    setSharing(true)
+    const link = `${window.location.origin}/${locale}/share/${result.token}`
+    await navigator.clipboard
+      ?.writeText(link)
+      .then(() => setDone("copied"))
+      .catch(() => setDone("failed"))
+  }
+  const stop = async () => {
+    const result = await stopSharing(id).catch(() => null)
+    if (!result?.ok) return setDone("failed")
+    setSharing(false)
+    setDone("stopped")
+  }
+
   return (
-    <Button
-      variant="outline"
-      size="sm"
-      onClick={() => {
-        navigator.clipboard
-          ?.writeText(window.location.href)
-          .then(() => setCopied(true))
-          .catch(() => {})
+    <DropdownMenu
+      onOpenChange={(open) => {
+        if (open)
+          void isSharing(id)
+            .then(setSharing)
+            .catch(() => {})
       }}
     >
-      <Icon name={copied ? "check" : "share"} />
-      <span className="max-sm:sr-only">
-        {copied ? t("linkCopied") : t("share")}
-      </span>
-    </Button>
+      <DropdownMenuTrigger variant="outline" size="sm">
+        <Icon
+          name={done === "failed" ? "circle-alert" : done ? "check" : "share"}
+        />
+        <span className="max-sm:sr-only" role={done ? "status" : undefined}>
+          {done ? t(done) : t("label")}
+        </span>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-auto">
+        <DropdownMenuItem onClick={() => void share()}>
+          <DropdownMenuItemIcon>
+            <Icon name="link" />
+          </DropdownMenuItemIcon>
+          {sharing ? t("shareAgain") : t("shareCopy")}
+        </DropdownMenuItem>
+        {sharing && (
+          <DropdownMenuItem variant="destructive" onClick={() => void stop()}>
+            <DropdownMenuItemIcon>
+              <Icon name="unlink" />
+            </DropdownMenuItemIcon>
+            {t("stop")}
+          </DropdownMenuItem>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
   )
 }

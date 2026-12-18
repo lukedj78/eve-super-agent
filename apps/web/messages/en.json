@@ -20,6 +20,7 @@
     },
     "nav": {
       "chat": "Chat",
+      "chatHistory": "All conversations",
       "voice": "Voice call",
       "profile": "Profile",
       "appearance": "Appearance",
@@ -54,7 +55,10 @@
       "access": "Who can use Eve",
       "watch": "Watched channels",
       "dataRoles": "Data roles",
-      "evals": "Evals"
+      "evals": "Evals",
+      "support": "Support",
+      "supportSettings": "Support settings",
+      "templates": "Eve templates"
     },
     "toggleSidebar": "Toggle sidebar",
     "breadcrumb": "Breadcrumb"
@@ -135,7 +139,6 @@
         "expired": "Expired."
       }
     },
-    "linkCopied": "Link copied",
     "list": {
       "label": "Chats",
       "title": "Chats",
@@ -160,14 +163,22 @@
     },
     "catchingUp": "Catching up with the reply",
     "crumb": "Chat",
-    "share": "Share",
     "greetings": {
       "morning": "Good morning, {name}",
       "afternoon": "Good afternoon, {name}",
       "evening": "Good evening, {name}"
     },
     "workOn": "What should Eve work on for {workspace}?",
-    "loading": "Opening the chat"
+    "loading": "Opening the chat",
+    "shareMenu": {
+      "label": "Share",
+      "shareCopy": "Share a read-only copy",
+      "shareAgain": "Share the conversation as it is now",
+      "stop": "Stop sharing",
+      "copied": "Link copied",
+      "stopped": "No longer shared",
+      "failed": "Could not share"
+    }
   },
   "Auth": {
     "brand": "Eve",

@@ -124,6 +124,7 @@ States: L loading, E empty, Er error, S success. Routes are under `[locale]` (en
 | H10 | Watched channels and runbook defaults | /admin/watch | admin | US-12 | E | ours (T14 chat tools with approval) |
 | H11 | Evals results per module | /admin/evals | admin | US-5 | L, E | ours (evals run from the command line), T28 (local dashboard) |
 | H12 | Data roles per person and per channel | /admin/data-roles | admin | US-12 | E | T15 |
+| H13 | Eve templates: where each template lives here (pages, chat parts, channels, state) | /admin/templates | admin | US-5 | Er, no match | ours (owner request, 18 December) |
 
 ## I — Channel surfaces (agent output, drawn as message mocks)
 

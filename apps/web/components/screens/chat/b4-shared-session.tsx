@@ -41,6 +41,7 @@ export function SharedSessionView({
   session,
   catchingUp,
   expired,
+  privateOf,
   error,
   onRetry,
   onNewChat,
@@ -50,11 +51,30 @@ export function SharedSessionView({
   catchingUp?: boolean
   /** The session was ended or removed: the link leads nowhere. */
   expired?: boolean
+  /** The session is a colleague's and stays theirs: only they can go on in it (eve gives a session to whoever started it). */
+  privateOf?: string
   error?: ScreenError
   onRetry?: () => void
   onNewChat?: () => void
 }) {
   const t = useTranslations("Screens.B4")
+  if (privateOf) {
+    return (
+      <div className="mx-auto grid h-full w-full max-w-3xl place-items-center px-4 md:px-6">
+        <ScreenEmpty
+          icon="lock"
+          title={t("privateTitle", { owner: privateOf })}
+          description={t("privateDescription", { owner: privateOf })}
+          action={
+            <Button onClick={onNewChat}>
+              <Icon name="plus" />
+              {t("newChat")}
+            </Button>
+          }
+        />
+      </div>
+    )
+  }
   if (expired) {
     return (
       <div className="mx-auto grid h-full w-full max-w-3xl place-items-center px-4 md:px-6">

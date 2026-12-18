@@ -1,6 +1,8 @@
 "use client"
 
 import { useTranslations } from "next-intl"
+
+import { Link } from "@/i18n/navigation"
 import { Badge } from "@eve-super-agent/ui/components/badge"
 import { Button } from "@eve-super-agent/ui/components/button"
 import { Card } from "@eve-super-agent/ui/components/card"
@@ -87,21 +89,39 @@ export function AllConversationsView({
   conversations,
   totals,
   channel = "all",
+  query = "",
+  exportHref,
+  hrefOf,
   error,
   onRetry,
   onChannelChange,
+  onQueryChange,
   onNewChat,
 }: {
   conversations: readonly ConversationRow[]
   totals: ConversationTotals
   channel?: Channel | "all"
+  /** The words the conversations are searched for, by title or person. */
+  query?: string
+  /** Where Export downloads the conversations as a CSV file. */
+  exportHref?: string
+  /** Where a conversation opens, when it can be opened on the web. */
+  hrefOf?: (row: ConversationRow) => string | undefined
   error?: ScreenError
   onRetry?: () => void
   onChannelChange?: (channel: Channel | "all") => void
+  onQueryChange?: (query: string) => void
   onNewChat?: () => void
 }) {
   const t = useTranslations("Screens.B17")
-  const empty = conversations.length === 0 && !error
+  const words = query.trim().toLowerCase()
+  const shown = words
+    ? conversations.filter((row) =>
+        `${row.title} ${row.person}`.toLowerCase().includes(words)
+      )
+    : conversations
+  const empty =
+    conversations.length === 0 && !error && !words && channel === "all"
   const channels = ["all", "web", "slack", "voice", "phone", "email"] as const
   const items = channels.map((value) => ({
     value,
@@ -112,10 +132,16 @@ export function AllConversationsView({
       title={t("title")}
       description={t("description")}
       actions={
-        <Button variant="outline">
-          <Icon name="download" />
-          {t("export")}
-        </Button>
+        !empty &&
+        !error && (
+          <Button
+            variant="outline"
+            render={exportHref ? <a href={exportHref} download /> : undefined}
+          >
+            <Icon name="download" />
+            {t("export")}
+          </Button>
+        )
       }
     >
       {error ? (
@@ -163,8 +189,11 @@ export function AllConversationsView({
             <div className="flex flex-wrap items-center gap-3">
               <InputGroup className="min-w-0 flex-[1_1_16rem]">
                 <InputGroupInput
+                  type="search"
                   aria-label={t("search")}
                   placeholder={t("search")}
+                  value={query}
+                  onValueChange={(next) => onQueryChange?.(next)}
                 />
                 <InputGroupAddon align="inline-start">
                   <Icon name="search" />
@@ -193,61 +222,94 @@ export function AllConversationsView({
                 </SelectContent>
               </Select>
             </div>
-            <Table aria-label={t("title")} className="max-md:hidden">
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("conversation")}</TableHead>
-                  <TableHead>{t("channelLabel")}</TableHead>
-                  <TableHead>{t("person")}</TableHead>
-                  <TableHead numeric>{t("messages")}</TableHead>
-                  <TableHead numeric>{t("tokens")}</TableHead>
-                  <TableHead numeric>{t("cost")}</TableHead>
-                  <TableHead>{t("last")}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {conversations.map((row) => (
-                  <TableRow key={row.id}>
-                    <TableCell ink>
-                      <span className="block max-w-80 truncate">
-                        {row.title}
-                      </span>
-                    </TableCell>
-                    <TableCell>
-                      <ChannelBadge channel={row.channel} />
-                    </TableCell>
-                    <TableCell>{row.person}</TableCell>
-                    <TableCell numeric>{row.messages}</TableCell>
-                    <TableCell numeric>{row.tokens}</TableCell>
-                    <TableCell numeric>{row.cost}</TableCell>
-                    <TableCell>{row.last}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-            <Card size="sm" className="md:hidden">
-              <ItemGroup bleed aria-label={t("title")}>
-                {conversations.map((row) => (
-                  <Item key={row.id} size="row">
-                    <ItemContent>
-                      <ItemTitle>
-                        <span className="min-w-0 truncate">{row.title}</span>
-                      </ItemTitle>
-                      <ItemDescription>
-                        {t("rowDetail", {
-                          messages: row.messages,
-                          tokens: row.tokens,
-                          last: row.last,
-                        })}
-                      </ItemDescription>
-                    </ItemContent>
-                    <ItemActions>
-                      <ChannelBadge channel={row.channel} />
-                    </ItemActions>
-                  </Item>
-                ))}
-              </ItemGroup>
-            </Card>
+            {shown.length === 0 ? (
+              <p className="text-sm text-muted-foreground">{t("noMatch")}</p>
+            ) : (
+              <>
+                <Table aria-label={t("title")} className="max-md:hidden">
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>{t("conversation")}</TableHead>
+                      <TableHead>{t("channelLabel")}</TableHead>
+                      <TableHead>{t("person")}</TableHead>
+                      <TableHead numeric>{t("messages")}</TableHead>
+                      <TableHead numeric>{t("tokens")}</TableHead>
+                      <TableHead numeric>{t("cost")}</TableHead>
+                      <TableHead>{t("last")}</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {shown.map((row) => (
+                      <TableRow key={row.id}>
+                        <TableCell ink>
+                          {hrefOf?.(row) ? (
+                            <Button
+                              variant="link"
+                              className="max-w-80"
+                              render={<Link href={hrefOf(row)!} />}
+                            >
+                              <span className="min-w-0 overflow-x-clip text-ellipsis whitespace-nowrap">
+                                {row.title}
+                              </span>
+                            </Button>
+                          ) : (
+                            <span className="block max-w-80 truncate">
+                              {row.title}
+                            </span>
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          <ChannelBadge channel={row.channel} />
+                        </TableCell>
+                        <TableCell>{row.person}</TableCell>
+                        <TableCell numeric>{row.messages}</TableCell>
+                        <TableCell numeric>{row.tokens}</TableCell>
+                        <TableCell numeric>{row.cost}</TableCell>
+                        <TableCell>{row.last}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+                <Card size="sm" className="md:hidden">
+                  <ItemGroup bleed aria-label={t("title")}>
+                    {shown.map((row) => (
+                      <Item
+                        key={row.id}
+                        size="row"
+                        render={
+                          hrefOf?.(row) ? (
+                            <Link href={hrefOf(row)!} />
+                          ) : undefined
+                        }
+                      >
+                        <ItemContent>
+                          <ItemTitle>
+                            <span className="min-w-0 truncate">
+                              {row.title}
+                            </span>
+                          </ItemTitle>
+                          <ItemDescription>
+                            {row.tokens === t("none")
+                              ? t("rowDetailNoUsage", {
+                                  messages: row.messages,
+                                  last: row.last,
+                                })
+                              : t("rowDetail", {
+                                  messages: row.messages,
+                                  tokens: row.tokens,
+                                  last: row.last,
+                                })}
+                          </ItemDescription>
+                        </ItemContent>
+                        <ItemActions>
+                          <ChannelBadge channel={row.channel} />
+                        </ItemActions>
+                      </Item>
+                    ))}
+                  </ItemGroup>
+                </Card>
+              </>
+            )}
           </div>
         </div>
       )}

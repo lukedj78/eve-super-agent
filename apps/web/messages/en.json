@@ -20,6 +20,8 @@
     },
     "nav": {
       "chat": "Chat",
+      "chatHistory": "All conversations",
+      "voice": "Voice call",
       "profile": "Profile",
       "appearance": "Appearance",
       "security": "Security",
@@ -30,10 +32,13 @@
       "teamMemory": "Team memory",
       "documents": "Documents",
       "wiki": "Wiki",
+      "sources": "Sources",
+      "dataCatalogue": "Data catalogue",
       "skills": "Skills",
       "schedules": "Schedules",
       "brand": "Brand",
       "ongoingWork": "Ongoing work",
+      "repoMemory": "Repository memory",
       "library": "Library",
       "capabilities": "Capabilities",
       "audit": "Audit trail",
@@ -49,7 +54,17 @@
       "channels": "Channels",
       "access": "Who can use Eve",
       "watch": "Watched channels",
-      "dataRoles": "Data roles"
+      "dataRoles": "Data roles",
+      "evals": "Evals",
+      "support": "Support",
+      "supportSettings": "Support settings",
+      "templates": "Eve templates",
+      "runs": "Runs",
+      "watches": "Watches",
+      "files": "Files",
+      "backend": "Service status",
+      "factory": "Factory",
+      "board": "Board"
     },
     "toggleSidebar": "Toggle sidebar",
     "breadcrumb": "Breadcrumb"
@@ -103,21 +118,15 @@
       "drop": "Drop files to attach them"
     },
     "error": {
-      "title": "Eve could not answer",
-      "description": "The agent did not respond. Check that it is running, then send your message again.",
       "openTitle": "This chat could not be opened",
       "openDescription": "The agent has no session with this address, or it did not respond. Start a new chat or check that the agent is running."
     },
     "interaction": {
       "approval": {
-        "title": "Approval needed",
-        "waiting": "Waiting for approval",
-        "settled": "Decided"
+        "title": "Approval needed"
       },
       "question": {
-        "title": "Eve has a question",
-        "waiting": "Waiting for your answer",
-        "settled": "Answered"
+        "answeredWith": "Answered: {answer}"
       },
       "outcome": {
         "accepted": "Accepted.",
@@ -128,9 +137,11 @@
         "interrupted": "Interrupted.",
         "abandoned": "Abandoned.",
         "expired": "Expired."
+      },
+      "signIn": {
+        "ended": "{app}: {outcome}"
       }
     },
-    "linkCopied": "Link copied",
     "list": {
       "label": "Chats",
       "title": "Chats",
@@ -151,18 +162,39 @@
     "message": {
       "copy": "Copy reply",
       "copied": "Copied",
-      "files": "Files in this message"
+      "files": "Files in this message",
+      "inspect": "Show the stream",
+      "hideInspect": "Hide the stream",
+      "none": "Not reported"
     },
     "catchingUp": "Catching up with the reply",
     "crumb": "Chat",
-    "share": "Share",
     "greetings": {
       "morning": "Good morning, {name}",
       "afternoon": "Good afternoon, {name}",
       "evening": "Good evening, {name}"
     },
     "workOn": "What should Eve work on for {workspace}?",
-    "loading": "Opening the chat"
+    "loading": "Opening the chat",
+    "shareMenu": {
+      "label": "Share",
+      "shareCopy": "Share a read-only copy",
+      "shareAgain": "Share the conversation as it is now",
+      "stop": "Stop sharing",
+      "copied": "Link copied",
+      "stopped": "No longer shared",
+      "failed": "Could not share"
+    },
+    "work": {
+      "queryAgain": "Run the query again",
+      "publicationStopped": "Publishing stopped before every item went out.",
+      "publishRest": "Publish the items that are left",
+      "leaveRest": "Leave the rest unpublished",
+      "askAgain": "Ask me again to approve the new total of {total}",
+      "queryReads": "It reads more data than the workspace runs without asking.",
+      "publicationNote": "What went out stays live. Only what did not go out is published again.",
+      "purchaseFrom": "From {seller}."
+    }
   },
   "Auth": {
     "brand": "Eve",

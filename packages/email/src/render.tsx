@@ -1,12 +1,15 @@
 import { render } from "react-email"
 
 import AccessCodeEmail from "../emails/access-code.tsx"
+import WeeklyDigestEmail from "../emails/weekly-digest.tsx"
 import WelcomeEmail from "../emails/welcome.tsx"
 import WorkspaceInviteEmail from "../emails/workspace-invite.tsx"
-import type { EmailLocale } from "./i18n.ts"
+import { type EmailLocale, translator } from "./i18n.ts"
 import {
   accessCodeProps,
+  type DigestInput,
   type Recipient,
+  weeklyDigestProps,
   welcomeProps,
   workspaceInviteProps,
 } from "./props.ts"
@@ -17,6 +20,10 @@ export type RenderedEmail = {
   subject: string
   html: string
   text: string
+  /** Where a reply goes, when it is not the sender: Eve's own address, which reads replies (I3). */
+  replyTo?: string
+  /** Threading headers, so an answer lands in the conversation it answers: In-Reply-To, References. */
+  headers?: Record<string, string>
 }
 
 /**
@@ -59,4 +66,63 @@ export async function renderWorkspaceInviteEmail(
   const c = props.copy
   const text = `${c.greeting}\n\n${c.intro}\n\n${invite.url}\n\n${c.validity}\n\n${c.footer}\n`
   return { to: to.email, subject, html, text }
+}
+
+/** The Monday email (I3). Text: greeting, the figures, then each waiting item with its number, then how to reply. */
+export async function renderWeeklyDigestEmail(
+  locale: EmailLocale,
+  to: Recipient,
+  digest: DigestInput
+): Promise<RenderedEmail> {
+  const { subject, ...props } = weeklyDigestProps(locale, to, digest)
+  const html = await render(<WeeklyDigestEmail {...props} />)
+  const c = props.copy
+  const list = digest.waiting.length
+    ? digest.waiting
+        .map(
+          (item, i) =>
+            `${i + 1}. ${item.title}${item.detail ? ` · ${item.detail}` : ""}`
+        )
+        .join("\n") + `\n\n${c.replyHint}`
+    : c.nothingWaiting
+  const text = [
+    c.greeting,
+    `${c.done}: ${props.figures.done}\n${c.conversations}: ${props.figures.conversations}\n${c.waiting}: ${props.figures.waiting}`,
+    `${c.waitingList}\n${list}`,
+    `${c.cta}: ${digest.url}`,
+    c.footer,
+  ].join("\n\n")
+  return { to: to.email, subject, html: html, text: `${text}\n` }
+}
+
+/**
+ * Eve's answer to a reply (I3), in the same thread: plain sentences, as an email client shows a reply. `lines` are
+ * already in the person's language (`digestWords`).
+ */
+export function renderDigestAnswer(
+  to: string,
+  subject: string,
+  lines: readonly string[]
+): RenderedEmail {
+  const text = lines.join("\n\n")
+  const html = lines
+    .map(
+      (line) =>
+        `<p style="margin:0 0 16px;font:16px/24px sans-serif;color:#0c0a08">${escapeHtml(line)}</p>`
+    )
+    .join("")
+  return {
+    to,
+    subject: /^re:/i.test(subject) ? subject : `Re: ${subject}`,
+    html,
+    text: `${text}\n`,
+  }
+}
+
+/** The words of Eve's answers to a reply, in the person's language. */
+export const digestWords = (locale: EmailLocale) =>
+  translator(locale, "Email.digest")
+
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 }

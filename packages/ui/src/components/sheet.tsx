@@ -9,11 +9,12 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from '@ui-sdk/react/drawer'
-import { createContext, use, useLayoutEffect, useState, useSyncExternalStore, type ComponentProps, type ReactNode } from 'react'
+import { createContext, use, useLayoutEffect, useState, type ComponentProps, type ReactNode } from 'react'
 import { cn } from '@eve-super-agent/ui/lib/cn'
 import { Button, buttonClass, type ButtonSize, type ButtonVariant } from '@eve-super-agent/ui/components/button'
 import { CloseIcon } from '@eve-super-agent/ui/components/dialog'
 import { drawerMotion } from '@eve-super-agent/ui/components/popup'
+import { usePhone } from '@eve-super-agent/ui/components/phone'
 
 // The `c-sheet…` names stay as hooks: blocks restyle the sheet by them.
 
@@ -25,22 +26,6 @@ type SheetProps = ComponentProps<typeof Drawer> & {
    * bottom, with its grip, as phones expect. Without it the sheet keeps `side` everywhere.
    */
   phoneSide?: 'top' | 'bottom'
-}
-
-const PHONE = '(max-width: 767.98px)'
-const subscribePhone = (change: () => void) => {
-  const query = window.matchMedia(PHONE)
-  query.addEventListener('change', change)
-  return () => query.removeEventListener('change', change)
-}
-
-/** Whether the screen is a phone's width. The server, which can't know, says no. */
-function usePhone(enabled: boolean) {
-  return useSyncExternalStore(
-    enabled ? subscribePhone : () => () => {},
-    () => enabled && window.matchMedia(PHONE).matches,
-    () => false,
-  )
 }
 
 type SheetSide = NonNullable<ComponentProps<typeof Drawer>['side']>

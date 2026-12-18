@@ -2,16 +2,23 @@ import AxeBuilder from "@axe-core/playwright"
 import type { Page } from "@playwright/test"
 
 import admin from "../messages/screens/admin.en.json" with { type: "json" }
+import chat from "../messages/screens/chat.en.json" with { type: "json" }
 import knowledge from "../messages/screens/knowledge.en.json" with { type: "json" }
 import settings from "../messages/screens/settings.en.json" with { type: "json" }
 import memory from "../messages/screens/memory.en.json" with { type: "json" }
+import support from "../messages/screens/support.en.json" with { type: "json" }
+import voice from "../messages/screens/voice.en.json" with { type: "json" }
 import work from "../messages/screens/work.en.json" with { type: "json" }
+import workruns from "../messages/screens/workruns.en.json" with { type: "json" }
 import { codeFor, en, expect, newEmail, send, signUp, test } from "./people.ts"
 
-const E1 = work.E1
-const E2 = work.E2
-const { F1, F2, F3, F4, F5, F7, F8, F11 } = memory
-const { H2, H3, H4, H5, H6, H7, H8, H9, H10, H12 } = admin
+const C1 = voice.C1
+const { B4, B6, B8, B9, B10, B11, B12, B13, B14, B15, B16, B17 } = chat
+const { K1, K2, K3 } = support
+const { E1, E2, E3, E10, E12, E13, E15, E16 } = work
+const { E4, E5, E6, E7, E8, E9, E11 } = workruns
+const { F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11 } = memory
+const { H2, H3, H4, H5, H6, H7, H8, H9, H10, H11, H12, H13 } = admin
 const { G2, G3, G5, G6, G8, G9 } = settings
 const { N1, N2, N3, N5, N6, N7, N8, N9, N10, N11 } = knowledge
 
@@ -35,14 +42,25 @@ const PUBLIC = [
   "/en/auth/error?error=invalid_token",
 ]
 
+/** A badge that says exactly these words, on screen (a list draws a table on a computer and rows on a phone). */
+const badge = (page: Page, words: string) =>
+  page
+    .locator('[data-slot="badge"]')
+    .filter({ hasText: new RegExp(`^${words}$`) })
+    .filter({ visible: true })
+
 async function check(page: Page, name: string) {
-  // A fade in progress is measured half transparent, and fails on contrast for no reason.
+  // Next streams a page's metadata after its body: the title can land a moment after the page shows.
+  await page.waitForFunction(() => document.title.trim().length > 0)
+  // A fade in progress is measured half transparent, and fails on contrast for no reason. A dialog's sheet on a phone
+  // follows its scroll (a ScrollTimeline), which runs as long as the sheet is open: only the clock's animations end.
   await page.waitForFunction(() =>
     document
       .getAnimations()
       .every(
         (a) =>
           a.playState !== "running" ||
+          !(a.timeline instanceof DocumentTimeline) ||
           a.effect?.getComputedTiming().endTime === Infinity
       )
   )
@@ -314,8 +332,13 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expect(
         page.getByRole("heading", { name: G9.title, exact: true })
       ).toBeVisible()
-      await expect(page.getByText(G9.privateTitle)).toBeVisible()
-      await expect(page.getByText(G9.emptyTitle)).toBeVisible()
+      // In the page itself: a phone can still hold the page it came from for a moment while it leaves.
+      await expect(
+        page.getByRole("main").getByText(G9.privateTitle)
+      ).toBeVisible()
+      await expect(
+        page.getByText(G9.emptyTitle).filter({ visible: true })
+      ).toBeVisible()
       await check(page, "the vault page, empty")
       await page.getByRole("button", { name: G9.importAction }).click()
       await page.locator('input[type="file"]').setInputFiles({
@@ -434,6 +457,22 @@ for (const colorScheme of ["light", "dark"] as const) {
       ).toBeVisible()
     })
 
+    test("a browser session or handoff that is not the person's", async ({
+      page,
+    }) => {
+      await signUp(page)
+      for (const path of [
+        "/en/browser/not-a-session",
+        "/en/handoff/not-a-link",
+      ]) {
+        await page.goto(path)
+        await expect(
+          page.getByRole("heading", { name: en.System.notFound.title })
+        ).toBeVisible()
+      }
+      await check(page, "a handoff link that is not the person's")
+    })
+
     test("the agent context page", async ({ page }) => {
       await signUp(page)
       await page.goto("/en/settings/context")
@@ -511,6 +550,53 @@ for (const colorScheme of ["light", "dark"] as const) {
             .getByText(event.replace("{provider}", anthropic))
             .filter({ visible: true })
         ).toBeVisible()
+    })
+
+    test("evals", async ({ page }) => {
+      await signUp(page)
+      await page.goto("/en/admin/evals")
+      await expect(
+        page.getByRole("heading", { name: H11.title, exact: true })
+      ).toBeVisible()
+      await check(page, "evals")
+      // Runs start from the command line: the page shows how, and starts nothing.
+      await page.getByRole("button", { name: H11.run }).first().click()
+      const dialog = page.getByRole("dialog")
+      await expect(
+        dialog.getByText("pnpm --filter @eve-super-agent/agent eval")
+      ).toBeVisible()
+      await expect(dialog.getByText(H11.runCost)).toBeVisible()
+      await check(page, "how to run the evals")
+      await dialog.getByRole("button", { name: H11.close }).last().click()
+      await expect(dialog).toBeHidden()
+    })
+
+    test("eve templates", async ({ page }) => {
+      await signUp(page)
+      await page.goto("/en/admin/templates")
+      await expect(
+        page.getByRole("heading", { name: H13.title, exact: true })
+      ).toBeVisible()
+      // The map first: the graph, and the panel that says what to do.
+      await expect(page.getByText(H13.map.noneTitle)).toBeVisible()
+      await check(page, "eve templates, map")
+      await page.getByRole("tab", { name: H13.tabs.list }).click()
+      await expect(page).toHaveURL(/view=list/)
+      await expect(page.getByText(H13.templates.T27.summary)).toBeVisible()
+      await check(page, "eve templates")
+      // A live screen's row opens its page.
+      await expect(
+        page.getByRole("link", { name: /K1 Support console/ }).first()
+      ).toHaveAttribute("href", "/en/support")
+      // Only the templates with web pages; then a search with no match, cleared.
+      await page.getByRole("radio", { name: H13.show.web }).click()
+      await expect(page).toHaveURL(/show=web/)
+      await expect(page.getByText(H13.templates.T1.summary)).toBeHidden()
+      await page.getByLabel(H13.search).fill("spreadsheet")
+      await expect(page.getByText(H13.nomatchTitle)).toBeVisible()
+      await check(page, "eve templates, no match")
+      await page.getByRole("button", { name: H13.clear }).click()
+      await expect(page.getByText(H13.templates.T1.summary)).toBeVisible()
     })
 
     test("data roles", async ({ page }) => {
@@ -820,6 +906,382 @@ for (const colorScheme of ["light", "dark"] as const) {
       ).toBeVisible()
     })
 
+    test("the voice call page", async ({ page }) => {
+      await signUp(page)
+      await page.goto("/en/voice")
+      // Voice is off for a new workspace: the page says so, and the owner is sent to Capabilities.
+      await expect(page.getByText(C1.notConfiguredTitle)).toBeVisible()
+      await expect(page.getByText(C1.missing.moduleManager)).toBeVisible()
+      await check(page, "voice with the module off")
+      await page.getByRole("button", { name: C1.openCapabilities }).click()
+      await expect(page).toHaveURL(/\/admin\/capabilities/)
+      await page.getByRole("switch", { name: H2.modules.voice.name }).click()
+      await expect(
+        page.getByRole("switch", { name: H2.modules.voice.name })
+      ).toBeChecked()
+      // With the module on, what is missing is the deployment's voice engine.
+      await page.goto("/en/voice")
+      await expect(page.getByText(C1.missing.engine)).toBeVisible()
+      await expect(page.getByRole("button", { name: C1.start })).toHaveCount(0)
+      await check(page, "voice without an engine")
+    })
+
+    test("the chat's questions, approvals, memory and failures", async ({
+      page,
+      context,
+    }) => {
+      await signUp(page)
+      // A question (B8): one choice, sent back, and the card folds into a line.
+      await page.goto("/en/chat")
+      await send(page, "ASK When should the launch go out?")
+      await expect(page.getByRole("heading", { name: B8.title })).toBeVisible()
+      await check(page, "a question in the chat")
+      await page.getByRole("radio", { name: /This week/ }).check()
+      await page.getByRole("button", { name: B8.send }).click()
+      await expect(page.getByText("Answered: This week")).toBeVisible()
+      await expect(page.getByText(/^Done:/)).toBeVisible()
+      // A step that cannot be undone (B6): what and to whom, then approved.
+      await send(page, "SEND Launch update")
+      const approval = page.getByRole("heading", { name: "Approval needed" })
+      await expect(approval).toBeVisible()
+      await expect(page.getByText("team@example.com").first()).toBeVisible()
+      await check(page, "an approval in the chat")
+      await page.getByRole("button", { name: /^Approve/ }).click()
+      await expect(page.getByText(B6.approved).first()).toBeVisible()
+      // Rejected with one sentence: the card keeps the reason.
+      await send(page, "SEND Second update")
+      await page.getByRole("button", { name: B6.reject }).click()
+      await page
+        .getByRole("textbox", { name: B6.reasonLabel })
+        .fill("Wait until the pricing review")
+      await check(page, "rejecting an approval")
+      await page.getByRole("button", { name: B6.sendRejection }).click()
+      await expect(
+        page.getByText("Wait until the pricing review", { exact: true })
+      ).toBeVisible()
+      await expect(page.getByText(B6.rejected).first()).toBeVisible()
+      // A call that fails says what failed.
+      await send(page, "CHECK linen sets")
+      await expect(
+        page.getByText("· The stock service did not answer")
+      ).toBeVisible()
+      // Offline (B13): a toast, gone once the network is back.
+      await context.setOffline(true)
+      await expect(
+        page.getByText(B13.offlineTitle, { exact: true })
+      ).toBeVisible()
+      await check(page, "the chat offline")
+      await context.setOffline(false)
+      await expect(
+        page.getByText(B13.offlineTitle, { exact: true })
+      ).toBeHidden()
+      // A fact to remember (B12), with "Ask before saving" on.
+      await page.goto("/en/settings/memory")
+      await page.getByRole("switch", { name: F1.askLabel }).click()
+      await expect(
+        page.getByRole("switch", { name: F1.askLabel })
+      ).toBeChecked()
+      await page.goto("/en/chat")
+      await send(page, "REMEMBER Prefers updates on Monday mornings")
+      await expect(page.getByRole("heading", { name: B12.title })).toBeVisible()
+      await check(page, "a fact to remember in the chat")
+      await page.getByRole("button", { name: B12.save }).click()
+      await expect(
+        page.getByRole("heading", { name: B12.savedTitle })
+      ).toBeVisible()
+      await page.goto("/en/settings/memory")
+      await expect(
+        page.getByText("Prefers updates on Monday mornings").first()
+      ).toBeVisible()
+    })
+
+    test("the chat's stream inspector, connections and setup blocker", async ({
+      page,
+      browser,
+    }) => {
+      await signUp(page)
+      // The connections menu (B10): nothing connected yet, so its one step is the Integrations page.
+      await page.goto("/en/chat")
+      await page.getByRole("button", { name: B10.trigger }).click()
+      const menu = page.getByRole("dialog")
+      await expect(menu.getByText(B10.emptyTitle)).toBeVisible()
+      await check(page, "the chat's connections menu, nothing connected")
+      await page.keyboard.press("Escape")
+      // The stream inspector (B16): the owner opens it under a reply.
+      await send(page, "Hello")
+      await expect(page.getByText("You asked: Hello")).toBeVisible()
+      await page.getByRole("button", { name: en.Chat.message.inspect }).click()
+      await expect(page.getByRole("heading", { name: B16.title })).toBeVisible()
+      await expect(page.getByText(B16.finished, { exact: true })).toBeVisible()
+      await expect(page.getByText(/ finish +completed/)).toBeVisible()
+      await check(page, "the chat's stream inspector")
+      // A failing tool shows as a failed line in the log.
+      await send(page, "CHECK linen sets")
+      await expect(
+        page.getByText("· The stock service did not answer")
+      ).toBeVisible()
+      await page
+        .getByRole("button", { name: en.Chat.message.inspect })
+        .last()
+        .click()
+      await expect(
+        page.getByText(/result +check_stock failed/).last()
+      ).toBeVisible()
+      // The agent does not answer its health check (B11): the new chat says so and the field is off.
+      await page.route("**/eve/v1/health", (route) =>
+        route.fulfill({ status: 503, body: "down" })
+      )
+      await page.goto("/en/chat")
+      await expect(page.getByText(B11.title)).toBeVisible()
+      await expect(
+        page.getByRole("textbox", { name: en.Chat.composer.label })
+      ).toBeDisabled()
+      await expect(
+        page.getByRole("link", { name: B11.checkSetup })
+      ).toHaveAttribute("href", "/en/admin/setup")
+      await check(page, "the chat's setup blocker")
+      // A member: no inspector under their replies, and the blocker names who can fix it.
+      const email = newEmail()
+      const sent = await page.request.post(
+        "/api/auth/organization/invite-member",
+        { data: { email, role: "member" } }
+      )
+      const invitation = (await sent.json()) as {
+        id: string
+        organizationId: string
+      }
+      const memberContext = await browser.newContext()
+      const member = await memberContext.newPage()
+      await signUp(member, { workspace: null, email })
+      for (const [path, data] of [
+        ["accept-invitation", { invitationId: invitation.id }],
+        ["set-active", { organizationId: invitation.organizationId }],
+      ] as const) {
+        const response = await member.request.post(
+          `/api/auth/organization/${path}`,
+          { data }
+        )
+        expect(response.ok(), path).toBe(true)
+      }
+      await member.goto("/en/chat")
+      await send(member, "Hello")
+      await expect(member.getByText("You asked: Hello")).toBeVisible()
+      await expect(
+        member.getByRole("button", { name: en.Chat.message.copy })
+      ).toBeVisible()
+      await expect(
+        member.getByRole("button", { name: en.Chat.message.inspect })
+      ).toHaveCount(0)
+      await member.route("**/eve/v1/health", (route) =>
+        route.fulfill({ status: 503, body: "down" })
+      )
+      await member.goto("/en/chat")
+      await expect(
+        member.getByText(/Maya Rossi can check the setup/)
+      ).toBeVisible()
+      await expect(
+        member.getByRole("link", { name: B11.checkSetup })
+      ).toHaveCount(0)
+      await memberContext.close()
+    })
+
+    test("the chat's result cards", async ({ page }) => {
+      await signUp(page)
+      // A chart drawn from what Eve wrote (B9).
+      await page.goto("/en/chat")
+      await send(page, "SHOW chart")
+      await expect(
+        page.getByRole("heading", { name: "Sales this week" })
+      ).toBeVisible()
+      await expect(page.getByRole("group", { name: B9.chart })).toBeVisible()
+      await expect(page.getByRole("table", { name: B9.top })).toBeVisible()
+      await check(page, "a chart in the chat")
+      // A card Eve could not draw: the answer stands, with a note.
+      await page.goto("/en/chat")
+      await send(page, "SHOW broken")
+      await expect(page.getByText(B9.errorDescription)).toBeVisible()
+      // The result cards of B15, each with the Tasks page where it lives.
+      await page.goto("/en/chat")
+      await send(page, "SHOW tasks")
+      await expect(
+        page.getByRole("heading", { name: "This week's tasks" })
+      ).toBeVisible()
+      await expect(
+        page.getByRole("link", { name: B15.openTasks })
+      ).toHaveAttribute("href", "/en/tasks")
+      await check(page, "a task list in the chat")
+      await page.goto("/en/chat")
+      await send(page, "SHOW task")
+      await expect(
+        page.getByRole("heading", { name: "Weekly sales digest" })
+      ).toBeVisible()
+      await expect(page.getByRole("button", { name: B15.stop })).toHaveCount(0)
+      await check(page, "a running task in the chat")
+      await page.goto("/en/chat")
+      await send(page, "SHOW stats")
+      await expect(
+        page.getByRole("heading", { name: "Shop this month" })
+      ).toBeVisible()
+      await check(page, "figures in the chat")
+      await page.goto("/en/chat")
+      await send(page, "SHOW analysis")
+      await expect(
+        page.getByRole("heading", { name: "Customer email" })
+      ).toBeVisible()
+      await check(page, "a text analysis in the chat")
+    })
+
+    test("all conversations, a shared copy and a session link", async ({
+      page,
+      context,
+    }) => {
+      await context.grantPermissions(["clipboard-read", "clipboard-write"])
+      await signUp(page)
+      await page.goto("/en/chat/history")
+      await expect(
+        page.getByRole("heading", { name: B17.emptyTitle })
+      ).toBeVisible()
+      await check(page, "all conversations, empty")
+      // A chat is recorded as it starts, and its Share menu shares a read-only copy and copies its link.
+      await page.goto("/en/chat")
+      await send(page, "Plan the spring launch")
+      await expect(
+        page.getByText("You asked: Plan the spring launch")
+      ).toBeVisible()
+      await expect(page).toHaveURL(/\/en\/chat\/[^/]+$/)
+      const conversation = page.url()
+      const share = page.getByRole("button", { name: en.Chat.shareMenu.label })
+      await share.click()
+      await page
+        .getByRole("menuitem", { name: en.Chat.shareMenu.shareCopy })
+        .click()
+      await expect(
+        page.getByText(en.Chat.shareMenu.copied).filter({ visible: true })
+      ).toBeVisible()
+      const link = await page.evaluate(() => navigator.clipboard.readText())
+      expect(link).toMatch(/\/en\/share\/[A-Za-z0-9_-]{32}$/)
+      // The history lists it, and its search narrows the rows.
+      await page.goto("/en/chat/history")
+      await expect(
+        page
+          // On a phone the whole row is the link (a row of the list, as the kit's rows are).
+          .locator("a")
+          .filter({ hasText: "Plan the spring launch", visible: true })
+      ).toBeVisible()
+      await check(page, "all conversations")
+      await page
+        .getByRole("searchbox", { name: B17.search })
+        .filter({ visible: true })
+        .fill("nothing like it")
+      await expect(
+        page.getByText(B17.noMatch).filter({ visible: true })
+      ).toBeVisible()
+      // The copy reads as it was shared, and goes once sharing stops.
+      await page.goto(link)
+      await expect(
+        page.getByText("You asked: Plan the spring launch")
+      ).toBeVisible()
+      await expect(page.getByText(B14.badge)).toBeVisible()
+      await check(page, "a shared copy")
+      await page.goto(conversation)
+      await expect(
+        page.getByText("You asked: Plan the spring launch")
+      ).toBeVisible()
+      await share.click()
+      await page.getByRole("menuitem", { name: en.Chat.shareMenu.stop }).click()
+      await expect(
+        page.getByText(en.Chat.shareMenu.stopped).filter({ visible: true })
+      ).toBeVisible()
+      await page.goto(link)
+      await expect(
+        page.getByRole("heading", { name: B14.removedTitle })
+      ).toBeVisible()
+      await check(page, "a copy no longer shared")
+      // A session link that leads nowhere says so.
+      await page.goto("/en/s/no-such-session")
+      await expect(
+        page.getByRole("heading", { name: B4.expiredTitle })
+      ).toBeVisible()
+      await check(page, "a session link that leads nowhere")
+    })
+
+    test("the support pages", async ({ page }) => {
+      await signUp(page)
+      await page.goto("/en/support")
+      // Customer support is off for a new workspace: the console says so, and the owner is sent to Capabilities.
+      await expect(
+        page.getByText(K1.off.title).filter({ visible: true })
+      ).toBeVisible()
+      await expect(
+        page.getByText(K1.off.manager).filter({ visible: true })
+      ).toBeVisible()
+      await check(page, "support with the module off")
+      await page.getByRole("button", { name: K1.off.open }).click()
+      await expect(page).toHaveURL(/\/admin\/capabilities/)
+      const supportModule = page.getByRole("switch", {
+        name: H2.modules.support.name,
+      })
+      await supportModule.click()
+      await expect(supportModule).toBeChecked()
+      // On, with nobody handed over yet: the empty queue, and the resolved ones.
+      await page.goto("/en/support")
+      await expect(
+        page.getByText(K1.emptyTitle).filter({ visible: true })
+      ).toBeVisible()
+      await check(page, "the empty support queue")
+      await page.getByRole("button", { name: K1.seeResolved }).click()
+      await expect(
+        page.getByText(K1.resolvedEmptyTitle).filter({ visible: true })
+      ).toBeVisible()
+      await expect(page).toHaveURL(/view=resolved/)
+      // Orders: the search goes in the address, and nothing matches a stranger.
+      await page.goto("/en/support/orders")
+      await expect(
+        page.getByRole("heading", { name: K2.emptyTitle })
+      ).toBeVisible()
+      // While the page settles a second copy of the search can be in the tree for a moment: use the one on screen.
+      const search = page
+        .getByRole("searchbox", { name: K2.search })
+        .filter({ visible: true })
+        .first()
+      await search.fill("nobody@example.com")
+      await search.press("Enter")
+      await expect(
+        page.getByRole("heading", { name: K2.noMatchTitle })
+      ).toBeVisible()
+      await check(page, "orders with no match")
+      // Settings: a wrong inbox is refused, a right one is saved and its test passes.
+      await page.goto("/en/admin/support")
+      await expect(page.getByRole("heading", { name: K3.title })).toBeVisible()
+      await check(page, "the support settings")
+      await page.getByRole("combobox", { name: K3.system }).click()
+      await page.getByRole("option", { name: K3.systemEmail }).click()
+      const inbox = page.getByRole("textbox", { name: K3.targetEmail })
+      await inbox.fill("not an address")
+      await page.getByRole("button", { name: K3.save }).click()
+      await expect(
+        page.getByText(K3.errors.ticketTarget).filter({ visible: true })
+      ).toBeVisible()
+      await inbox.fill("help@shop.example")
+      await page.getByRole("button", { name: K3.save }).click()
+      await expect(
+        page.getByText(K3.savedTitle, { exact: true }).filter({ visible: true })
+      ).toBeVisible()
+      await page
+        .getByRole("button", { name: `${K3.testNow}: ${K3.test}` })
+        .click()
+      await expect(
+        page.getByText(/^Working · tested at/).filter({ visible: true })
+      ).toBeVisible()
+      await page.reload()
+      await expect(
+        page.getByRole("textbox", { name: K3.targetEmail })
+      ).toHaveValue("help@shop.example")
+      await expect(
+        page.getByText(/^Working · tested at/).filter({ visible: true })
+      ).toBeVisible()
+    })
+
     test("the capabilities page and the audit trail", async ({ page }) => {
       await signUp(page)
       await page.goto("/en/admin/capabilities")
@@ -910,6 +1372,456 @@ for (const colorScheme of ["light", "dark"] as const) {
         .click()
       await expect(
         page.getByRole("heading", { name: E1.emptyTitle })
+      ).toBeVisible()
+    })
+
+    test("the service status page", async ({ page }) => {
+      await signUp(page)
+      await page.goto("/en/backend")
+      await expect(
+        page.getByRole("heading", { name: E12.title, exact: true })
+      ).toBeVisible()
+      // The page checks the service as it opens: the agent of the tests is ready.
+      await expect(badge(page, E12.health.healthy)).toBeVisible()
+      await expect(page.getByRole("main").getByText(E12.noResult)).toBeVisible()
+      await check(page, "the service status page")
+      const numbers = page.getByRole("textbox", { name: E12.values })
+      await numbers.fill("12, 18, nine")
+      await page.getByRole("button", { name: E12.compute }).click()
+      await expect(page.getByText(E12.errors.numbers)).toBeVisible()
+      await numbers.fill("12, 18, 9, 31")
+      await page.getByRole("button", { name: E12.compute }).click()
+      const result = page.getByRole("group", { name: E12.result })
+      await expect(result.getByText("17.5", { exact: true })).toBeVisible()
+      await expect(result.getByText("8.44", { exact: true })).toBeVisible()
+      await check(page, "the service status page with a result")
+      // The try was a call the API answered.
+      await page.reload()
+      await expect(
+        page.getByRole("group", { name: E12.figures }).getByText("1", {
+          exact: true,
+        })
+      ).toBeVisible()
+    })
+
+    test("the files page", async ({ page }) => {
+      await signUp(page)
+      await page.goto("/en/files")
+      await expect(
+        page.getByRole("heading", { name: E3.emptyTitle })
+      ).toBeVisible()
+      await check(page, "the files page, empty")
+      // A person uploads into the drive; a file too big is refused in words.
+      const chooser = page.waitForEvent("filechooser")
+      await page.getByRole("button", { name: E3.upload }).first().click()
+      await (
+        await chooser
+      ).setFiles({
+        name: "notes.txt",
+        mimeType: "text/plain",
+        buffer: Buffer.from("Launch notes"),
+      })
+      const notes = page
+        .getByText("notes.txt", { exact: true })
+        .filter({ visible: true })
+      await expect(notes).toBeVisible()
+      await expect(badge(page, E3.state.saved)).toBeVisible()
+      const tooBig = page.waitForEvent("filechooser")
+      await page.getByRole("button", { name: E3.upload }).click()
+      await (
+        await tooBig
+      ).setFiles({
+        name: "huge.bin",
+        mimeType: "application/octet-stream",
+        buffer: Buffer.alloc(5 * 1024 * 1024),
+      })
+      await expect(page.getByText(E3.errors.size)).toBeVisible()
+      // Eve changes a file and writes a new one in its copy (the test agent's FILES): they wait until saved.
+      await page.goto("/en/chat")
+      await send(page, "FILES edit")
+      await expect(page.getByText(/Done: /)).toBeVisible()
+      await page.goto("/en/files")
+      await expect(badge(page, E3.state.changed)).toBeVisible()
+      await expect(badge(page, E3.state.new)).toBeVisible()
+      await expect(page.getByText("2 changes", { exact: true })).toBeVisible()
+      await check(page, "the files page with changes")
+      // Another save holds the drive: the page tries three times, then says the changes are safe.
+      await page.goto("/en/chat")
+      await send(page, "FILES hold")
+      await expect(page.getByText(/Done: /)).toBeVisible()
+      await page.goto("/en/files")
+      await page.getByRole("button", { name: E3.save }).click()
+      await expect(page.getByText(E3.busyTitle)).toBeVisible()
+      await check(page, "the files page, drive busy")
+      await expect(page.getByText(E3.failedTitle)).toBeVisible({
+        timeout: 20_000,
+      })
+      await check(page, "the files page, not saved")
+      await page.goto("/en/chat")
+      await send(page, "FILES release")
+      await expect(page.getByText(/Done: /)).toBeVisible()
+      await page.goto("/en/files")
+      await page.getByRole("button", { name: E3.save }).click()
+      await expect(page.getByText(E3.allSaved)).toBeVisible()
+      await expect(badge(page, E3.state.saved)).toHaveCount(2)
+    })
+
+    test("the runs page and a run", async ({ page }) => {
+      await signUp(page)
+      await page.goto("/en/runs")
+      await expect(
+        page.getByRole("heading", { name: E13.emptyTitle })
+      ).toBeVisible()
+      await check(page, "the runs page, empty")
+      await page.goto("/en/runs/not-a-run")
+      await expect(
+        page.getByRole("heading", { name: en.System.notFound.title })
+      ).toBeVisible()
+      // Eve records its browser runs (here the test agent's RUNS); the page reads them.
+      await page.goto("/en/chat")
+      await send(page, "RUNS")
+      await expect(page.getByText(/Done: /)).toBeVisible()
+      await page.goto("/en/runs")
+      const waiting = "Book the meeting room for Thursday's review"
+      await expect(
+        page.getByText(waiting, { exact: true }).filter({ visible: true })
+      ).toBeVisible()
+      await expect(page.getByText(E13.stat.runs).first()).toBeVisible()
+      await check(page, "the runs page")
+      await page.getByRole("radio", { name: E13.failed }).click()
+      await expect(page).toHaveURL(/filter=failed/)
+      await expect(
+        page
+          .getByText("Check the delivery date of order 4471", { exact: true })
+          .filter({ visible: true })
+      ).toBeVisible()
+      await expect(
+        page.getByText(waiting, { exact: true }).filter({ visible: true })
+      ).toHaveCount(0)
+      await page.getByRole("radio", { name: E13.all }).click()
+      await page
+        .getByText(waiting, { exact: true })
+        .filter({ visible: true })
+        .click()
+      await expect(page).toHaveURL(/\/runs\/[\w-]+$/)
+      await expect(
+        page.getByRole("heading", { name: waiting, level: 1 })
+      ).toBeVisible()
+      await expect(
+        page.getByText(E13.signInTitle.replace("{site}", "rooms.example"))
+      ).toBeVisible()
+      // Asked in no browser session of the web: nothing to hand over, so no sign-in button.
+      await expect(page.getByRole("button", { name: E13.signIn })).toHaveCount(
+        0
+      )
+      await check(page, "a run waiting for a sign-in")
+      await page.getByRole("button", { name: E13.stop }).click()
+      await expect(page.getByText(E13.stoppedEvent)).toBeVisible()
+      await expect(page.getByRole("button", { name: E13.stop })).toHaveCount(0)
+      await check(page, "a stopped run")
+    })
+
+    test("the factory, its board and a run", async ({ page }) => {
+      await signUp(page)
+      await page.goto("/en/factory")
+      await expect(
+        page.getByRole("heading", { name: E15.emptyTitle })
+      ).toBeVisible()
+      await check(page, "the factory, empty")
+      const repo = page.getByRole("textbox", { name: E15.repoField })
+      await repo.fill("acme")
+      await page.getByRole("button", { name: E15.onboard }).click()
+      await expect(page.getByText(E15.errors.repo)).toBeVisible()
+      await page.goto("/en/factory/not-a-run")
+      await expect(
+        page.getByRole("heading", { name: en.System.notFound.title })
+      ).toBeVisible()
+      // Eve's factory records its work (here the test agent's FACTORY); the pages read it.
+      await page.goto("/en/chat")
+      await send(page, "FACTORY")
+      const done = page.getByText(/Done: /)
+      await expect(done).toBeVisible()
+      const runs = JSON.parse(
+        ((await done.textContent()) ?? "").replace(/^.*?Done: /, "")
+      ) as { asking: string; failed: string }
+
+      await page.goto("/en/factory")
+      await expect(
+        page.getByText("acme/mobile", { exact: true }).filter({ visible: true })
+      ).toBeVisible()
+      await expect(badge(page, E15.repoState.failed)).toBeVisible()
+      await expect(
+        page.getByText(E15.counts.merged.replace("{count}", "2"))
+      ).toBeVisible()
+      await check(page, "the factory")
+      await page
+        .getByRole("textbox", { name: E15.repoField })
+        .fill("https://github.com/acme/billing")
+      await page.getByRole("button", { name: E15.onboard }).click()
+      await expect(
+        page.getByText(E15.onboardingTitle.replace("{repo}", "acme/billing"))
+      ).toBeVisible()
+      await check(page, "the factory, onboarding a repo")
+
+      await page.getByRole("button", { name: E15.openBoard }).click()
+      await expect(page).toHaveURL(/\/board$/)
+      const refund = "Refund policy question from a customer who paid twice"
+      // A thread is a row of the list, and on a computer the open one is beside it too.
+      const row = (title: string) =>
+        page
+          .getByRole("main")
+          .locator("button", { hasText: title })
+          .filter({ visible: true })
+      await expect(row(refund)).toBeVisible()
+      await check(page, "the board")
+      await page.getByRole("radio", { name: E16.source.slack }).click()
+      await expect(page).toHaveURL(/source=slack/)
+      await expect(row("#471 Prices round wrong on checkout")).toHaveCount(0)
+      await row(refund).click()
+      await expect(page).toHaveURL(/thread=/)
+      const main = page.getByRole("main")
+      await expect(
+        main.getByText(
+          "A customer paid twice for the annual plan. Can we refund one?"
+        )
+      ).toBeVisible()
+      await page.getByRole("button", { name: E16.send }).click()
+      await expect(page.getByText(E16.errors.reply)).toBeVisible()
+      await page
+        .getByRole("textbox", { name: E16.reply })
+        .fill("We refund the second payment today.")
+      await page.getByRole("button", { name: E16.send }).click()
+      await expect(
+        main.getByText("We refund the second payment today.")
+      ).toBeVisible()
+      await expect(badge(page, E16.state.answered).first()).toBeVisible()
+      await check(page, "a thread of the board")
+
+      await page.goto(`/en/factory/${runs.asking}`)
+      await expect(
+        page.getByRole("heading", {
+          name: "Round prices in cents at checkout",
+          level: 1,
+        })
+      ).toBeVisible()
+      await page.getByRole("button", { name: E5.sendAnswer }).click()
+      await expect(page.getByText(E5.errors.answer)).toBeVisible()
+      await check(page, "a factory run waiting for an answer")
+      await page
+        .getByRole("textbox", { name: "Should prices below $1.00 be allowed?" })
+        .fill("No. The lowest price is $1.00.")
+      await page.getByRole("button", { name: E5.sendAnswer }).click()
+      await expect(page.getByText(E5.clarification)).toBeVisible()
+      await expect(badge(page, E5.run.running).first()).toBeVisible()
+      await check(page, "an answered factory run")
+
+      await page.goto(`/en/factory/${runs.failed}`)
+      await expect(
+        page.getByText(E5.failedTitle, { exact: true })
+      ).toBeVisible()
+      await check(page, "a stopped factory run")
+      await page
+        .getByRole("button", {
+          name: E5.restartStation.replace("{station}", "implementer"),
+        })
+        .click()
+      await expect(page.getByText(E5.failedTitle, { exact: true })).toHaveCount(
+        0
+      )
+      await page.getByRole("button", { name: E5.stop }).click()
+      await expect(badge(page, E5.run.failed)).toBeVisible()
+      await expect(page.getByRole("button", { name: E5.stop })).toHaveCount(0)
+    })
+
+    test("a coding task, an investigation and a draft", async ({
+      page,
+      context,
+    }) => {
+      await context.grantPermissions(["clipboard-read", "clipboard-write"])
+      await signUp(page)
+      for (const path of ["/en/code/x", "/en/investigate/x", "/en/content/x"]) {
+        await page.goto(path)
+        await expect(
+          page.getByRole("heading", { name: en.System.notFound.title })
+        ).toBeVisible()
+      }
+      // Eve records the work it does from a chat (here the test agent's WORK); the pages read it.
+      await page.goto("/en/chat")
+      await send(page, "WORK")
+      const done = page.getByText(/Done: /)
+      await expect(done).toBeVisible()
+      const ids = JSON.parse(
+        ((await done.textContent()) ?? "").replace(/^.*?Done: /, "")
+      ) as { code: string; investigation: string; draft: string }
+
+      await page.goto(`/en/code/${ids.code}`)
+      await expect(
+        page.getByRole("heading", {
+          name: "Round prices in cents at checkout",
+          level: 1,
+        })
+      ).toBeVisible()
+      await expect(
+        page.getByText("src/pricing/round.ts", { exact: true })
+      ).toBeVisible()
+      await check(page, "a coding task")
+      await page.getByRole("button", { name: E4.markReady }).click()
+      await expect(badge(page, E4.prState.open)).toBeVisible()
+      await page.getByRole("button", { name: E4.stop }).click()
+      await expect(page.getByText(E4.stopped)).toBeVisible()
+      await check(page, "a stopped coding task")
+      await page.getByRole("button", { name: E4.restart }).click()
+      await expect(page.getByRole("button", { name: E4.stop })).toBeVisible()
+      await expect(page.getByText(E4.emptyTitle)).toHaveCount(0)
+
+      await page.goto(`/en/investigate/${ids.investigation}`)
+      await expect(
+        page.getByRole("heading", {
+          name: "Why did signups drop on December 9?",
+          level: 1,
+        })
+      ).toBeVisible()
+      await expect(
+        page
+          .getByRole("main")
+          .getByText("One source did not answer", { exact: true })
+          .first()
+      ).toBeVisible()
+      await check(page, "an investigation")
+      await page.getByRole("button", { name: E6.share }).click()
+      await expect(page.getByRole("button", { name: E6.copied })).toBeVisible()
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+        page.url()
+      )
+
+      await page.goto(`/en/content/${ids.draft}`)
+      await expect(
+        page.getByRole("heading", {
+          name: "Introducing Acme Studio 2.0",
+          level: 1,
+        })
+      ).toBeVisible()
+      await expect(page.getByText("“the best in the industry”")).toBeVisible()
+      await check(page, "a draft to revise")
+      await page.getByRole("button", { name: E8.revise }).click()
+      await expect(page).toHaveURL(/\/chat\?draft=/)
+      await expect(page.getByRole("textbox").first()).toHaveValue(
+        E8.reviseDraft.replace("{title}", "Introducing Acme Studio 2.0")
+      )
+    })
+
+    test("the chat's work cards: a query, a publication, a purchase", async ({
+      page,
+    }) => {
+      await signUp(page)
+      await page.goto("/en/chat")
+      // A query that costs more than usual (E7): its cost first, then the answer.
+      await send(page, "QUERY")
+      await expect(page.getByText(E7.approvalTitle)).toBeVisible()
+      await expect(
+        page.getByText("It reads every signup of the last six weeks.")
+      ).toBeVisible()
+      await check(page, "a query waiting for its cost approval")
+      await page.getByRole("button", { name: E7.run }).click()
+      await expect(page.getByText("Signups per week")).toBeVisible()
+      await expect(
+        page.getByText(
+          E7.charged
+            .replace("{cost}", "$3.90")
+            .replace("{rows}", "1.2 billion rows")
+        )
+      ).toBeVisible()
+      await check(page, "a query's answer in the chat")
+      // A publication (E9): every item, approved once; one failed, so it stopped.
+      await send(page, "PUBLISH")
+      await expect(page.getByText("December newsletter")).toBeVisible()
+      await check(page, "a publication waiting for approval")
+      await page.getByRole("button", { name: E9.approve }).click()
+      await expect(
+        page.getByText(/The newsletter did not publish/)
+      ).toBeVisible()
+      await expect(badge(page, E9.status.stopped)).toBeVisible()
+      await check(page, "a publication that stopped")
+      await page
+        .getByRole("button", { name: E9.publishRest.replace("{count}", "1") })
+        .click()
+      await expect(
+        page.getByText(/^You asked: Publish the items that are left/)
+      ).toBeVisible()
+      // A purchase (E11): the exact total, paid once.
+      await send(page, "BUY")
+      await expect(
+        page.getByText(E11.title.replace("{item}", "Ergonomic chair, graphite"))
+      ).toBeVisible()
+      await check(page, "a purchase waiting for approval")
+      await page
+        .getByRole("button", {
+          name: E11.approve.replace("{total}", "€412.00"),
+        })
+        .click()
+      await expect(badge(page, E11.status.bought)).toBeVisible()
+      await expect(page.getByText(/OG-55821/)).toBeVisible()
+      await check(page, "a purchase in the chat")
+    })
+
+    test("the watches page", async ({ page }) => {
+      await signUp(page)
+      await page.goto("/en/watches")
+      await expect(
+        page.getByRole("heading", { name: E10.emptyTitle })
+      ).toBeVisible()
+      await check(page, "the watches page, empty")
+      await page.getByRole("button", { name: E10.create }).click()
+      await expect(page.getByText(E10.errors.what)).toBeVisible()
+      await page
+        .getByRole("textbox", { name: E10.what })
+        .fill("Linen duvet set, sage")
+      await page.getByRole("textbox", { name: E10.when }).fill("Back in stock")
+      await page.getByRole("button", { name: E10.create }).click()
+      await expect(
+        page
+          .getByText("Linen duvet set, sage", { exact: true })
+          .filter({ visible: true })
+      ).toBeVisible()
+      const flight = "https://www.flights.example/ams-lis"
+      await page.getByRole("textbox", { name: E10.what }).fill(flight)
+      await page
+        .getByRole("textbox", { name: E10.when })
+        .fill("Price below €120")
+      await page.getByRole("button", { name: E10.create }).click()
+      await expect(
+        page.getByText(flight, { exact: true }).filter({ visible: true })
+      ).toBeVisible()
+      await expect(page.getByRole("textbox", { name: E10.what })).toHaveValue(
+        ""
+      )
+      await expect(
+        page.getByText(E10.notChecked).filter({ visible: true }).first()
+      ).toBeVisible()
+      await check(page, "the watches page")
+      // Eve checks them (here the test agent's WATCHES): the newest sends an alert, the other cannot reach its page.
+      await page.goto("/en/chat")
+      await send(page, "WATCHES")
+      await expect(page.getByText(/Done: /)).toBeVisible()
+      await page.goto("/en/watches")
+      await expect(
+        page.getByText(E10.state.triggered).filter({ visible: true })
+      ).toBeVisible()
+      await expect(
+        page.getByText(E10.state.failing).filter({ visible: true })
+      ).toBeVisible()
+      await expect(
+        page.getByText(/Dropped to €112, under your €120/)
+      ).toBeVisible()
+      await check(page, "the watches page with an alert")
+      await page.getByRole("radio", { name: E10.kind.stock }).click()
+      await expect(page).toHaveURL(/kind=stock/)
+      // The flight's watch leaves the list; its alert stays beside it.
+      await expect(
+        page.getByText(E10.state.triggered).filter({ visible: true })
+      ).toHaveCount(0)
+      await expect(
+        page.getByText(E10.state.failing).filter({ visible: true })
       ).toBeVisible()
     })
 
@@ -1346,6 +2258,168 @@ for (const colorScheme of ["light", "dark"] as const) {
       await check(page, "the ongoing work page, empty")
       await page.getByRole("button", { name: F11.start }).click()
       await expect(page).toHaveURL(/\/chat$/)
+    })
+
+    test("the repository memory page", async ({ page }) => {
+      await signUp(page)
+      await page.goto("/en/knowledge/repo")
+      await expect(
+        page.getByRole("heading", { name: F9.title, exact: true })
+      ).toBeVisible()
+      await expect(page.getByText(F9.noReposTitle)).toBeVisible()
+      await check(page, "repository memory with no repository")
+      await page.getByRole("button", { name: F9.addRepo }).first().click()
+      const dialog = page.getByRole("dialog")
+      await dialog.getByLabel(F9.repo).fill("acme")
+      await dialog.getByRole("button", { name: F9.addRepoConfirm }).click()
+      await expect(dialog.getByText(F9.errors.name)).toBeVisible()
+      await dialog
+        .getByLabel(F9.repo)
+        .fill("https://github.com/acme/web-app.git")
+      await dialog.getByRole("button", { name: F9.addRepoConfirm }).click()
+      await expect(dialog).toBeHidden()
+      await expect(page).toHaveURL(/repo=/)
+      await expect(
+        page.getByText(F9.emptyTitle.replace("{repo}", "acme/web-app"))
+      ).toBeVisible()
+      await page.getByRole("button", { name: F9.add }).first().click()
+      await dialog
+        .getByLabel(F9.textLabel)
+        .fill("Run the e2e tests before merging")
+      await dialog.getByLabel(F9.sourceLabel).fill("PR #12")
+      await dialog.getByRole("button", { name: F9.add }).click()
+      await expect(dialog).toBeHidden()
+      await expect(
+        page.getByText("Run the e2e tests before merging")
+      ).toBeVisible()
+      await check(page, "repository memory with a note")
+      // Edited, still there after a reload, then removed after a yes.
+      await page
+        .getByRole("button", {
+          name: F9.editLabel.replace(
+            "{text}",
+            "Run the e2e tests before merging"
+          ),
+        })
+        .click()
+      await dialog
+        .getByLabel(F9.textLabel)
+        .fill("Run the e2e tests before every merge")
+      await dialog.getByRole("button", { name: F9.save }).click()
+      await expect(dialog).toBeHidden()
+      await page.reload()
+      await expect(
+        page.getByText("Run the e2e tests before every merge")
+      ).toBeVisible()
+      await page
+        .getByRole("button", {
+          name: F9.deleteLabel.replace(
+            "{text}",
+            "Run the e2e tests before every merge"
+          ),
+        })
+        .click()
+      await page
+        .getByRole("alertdialog")
+        .getByRole("button", { name: F9.deleteConfirm })
+        .click()
+      await expect(
+        page.getByText(F9.emptyTitle.replace("{repo}", "acme/web-app"))
+      ).toBeVisible()
+    })
+
+    test("the sources page", async ({ page }) => {
+      await signUp(page)
+      await page.goto("/en/knowledge/sources")
+      await expect(
+        page.getByRole("heading", { name: F6.title, exact: true })
+      ).toBeVisible()
+      await expect(page.getByText(F6.emptyTitle)).toBeVisible()
+      await check(page, "sources with no source")
+      await page.getByRole("button", { name: F6.add }).first().click()
+      const dialog = page.getByRole("dialog")
+      await dialog
+        .getByLabel(F6.locationLabel.helpdesk)
+        .fill("http://acme.example")
+      await dialog.getByLabel(F6.nameLabel).fill("Acme docs")
+      await dialog.getByRole("button", { name: F6.add }).click()
+      await expect(dialog.getByText(F6.errors.location.helpdesk)).toBeVisible()
+      await dialog.getByLabel(F6.locationLabel.helpdesk).fill("acme.example")
+      await dialog.getByRole("button", { name: F6.add }).click()
+      await expect(dialog).toBeHidden()
+      await expect(
+        page.getByText(F6.state.pending).filter({ visible: true })
+      ).toBeVisible()
+      await check(page, "sources with a source")
+      // Renamed, still there after a reload, then removed after a yes.
+      await page
+        .locator("button:visible", { hasText: "Acme docs" })
+        .first()
+        .click()
+      await dialog.getByLabel(F6.nameLabel).fill("Acme website")
+      await dialog.getByRole("button", { name: F6.save }).click()
+      await expect(dialog).toBeHidden()
+      await page.reload()
+      await page
+        .locator("button:visible", { hasText: "Acme website" })
+        .first()
+        .click()
+      await dialog.getByRole("button", { name: F6.remove }).click()
+      await page
+        .getByRole("alertdialog")
+        .getByRole("button", { name: F6.removeConfirm })
+        .click()
+      await expect(page.getByText(F6.emptyTitle)).toBeVisible()
+    })
+
+    test("the data catalogue page", async ({ page }) => {
+      await signUp(page)
+      await page.goto("/en/knowledge/data")
+      await expect(
+        page.getByRole("heading", { name: F10.title, exact: true })
+      ).toBeVisible()
+      await expect(page.getByText(F10.emptyTitle)).toBeVisible()
+      await check(page, "data catalogue with no table")
+      await page.getByRole("button", { name: F10.add }).first().click()
+      const dialog = page.getByRole("dialog")
+      await dialog.getByLabel(F10.nameLabel).fill("analytics.orders")
+      await dialog.getByLabel(F10.columnsLabel).fill("order_id")
+      await dialog.getByRole("button", { name: F10.add }).click()
+      await expect(dialog.getByText(F10.errors.columns)).toBeVisible()
+      await dialog
+        .getByLabel(F10.columnsLabel)
+        .fill("order_id uuid The order\namount_cents integer Total paid")
+      await dialog.getByRole("button", { name: F10.add }).click()
+      await expect(dialog).toBeHidden()
+      await expect(page).toHaveURL(/model=/)
+      await expect(page.getByText("amount_cents")).toBeVisible()
+      await check(page, "data catalogue with a table")
+      // Access saved at once, still there after a reload, then removed after a yes.
+      await page
+        .getByRole("combobox", {
+          name: F10.accessLabel.replace("{name}", "analytics.orders"),
+        })
+        .filter({ visible: true })
+        .click()
+      await page.getByRole("option", { name: F10.access.allowed }).click()
+      await page.reload()
+      await expect(
+        page
+          .getByText(F10.badge.allowed, { exact: true })
+          .filter({ visible: true })
+      ).toBeVisible()
+      await page
+        .getByRole("button", {
+          name: F10.editLabel.replace("{name}", "analytics.orders"),
+        })
+        .filter({ visible: true })
+        .click()
+      await dialog.getByRole("button", { name: F10.remove }).click()
+      await page
+        .getByRole("alertdialog")
+        .getByRole("button", { name: F10.removeConfirm })
+        .click()
+      await expect(page.getByText(F10.emptyTitle)).toBeVisible()
     })
 
     test("the library page", async ({ page }) => {

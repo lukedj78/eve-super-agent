@@ -296,6 +296,12 @@ function DropdownMenuRadioGroup<T extends string = string>({
     <MenuRadioGroup
       className={cn(
         'flex flex-col gap-0.5',
+        // The group is the dot's containing block, always. Without it the dot is placed against whatever ancestor
+        // is positioned or transformed: while the menu opens that is the row rising into place (its translate), and
+        // once the row lands it is the popup. Its `top` then changes from one box to the other, the transition below
+        // plays that change as a slide, and the dot shows up mid-flight when it takes over from the row's own dot: a
+        // hop on every open. Here both the dot and the indicator it sits on move with the row, and nothing slides.
+        'relative',
         // Where anchors work, the group draws the dot itself on the checked item's indicator, so the dot
         // slides from the old choice to the new one instead of blinking out and in.
         '[anchor-scope:--kit-radio] supports-[anchor-name:--kit-radio]:after:absolute supports-[anchor-name:--kit-radio]:after:content-[""]',

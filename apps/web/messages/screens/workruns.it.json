@@ -31,7 +31,11 @@
     "markReady": "Pronta per la revisione",
     "openOnGitHub": "Apri su GitHub",
     "failedTitle": "L'esecuzione si è fermata",
-    "errorTitle": "Non è stato possibile caricare questa esecuzione"
+    "errorTitle": "Non è stato possibile caricare questa esecuzione",
+    "area": "Lavoro",
+    "title": "Esecuzione di codice",
+    "someone": "Qualcuno",
+    "stopped": "Fermata da una persona prima della fine. Rilanciala per ricominciare sullo stesso branch."
   },
   "E5": {
     "description": "Esecuzione {number} · da {source} · avviata {when}",
@@ -77,7 +81,14 @@
     "answer": "Risposta",
     "failedTitle": "L'esecuzione si è fermata",
     "restartStation": "Riavvia: {station}",
-    "errorTitle": "Non è stato possibile caricare questa esecuzione"
+    "errorTitle": "Non è stato possibile caricare questa esecuzione",
+    "title": "Esecuzione della fabbrica",
+    "errors": {
+      "answer": "Scrivi una risposta, fino a 4.000 caratteri.",
+      "moved": "L'esecuzione è andata avanti. Ricarica la pagina per vedere a che punto è.",
+      "signedOut": "La sessione è finita. Entra di nuovo.",
+      "generic": "Non è stato possibile inviare la risposta. Riprova."
+    }
   },
   "E6": {
     "description": "Chiesto da {person} in {place} · {when}",
@@ -106,7 +117,13 @@
     "howDescription": "{count, plural, one {# passo} other {# passi}}, in ordine.",
     "partialTitle": "{count, plural, one {Una fonte non ha risposto} other {# fonti non hanno risposto}}",
     "partialDescription": "{sources}: tempo scaduto. La conclusione si basa sulle altre {count}, quindi è meno sicura.",
-    "errorTitle": "Non è stato possibile caricare questa indagine"
+    "errorTitle": "Non è stato possibile caricare questa indagine",
+    "area": "Lavoro",
+    "title": "Indagine",
+    "someone": "Qualcuno",
+    "copied": "Link copiato",
+    "checkedAt": "controllata {when}",
+    "triedAt": "provata {when}"
   },
   "E7": {
     "approvalText": "Per rispondere serve tutta la tabella degli ordini, quindi la query costa più del solito. La eseguo quando approvi.",
@@ -152,7 +169,12 @@
     "reviewerFailedTitle": "Il revisore non è partito",
     "reviewerFailedDescription": "Si è fermato prima di leggere la bozza. Riprova, oppure mandala in approvazione senza giudizio.",
     "tryAgain": "Riprova",
-    "errorTitle": "Non è stato possibile caricare questa bozza"
+    "errorTitle": "Non è stato possibile caricare questa bozza",
+    "area": "Lavoro",
+    "title": "Bozza",
+    "reviseDraft": "Rivedi la bozza «{title}»: ",
+    "sendDraft": "Manda la bozza «{title}» in approvazione",
+    "reviewDraft": "Fai rileggere di nuovo la bozza «{title}»"
   },
   "E9": {
     "waitingText": "Ecco tutto quello che verrà pubblicato. Quando approvi escono esattamente queste versioni.",

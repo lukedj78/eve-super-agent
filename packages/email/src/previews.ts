@@ -2,12 +2,13 @@ import type { EmailLocale } from "./i18n.ts"
 import {
   type RenderedEmail,
   renderAccessCodeEmail,
+  renderWeeklyDigestEmail,
   renderWelcomeEmail,
   renderWorkspaceInviteEmail,
 } from "./render.tsx"
 
 export type EmailPreview = {
-  id: "code" | "welcome" | "invite"
+  id: "code" | "welcome" | "invite" | "digest"
   name: string
   message: RenderedEmail
 }
@@ -42,6 +43,25 @@ export async function emailPreviews(
           days: 7,
         }
       ),
+    },
+    {
+      id: "digest",
+      name: "Weekly digest",
+      message: await renderWeeklyDigestEmail(locale, to, {
+        workspace: "Acme Studio",
+        url: `${origin}/${locale}/chat`,
+        figures: { done: 14, conversations: 38 },
+        waiting: [
+          {
+            title: "Approve the vendor invoice",
+            detail: "$1,240 from Northfield Supply, due Friday",
+          },
+          {
+            title: "Reply to Priya Nair",
+            detail: "Question about the renewal terms",
+          },
+        ],
+      }),
     },
   ]
 }

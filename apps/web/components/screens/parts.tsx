@@ -57,6 +57,7 @@ export function ScreenPage({
 }) {
   return (
     <div
+      data-slot="screen-page"
       data-wide={wide ? "" : undefined}
       className={cn("grid min-w-0 content-start gap-8", className)}
     >
@@ -75,31 +76,55 @@ export function ScreenPage({
 /** The page head while the page loads: the title and its line at their real height. */
 export function ScreenPageSkeleton({
   actions = 1,
+  back,
+  badges,
   wide,
   children,
 }: {
   actions?: number
+  /** The page has a way back above the title (PageHeader `back`). */
+  back?: boolean
+  /** The page has a row of state badges under the title (PageHeader `badges`). */
+  badges?: boolean
   wide?: boolean
   children?: ReactNode
 }) {
   return (
     <div
       aria-busy="true"
+      data-slot="screen-page"
       data-wide={wide ? "" : undefined}
       className="grid min-w-0 content-start gap-8"
     >
-      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
-        <div className="grid flex-1 gap-2">
-          <Skeleton shape="line" className="h-7 w-56" />
-          <Skeleton shape="line" className="h-3.5 w-full max-w-96" />
+      {back && (
+        <div className="flex items-center text-sm leading-label">
+          <Skeleton shape="line" className="h-3 w-20" />
+          {"\u200b"}
         </div>
-        {actions > 0 && (
-          <div className="flex gap-2 sm:pt-1">
-            {Array.from({ length: actions }, (_, i) => (
-              <Skeleton key={i} shape="field" className="w-28" />
-            ))}
+      )}
+      <div className="grid gap-3">
+        <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+          {/* Each bar sits in a line of the real title's and description's type (a zero-width space gives the line its
+            height), so the body starts where it will start once the page has loaded. */}
+          <div className="grid flex-1 gap-1">
+            <div className="flex items-center text-(length:--text-heading) leading-(--leading-heading) md:text-(length:--text-heading-lg) md:leading-(--leading-heading-lg)">
+              <Skeleton shape="line" className="h-[0.7em] w-56" />
+              {"\u200b"}
+            </div>
+            <div className="flex items-center text-base">
+              <Skeleton shape="line" className="h-3.5 w-full max-w-96" />
+              {"\u200b"}
+            </div>
           </div>
-        )}
+          {actions > 0 && (
+            <div className="flex gap-2 sm:pt-1">
+              {Array.from({ length: actions }, (_, i) => (
+                <Skeleton key={i} shape="field" className="w-28" />
+              ))}
+            </div>
+          )}
+        </div>
+        {badges && <Skeleton shape="field" className="h-5 w-24" />}
       </div>
       {children}
     </div>

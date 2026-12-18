@@ -1,4 +1,5 @@
 import type { AccessCodeEmailProps } from "../emails/access-code.tsx"
+import type { WeeklyDigestEmailProps } from "../emails/weekly-digest.tsx"
 import type { WelcomeEmailProps } from "../emails/welcome.tsx"
 import type { WorkspaceInviteEmailProps } from "../emails/workspace-invite.tsx"
 import { type EmailLocale, translator } from "./i18n.ts"
@@ -85,6 +86,51 @@ export function workspaceInviteProps(
       cta: t("cta"),
       validity: t("validity", { days: invite.days }),
       fallback: t("fallback"),
+      footer: t("footer", { ...vars, email: to.email }),
+    },
+  }
+}
+
+export type DigestInput = {
+  workspace: string
+  /** The app, to open what waits. */
+  url: string
+  figures: { done: number; conversations: number }
+  waiting: readonly { title: string; detail: string }[]
+}
+
+/** The Monday email (I3): the week's figures and what waits, numbered. */
+export function weeklyDigestProps(
+  locale: EmailLocale,
+  to: Recipient,
+  digest: DigestInput
+): WeeklyDigestEmailProps & { subject: string } {
+  const t = translator(locale, "Email.digest")
+  const vars = { workspace: digest.workspace }
+  const firstName = to.name?.split(" ")[0] ?? ""
+  return {
+    locale,
+    url: digest.url,
+    figures: { ...digest.figures, waiting: digest.waiting.length },
+    waiting: digest.waiting,
+    subject: t("subject", vars),
+    layout: layoutCopy(locale),
+    copy: {
+      preview: t("preview", {
+        done: digest.figures.done,
+        waiting: digest.waiting.length,
+      }),
+      heading: t("heading", vars),
+      greeting: firstName
+        ? t("greeting", { name: firstName })
+        : t("greetingAnonymous"),
+      done: t("done"),
+      conversations: t("conversations"),
+      waiting: t("waiting"),
+      waitingList: t("waitingList"),
+      nothingWaiting: t("nothingWaiting"),
+      replyHint: t("replyHint"),
+      cta: t("cta"),
       footer: t("footer", { ...vars, email: to.email }),
     },
   }

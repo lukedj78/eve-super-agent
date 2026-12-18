@@ -11,8 +11,17 @@ import {
   TooltipTrigger,
 } from "@eve-super-agent/ui/components/tooltip"
 
-/** Under a finished reply: copy it as the markdown it was written in. */
-export function MessageActions({ text }: { text: string }) {
+/**
+ * Under a reply: copy it as the markdown it was written in, once it is finished; for an admin, open the stream
+ * inspector (B16) under it, while it streams too.
+ */
+export function MessageActions({
+  text,
+  inspect,
+}: {
+  text?: string | undefined
+  inspect?: { open: boolean; onToggle: () => void } | undefined
+}) {
   const t = useTranslations("Chat.message")
   const [copied, setCopied] = useState(false)
   useEffect(() => {
@@ -23,26 +32,48 @@ export function MessageActions({ text }: { text: string }) {
   const label = copied ? t("copied") : t("copy")
   return (
     <MessageFooter>
-      <Tooltip>
-        <TooltipTrigger
-          render={
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label={label}
-              onClick={() => {
-                navigator.clipboard
-                  ?.writeText(text)
-                  .then(() => setCopied(true))
-                  .catch(() => {})
-              }}
-            />
-          }
-        >
-          <Icon name={copied ? "check" : "copy"} />
-        </TooltipTrigger>
-        <TooltipContent>{label}</TooltipContent>
-      </Tooltip>
+      {text && (
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label={label}
+                onClick={() => {
+                  navigator.clipboard
+                    ?.writeText(text)
+                    .then(() => setCopied(true))
+                    .catch(() => {})
+                }}
+              />
+            }
+          >
+            <Icon name={copied ? "check" : "copy"} />
+          </TooltipTrigger>
+          <TooltipContent>{label}</TooltipContent>
+        </Tooltip>
+      )}
+      {inspect && (
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label={t("inspect")}
+                aria-pressed={inspect.open}
+                onClick={inspect.onToggle}
+              />
+            }
+          >
+            <Icon name="terminal" />
+          </TooltipTrigger>
+          <TooltipContent>
+            {inspect.open ? t("hideInspect") : t("inspect")}
+          </TooltipContent>
+        </Tooltip>
+      )}
     </MessageFooter>
   )
 }

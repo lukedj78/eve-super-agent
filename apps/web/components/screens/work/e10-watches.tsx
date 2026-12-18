@@ -1,6 +1,7 @@
 "use client"
 
 import { useTranslations } from "next-intl"
+import { useRef, useState, useTransition } from "react"
 import { Badge } from "@eve-super-agent/ui/components/badge"
 import { Button } from "@eve-super-agent/ui/components/button"
 import {
@@ -9,7 +10,11 @@ import {
   CardHeader,
   CardTitle,
 } from "@eve-super-agent/ui/components/card"
-import { Field, FieldLabel } from "@eve-super-agent/ui/components/field"
+import {
+  Field,
+  FieldError,
+  FieldLabel,
+} from "@eve-super-agent/ui/components/field"
 import { Icon, type IconName } from "@eve-super-agent/ui/components/icon"
 import { Input } from "@eve-super-agent/ui/components/input"
 import {
@@ -79,6 +84,13 @@ export type WatchAlert = {
 
 export type WatchFilter = "all" | WatchKind
 
+export type NewWatchInput = { what: string; condition: string; every: string }
+/** A new watch's answer: ok, or the key of what to say (Screens.E10.errors). */
+type Create = (
+  watch: NewWatchInput
+) => Promise<{ ok: true } | { ok: false; error: string }>
+const created: Create = async () => ({ ok: true })
+
 export function WatchesView({
   watches,
   alerts,
@@ -94,7 +106,7 @@ export function WatchesView({
   filter?: WatchFilter
   error?: ScreenError
   onFilterChange?: (filter: WatchFilter) => void
-  onCreate?: (watch: { what: string; condition: string; every: string }) => void
+  onCreate?: Create
   onAskEve?: () => void
   onRetry?: () => void
 }) {
@@ -262,39 +274,62 @@ const KIND_ICON: Record<WatchKind, IconName> = {
   custom: "eye",
 }
 
-function NewWatch({
-  onCreate,
-}: {
-  onCreate?: (watch: { what: string; condition: string; every: string }) => void
-}) {
+function NewWatch({ onCreate = created }: { onCreate?: Create }) {
   const t = useTranslations("Screens.E10")
+  const form = useRef<HTMLFormElement>(null)
+  const [failure, setFailure] = useState<string | null>(null)
+  const [pending, startTransition] = useTransition()
   const every = [
     { value: "hour", label: t("every.hour") },
     { value: "6h", label: t("every.6h") },
     { value: "day", label: t("every.day") },
   ]
+  const onCondition = failure === "condition"
   return (
     <form
+      ref={form}
+      noValidate
       className="grid w-full gap-4 text-start"
       onSubmit={(event) => {
         event.preventDefault()
+        if (pending) return
         const data = new FormData(event.currentTarget)
         const what = String(data.get("what") ?? "").trim()
-        if (what)
-          onCreate?.({
+        if (!what) return setFailure("what")
+        setFailure(null)
+        startTransition(async () => {
+          const result = await onCreate({
             what,
             condition: String(data.get("condition") ?? "").trim(),
             every: String(data.get("every") ?? "6h"),
           })
+          if (!result.ok) return setFailure(result.error)
+          form.current?.reset()
+        })
       }}
     >
-      <Field>
+      <Field invalid={failure !== null && !onCondition}>
         <FieldLabel>{t("what")}</FieldLabel>
-        <Input name="what" placeholder={t("whatPlaceholder")} />
+        <Input
+          name="what"
+          placeholder={t("whatPlaceholder")}
+          maxLength={300}
+          autoComplete="off"
+          onValueChange={() => failure && setFailure(null)}
+        />
+        {failure && !onCondition && (
+          <FieldError>{t(`errors.${failure}`)}</FieldError>
+        )}
       </Field>
-      <Field>
+      <Field invalid={onCondition}>
         <FieldLabel>{t("when")}</FieldLabel>
-        <Input name="condition" placeholder={t("whenPlaceholder")} />
+        <Input
+          name="condition"
+          placeholder={t("whenPlaceholder")}
+          maxLength={200}
+          autoComplete="off"
+        />
+        {onCondition && <FieldError>{t("errors.condition")}</FieldError>}
       </Field>
       <Field>
         <FieldLabel>{t("checkEvery")}</FieldLabel>
@@ -312,7 +347,7 @@ function NewWatch({
         </Select>
       </Field>
       <div>
-        <Button type="submit">
+        <Button type="submit" pending={pending}>
           <Icon name="plus" />
           {t("create")}
         </Button>

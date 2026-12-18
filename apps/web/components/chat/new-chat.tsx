@@ -2,17 +2,25 @@
 
 import { useFreshKey } from "@/lib/chat-history"
 
-import { ChatScreen } from "./chat-screen"
+import type { ChatConnection } from "@/components/screens/chat/b10-connections-menu"
+
+import { ChatScreen, type ChatSetup } from "./chat-screen"
 
 /** A new chat; pressing "New chat" in the list gives it a new key, which starts the screen over. */
 export function NewChat({
   name,
   workspace,
   draft,
+  inspector,
+  setup,
+  connections,
 }: {
   name?: string | undefined
   workspace?: string | undefined
   draft?: string | undefined
+  inspector?: boolean
+  setup?: ChatSetup | undefined
+  connections?: readonly ChatConnection[] | undefined
 }) {
   return (
     <ChatScreen
@@ -20,6 +28,9 @@ export function NewChat({
       name={name}
       workspace={workspace}
       draft={draft}
+      inspector={inspector}
+      setup={setup}
+      connections={connections}
     />
   )
 }

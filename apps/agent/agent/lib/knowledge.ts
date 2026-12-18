@@ -68,7 +68,13 @@ export type Citation = {
   href: string
 }
 
-/** Numbered passages for the model, and the citations a channel can render as links. */
+/** One numbered source as every channel draws it under an answer (I1): title, where it lives, and its link. */
+export type Source = { n: number; title: string; where: string; url?: string }
+
+/** The app's own address, where a source's link opens; empty when the deployment does not set it. */
+const appUrl = () => (process.env.BETTER_AUTH_URL ?? "").replace(/\/+$/, "")
+
+/** Numbered passages for the model, the citations, and the sources a channel draws under the answer. */
 export function citedPassages(passages: readonly Passage[]) {
   const citations: Citation[] = passages.map((p, i) => ({
     n: i + 1,
@@ -78,13 +84,20 @@ export function citedPassages(passages: readonly Passage[]) {
     version: p.version,
     href: `/knowledge/documents/${encodeURIComponent(p.documentId)}`,
   }))
+  const base = appUrl()
+  const sources: Source[] = citations.map((c) => ({
+    n: c.n,
+    title: c.title,
+    where: `${c.folder ?? "Documents"} · v${c.version}`,
+    ...(base ? { url: `${base}${c.href}` } : {}),
+  }))
   const text = passages
     .map(
       (p, i) =>
         `[${i + 1}] ${p.documentTitle}${p.folder ? ` (${p.folder})` : ""}, version ${p.version}\n${p.content}`
     )
     .join("\n\n")
-  return { citations, text }
+  return { citations, sources, text }
 }
 
 type DynamicCtx = Parameters<typeof tenantSettings>[0]

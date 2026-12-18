@@ -155,6 +155,111 @@
       "when": 1797576729163,
       "tag": "0021_data_roles",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1797577900652,
+      "tag": "0022_evals",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1797578613772,
+      "tag": "0023_repo_memory",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797579510915,
+      "tag": "0024_sources",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1797580897063,
+      "tag": "0025_data_catalogue",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1797582158972,
+      "tag": "0026_voice_calls",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1797582881224,
+      "tag": "0027_browser_sessions",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1797584934128,
+      "tag": "0028_support",
+      "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1797588658082,
+      "tag": "0029_chats",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1797603025013,
+      "tag": "0030_work_runs_watches",
+      "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1797604941967,
+      "tag": "0031_work_drive",
+      "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1797606924798,
+      "tag": "0032_work_service",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1797607923468,
+      "tag": "0033_work_factory",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1797610063445,
+      "tag": "0034_work_runs",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1797612818238,
+      "tag": "0035_channel_external_id",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1797615356496,
+      "tag": "0036_digest",
+      "breakpoints": true
     }
   ]
 }

@@ -32,6 +32,8 @@ function SegmentedControl<T extends string = string>({
         // pills keeps a card's corner, since the pill radius would round the whole stack.
         'relative isolate inline-flex max-w-full flex-nowrap items-stretch gap-0.5 p-[3px] rounded-pill border border-border-muted bg-(--track)',
         '[--segmented-item-height:calc(var(--control-height)-8px)] [--segmented-item-padding:16px] [--segmented-item-radius:max(0px,calc(var(--radius-pill)-4px))]',
+        // On a phone the items close up to 10px a side, so four labels fit a phone's page column without pushing it wider.
+        'max-sm:data-[size=default]:[--segmented-item-padding:10px]',
         'data-[size=sm]:[--segmented-item-height:26px] data-[size=sm]:[--segmented-item-padding:12px] data-[size=lg]:[--segmented-item-height:42px] data-[size=lg]:[--segmented-item-padding:22px]',
         'data-[orientation=vertical]:flex-col data-[orientation=vertical]:rounded-surface data-[orientation=vertical]:[--segmented-item-radius:max(0px,calc(var(--radius-surface)-4px))]',
         // With an indicator, it is the checked mark and the items sit above it.

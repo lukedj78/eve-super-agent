@@ -13,6 +13,7 @@ const database = await startDatabase()
 const agent = await startAgent({
   name: "browser-tests",
   fixture: new URL("../../agent/test/e2e/browser-agent.ts", import.meta.url),
+  tools: new URL("../../agent/test/e2e/browser-tools/", import.meta.url),
   databaseUrl: database.url,
   secret,
   appUrl: baseURL,
@@ -34,6 +35,8 @@ const app = spawn(
       BETTER_AUTH_SECRET: secret,
       BETTER_AUTH_URL: baseURL,
       SIGNUP_MODE: "open",
+      // The boards (a design tool, off in production) for alignment.e2e.ts, which measures every page on them.
+      EVE_BOARDS: "1",
       // Empty, whatever the shell has: no email ever leaves a test.
       RESEND_API_KEY: "",
       EMAIL_REDIRECT_TO: "",

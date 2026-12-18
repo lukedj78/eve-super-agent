@@ -95,7 +95,6 @@ export function WikiTree({
                 key={page.id}
                 size="xs"
                 nowrap
-                variant={page.slug === activeSlug ? "muted" : "default"}
                 aria-current={page.slug === activeSlug ? "page" : undefined}
                 render={<Link href={wikiHref(page.slug)} />}
               >
@@ -132,6 +131,9 @@ export function useGraphText() {
     stale: t("stale"),
     draft: t("draft"),
     selected: t("selected"),
+    links: (count: number) => t("links", { count }),
+    keys: t("keys"),
+    zoomKeys: t("zoomKeys"),
   }
 }
 

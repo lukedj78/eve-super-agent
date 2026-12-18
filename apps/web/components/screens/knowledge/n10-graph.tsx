@@ -62,21 +62,27 @@ type Depth = "all" | "1" | "2" | "3"
 export function GraphView({
   graph,
   focus: initialFocus = null,
+  selected: initialSelected = initialFocus,
+  query: initialQuery = "",
   error,
   onRetry,
 }: {
   graph: WikiGraph
   /** A node to start on (`?focus=`). */
   focus?: string | null
+  /** A node chosen at first, without focusing on it (the boards). */
+  selected?: string | null
+  /** A search typed at first (the boards). */
+  query?: string
   error?: ScreenError
   onRetry?: () => void
 }) {
   const t = useTranslations("Screens.N10")
   const text = useGraphText()
   const router = useRouter()
-  const [query, setQuery] = useState("")
+  const [query, setQuery] = useState(initialQuery)
   const [kinds, setKinds] = useState<KnowledgeNodeKind[]>(["note", "document"])
-  const [selected, setSelected] = useState<string | null>(initialFocus)
+  const [selected, setSelected] = useState<string | null>(initialSelected)
   const [focus, setFocus] = useState<string | null>(initialFocus)
   const [depth, setDepth] = useState<Depth>(initialFocus ? "2" : "all")
   const pages = graph.nodes.filter((n) => (n.kind ?? "note") === "note").length
@@ -189,6 +195,7 @@ export function GraphView({
                   focusId={focus && depth !== "all" ? focus : null}
                   depth={Number(depth) || undefined}
                   onSelect={setSelected}
+                  onDeselect={() => setSelected(null)}
                   onOpen={open}
                   text={text}
                   aria-label={t("label", { count: pages })}

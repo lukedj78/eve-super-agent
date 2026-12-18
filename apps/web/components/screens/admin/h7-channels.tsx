@@ -237,7 +237,7 @@ function Status({ status }: { status: Channel["status"] }) {
 /** The shape of the loaded page: the head, seven channel cards three to a row. */
 export function ChannelsSkeleton() {
   return (
-    <ScreenPageSkeleton actions={0}>
+    <ScreenPageSkeleton actions={0} badges>
       <ItemGroup className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3">
         {Array.from({ length: 7 }, (_, i) => (
           <Item key={i} variant="outline" className="min-w-0">

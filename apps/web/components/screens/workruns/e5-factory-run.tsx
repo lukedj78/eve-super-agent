@@ -1,6 +1,7 @@
 "use client"
 
 import { useTranslations } from "next-intl"
+import { useState, useTransition } from "react"
 import {
   Alert,
   AlertAction,
@@ -21,6 +22,7 @@ import {
 import {
   Field,
   FieldDescription,
+  FieldError,
   FieldLabel,
 } from "@eve-super-agent/ui/components/field"
 import { Icon, type IconName } from "@eve-super-agent/ui/components/icon"
@@ -115,14 +117,17 @@ export function FactoryRunView({
   onRestartStation,
   onAnswer,
   onOpenPullRequest,
+  busy = false,
 }: {
   run: FactoryRun
   error?: ScreenError
   onRetry?: () => void
   onStop?: () => void
   onRestartStation?: () => void
-  onAnswer?: (answer: string) => void
+  onAnswer?: Answer
   onOpenPullRequest?: () => void
+  /** Stopping the run, or restarting a station, is on its way. */
+  busy?: boolean
 }) {
   const t = useTranslations("Screens.E5")
   const name = (key: StationKey) => t(`station.${key}`).toLowerCase()
@@ -145,7 +150,7 @@ export function FactoryRunView({
       }
       actions={
         !error && (run.status === "running" || run.status === "paused") ? (
-          <Button variant="outline" onClick={onStop}>
+          <Button variant="outline" onClick={onStop} pending={busy}>
             <Icon name="square" />
             {t("stop")}
           </Button>
@@ -166,7 +171,12 @@ export function FactoryRunView({
               <AlertTitle>{t("failedTitle")}</AlertTitle>
               <AlertDescription>{run.failure}</AlertDescription>
               <AlertAction>
-                <Button variant="outline" size="sm" onClick={onRestartStation}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={onRestartStation}
+                  pending={busy}
+                >
                   <Icon name="rotate-ccw" />
                   {t("restartStation", { station: name(run.current.station) })}
                 </Button>
@@ -219,37 +229,10 @@ export function FactoryRunView({
                     <CardDescription>{t("questionHint")}</CardDescription>
                   </CardHeader>
                   <CardContent>
-                    <form
-                      className="grid gap-4"
-                      onSubmit={(event) => {
-                        event.preventDefault()
-                        const answer = new FormData(event.currentTarget).get(
-                          "answer"
-                        )
-                        if (typeof answer === "string" && answer.trim())
-                          onAnswer?.(answer.trim())
-                      }}
-                    >
-                      <Field>
-                        <FieldLabel htmlFor="factory-answer">
-                          {pending.question}
-                        </FieldLabel>
-                        <Textarea
-                          id="factory-answer"
-                          name="answer"
-                          rows={3}
-                          placeholder={t("answerPlaceholder")}
-                        />
-                        <FieldDescription>{t("answerNote")}</FieldDescription>
-                      </Field>
-                      <Button
-                        type="submit"
-                        className="justify-self-start max-md:justify-self-stretch"
-                      >
-                        <Icon name="send" />
-                        {t("sendAnswer")}
-                      </Button>
-                    </form>
+                    <AnswerForm
+                      question={pending.question}
+                      onAnswer={onAnswer}
+                    />
                   </CardContent>
                 </Card>
               )}
@@ -340,10 +323,73 @@ export function FactoryRunView({
   )
 }
 
+/** An answer's result: ok, or the key of what to say (Screens.E5.errors). */
+type Answer = (
+  answer: string
+) => Promise<{ ok: true } | { ok: false; error: string }>
+
+const answered: Answer = async () => ({ ok: true })
+
+function AnswerForm({
+  question,
+  onAnswer = answered,
+}: {
+  question: string
+  onAnswer?: Answer
+}) {
+  const t = useTranslations("Screens.E5")
+  const [failure, setFailure] = useState<string | null>(null)
+  const [pending, startTransition] = useTransition()
+  return (
+    <form
+      noValidate
+      className="grid gap-4"
+      onSubmit={(event) => {
+        event.preventDefault()
+        if (pending) return
+        const answer = String(
+          new FormData(event.currentTarget).get("answer") ?? ""
+        ).trim()
+        if (!answer) return setFailure("answer")
+        setFailure(null)
+        startTransition(async () => {
+          const result = await onAnswer(answer)
+          if (!result.ok) setFailure(result.error)
+        })
+      }}
+    >
+      <Field invalid={failure !== null}>
+        <FieldLabel htmlFor="factory-answer">{question}</FieldLabel>
+        <Textarea
+          id="factory-answer"
+          name="answer"
+          rows={3}
+          maxLength={4000}
+          placeholder={t("answerPlaceholder")}
+          onChange={() => failure && setFailure(null)}
+        />
+        {failure ? (
+          <FieldError>{t(`errors.${failure}`)}</FieldError>
+        ) : (
+          <FieldDescription>{t("answerNote")}</FieldDescription>
+        )}
+      </Field>
+      <Button
+        type="submit"
+        pending={pending}
+        className="justify-self-start max-md:justify-self-stretch"
+      >
+        <Icon name="send" />
+        {t("sendAnswer")}
+      </Button>
+    </form>
+  )
+}
+
 /** The shape of the loaded page: the head, five stations, what the current one does, the pull request. */
 export function FactoryRunSkeleton() {
   return (
-    <ScreenPageSkeleton>
+    <ScreenPageSkeleton badges>
       <div className="grid gap-6">
         <div className="grid gap-3 md:grid-cols-5">
           {Array.from({ length: 5 }, (_, i) => (

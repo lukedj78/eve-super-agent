@@ -31,14 +31,14 @@
     "greeting": "Good morning, {name}. Here is what happened this week and what is waiting for you.",
     "figures": "This week",
     "done": "Tasks done",
-    "answered": "Questions answered",
-    "waiting": "Waiting on you",
+    "answered": "Conversations",
+    "waiting": "Waiting",
     "waitingList": "Waiting on you",
     "replyHint": "Reply with the number and what to do, like \"approve 1\". Eve acts only on replies from your own address and confirms in this thread."
   },
   "I4": {
     "channel": "Text messages",
-    "linkNote": "Opens on the web, valid for 1 hour",
+    "linkNote": "Opens in Eve on the web, signed in as you",
     "approvedOnWeb": "Approved on the web at {time}",
     "delivered": "Delivered",
     "read": "Read"

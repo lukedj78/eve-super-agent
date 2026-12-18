@@ -20,6 +20,8 @@
     },
     "nav": {
       "chat": "Chat",
+      "chatHistory": "Tutte le conversazioni",
+      "voice": "Chiamata vocale",
       "profile": "Profilo",
       "appearance": "Aspetto",
       "security": "Sicurezza",
@@ -30,10 +32,13 @@
       "teamMemory": "Memoria del team",
       "documents": "Documenti",
       "wiki": "Wiki",
+      "sources": "Fonti",
+      "dataCatalogue": "Catalogo dei dati",
       "skills": "Competenze",
       "schedules": "Pianificazioni",
       "brand": "Marchio",
       "ongoingWork": "Lavori in corso",
+      "repoMemory": "Memoria dei repository",
       "library": "Libreria",
       "capabilities": "Funzioni",
       "audit": "Registro modifiche",
@@ -49,7 +54,17 @@
       "channels": "Canali",
       "access": "Chi usa Eve",
       "watch": "Canali sorvegliati",
-      "dataRoles": "Ruoli dati"
+      "dataRoles": "Ruoli dati",
+      "evals": "Test di qualità",
+      "support": "Assistenza",
+      "supportSettings": "Impostazioni assistenza",
+      "templates": "Template Eve",
+      "runs": "Esecuzioni",
+      "watches": "Avvisi",
+      "files": "File",
+      "backend": "Stato del servizio",
+      "factory": "Fabbrica",
+      "board": "Bacheca"
     },
     "toggleSidebar": "Mostra o nascondi la barra laterale",
     "breadcrumb": "Percorso"
@@ -103,21 +118,15 @@
       "drop": "Rilascia i file per allegarli"
     },
     "error": {
-      "title": "Eve non ha potuto rispondere",
-      "description": "L'agente non ha risposto. Controlla che sia in esecuzione, poi invia di nuovo il messaggio.",
       "openTitle": "Impossibile aprire questa chat",
       "openDescription": "L'agente non ha una sessione con questo indirizzo, oppure non ha risposto. Inizia una nuova chat o controlla che l'agente sia in esecuzione."
     },
     "interaction": {
       "approval": {
-        "title": "Serve la tua approvazione",
-        "waiting": "In attesa di approvazione",
-        "settled": "Deciso"
+        "title": "Serve la tua approvazione"
       },
       "question": {
-        "title": "Eve ha una domanda",
-        "waiting": "In attesa della tua risposta",
-        "settled": "Risposto"
+        "answeredWith": "Risposta: {answer}"
       },
       "outcome": {
         "accepted": "Accettato.",
@@ -128,9 +137,11 @@
         "interrupted": "Interrotto.",
         "abandoned": "Abbandonato.",
         "expired": "Scaduto."
+      },
+      "signIn": {
+        "ended": "{app}: {outcome}"
       }
     },
-    "linkCopied": "Link copiato",
     "list": {
       "label": "Chat",
       "title": "Chat",
@@ -151,18 +162,39 @@
     "message": {
       "copy": "Copia la risposta",
       "copied": "Copiato",
-      "files": "File di questo messaggio"
+      "files": "File di questo messaggio",
+      "inspect": "Mostra il flusso",
+      "hideInspect": "Nascondi il flusso",
+      "none": "Non indicato"
     },
     "catchingUp": "Recupero la risposta in corso",
     "crumb": "Chat",
-    "share": "Condividi",
     "greetings": {
       "morning": "Buongiorno, {name}",
       "afternoon": "Buon pomeriggio, {name}",
       "evening": "Buonasera, {name}"
     },
     "workOn": "Su cosa deve lavorare Eve per {workspace}?",
-    "loading": "Apertura della chat"
+    "loading": "Apertura della chat",
+    "shareMenu": {
+      "label": "Condividi",
+      "shareCopy": "Condividi una copia in sola lettura",
+      "shareAgain": "Condividi la conversazione com'è ora",
+      "stop": "Smetti di condividere",
+      "copied": "Link copiato",
+      "stopped": "Non più condivisa",
+      "failed": "Condivisione non riuscita"
+    },
+    "work": {
+      "queryAgain": "Esegui di nuovo la query",
+      "publicationStopped": "La pubblicazione si è fermata prima che uscisse tutto.",
+      "publishRest": "Pubblica gli elementi rimasti",
+      "leaveRest": "Lascia non pubblicato il resto",
+      "askAgain": "Chiedimi di nuovo di approvare il nuovo totale di {total}",
+      "queryReads": "Legge più dati di quanti lo spazio di lavoro ne legga senza chiedere.",
+      "publicationNote": "Ciò che è uscito resta pubblicato. Si ripubblica solo ciò che non è uscito.",
+      "purchaseFrom": "Da {seller}."
+    }
   },
   "Auth": {
     "brand": "Eve",

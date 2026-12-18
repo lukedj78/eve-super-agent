@@ -54,7 +54,8 @@ export async function checkWorkspaceChannel(
         tenant.organizationId,
         kind,
         "connected",
-        check.account
+        check.account,
+        check.externalId
       )
     if (check.outcome === "rejected")
       await setWorkspaceChannelStatus(
@@ -64,7 +65,9 @@ export async function checkWorkspaceChannel(
         "expired"
       )
     done()
-    return { ok: true, ...check }
+    return check.outcome === "passed"
+      ? { ok: true, outcome: "passed", account: check.account }
+      : { ok: true, outcome: check.outcome }
   } catch {
     return { ok: false, error: "generic" }
   }

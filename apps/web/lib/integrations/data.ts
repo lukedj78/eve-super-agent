@@ -9,7 +9,9 @@ import {
 } from "@eve-super-agent/db"
 import { getFormatter, getTranslations } from "next-intl/server"
 
+import type { ChatConnection } from "@/components/screens/chat/b10-connections-menu"
 import type { Integration } from "@/components/screens/settings/g2-integrations"
+import { ICONS } from "@/lib/integrations/icons"
 import { clientOf } from "@/lib/integrations/services"
 import { personTimeZone } from "@/lib/schedules/data"
 import { serverSecret } from "@/lib/server-secret"
@@ -89,4 +91,34 @@ export async function getIntegrationsPage(
       row.service
     )
   return { integrations, pausing }
+}
+
+/**
+ * B10, the composer's connections menu: the person's connected services, each on by default, then the ones the
+ * server can connect but the person has not yet. A service without an OAuth app on the server is left out: nothing in
+ * the chat could connect it.
+ */
+export async function getChatConnections(): Promise<ChatConnection[]> {
+  const tenant = await getSessionTenant()
+  if (!tenant) throw new Error("Not signed in")
+  const [connected, t] = await Promise.all([
+    listIntegrations(getDb(), tenant.organizationId, tenant.userId),
+    getTranslations("Screens.G2"),
+  ])
+  const canSeal = serverSecret() !== null
+  const rows = INTEGRATION_SERVICES.flatMap((service): ChatConnection[] => {
+    const row = connected.find((item) => item.service === service)
+    const base = {
+      id: service,
+      name: t(`service.${service}.name`),
+      icon: ICONS[service],
+    }
+    if (row) return [{ ...base, detail: row.account, state: "on" }]
+    if (!canSeal || clientOf(service) === null) return []
+    return [{ ...base, detail: "", state: "not-connected" }]
+  })
+  return [
+    ...rows.filter((row) => row.state !== "not-connected"),
+    ...rows.filter((row) => row.state === "not-connected"),
+  ]
 }

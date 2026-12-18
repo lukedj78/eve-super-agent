@@ -1,5 +1,6 @@
 "use client"
 
+import { Fragment, useState } from "react"
 import { useLocale, useTranslations } from "next-intl"
 import type {
   EveMessage,
@@ -21,12 +22,31 @@ import {
   type TraceStatus,
 } from "@eve-super-agent/ui/components/trace"
 
+import { StreamInspectorCard } from "@/components/screens/chat/b16-stream-inspector"
+import type { TurnInspection } from "@/lib/chat/inspect"
+import { resultOf } from "@/lib/chat/results"
+import { workAskOf, workOutcomeOf } from "@/lib/chat/work-cards"
+
 import { Attachments } from "./attachments"
-import { InteractionCard } from "./interaction-card"
+import { InteractionCard, type Answer } from "./interaction-card"
 import { Markdown } from "./markdown"
 import { MessageActions } from "./message-actions"
+import {
+  ResultCard,
+  ResultCardFallback,
+  ResultCardSkeleton,
+} from "./result-card"
+import { WorkCard } from "./work-card"
 
-export type Answer = { interactionId: string; optionId: string }
+export type { Answer } from "./interaction-card"
+
+/** The tool that draws a card from what the model writes (B9): its card's shape shows while it runs. */
+const RENDER_UI = "render_ui"
+const RUNNING = new Set<EveToolPart["state"]>([
+  "streaming",
+  "requested",
+  "running",
+])
 
 const statusOf: Record<EveToolPart["state"], TraceStatus | undefined> = {
   streaming: "running",
@@ -57,15 +77,48 @@ function StatusIcon({ status }: { status?: TraceStatus }) {
 function ToolLine({ part }: { part: EveToolPart }) {
   const t = useTranslations("Chat.tool")
   const status = statusOf[part.state]
+  // A failed call says what failed in words (B5), not only that it failed.
+  const detail =
+    part.state === "failed" && part.error?.message
+      ? part.error.message
+      : t(part.state)
   return (
     <TraceLine status={status}>
       <TraceIcon>
         <StatusIcon status={status} />
       </TraceIcon>
       <TraceTitle>
-        {part.label} · {t(part.state)}
+        {part.label}
+        <span className="text-muted-foreground"> · {detail}</span>
       </TraceTitle>
     </TraceLine>
+  )
+}
+
+/** The calls of one run, folded under "N steps" (B5): open while one is still working or one failed. */
+function ToolGroup({ parts }: { parts: EveToolPart[] }) {
+  const t = useTranslations("Screens.B5")
+  const working = parts.some((part) => statusOf[part.state] === "running")
+  const failed = parts.some((part) => statusOf[part.state] === "error")
+  if (parts.length === 1) return <ToolLine part={parts[0]!} />
+  return (
+    <TraceCollapsible defaultOpen={working || failed}>
+      <TraceCollapsibleTrigger>
+        <TraceLine status={working ? "running" : failed ? "error" : undefined}>
+          <TraceIcon>
+            <Icon name={working ? "loader-circle" : "wrench"} />
+          </TraceIcon>
+          <TraceTitle>{t("steps", { count: parts.length })}</TraceTitle>
+        </TraceLine>
+      </TraceCollapsibleTrigger>
+      <TraceCollapsibleContent>
+        <Trace>
+          {parts.map((part) => (
+            <ToolLine key={part.callId} part={part} />
+          ))}
+        </Trace>
+      </TraceCollapsibleContent>
+    </TraceCollapsible>
   )
 }
 
@@ -109,11 +162,8 @@ function blocksOf(parts: readonly EveMessagePart[]): Block[] {
       const last = blocks.at(-1)
       if (last?.kind === "steps") last.parts.push(part)
       else blocks.push({ kind: "steps", parts: [part] })
-      if (
-        part.type === "tool" &&
-        part.interaction &&
-        part.interaction.request.kind !== "sign-in"
-      ) {
+      // Work Eve asks about first (E7, E9, E11) is approved on its own card, drawn with the call.
+      if (part.type === "tool" && part.interaction && !workAskOf(part.input)) {
         asked.push(part.interaction)
       }
       continue
@@ -121,7 +171,7 @@ function blocksOf(parts: readonly EveMessagePart[]): Block[] {
     flush()
     if (part.type === "text") {
       if (part.text.trim()) blocks.push({ kind: "text", text: part.text })
-    } else if (part.type === "interaction" && part.request.kind !== "sign-in") {
+    } else if (part.type === "interaction") {
       blocks.push({ kind: "interaction", interaction: part })
     }
   }
@@ -132,14 +182,21 @@ function blocksOf(parts: readonly EveMessagePart[]): Block[] {
 export function MessageView({
   message,
   onAnswer,
+  onSay,
   answering,
+  inspection,
 }: {
   message: EveMessage
   onAnswer: (answer: Answer) => void
+  /** Sends a message as the person: what a work card offers once the work stopped. */
+  onSay: (text: string) => void
   answering: boolean
+  /** For an admin, on the last message of a turn: the turn's stream (B16), opened from under the reply. */
+  inspection?: TurnInspection | undefined
 }) {
   const t = useTranslations("Chat.message")
   const locale = useLocale()
+  const [inspecting, setInspecting] = useState(false)
   if (message.role === "user") {
     const text = message.parts
       .flatMap((part) => (part.type === "text" ? [part.text] : []))
@@ -189,27 +246,72 @@ export function MessageView({
             )
           }
           // Reasoning reads first, then the calls it led to.
-          const ordered = [...block.parts].sort(
-            (a, b) =>
-              Number(b.type === "reasoning") - Number(a.type === "reasoning")
+          const tools = block.parts.filter(
+            (part): part is EveToolPart => part.type === "tool"
           )
           return (
-            <Trace key={index}>
-              {ordered.map((part, at) =>
-                part.type === "tool" ? (
-                  <ToolLine key={part.callId} part={part} />
-                ) : part.type === "reasoning" ? (
-                  <Reasoning
-                    key={part.id ?? at}
-                    text={part.text}
-                    streaming={streaming && part.state === "streaming"}
-                  />
+            <Fragment key={index}>
+              <Trace>
+                {block.parts.map((part, at) =>
+                  part.type === "reasoning" ? (
+                    <Reasoning
+                      key={part.id ?? at}
+                      text={part.text}
+                      streaming={streaming && part.state === "streaming"}
+                    />
+                  ) : null
+                )}
+                {tools.length > 0 && <ToolGroup parts={tools} />}
+              </Trace>
+              {tools.map((part) => {
+                const ask = workAskOf(part.input)
+                const outcome =
+                  part.state === "completed" ? workOutcomeOf(part.output) : null
+                if (ask || outcome)
+                  return (
+                    <WorkCard
+                      key={part.callId}
+                      part={part}
+                      ask={ask}
+                      outcome={outcome}
+                      onAnswer={onAnswer}
+                      answering={answering}
+                      onSay={onSay}
+                    />
+                  )
+                if (part.name === RENDER_UI && RUNNING.has(part.state))
+                  return <ResultCardSkeleton key={part.callId} chart />
+                const result =
+                  part.state === "completed" ? resultOf(part.output) : null
+                if (result)
+                  return <ResultCard key={part.callId} result={result} />
+                // A card Eve meant to draw and could not: the plain answer stands, with a note.
+                return part.name === RENDER_UI && !RUNNING.has(part.state) ? (
+                  <ResultCardFallback key={part.callId} />
                 ) : null
-              )}
-            </Trace>
+              })}
+            </Fragment>
           )
         })}
-        {!streaming && written.trim() && <MessageActions text={written} />}
+        {((!streaming && written.trim()) || inspection) && (
+          <MessageActions
+            text={!streaming && written.trim() ? written : undefined}
+            inspect={
+              inspection
+                ? {
+                    open: inspecting,
+                    onToggle: () => setInspecting((open) => !open),
+                  }
+                : undefined
+            }
+          />
+        )}
+        {inspection && inspecting && (
+          <StreamInspectorCard
+            inspection={inspection.figures}
+            state={inspection.state}
+          />
+        )}
       </MessageContent>
     </Message>
   )

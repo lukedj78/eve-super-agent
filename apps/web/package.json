@@ -7,12 +7,14 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "node scripts/lint-changed.mjs eslint --zero design/no-handmade-ui && node scripts/check-showcase.mjs",
+    "lint": "node scripts/lint-changed.mjs eslint --zero design/no-handmade-ui && node scripts/check-showcase.mjs && node scripts/check-messages.mjs",
     "lint:debt": "node scripts/lint-debt.mjs eslint",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
     "typecheck": "tsc --noEmit",
+    "test": "vitest run",
     "e2e": "playwright test",
-    "check:showcase": "node scripts/check-showcase.mjs"
+    "check:showcase": "node scripts/check-showcase.mjs",
+    "check:messages": "node scripts/check-messages.mjs"
   },
   "dependencies": {
     "@better-auth/passkey": "1.7.30",
@@ -44,7 +46,8 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "5.1.2"
   },
   "browserslist": [
     "chrome >= 123",

@@ -1,7 +1,7 @@
 "use client"
 
 import { useLocale, useTranslations } from "next-intl"
-import { useTheme } from "next-themes"
+import { useRef, useState } from "react"
 import { Avatar, AvatarFallback } from "@eve-super-agent/ui/components/avatar"
 import {
   DropdownMenu,
@@ -22,8 +22,10 @@ import {
   sidebarMenuButtonProps,
 } from "@eve-super-agent/ui/components/sidebar"
 
+import { useThemeChoice } from "@/components/theme-provider"
 import { usePathname, useRouter } from "@/i18n/navigation"
 import { routing } from "@/i18n/routing"
+import { afterTransitions } from "@/lib/after-transitions"
 import { authClient } from "@/lib/auth-client"
 
 const LANGUAGES: Record<string, string> = { en: "English", it: "Italiano" }
@@ -45,8 +47,13 @@ export type UserMenuPerson = { name: string; email: string; workspace?: string }
 // other settings pages are in the sidebar's Settings group.
 export function UserMenu({ user }: { user: UserMenuPerson }) {
   const t = useTranslations("UserMenu")
-  const { theme = "system", setTheme } = useTheme()
+  // Both groups move their dot to the new choice first, then apply it: a theme swap turns transitions off and a new
+  // locale mounts the layout again, and either would cut the slide short.
+  const [theme = "system", chooseTheme] = useThemeChoice()
+  const themeGroup = useRef<HTMLDivElement>(null)
   const locale = useLocale()
+  const [pendingLocale, setPendingLocale] = useState<string | null>(null)
+  const localeGroup = useRef<HTMLDivElement>(null)
   const pathname = usePathname()
   const router = useRouter()
 
@@ -99,7 +106,11 @@ export function UserMenu({ user }: { user: UserMenuPerson }) {
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
               <DropdownMenuLabel>{t("theme")}</DropdownMenuLabel>
-              <DropdownMenuRadioGroup value={theme} onValueChange={(value) => setTheme(String(value))}>
+              <DropdownMenuRadioGroup
+                ref={themeGroup}
+                value={theme}
+                onValueChange={(value) => chooseTheme(String(value), themeGroup.current)}
+              >
                 {(["light", "dark", "system"] as const).map((value) => (
                   <DropdownMenuRadioItem key={value} value={value}>
                     {t(`themes.${value}`)}
@@ -111,10 +122,15 @@ export function UserMenu({ user }: { user: UserMenuPerson }) {
             <DropdownMenuGroup>
               <DropdownMenuLabel>{t("language")}</DropdownMenuLabel>
               <DropdownMenuRadioGroup
-                value={locale}
-                onValueChange={(value) =>
-                  router.replace(pathname, { locale: String(value) })
-                }
+                ref={localeGroup}
+                value={pendingLocale ?? locale}
+                onValueChange={(value) => {
+                  const next = String(value)
+                  setPendingLocale(next)
+                  afterTransitions(localeGroup.current, () =>
+                    router.replace(pathname, { locale: next }),
+                  )
+                }}
               >
                 {routing.locales.map((value) => (
                   <DropdownMenuRadioItem key={value} value={value} lang={value}>

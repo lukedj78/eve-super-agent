@@ -4,6 +4,7 @@ import {
   primaryKey,
   text,
   timestamp,
+  uniqueIndex,
 } from "drizzle-orm/pg-core"
 
 import { organization, user } from "./auth.ts"
@@ -25,6 +26,11 @@ export const workspaceChannel = pgTable(
     }).notNull(),
     /** Where it is installed, as the service names it: the Slack workspace, the server, the account. */
     account: text("account").notNull().default(""),
+    /**
+     * The service's own id for where it is installed: the Slack team, the Discord server, the GitHub installation, the
+     * Linear organization. The agent's channels find the workspace by it when the service calls; one workspace each.
+     */
+    externalId: text("external_id"),
     sealed: jsonb("sealed")
       .$type<{ nonce: string; data: string; tag: string }>()
       .notNull(),
@@ -40,5 +46,11 @@ export const workspaceChannel = pgTable(
     /** When the service last answered for it. */
     checkedAt: timestamp("checked_at", { withTimezone: true }),
   },
-  (table) => [primaryKey({ columns: [table.organizationId, table.kind] })]
+  (table) => [
+    primaryKey({ columns: [table.organizationId, table.kind] }),
+    uniqueIndex("workspace_channel_external_idx").on(
+      table.kind,
+      table.externalId
+    ),
+  ]
 )

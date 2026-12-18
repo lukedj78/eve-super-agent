@@ -37,8 +37,8 @@ export default defineDynamic(async (ctx) => {
         embeddingsFromEnv(),
         { limit: 6 }
       )
-      const { citations, text } = citedPassages(passages)
-      return { found: passages.length, citations, passages: text }
+      const { citations, sources, text } = citedPassages(passages)
+      return { found: passages.length, citations, sources, passages: text }
     },
     toModelOutput(output) {
       if (output.found === 0)

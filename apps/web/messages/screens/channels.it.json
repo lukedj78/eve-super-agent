@@ -31,14 +31,14 @@
     "greeting": "Buongiorno {name}, ecco com'è andata la settimana e cosa aspetta te.",
     "figures": "Questa settimana",
     "done": "Attività chiuse",
-    "answered": "Domande risolte",
-    "waiting": "Aspettano te",
+    "answered": "Conversazioni",
+    "waiting": "In attesa",
     "waitingList": "Aspettano te",
     "replyHint": "Rispondi con il numero e cosa fare, per esempio \"approve 1\". Eve agisce solo sulle risposte dal tuo indirizzo e conferma in questa conversazione."
   },
   "I4": {
     "channel": "Messaggi",
-    "linkNote": "Si apre sul web, vale 1 ora",
+    "linkNote": "Si apre in Eve sul web, con il tuo accesso",
     "approvedOnWeb": "Approvato sul web alle {time}",
     "delivered": "Consegnato",
     "read": "Letto"

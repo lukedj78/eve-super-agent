@@ -21,13 +21,24 @@ export type NavGroup = {
 export const NAV: NavGroup[] = [
   {
     id: "chat",
-    items: [{ id: "chat", href: "/chat", icon: "message-square" }],
+    items: [
+      { id: "chat", href: "/chat", icon: "message-square" },
+      { id: "chatHistory", href: "/chat/history", icon: "clock" },
+      { id: "voice", href: "/voice", icon: "mic" },
+    ],
   },
   {
     id: "work",
     items: [
       { id: "tasks", href: "/tasks", icon: "square-check" },
+      { id: "files", href: "/files", icon: "folder" },
+      { id: "runs", href: "/runs", icon: "timeline" },
+      { id: "watches", href: "/watches", icon: "bell" },
+      { id: "support", href: "/support", icon: "inbox" },
+      { id: "factory", href: "/factory", icon: "layers" },
+      { id: "board", href: "/board", icon: "layout-grid" },
       { id: "apiDocs", href: "/api-docs", icon: "code-xml" },
+      { id: "backend", href: "/backend", icon: "chart-line" },
     ],
   },
   {
@@ -35,11 +46,24 @@ export const NAV: NavGroup[] = [
     items: [
       { id: "documents", href: "/knowledge", icon: "file-text" },
       { id: "wiki", href: "/knowledge/wiki", icon: "book-open" },
+      {
+        id: "sources",
+        href: "/knowledge/sources",
+        icon: "plug-zap",
+        admin: true,
+      },
+      {
+        id: "dataCatalogue",
+        href: "/knowledge/data",
+        icon: "database",
+        admin: true,
+      },
       { id: "skills", href: "/knowledge/skills", icon: "file-check" },
       { id: "library", href: "/library", icon: "library" },
       { id: "brand", href: "/knowledge/brand", icon: "megaphone" },
       { id: "schedules", href: "/schedules", icon: "calendar" },
       { id: "ongoingWork", href: "/knowledge/work", icon: "layers" },
+      { id: "repoMemory", href: "/knowledge/repo", icon: "code-xml" },
     ],
   },
   {
@@ -75,7 +99,10 @@ export const NAV: NavGroup[] = [
       { id: "approvals", href: "/admin/approvals", icon: "shield-check" },
       { id: "watch", href: "/admin/watch", icon: "bell" },
       { id: "webhooks", href: "/admin/webhooks", icon: "link" },
+      { id: "supportSettings", href: "/admin/support", icon: "ticket" },
+      { id: "evals", href: "/admin/evals", icon: "chart-column" },
       { id: "audit", href: "/admin/audit", icon: "timeline" },
+      { id: "templates", href: "/admin/templates", icon: "layout-template" },
     ],
   },
 ]

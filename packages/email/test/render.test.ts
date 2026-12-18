@@ -12,7 +12,7 @@ describe("every template", () => {
   for (const locale of EMAIL_LOCALES) {
     it(`renders subject, HTML and text in ${locale}, with no remote images`, async () => {
       const previews = await emailPreviews(locale)
-      expect(previews.map((p) => p.id)).toEqual(["code", "welcome", "invite"])
+      expect(previews.map((p) => p.id)).toEqual(["code", "welcome", "invite", "digest"])
       for (const { message } of previews) {
         expect(message.subject.trim()).not.toBe("")
         expect(message.html).toContain(`lang="${locale}"`)

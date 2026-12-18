@@ -287,7 +287,13 @@
       "watchMode": "Ha impostato {name} su {mode}",
       "watchDefaults": "Ha cambiato le impostazioni di base del runbook",
       "dataRoleSaved": "Dato a {name} il ruolo dati {role}",
-      "dataRoleRemoved": "Tolto il ruolo dati di {name}"
+      "dataRoleRemoved": "Tolto il ruolo dati di {name}",
+      "sourceAdded": "Aggiunta la fonte {name}",
+      "sourceRemoved": "Rimossa la fonte {name}",
+      "dataModelAdded": "Documentato il modello di dati {name}",
+      "dataModelAccess": "Cambiato se Eve può interrogare {name}: {access}",
+      "dataModelRemoved": "Rimosso il modello di dati {name}",
+      "supportSaved": "Ha cambiato le regole dell'assistenza clienti"
     },
     "areas": {
       "capabilities": "Funzioni",
@@ -300,7 +306,10 @@
       "channels": "Canali",
       "access": "Accessi",
       "watch": "Canali sorvegliati",
-      "dataRoles": "Ruoli dati"
+      "dataRoles": "Ruoli dati",
+      "sources": "Fonti",
+      "dataCatalogue": "Catalogo dei dati",
+      "support": "Assistenza clienti"
     },
     "errors": {
       "generic": "La modifica non è stata annullata. Riprova tra poco.",
@@ -633,7 +642,7 @@
     "cases": "Casi eseguiti",
     "modulesCount": "{count, plural, one {# modulo} other {# moduli}}",
     "failing": "Casi non superati",
-    "failingNote": "Apri un modulo per vederli",
+    "failingNote": "Elencati sotto i moduli",
     "below": "Moduli sotto l’obiettivo",
     "belowNote": "Da sistemare prima del prossimo rilascio",
     "tableName": "Risultati per modulo",
@@ -650,12 +659,25 @@
       "below": "Sotto l’obiettivo",
       "failing": "Non superato"
     },
-    "history": "Vedi le esecuzioni precedenti",
+    "history": "Esecuzioni precedenti",
     "runningTitle": "Test in corso",
-    "runningLine": "{done} casi su {total} completati. I risultati qui sotto sono dell’ultima esecuzione finita.",
+    "runningLine": "{done} di {total} test fatti. I risultati sotto sono dell'ultima esecuzione finita.",
     "emptyTitle": "Nessun test ancora eseguito",
-    "emptyDescription": "Lancia i test una volta per vedere come va ogni modulo sui suoi casi di prova.",
-    "errorTitle": "Non è stato possibile caricare i risultati"
+    "emptyDescription": "Lancia i test da riga di comando una volta per vedere come va ogni modulo sui suoi casi.",
+    "errorTitle": "Non è stato possibile caricare i risultati",
+    "failingTitle": "Non superati nell'ultima esecuzione",
+    "verdict": {
+      "failed": "Fallito",
+      "scored": "Sotto soglia"
+    },
+    "earlierLine": "{cases} casi · {failing} non superati",
+    "runTitle": "Lancia i test",
+    "runDescription": "Si lanciano da riga di comando, nella radice del repository. Questa pagina si aggiorna man mano che ogni test finisce.",
+    "terminal": "Terminale",
+    "copy": "Copia",
+    "copied": "Copiato",
+    "close": "Chiudi",
+    "runCost": "Ogni test manda messaggi veri all'agente, quindi un'esecuzione usa il tuo fornitore di modelli e costa quanto quelle chiamate."
   },
   "H12": {
     "title": "Ruoli dati",
@@ -725,5 +747,286 @@
       "generic": "Non è andata a buon fine. Riprova."
     },
     "readsLabel": "Cosa Eve può leggere"
+  },
+  "H13": {
+    "title": "Template Eve",
+    "description": "Dove sta ogni template Eve in questa app: le pagine, i pezzi della chat e i canali che ne hanno preso le idee.",
+    "count": "{count, plural, one {# template} other {# template}}",
+    "guideTitle": "Come leggere questa pagina",
+    "guideModules": "Ogni template sta sotto il modulo che ne ha preso di più. Le sue righe sono le nostre schermate che vengono da lì.",
+    "guideStates": "Nell'app: la pagina funziona con dati veri, anche se gli strumenti dell'agente dietro possono arrivare in un passo successivo. Pronta da collegare: un canale costruito e provato, che aspetta le chiavi del servizio sul server. Disegnata: solo sulle tavole. Prevista: in elenco, non ancora disegnata.",
+    "guideCopy": "Dai template non copiamo codice: ognuno è un riferimento, e «Cosa cambiamo» dice in cosa la nostra versione è diversa, già fatta o prevista.",
+    "filter": "Mostra",
+    "show": {
+      "all": "Tutti",
+      "web": "Pagine web",
+      "channels": "Solo canali"
+    },
+    "search": "Cerca template o schermate",
+    "shown": "{count, plural, =0 {Nessuno mostrato} one {# mostrato} other {# mostrati}}",
+    "moduleLine": "{description}. {count, plural, one {# template} other {# template}}.",
+    "surface": {
+      "web": "Pagine web",
+      "channels": "Solo canali",
+      "showcase": "Vetrina"
+    },
+    "whereHere": "Dove sta qui",
+    "whatWeChange": "Cosa cambiamo",
+    "partOf": "Parte di {route}",
+    "channelMessage": "Messaggio {channel}",
+    "state": {
+      "live": "Nell'app",
+      "ready": "Pronta da collegare",
+      "drawn": "Disegnata",
+      "planned": "Prevista"
+    },
+    "openTemplate": "Apri il template {name}",
+    "noScreens": "Nessuna schermata nostra: mostra cosa sa fare Eve.",
+    "nomatchTitle": "Nessun template corrisponde",
+    "nomatchDescription": "Prova un numero come T6, un nome come Slack o una schermata come Vault.",
+    "clear": "Cancella la ricerca",
+    "errorTitle": "Non è stato possibile caricare i template",
+    "channel": {
+      "web": "Web",
+      "slack": "Slack",
+      "discord": "Discord",
+      "email": "Email",
+      "imessage": "iMessage",
+      "github": "GitHub",
+      "linear": "Linear",
+      "webhook": "Webhook",
+      "http": "API HTTP",
+      "texts": "SMS",
+      "customer": "Canale del cliente"
+    },
+    "templates": {
+      "T1": {
+        "summary": "L'agente più piccolo: risponde in Slack con uno strumento e una skill di esempio.",
+        "change": "Qui Slack è uno dei sette canali, da attivare in Canali. Un flusso può usare Slack, mai solo Slack."
+      },
+      "T2": {
+        "summary": "Una chat web con lo storico a lato, un menu per collegare Notion, Linear e Sentry, e un canale Slack.",
+        "change": "Aggiungiamo stop, riprova ed elimina con conferma, che mancano. L'accesso è una pagina con passkey e codice invece di una finestra, e i collegamenti stanno in Integrazioni."
+      },
+      "T3": {
+        "summary": "Una chat dietro una password con stop, correzione in corsa, allegati e carte di UI generativa da un catalogo.",
+        "change": "L'accesso è per persona, non una password condivisa. Il suo link che riprende la sessione diventa un link da condividere, e le carte generative usano i nostri primitivi."
+      },
+      "T4": {
+        "summary": "Una pagina per parlare con l'agente: avvia, silenzia e chiudi, con approvazioni e domande accanto alla chiamata.",
+        "change": "La chiamata è parte dell'app, dietro il modulo Voce, e un'approvazione si dà a voce o sullo schermo."
+      },
+      "T5": {
+        "summary": "Un agente Discord che legge i messaggi recenti, ti aggiorna e sa restare in silenzio.",
+        "change": "Discord è una carta in Canali. Aggiungiamo il collegamento dell'account, che il template non ha."
+      },
+      "T6": {
+        "summary": "Un assistente personale con chat, profilo, integrazioni da provare e scollegare, Slack e iMessage.",
+        "change": "La memoria ha pagine sue invece di una sezione del profilo, e un numero di telefono si verifica con un codice prima di identificare qualcuno."
+      },
+      "T7": {
+        "summary": "Ricorda ogni persona e ogni canale Slack, senza una pagina per vederlo.",
+        "change": "Le due memorie hanno pagine dove si legge, si modifica e si cancella ciò che Eve ricorda."
+      },
+      "T8": {
+        "summary": "Strumenti per ricordare e richiamare su Mem0, per ogni chiamante.",
+        "change": "La memoria è per area di lavoro e per persona nel nostro database. Chi non ha fatto l'accesso non condivide mai una memoria, come succede nel template."
+      },
+      "T9": {
+        "summary": "Il cervello del team in Slack: cerca in Linear, Notion e PagerDuty, cita le fonti, tiene skill con versioni e pianificazioni.",
+        "change": "Le sue idee stanno in Knowledge: risposte con le fonti, fonti, skill con versioni e ripristino, e pianificazioni come pagine invece che comandi in chat."
+      },
+      "T10": {
+        "summary": "Legge una copia di un Drive e risalva i file, uno scrittore alla volta.",
+        "change": "Drive è una fonte della base di conoscenza, accanto ai caricamenti, con permessi per area di lavoro che il template non ha."
+      },
+      "T11": {
+        "summary": "Scrive codice dalle menzioni in Slack e GitHub, con un canale del codice che mostra contesto e differenze.",
+        "change": "L'esecuzione ha una pagina web, e chi può avviarla è una regola sola per ogni canale in Chi può usare Eve, non solo per GitHub."
+      },
+      "T12": {
+        "summary": "Cinque stazioni, dal classificatore al revisore, portano un ticket fino a una pull request in bozza, con la diagnosi della CI.",
+        "change": "Le esecuzioni e la memoria dei repository diventano pagine, e l'ingresso dei webhook ha token che gestisci invece di un segreto nell'ambiente."
+      },
+      "T13": {
+        "summary": "Un manutentore che scrive il riepilogo del lunedì, riassume le pull request e risponde per email, GitHub e Linear.",
+        "change": "Le pianificazioni sono una pagina, non fisse nel codice. Le preferenze restano private e l'email risponde solo ai mittenti ammessi."
+      },
+      "T14": {
+        "summary": "Indaga sugli avvisi in Slack con un elenco di prove, sorveglia i canali e tiene le procedure.",
+        "change": "Canali sorvegliati e procedura di base sono una pagina di amministrazione, e le skill tengono le versioni dove il template le sovrascrive."
+      },
+      "T15": {
+        "summary": "Risponde a domande sui dati in Slack con grafici, e chiede prima di una query costosa.",
+        "change": "I ruoli dati per persona e per canale sono una pagina. La risposta con grafico, tabella e approvazione del costo è disegnata per la chat."
+      },
+      "T16": {
+        "summary": "Una chat accanto a un servizio Python: un elenco di attività condiviso con l'agente, la documentazione API e una pagina del servizio.",
+        "change": "Attività e documentazione API sono pagine nostre sui dati dell'area di lavoro; la pagina del servizio e le carte dei risultati sono disegnate."
+      },
+      "T17": {
+        "summary": "Scrive in cinque stili e li controlla, poi un revisore dice pronto o da rivedere. Tiene una libreria di risorse.",
+        "change": "Le risorse stanno nella Libreria, e la bozza con il giudizio del revisore ha una pagina web invece di un thread Slack."
+      },
+      "T18": {
+        "summary": "Cinque specialisti condividono un contesto del marchio e inviano per email e social, con un controllo prima dell'invio.",
+        "change": "Il contesto del marchio ha le versioni e si salva solo con approvazione, con annullamento; il template lo sovrascrive."
+      },
+      "T19": {
+        "summary": "Mostra in anteprima e pubblica le voci di Contentful dopo l'approvazione, e copia i contenuti ogni notte.",
+        "change": "Contentful è una fonte della conoscenza, e ogni voce nuova chiede l'approvazione, anche quelle di supporto che il template pubblica subito."
+      },
+      "T20": {
+        "summary": "Ogni persona accede a Sanity e Notion, e modifiche e pubblicazioni chiedono l'approvazione.",
+        "change": "Sanity è una fonte della conoscenza, e bozze e approvazioni di pubblicazione passano dalle carte Slack a pagine e carte nella chat."
+      },
+      "T21": {
+        "summary": "Un agente per gli acquisti in iMessage con accesso dal telefono, il numero dell'agente, i dati personali e le sorveglianze.",
+        "change": "Numero, contesto, aspetto e configurazione sono pagine fatte. Sorveglianze e acquisti hanno la loro approvazione nell'app invece della pagina di pagamento."
+      },
+      "T22": {
+        "summary": "Un agente browser: cattura dal vivo, passaggio di mano a una persona, accessi salvati, sorveglianze e acquisti con approvazione.",
+        "change": "Sessione del browser, passaggio di mano, approvazione degli accessi e identità salvate sono pagine, e un acquisto chiede nell'app oltre che per SMS."
+      },
+      "T23": {
+        "summary": "La vetrina di ciò che sa fare Eve; dietro non c'è un repository di template.",
+        "change": "Niente da collocare: la usiamo solo come riferimento per il racconto del prodotto."
+      },
+      "T24": {
+        "summary": "Una factory che lavora da un'unica bacheca di thread GitHub e Slack, con la configurazione in passi verificati.",
+        "change": "La sua configurazione a passi è la nostra pagina Configurazione, e panoramica e bacheca sono disegnate per il modulo Codice."
+      },
+      "T25": {
+        "summary": "Guida un browser o un desktop Linux con lo schermo dal vivo, prendi il controllo e restituiscilo.",
+        "change": "Schermo dal vivo e passaggio di mano stanno nella sessione del browser, e ognuno vede solo i propri schermi, al contrario della sua password condivisa."
+      },
+      "T26": {
+        "summary": "SQL in sola lettura in Slack, dopo aver letto la documentazione dbt dei modelli.",
+        "change": "I modelli documentati sono una pagina, il Catalogo dei dati, e le sue persone e canali ammessi diventano Chi può usare Eve."
+      },
+      "T27": {
+        "summary": "Assistenza clienti con una coda dei casi inoltrati, presa in carico da una persona e azioni sugli ordini permesse dalle regole.",
+        "change": "Console, ordini e impostazioni dell'assistenza sono fatti. Le regole sono un'impostazione invece che codice, e per un ordine non bastano il numero e un'email."
+      },
+      "T28": {
+        "summary": "Un assistente personale in iMessage con l'app web più ampia: vault, chat con attività, esecuzioni nel browser.",
+        "change": "Il vault tiene un portafoglio invece dei numeri interi delle carte, e email, calendario e acquisti hanno approvazioni nel codice."
+      }
+    },
+    "screens": {
+      "A1": "Accesso e registrazione",
+      "A2": "Accesso con password",
+      "A3": "Registrazione e area di lavoro",
+      "A6": "Errore di accesso",
+      "A7": "Collegare Slack e telefono",
+      "A8": "Codice monouso",
+      "B1": "Nuova chat",
+      "B2": "Conversazione",
+      "B4": "Link che riprende la sessione",
+      "B5": "Ragionamento e passi degli strumenti",
+      "B6": "Carta di approvazione",
+      "B7": "Richiesta di collegamento",
+      "B8": "Domanda con scelte",
+      "B9": "Carta di UI generativa",
+      "B10": "Menu dei collegamenti",
+      "B11": "Blocco di configurazione",
+      "B12": "Carta per salvare un ricordo",
+      "B15": "Carte dei risultati",
+      "B17": "Tutte le conversazioni",
+      "C1": "Chiamata vocale",
+      "C2": "Approvazione durante la chiamata",
+      "D1": "Sessione del browser",
+      "D2": "Passaggio di mano e vista dal vivo",
+      "D3": "Domanda durante la navigazione",
+      "E1": "Attività",
+      "E2": "Documentazione API",
+      "E3": "Spazio dei file",
+      "E4": "Esecuzione del codice",
+      "E5": "Esecuzione della factory",
+      "E6": "Indagine",
+      "E7": "Risposta dell'analista",
+      "E8": "Bozza di contenuto",
+      "E9": "Approvazione della pubblicazione",
+      "E10": "Avvisi e sorveglianze",
+      "E11": "Approvazione dell'acquisto",
+      "E12": "Stato del servizio",
+      "E13": "Esecuzioni dell'agente",
+      "E15": "Panoramica della factory",
+      "E16": "Bacheca condivisa",
+      "F1": "Memoria personale",
+      "F2": "Memoria del team",
+      "F3": "Importare la memoria",
+      "F4": "Skill e procedure",
+      "F5": "Pianificazioni",
+      "F6": "Fonti",
+      "F7": "Libreria",
+      "F8": "Contesto del marchio",
+      "F9": "Memoria dei repository",
+      "F10": "Catalogo dei dati",
+      "F11": "Lavori in corso",
+      "G1": "Profilo",
+      "G2": "Integrazioni",
+      "G3": "Contesto dell'agente",
+      "G4": "Modello e tema",
+      "G5": "Configurazione",
+      "G6": "Numero dell'agente",
+      "G7": "Approvazione di un accesso",
+      "G8": "Identità del browser e portafoglio",
+      "G9": "Vault",
+      "H7": "Canali",
+      "H8": "Chi può usare Eve",
+      "H9": "Webhook",
+      "H10": "Canali sorvegliati",
+      "H11": "Valutazioni",
+      "H12": "Ruoli dati",
+      "I1": "Thread Slack con le fonti",
+      "I2": "Pulsanti di approvazione in Slack",
+      "I3": "Riepilogo email e risposta",
+      "I4": "SMS con link di approvazione",
+      "I5": "Riepilogo della pull request",
+      "I6": "Sessione Linear",
+      "I7": "Riepilogo su Discord",
+      "I8": "Canale del codice in Slack",
+      "I9": "Aggiornamento dell'ordine al cliente",
+      "I10": "Pull request con video",
+      "K1": "Console di assistenza",
+      "K2": "Ordini del cliente",
+      "K3": "Impostazioni dell'assistenza",
+      "N1": "Documenti",
+      "N6": "Chiedere alla base di conoscenza",
+      "N8": "Editor della wiki",
+      "N9": "Impostazioni della conoscenza"
+    },
+    "tabs": {
+      "map": "Mappa",
+      "list": "Template per template"
+    },
+    "map": {
+      "find": "Cerca un template, un modulo o una schermata",
+      "show": "Mostra",
+      "showdocument": "Template",
+      "showtag": "Moduli",
+      "shownote": "Nostre schermate",
+      "depth": "Passi",
+      "all": "Tutto",
+      "kinds": {
+        "template": "Template Eve",
+        "module": "Modulo",
+        "screen": "Nostra schermata"
+      },
+      "notInApp": "non ancora nell'app",
+      "label": "Mappa dei {templates} template Eve, dei loro moduli e delle {screens} nostre schermate che vengono da lì",
+      "noneTitle": "Scegli un punto della mappa",
+      "noneDescription": "Scegli un template per vedere il suo modulo e le nostre schermate che vengono da lì, oppure una nostra schermata per vedere quali template si incontrano lì.",
+      "legend": "I quadrati sono i template Eve, i rombi i moduli, i cerchi le nostre schermate. Un anello vuol dire che la schermata non è ancora nell'app. Trascina per spostarti, usa la rotella o i pulsanti per lo zoom.",
+      "itsScreens": "Modulo e {count, plural, one {# schermata} other {# schermate}}",
+      "itsTemplates": "{count, plural, one {# template} other {# template}} in questo modulo",
+      "comesFrom": "Viene da {count, plural, one {# template} other {# template}}",
+      "meet": "In questa schermata si incontrano {count} template: la nostra versione prende un pezzo da ognuno.",
+      "open": "Apri la pagina",
+      "template": "Template",
+      "focus": "Solo questo",
+      "showAll": "Mostra tutto"
+    }
   }
 }

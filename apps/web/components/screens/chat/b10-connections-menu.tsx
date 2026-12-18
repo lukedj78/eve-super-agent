@@ -31,6 +31,8 @@ import {
 import { Separator } from "@eve-super-agent/ui/components/separator"
 import { Switch } from "@eve-super-agent/ui/components/switch"
 
+import { Link } from "@/i18n/navigation"
+
 import {
   AssistantMessage,
   ComposerShape,
@@ -73,105 +75,19 @@ export function ConnectionsMenuView({
   onConnect?: (id: string) => void
   onManage?: () => void
 }) {
-  const t = useTranslations("Screens.B10")
-  const on = connections.filter(
-    (connection) => connection.state === "on"
-  ).length
   return (
     <ConversationColumn
       composer={
         <ComposerShape
           value={exchange.draft}
           tools={
-            <Popover open={open}>
-              <PopoverTrigger variant="ghost" size="sm">
-                <Icon name="plug-zap" />
-                {t("trigger")}
-                {on > 0 && (
-                  <Badge variant="secondary" size="sm">
-                    {on}
-                  </Badge>
-                )}
-              </PopoverTrigger>
-              <PopoverContent
-                side="top"
-                align="start"
-                className="w-[min(360px,calc(100vw-2rem))]"
-              >
-                <PopoverHeader>
-                  <PopoverTitle>{t("title")}</PopoverTitle>
-                  <PopoverDescription>{t("description")}</PopoverDescription>
-                </PopoverHeader>
-                {connections.length === 0 ? (
-                  <Empty size="sm">
-                    <EmptyHeader>
-                      <EmptyMedia variant="icon">
-                        <Icon name="plug-zap" />
-                      </EmptyMedia>
-                      <EmptyTitle render={<h3 />}>{t("emptyTitle")}</EmptyTitle>
-                      <EmptyDescription>
-                        {t("emptyDescription")}
-                      </EmptyDescription>
-                    </EmptyHeader>
-                    <EmptyContent>
-                      <Button variant="outline" size="sm" onClick={onManage}>
-                        <Icon name="plus" />
-                        {t("connectFirst")}
-                      </Button>
-                    </EmptyContent>
-                  </Empty>
-                ) : (
-                  <>
-                    <div className="grid gap-3">
-                      {connections.map((connection) => (
-                        <Item key={connection.id} size="2xs" variant="bare">
-                          <ItemMedia variant="icon">
-                            <Icon name={connection.icon} />
-                          </ItemMedia>
-                          <ItemContent>
-                            <ItemTitle>{connection.name}</ItemTitle>
-                            <ItemDescription>
-                              {connection.state === "not-connected"
-                                ? t("notConnected")
-                                : connection.detail}
-                            </ItemDescription>
-                          </ItemContent>
-                          <ItemActions>
-                            {connection.state === "not-connected" ? (
-                              <Button
-                                variant="outline"
-                                size="xs"
-                                onClick={() => onConnect?.(connection.id)}
-                              >
-                                {t("connect")}
-                              </Button>
-                            ) : (
-                              <Switch
-                                aria-label={t("use", { name: connection.name })}
-                                checked={connection.state === "on"}
-                                onCheckedChange={(checked) =>
-                                  onToggle?.(connection.id, checked)
-                                }
-                              />
-                            )}
-                          </ItemActions>
-                        </Item>
-                      ))}
-                    </div>
-                    <Separator />
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="justify-self-start"
-                      onClick={onManage}
-                    >
-                      <Icon name="settings" />
-                      {t("manage")}
-                    </Button>
-                  </>
-                )}
-              </PopoverContent>
-            </Popover>
+            <ConnectionsMenu
+              connections={connections}
+              open={open}
+              onToggle={onToggle}
+              onConnect={onConnect}
+              onManage={onManage}
+            />
           }
         />
       }
@@ -179,5 +95,136 @@ export function ConnectionsMenuView({
       <UserMessage text={exchange.question} />
       <AssistantMessage text={exchange.reply} />
     </ConversationColumn>
+  )
+}
+
+const linkTo = (href: string | undefined) =>
+  href ? { render: <Link href={href} /> } : {}
+
+/**
+ * The menu alone, beside the board's composer and the chat's. `open` is the board's; the chat leaves it to the
+ * trigger. `manageHref` makes Connect and Manage links to the Integrations page instead of callbacks.
+ */
+export function ConnectionsMenu({
+  connections,
+  open,
+  onToggle,
+  onConnect,
+  onManage,
+  manageHref,
+  compact = false,
+}: {
+  connections: readonly ChatConnection[]
+  open?: boolean | undefined
+  onToggle?: ((id: string, on: boolean) => void) | undefined
+  onConnect?: ((id: string) => void) | undefined
+  onManage?: (() => void) | undefined
+  manageHref?: string | undefined
+  /** In the chat's one-line composer the trigger keeps only its icon and count on a phone. */
+  compact?: boolean
+}) {
+  const t = useTranslations("Screens.B10")
+  const on = connections.filter(
+    (connection) => connection.state === "on"
+  ).length
+  return (
+    <Popover {...(open === undefined ? {} : { open })}>
+      <PopoverTrigger variant="ghost" size="sm">
+        <Icon name="plug-zap" />
+        {compact ? (
+          <span className="max-sm:sr-only">{t("trigger")}</span>
+        ) : (
+          t("trigger")
+        )}
+        {on > 0 && (
+          <Badge variant="secondary" size="sm">
+            {on}
+          </Badge>
+        )}
+      </PopoverTrigger>
+      <PopoverContent
+        side="top"
+        align="start"
+        className="w-[min(360px,calc(100vw-2rem))]"
+      >
+        <PopoverHeader>
+          <PopoverTitle>{t("title")}</PopoverTitle>
+          <PopoverDescription>{t("description")}</PopoverDescription>
+        </PopoverHeader>
+        {connections.length === 0 ? (
+          <Empty size="sm">
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <Icon name="plug-zap" />
+              </EmptyMedia>
+              <EmptyTitle render={<h3 />}>{t("emptyTitle")}</EmptyTitle>
+              <EmptyDescription>{t("emptyDescription")}</EmptyDescription>
+            </EmptyHeader>
+            <EmptyContent>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={onManage}
+                {...linkTo(manageHref)}
+              >
+                <Icon name="plus" />
+                {t("connectFirst")}
+              </Button>
+            </EmptyContent>
+          </Empty>
+        ) : (
+          <>
+            <div className="grid gap-3">
+              {connections.map((connection) => (
+                <Item key={connection.id} size="2xs" variant="bare">
+                  <ItemMedia variant="icon">
+                    <Icon name={connection.icon} />
+                  </ItemMedia>
+                  <ItemContent>
+                    <ItemTitle>{connection.name}</ItemTitle>
+                    <ItemDescription>
+                      {connection.state === "not-connected"
+                        ? t("notConnected")
+                        : connection.detail}
+                    </ItemDescription>
+                  </ItemContent>
+                  <ItemActions>
+                    {connection.state === "not-connected" ? (
+                      <Button
+                        variant="outline"
+                        size="xs"
+                        onClick={() => onConnect?.(connection.id)}
+                        {...linkTo(manageHref)}
+                      >
+                        {t("connect")}
+                      </Button>
+                    ) : (
+                      <Switch
+                        aria-label={t("use", { name: connection.name })}
+                        checked={connection.state === "on"}
+                        onCheckedChange={(checked) =>
+                          onToggle?.(connection.id, checked)
+                        }
+                      />
+                    )}
+                  </ItemActions>
+                </Item>
+              ))}
+            </div>
+            <Separator />
+            <Button
+              variant="ghost"
+              size="sm"
+              className="justify-self-start"
+              onClick={onManage}
+              {...linkTo(manageHref)}
+            >
+              <Icon name="settings" />
+              {t("manage")}
+            </Button>
+          </>
+        )}
+      </PopoverContent>
+    </Popover>
   )
 }

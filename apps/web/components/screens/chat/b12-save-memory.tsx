@@ -42,6 +42,8 @@ export type MemoryAsk = {
 
 export type MemoryStage = "waiting" | "saved" | "skipped"
 
+const noop = () => {}
+
 export function SaveMemoryView({
   ask,
   stage = "waiting",
@@ -59,91 +61,133 @@ export function SaveMemoryView({
   onUndo?: () => void
   onOpenMemory?: () => void
 }) {
+  return (
+    <ConversationColumn composer={<ComposerShape busy={stage === "waiting"} />}>
+      <UserMessage text={ask.request} />
+      <AssistantMessage text={ask.reply}>
+        <SaveMemoryCard
+          memory={ask.memory}
+          stage={stage}
+          error={error}
+          onSave={onSave ?? noop}
+          onSkip={onSkip}
+          onUndo={onUndo ?? noop}
+          onOpenMemory={onOpenMemory ?? noop}
+        />
+      </AssistantMessage>
+    </ConversationColumn>
+  )
+}
+
+/**
+ * The card itself, as the chat draws it under the reply: the fact quoted as it will be kept, Save and Skip while it
+ * waits, then what happened. Undo, Open memory and Save anyway show only where the chat can do them.
+ */
+export function SaveMemoryCard({
+  memory,
+  stage = "waiting",
+  error,
+  onSave,
+  onSkip,
+  onUndo,
+  onOpenMemory,
+}: {
+  memory: string
+  stage?: MemoryStage
+  error?: ScreenError
+  onSave?: () => void
+  onSkip?: () => void
+  onUndo?: () => void
+  onOpenMemory?: () => void
+}) {
   const t = useTranslations("Screens.B12")
   const waiting = stage === "waiting"
   return (
-    <ConversationColumn composer={<ComposerShape busy={waiting} />}>
-      <UserMessage text={ask.request} />
-      <AssistantMessage text={ask.reply}>
-        <Card size="sm">
-          <CardHeader>
-            <CardTitle render={<h3 />}>
-              {stage === "saved"
-                ? t("savedTitle")
-                : stage === "skipped"
-                  ? t("skippedTitle")
-                  : t("title")}
-            </CardTitle>
-            <CardDescription>
-              {stage === "saved"
-                ? t("savedDescription")
-                : stage === "skipped"
-                  ? t("skippedDescription")
-                  : t("description")}
-            </CardDescription>
-            <CardAction>
-              {error ? (
-                <Badge variant="destructive">{t("failed")}</Badge>
-              ) : stage === "saved" ? (
-                <Badge variant="success">{t("saved")}</Badge>
-              ) : stage === "skipped" ? (
-                <Badge variant="secondary">{t("skipped")}</Badge>
-              ) : (
-                <Badge variant="warning">{t("waiting")}</Badge>
-              )}
-            </CardAction>
-          </CardHeader>
-          {stage !== "skipped" && (
-            <CardContent>
-              <div className="grid gap-3">
-                <Typeset preset="chat">
-                  <blockquote>{ask.memory}</blockquote>
-                </Typeset>
-                {error && (
-                  <Alert variant="destructive" inset live>
-                    <Icon name="circle-alert" />
-                    <AlertTitle>{t("errorTitle")}</AlertTitle>
-                    <AlertDescription>
-                      {error.message ?? t("errorDescription")}
-                    </AlertDescription>
-                  </Alert>
-                )}
-              </div>
-            </CardContent>
+    <Card size="sm">
+      <CardHeader>
+        <CardTitle render={<h3 />}>
+          {stage === "saved"
+            ? t("savedTitle")
+            : stage === "skipped"
+              ? t("skippedTitle")
+              : t("title")}
+        </CardTitle>
+        <CardDescription>
+          {stage === "saved"
+            ? t("savedDescription")
+            : stage === "skipped"
+              ? t("skippedDescription")
+              : t("description")}
+        </CardDescription>
+        <CardAction>
+          {error ? (
+            <Badge variant="destructive">{t("failed")}</Badge>
+          ) : stage === "saved" ? (
+            <Badge variant="success">{t("saved")}</Badge>
+          ) : stage === "skipped" ? (
+            <Badge variant="secondary">{t("skipped")}</Badge>
+          ) : (
+            <Badge variant="warning">{t("waiting")}</Badge>
           )}
-          <CardFooter>
-            <div className="flex w-full flex-wrap items-center justify-end gap-2">
-              {waiting ? (
-                <>
-                  <Button variant="ghost" onClick={onSkip}>
-                    {t("skip")}
-                  </Button>
-                  <Button onClick={onSave}>
-                    <Icon name={error ? "refresh-cw" : "bookmark"} />
-                    {error ? t("tryAgain") : t("save")}
-                  </Button>
-                </>
-              ) : stage === "saved" ? (
-                <>
+        </CardAction>
+      </CardHeader>
+      {stage !== "skipped" && (
+        <CardContent>
+          <div className="grid gap-3">
+            <Typeset preset="chat">
+              <blockquote>{memory}</blockquote>
+            </Typeset>
+            {error && (
+              <Alert variant="destructive" inset live>
+                <Icon name="circle-alert" />
+                <AlertTitle>{t("errorTitle")}</AlertTitle>
+                <AlertDescription>
+                  {error.message ?? t("errorDescription")}
+                </AlertDescription>
+              </Alert>
+            )}
+          </div>
+        </CardContent>
+      )}
+      {(waiting ||
+        (stage === "saved" && (onUndo || onOpenMemory)) ||
+        (stage === "skipped" && onSave)) && (
+        <CardFooter>
+          <div className="flex w-full flex-wrap items-center justify-end gap-2">
+            {waiting ? (
+              <>
+                <Button variant="ghost" onClick={onSkip}>
+                  {t("skip")}
+                </Button>
+                <Button onClick={onSave}>
+                  <Icon name={error ? "refresh-cw" : "bookmark"} />
+                  {error ? t("tryAgain") : t("save")}
+                </Button>
+              </>
+            ) : stage === "saved" ? (
+              <>
+                {onUndo && (
                   <Button variant="ghost" onClick={onUndo}>
                     <Icon name="undo" />
                     {t("undo")}
                   </Button>
+                )}
+                {onOpenMemory && (
                   <Button variant="outline" onClick={onOpenMemory}>
                     {t("openMemory")}
                     <Icon name="arrow-right" />
                   </Button>
-                </>
-              ) : (
-                <Button variant="ghost" onClick={onSave}>
-                  <Icon name="bookmark" />
-                  {t("saveAnyway")}
-                </Button>
-              )}
-            </div>
-          </CardFooter>
-        </Card>
-      </AssistantMessage>
-    </ConversationColumn>
+                )}
+              </>
+            ) : (
+              <Button variant="ghost" onClick={onSave}>
+                <Icon name="bookmark" />
+                {t("saveAnyway")}
+              </Button>
+            )}
+          </div>
+        </CardFooter>
+      )}
+    </Card>
   )
 }

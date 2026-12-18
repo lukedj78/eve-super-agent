@@ -109,8 +109,17 @@ function Item({
       'data-[variant=outline]:border-halo data-[variant=muted]:bg-accent data-nowrap:flex-nowrap data-tight:gap-y-1.5',
       'data-[variant=bare]:p-0 data-[variant=bare]:flex-nowrap data-[variant=bare]:[&:is(a,button)]:hover:bg-transparent data-[variant=bare]:[&:is(a,button)]:hover:[&_.font-label]:underline data-[variant=bare]:[&:is(a,button)]:hover:[&_.font-label]:underline-offset-[0.2em]',
       'data-[tone=danger]:bg-(--destructive-soft) data-[tone=warning]:bg-(--warning-soft) data-[tone=success]:bg-(--success-soft) data-[tone=info]:bg-(--info-soft)',
+      // On the danger tint, or on the grey of a muted row, a destructive badge's tint is darker than on white: its words
+      // take a quarter of the text colour, so they keep 4.5:1 (the other tones' badges already do).
+      'data-[tone=danger]:[&_[data-slot=badge][data-variant=destructive]]:text-[color-mix(in_srgb,var(--destructive)_75%,var(--foreground))] data-[variant=muted]:[&_[data-slot=badge][data-variant=destructive]]:text-[color-mix(in_srgb,var(--destructive)_75%,var(--foreground))]',
+      // On a tone's tint the grey lines are a step darker, as on the current page's pill, so they keep 4.5:1.
+      'data-tone:[&_[data-slot=item-description]]:text-[color-mix(in_srgb,var(--muted-foreground)_85%,var(--foreground))] data-tone:[&_.text-muted-foreground]:text-[color-mix(in_srgb,var(--muted-foreground)_85%,var(--foreground))]',
       // As a link or a button, it reads as one control.
       '[&:is(a,button)]:cursor-pointer [&:is(a,button)]:hover:bg-accent [&:is(a,button)]:active:scale-[0.985]',
+      // The row of the page you are on (aria-current="page"): the sidebar's grey pill, the text colour at 8%, on hover too.
+      'aria-[current=page]:bg-[color-mix(in_srgb,var(--foreground)_8%,transparent)] aria-[current=page]:[&:is(a,button)]:hover:bg-[color-mix(in_srgb,var(--foreground)_8%,transparent)]',
+      // On the pill the grey line is a step darker (muted-foreground with 15% of the text colour), so it keeps 4.5:1.
+      'aria-[current=page]:[&_[data-slot=item-description]]:text-[color-mix(in_srgb,var(--muted-foreground)_85%,var(--foreground))]',
       // In a group the group's fill glides under it instead (it is the anchor), and the row sits above that fill.
       'in-[.c-item-group]:relative in-[.c-item-group]:z-1 in-[.c-item-group]:[&:is(a,button)]:hover:[anchor-name:--kit-row] supports-[anchor-name:--kit-row]:in-[.c-item-group]:[&:is(a,button)]:not-data-[variant=muted]:hover:bg-transparent',
       // After Keyframery's: its trailing chevron steps 2px on (320ms on the glide curve).

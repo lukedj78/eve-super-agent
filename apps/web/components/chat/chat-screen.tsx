@@ -1,16 +1,25 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react"
 import { useLocale, useTranslations } from "next-intl"
 import { activeTurn } from "eve/events"
 import { useEveAgent } from "eve/react"
 import { Marker, MarkerContent } from "@eve-super-agent/ui/components/marker"
-import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
-} from "@eve-super-agent/ui/components/alert"
 import { Button } from "@eve-super-agent/ui/components/button"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuItemIcon,
+  DropdownMenuTrigger,
+} from "@eve-super-agent/ui/components/dropdown-menu"
 import {
   Empty,
   EmptyContent,
@@ -30,6 +39,7 @@ import {
 } from "@eve-super-agent/ui/components/message-scroller"
 
 import { AppTopBar } from "@/components/app/app-top-bar"
+import { TurnToast } from "@/components/screens/chat/b13-error-toast"
 import { Link } from "@/i18n/navigation"
 import {
   saveChat,
@@ -37,6 +47,19 @@ import {
   startNewChat,
   useChats,
 } from "@/lib/chat-history"
+import {
+  isSharing,
+  noteChat,
+  shareCopy,
+  stopSharing,
+} from "@/lib/chats/actions"
+import { inspectTurns } from "@/lib/chat/inspect"
+import { SetupBlockerAlert } from "@/components/screens/chat/b11-setup-blocker"
+import {
+  ConnectionsMenu,
+  type ChatConnection,
+} from "@/components/screens/chat/b10-connections-menu"
+import { useChatApps } from "@/lib/chat/apps"
 
 import { Composer } from "./composer"
 import { ConversationSkeleton } from "./conversation-skeleton"
@@ -44,8 +67,41 @@ import { MessageView, type Answer } from "./message-view"
 
 const suggestions = ["summary", "reply", "plan"] as const
 
+export type ChatSetup = { manager: boolean; admin: string; workspace: string }
+
+/**
+ * B11: whether eve's agent service fails its health check (not deployed, not running, or failing). Asked once, on a
+ * new chat; a browser that is offline is told so by the toast instead.
+ */
+function useAgentDown(check: boolean) {
+  const [down, setDown] = useState(false)
+  useEffect(() => {
+    if (!check) return
+    let live = true
+    fetch("/eve/v1/health", { cache: "no-store" })
+      .then((response) => response.ok)
+      .catch(() => false)
+      .then((ok) => {
+        if (live && !ok && navigator.onLine) setDown(true)
+      })
+    return () => {
+      live = false
+    }
+  }, [check])
+  return down
+}
+
 /** The conversation's column: 768px at most, centred in the panel, with the page gutter (DESIGN.md, Top bar). */
 const COLUMN = "mx-auto box-border w-full max-w-[768px] px-6 max-md:px-4"
+
+const subscribeOnline = (change: () => void) => {
+  window.addEventListener("online", change)
+  window.addEventListener("offline", change)
+  return () => {
+    window.removeEventListener("online", change)
+    window.removeEventListener("offline", change)
+  }
+}
 
 /** Morning until noon, afternoon until six, then evening: the greeting of a new chat, in the person's own time. */
 function partOfDay() {
@@ -88,12 +144,21 @@ export function ChatScreen({
   name,
   workspace,
   draft,
+  inspector = false,
+  setup,
+  connections,
 }: {
   sessionId?: string
   name?: string | undefined
   workspace?: string | undefined
   /** A first message to start from, not sent until the person sends it. */
   draft?: string | undefined
+  /** An owner or admin reads each turn's stream under its reply (B16). */
+  inspector?: boolean
+  /** On a new chat: who can fix a workspace whose agent does not answer (B11). */
+  setup?: ChatSetup | undefined
+  /** The person's apps for the composer's connections menu (B10). */
+  connections?: readonly ChatConnection[] | undefined
 }) {
   const t = useTranslations("Chat")
   const locale = useLocale()
@@ -107,6 +172,7 @@ export function ChatScreen({
       if (!session || session.sessionId === known.current) return
       known.current = session.sessionId
       saveChat(session.sessionId, firstText.current ?? "")
+      void noteChat(session.sessionId, firstText.current ?? "", true)
       setActiveChat(session.sessionId)
       // Change the address with the browser's own replaceState, not Next's router: the router would
       // mount the /chat/[id] page anew and cut off the reply that is streaming (eve's Next.js guide).
@@ -119,7 +185,24 @@ export function ChatScreen({
     },
   })
   const chats = useChats()
+  const blocked = useAgentDown(!sessionId && Boolean(setup))
+  const tBlocker = useTranslations("Screens.B11")
+  const none = t("message.none")
+  const inspections = useMemo(
+    () => (inspector ? inspectTurns(agent.events, locale, none) : null),
+    [inspector, agent.events, locale, none]
+  )
+  // A turn can show as several agent messages; its inspector sits under the last one.
+  const lastOfTurn = useMemo(() => {
+    const last = new Map<string, string>()
+    for (const message of agent.messages) {
+      const turnId = message.metadata?.turnId
+      if (message.role === "assistant" && turnId) last.set(turnId, message.id)
+    }
+    return last
+  }, [agent.messages])
   const id = agent.session?.sessionId ?? sessionId
+  const apps = useChatApps(id)
   const entry = id ? chats?.find((chat) => chat.id === id) : undefined
   const turn = activeTurn(agent.view)
   const busy = agent.status === "busy"
@@ -162,7 +245,10 @@ export function ChatScreen({
 
   const send = async (text: string, files: File[] = []) => {
     firstText.current ??= (text || files[0]?.name || "").slice(0, TITLE_LENGTH)
-    if (known.current) saveChat(known.current, firstText.current)
+    if (known.current) {
+      saveChat(known.current, firstText.current)
+      void noteChat(known.current, firstText.current, true)
+    }
     if (files.length === 0) {
       void agent.send(text)
       return
@@ -174,6 +260,20 @@ export function ChatScreen({
     ])
   }
   const answer = (value: Answer) => void agent.respond([value])
+  // A reply that broke off, or a browser with no network, is a toast (B13): the conversation itself is fine.
+  const online = useSyncExternalStore(
+    subscribeOnline,
+    () => navigator.onLine,
+    () => true
+  )
+  const lastText = [...agent.messages]
+    .reverse()
+    .find((message) => message.role === "user")
+    ?.parts.flatMap((part) => (part.type === "text" ? [part.text] : []))
+    .join("\n\n")
+  const retry = useCallback(() => {
+    if (lastText) void agent.send(lastText)
+  }, [agent, lastText])
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -182,7 +282,15 @@ export function ChatScreen({
           { label: t("crumb"), href: "/chat" },
           { label: entry?.title || t("title") },
         ]}
-        actions={id ? <CopyLink /> : undefined}
+        actions={
+          id && agent.messages.length > 0 ? (
+            <ShareMenu
+              id={id}
+              title={entry?.title || userText || ""}
+              turns={() => turnsOf(agent.messages)}
+            />
+          ) : undefined
+        }
       />
       {missing ? (
         <div className="grid flex-1 place-items-center p-6">
@@ -224,18 +332,27 @@ export function ChatScreen({
                 {workspace ? t("workOn", { workspace }) : t("hint")}
               </p>
             </div>
-            <div className="flex flex-wrap gap-2">
-              {suggestions.map((key) => (
-                <Button
-                  key={key}
-                  variant="outline"
-                  size="sm"
-                  onClick={() => void send(t(`suggestions.${key}.prompt`))}
-                >
-                  {t(`suggestions.${key}.label`)}
-                </Button>
-              ))}
-            </div>
+            {blocked && setup ? (
+              <SetupBlockerAlert
+                blocker={setup}
+                role={setup.manager ? "admin" : "member"}
+                reason="agent"
+                setupHref="/admin/setup"
+              />
+            ) : (
+              <div className="flex flex-wrap gap-2">
+                {suggestions.map((key) => (
+                  <Button
+                    key={key}
+                    variant="outline"
+                    size="sm"
+                    onClick={() => void send(t(`suggestions.${key}.prompt`))}
+                  >
+                    {t(`suggestions.${key}.label`)}
+                  </Button>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       ) : (
@@ -253,7 +370,14 @@ export function ChatScreen({
                       <MessageView
                         message={message}
                         onAnswer={answer}
+                        onSay={(text) => void send(text)}
                         answering={resuming}
+                        inspection={
+                          message.metadata?.turnId &&
+                          lastOfTurn.get(message.metadata.turnId) === message.id
+                            ? inspections?.get(message.metadata.turnId)
+                            : undefined
+                        }
                       />
                     </MessageScrollerItem>
                   ))}
@@ -274,49 +398,156 @@ export function ChatScreen({
           </MessageScroller>
         </MessageScrollerProvider>
       )}
+      <TurnToast
+        kind={!online ? "offline" : agent.error ? "failed" : null}
+        onRetry={retry}
+      />
       <div className={`${COLUMN} grid flex-none gap-3 pb-6 max-md:pb-4`}>
-        {agent.error && (
-          <Alert variant="destructive">
-            <AlertTitle>{t("error.title")}</AlertTitle>
-            <AlertDescription>{t("error.description")}</AlertDescription>
-          </Alert>
-        )}
         <Composer
           busy={busy || turn !== undefined}
-          disabled={resuming || missing}
+          disabled={resuming || missing || blocked}
+          placeholder={blocked ? tBlocker("agentPlaceholder") : undefined}
           onSend={send}
           onStop={() => void agent.cancel()}
           draft={draft}
+          tools={
+            connections && !blocked ? (
+              <ConnectionsMenu
+                compact
+                connections={connections.map((connection) =>
+                  connection.state === "on" && apps.off.includes(connection.id)
+                    ? { ...connection, state: "off" as const }
+                    : connection
+                )}
+                onToggle={apps.toggle}
+                manageHref="/settings/integrations"
+              />
+            ) : undefined
+          }
         />
       </div>
     </div>
   )
 }
 
-/** The address of the chat is its share link: whoever can reach this agent and open it sees the conversation. */
-function CopyLink() {
-  const t = useTranslations("Chat")
-  const [copied, setCopied] = useState(false)
+type Turn =
+  | {
+      role: "user"
+      text: string
+      files: { name: string; type: string }[]
+    }
+  | { role: "assistant"; text: string[] }
+
+/** The conversation as it reads now, for a read-only copy: the person's words and files, the answers' text. */
+function turnsOf(
+  messages: readonly {
+    role: string
+    parts: readonly {
+      type: string
+      text?: string
+      filename?: string
+      mediaType?: string
+    }[]
+  }[]
+): Turn[] {
+  return messages.flatMap((message): Turn[] => {
+    const text = message.parts.flatMap((part) =>
+      part.type === "text" && part.text ? [part.text] : []
+    )
+    if (message.role === "user")
+      return [
+        {
+          role: "user",
+          text: text.join(" "),
+          files: message.parts.flatMap((part) =>
+            part.type === "file"
+              ? [{ name: part.filename ?? "", type: part.mediaType ?? "" }]
+              : []
+          ),
+        },
+      ]
+    return message.role === "assistant" && text.length > 0
+      ? [{ role: "assistant", text }]
+      : []
+  })
+}
+
+type Shared = "copied" | "stopped" | "failed"
+
+/**
+ * Share (B14): a read-only copy of the conversation as it is now, for anyone signed in to the workspace, its link
+ * copied; sharing again replaces the copy, and Stop sharing takes it down. The chat itself stays the person's own:
+ * eve gives a session to whoever started it.
+ */
+function ShareMenu({
+  id,
+  title,
+  turns,
+}: {
+  id: string
+  title: string
+  turns: () => Turn[]
+}) {
+  const t = useTranslations("Chat.shareMenu")
+  const locale = useLocale()
+  const [sharing, setSharing] = useState(false)
+  const [done, setDone] = useState<Shared | null>(null)
   useEffect(() => {
-    if (!copied) return
-    const timer = window.setTimeout(() => setCopied(false), 2000)
+    if (!done) return
+    const timer = window.setTimeout(() => setDone(null), 2500)
     return () => window.clearTimeout(timer)
-  }, [copied])
+  }, [done])
+
+  const share = async () => {
+    const result = await shareCopy(id, title, turns()).catch(() => null)
+    if (!result?.ok) return setDone("failed")
+    setSharing(true)
+    const link = `${window.location.origin}/${locale}/share/${result.token}`
+    await navigator.clipboard
+      ?.writeText(link)
+      .then(() => setDone("copied"))
+      .catch(() => setDone("failed"))
+  }
+  const stop = async () => {
+    const result = await stopSharing(id).catch(() => null)
+    if (!result?.ok) return setDone("failed")
+    setSharing(false)
+    setDone("stopped")
+  }
+
   return (
-    <Button
-      variant="outline"
-      size="sm"
-      onClick={() => {
-        navigator.clipboard
-          ?.writeText(window.location.href)
-          .then(() => setCopied(true))
-          .catch(() => {})
+    <DropdownMenu
+      onOpenChange={(open) => {
+        if (open)
+          void isSharing(id)
+            .then(setSharing)
+            .catch(() => {})
       }}
     >
-      <Icon name={copied ? "check" : "share"} />
-      <span className="max-sm:sr-only">
-        {copied ? t("linkCopied") : t("share")}
-      </span>
-    </Button>
+      <DropdownMenuTrigger variant="outline" size="sm">
+        <Icon
+          name={done === "failed" ? "circle-alert" : done ? "check" : "share"}
+        />
+        <span className="max-sm:sr-only" role={done ? "status" : undefined}>
+          {done ? t(done) : t("label")}
+        </span>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-auto">
+        <DropdownMenuItem onClick={() => void share()}>
+          <DropdownMenuItemIcon>
+            <Icon name="link" />
+          </DropdownMenuItemIcon>
+          {sharing ? t("shareAgain") : t("shareCopy")}
+        </DropdownMenuItem>
+        {sharing && (
+          <DropdownMenuItem variant="destructive" onClick={() => void stop()}>
+            <DropdownMenuItemIcon>
+              <Icon name="unlink" />
+            </DropdownMenuItemIcon>
+            {t("stop")}
+          </DropdownMenuItem>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
   )
 }

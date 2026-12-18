@@ -42,6 +42,37 @@ Development with no account at all: `pnpm --filter @eve-super-agent/db db:dev-se
 (PGlite, the real migrations applied) on port 5433; put
 `DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5433/postgres` in `apps/web/.env.local`.
 
+## Channels: switching one on
+
+A channel's code is in the agent (`apps/agent/agent/channels/`) and is tested against a stand-in for the service
+(`apps/agent/test/e2e/channels.e2e.ts`). It answers nobody until the person running Eve creates the service's app and
+puts its keys on the server; nothing is created or paid for here.
+
+- **Slack** (I1, I2, I8): one Slack app for every workspace. In its settings, OAuth redirect
+  `https://<app>/api/channels/slack/callback`; Request URL `https://<agent>/eve/v1/slack` under Event Subscriptions
+  (`app_mention`, `message.channels`, `message.groups`, `message.im`, `message.mpim`, `agent_session_stopped`),
+  Interactivity and each slash command; code channels on. Keys: `SLACK_CLIENT_ID` and `SLACK_CLIENT_SECRET` on the web
+  app, `SLACK_SIGNING_SECRET` on the agent. An admin then adds it from H7, which keeps the workspace's bot token
+  sealed and the Slack team id the agent finds the workspace by.
+- **GitHub** (I5, I10): one GitHub App. Webhook URL `https://<agent>/eve/v1/github` with `issue_comment`,
+  `pull_request_review_comment` and `pull_request`; setup URL `https://<app>/api/channels/github/callback`. Keys:
+  `GITHUB_APP_SLUG`, `GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY` on both, `GITHUB_WEBHOOK_SECRET` on the agent.
+- **Linear** (I6): one Linear OAuth app with `actor=app` and the `app:assignable`, `app:mentionable` scopes, Agent
+  Session events on, webhook URL `https://<agent>/eve/v1/linear`. Keys: `LINEAR_CLIENT_ID` and `LINEAR_CLIENT_SECRET`
+  on the web app, `LINEAR_AGENT_ACCESS_TOKEN` and `LINEAR_WEBHOOK_SECRET` on the agent. eve's channel acts with one
+  token, so one Linear organization per deployment for now.
+- **Discord** (I7): one Discord application with a bot. Interactions Endpoint URL `https://<agent>/eve/v1/discord`;
+  register the `/ask` command (a string option `message`) and `/catchup` (an integer option `hours`); the bot needs Read
+  Message History in the channels it catches up on. Keys: `DISCORD_APPLICATION_ID`, `DISCORD_BOT_TOKEN`,
+  `DISCORD_PUBLIC_KEY` on the agent. An admin adds the bot from H7, which keeps the server's id.
+- **Text messages** (I4): the Twilio numbers in the deployment's pool (G6), each with Messaging webhook
+  `https://<agent>/eve/v1/twilio/messages`. Keys: `TWILIO_ACCOUNT_SID` and `TWILIO_AUTH_TOKEN` on the agent. A person is
+  answered only from the phone saved in their agent context (G3), and approvals open on the web.
+- **Email** (I3): Eve's own address (`EVE_AGENT_EMAIL`) on a domain where Resend receives mail, with a webhook for
+  `email.received` to `https://<agent>/eve/v1/email`. Keys on the agent: `EVE_AGENT_EMAIL`, `EMAIL_FROM`,
+  `RESEND_API_KEY` (sending and reading received mail), `RESEND_WEBHOOK_SECRET`. The Monday email goes out at 08:00
+  Rome time to every member; a reply acts only from the member's own address and with DMARC passing.
+
 ## Resend: limits and slots
 
 Checked on 17 December 2026 against Resend's own pages (`resend.com/pricing.md` and the account quotas page).

@@ -85,11 +85,23 @@ export function FilesView({
   onSave,
   onRefresh,
   onRetry,
+  uploading = false,
+  uploadFailure,
+  refreshing = false,
+  saving = false,
 }: {
   files: readonly DriveFile[]
   snapshot: DriveSnapshot
   save?: DriveSave
   error?: ScreenError
+  /** An upload is on its way. */
+  uploading?: boolean
+  /** Why the last upload was refused, in the page's words; it shows over the list. */
+  uploadFailure?: string
+  /** Eve's copy is being taken again. */
+  refreshing?: boolean
+  /** A save is on its way (before the drive has said it is busy). */
+  saving?: boolean
   onUpload?: () => void
   onSave?: () => void
   onRefresh?: () => void
@@ -102,12 +114,19 @@ export function FilesView({
       title={t("title")}
       description={t("description")}
       actions={
-        <Button variant="outline" onClick={onUpload}>
+        <Button variant="outline" onClick={onUpload} pending={uploading}>
           <Icon name="upload" />
           {t("upload")}
         </Button>
       }
     >
+      {uploadFailure && !error && (
+        <Alert variant="destructive" live>
+          <Icon name="circle-alert" />
+          <AlertTitle>{t("uploadFailedTitle")}</AlertTitle>
+          <AlertDescription>{uploadFailure}</AlertDescription>
+        </Alert>
+      )}
       {error ? (
         <ScreenErrorAlert
           error={error}
@@ -196,6 +215,8 @@ export function FilesView({
             <WorkingCopy
               snapshot={snapshot}
               save={save}
+              refreshing={refreshing}
+              saving={saving}
               onSave={onSave}
               onRefresh={onRefresh}
             />
@@ -217,11 +238,15 @@ const KIND_ICON: Record<DriveFileKind, IconName> = {
 function WorkingCopy({
   snapshot,
   save,
+  refreshing,
+  saving,
   onSave,
   onRefresh,
 }: {
   snapshot: DriveSnapshot
   save: DriveSave
+  refreshing: boolean
+  saving: boolean
   onSave?: () => void
   onRefresh?: () => void
 }) {
@@ -284,14 +309,15 @@ function WorkingCopy({
         </Alert>
       )}
       <CardFooter>
-        <Button onClick={onSave} pending={save.state === "busy"}>
+        <Button onClick={onSave} pending={saving || save.state === "busy"}>
           <Icon name="upload" />
           {t("save")}
         </Button>
         <Button
           variant="ghost"
           onClick={onRefresh}
-          disabled={save.state === "busy"}
+          disabled={saving || save.state === "busy"}
+          pending={refreshing}
         >
           <Icon name="refresh-cw" />
           {t("refresh")}

@@ -68,12 +68,6 @@ export function PublicationApprovalView({
   onReject?: () => void
 }) {
   const t = useTranslations("Screens.E9")
-  const entries = publication.items.filter((item) => item.kind === "entry")
-  const assets = publication.items.filter((item) => item.kind === "asset")
-  const left = publication.items.filter(
-    (item) => item.result && item.result !== "published"
-  ).length
-  const title = t("title", { entries: entries.length, assets: assets.length })
   return (
     <ChatColumn busy={state === "loading"}>
       <PersonMessage>{publication.request}</PersonMessage>
@@ -93,76 +87,113 @@ export function PublicationApprovalView({
                 : t("waitingText")
         }
       >
-        <ApprovalCard
-          title={title}
-          description={
-            state === "stopped"
-              ? publication.failure
-              : t("description", { destination: publication.destination })
-          }
-          status={
-            state === "published"
-              ? { label: t("status.published"), tone: "success" }
-              : state === "stopped"
-                ? { label: t("status.stopped"), tone: "danger" }
-                : { label: t("status.waiting"), tone: "warning" }
-          }
-          loading={state === "loading"}
-          faithful
-          primary={{
-            label:
-              state === "stopped"
-                ? t("publishRest", { count: left })
-                : t("approve"),
-            confirm: title,
-            icon: "send",
-            onClick: () => onApprove?.(),
-            irreversible:
-              state === "stopped" ? t("stoppedNote") : t("irreversible"),
-          }}
-          secondary={[
-            {
-              label: state === "stopped" ? t("leave") : t("reject"),
-              onClick: () => onReject?.(),
-            },
-          ]}
-          decided={
-            state === "published" && publication.decided
-              ? t("decided", {
-                  person: publication.decided.by,
-                  when: publication.decided.at,
-                })
-              : undefined
-          }
-        >
-          {state === "loading" ? (
-            <div className="grid gap-4" aria-hidden="true">
-              {Array.from({ length: 4 }, (_, i) => (
-                <div key={i} className="flex items-center gap-3">
-                  <Skeleton shape="box" className="size-8" />
-                  <div className="grid flex-1 gap-1.5">
-                    <Skeleton shape="line" className="h-3.5 w-48 max-w-full" />
-                    <Skeleton shape="line" className="h-3 w-32" />
-                  </div>
-                  <Skeleton shape="pill" className="h-5 w-12" />
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="grid gap-4">
-              <Group
-                label={t("entries", { count: entries.length })}
-                items={entries}
-              />
-              <Group
-                label={t("assets", { count: assets.length })}
-                items={assets}
-              />
-            </div>
-          )}
-        </ApprovalCard>
+        <PublicationCard
+          publication={publication}
+          state={state}
+          onApprove={onApprove}
+          onReject={onReject}
+        />
       </EveMessage>
     </ChatColumn>
+  )
+}
+
+/**
+ * The approval card itself, under Eve's steps and words: every entry and asset that goes out, then what was published
+ * or where it stopped. The chat draws it from the publishing tool's call (P-8).
+ */
+export function PublicationCard({
+  publication,
+  state = "waiting",
+  stoppedNote,
+  onApprove,
+  onReject,
+}: {
+  publication: Pick<
+    Publication,
+    "destination" | "items" | "decided" | "failure"
+  >
+  state?: PublicationState
+  /** Under "publish the rest": what stays live; the board's own words without one. */
+  stoppedNote?: string
+  onApprove?: () => void
+  onReject?: () => void
+}) {
+  const t = useTranslations("Screens.E9")
+  const entries = publication.items.filter((item) => item.kind === "entry")
+  const assets = publication.items.filter((item) => item.kind === "asset")
+  const left = publication.items.filter(
+    (item) => item.result && item.result !== "published"
+  ).length
+  const title = t("title", { entries: entries.length, assets: assets.length })
+  return (
+    <ApprovalCard
+      title={title}
+      description={
+        state === "stopped"
+          ? publication.failure
+          : t("description", { destination: publication.destination })
+      }
+      status={
+        state === "published"
+          ? { label: t("status.published"), tone: "success" }
+          : state === "stopped"
+            ? { label: t("status.stopped"), tone: "danger" }
+            : { label: t("status.waiting"), tone: "warning" }
+      }
+      loading={state === "loading"}
+      faithful
+      primary={{
+        label:
+          state === "stopped"
+            ? t("publishRest", { count: left })
+            : t("approve"),
+        confirm: title,
+        icon: "send",
+        onClick: () => onApprove?.(),
+        irreversible:
+          state === "stopped"
+            ? (stoppedNote ?? t("stoppedNote"))
+            : t("irreversible"),
+      }}
+      secondary={[
+        {
+          label: state === "stopped" ? t("leave") : t("reject"),
+          onClick: () => onReject?.(),
+        },
+      ]}
+      decided={
+        state === "published" && publication.decided
+          ? t("decided", {
+              person: publication.decided.by,
+              when: publication.decided.at,
+            })
+          : undefined
+      }
+    >
+      {state === "loading" ? (
+        <div className="grid gap-4" aria-hidden="true">
+          {Array.from({ length: 4 }, (_, i) => (
+            <div key={i} className="flex items-center gap-3">
+              <Skeleton shape="box" className="size-8" />
+              <div className="grid flex-1 gap-1.5">
+                <Skeleton shape="line" className="h-3.5 w-48 max-w-full" />
+                <Skeleton shape="line" className="h-3 w-32" />
+              </div>
+              <Skeleton shape="pill" className="h-5 w-12" />
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="grid gap-4">
+          <Group
+            label={t("entries", { count: entries.length })}
+            items={entries}
+          />
+          <Group label={t("assets", { count: assets.length })} items={assets} />
+        </div>
+      )}
+    </ApprovalCard>
   )
 }
 

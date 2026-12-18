@@ -31,7 +31,11 @@
     "markReady": "Mark ready for review",
     "openOnGitHub": "Open on GitHub",
     "failedTitle": "The run stopped",
-    "errorTitle": "This run could not load"
+    "errorTitle": "This run could not load",
+    "area": "Work",
+    "title": "Code run",
+    "someone": "Someone",
+    "stopped": "Stopped by a person before it finished. Run it again to start over on the same branch."
   },
   "E5": {
     "description": "Run {number} · from {source} · started {when}",
@@ -77,7 +81,14 @@
     "answer": "Answer",
     "failedTitle": "The run stopped",
     "restartStation": "Restart the {station}",
-    "errorTitle": "This run could not load"
+    "errorTitle": "This run could not load",
+    "title": "Factory run",
+    "errors": {
+      "answer": "Write an answer, up to 4,000 characters.",
+      "moved": "The run has moved on. Reload the page to see where it is.",
+      "signedOut": "Your session has ended. Sign in again.",
+      "generic": "The answer could not be sent. Try again."
+    }
   },
   "E6": {
     "description": "Asked by {person} in {place} · {when}",
@@ -106,7 +117,13 @@
     "howDescription": "{count, plural, one {# step} other {# steps}}, in order.",
     "partialTitle": "{count, plural, one {One source did not answer} other {# sources did not answer}}",
     "partialDescription": "{sources} timed out. The conclusion rests on the other {count}, so its confidence is lower.",
-    "errorTitle": "This investigation could not load"
+    "errorTitle": "This investigation could not load",
+    "area": "Work",
+    "title": "Investigation",
+    "someone": "Someone",
+    "copied": "Link copied",
+    "checkedAt": "checked {when}",
+    "triedAt": "tried {when}"
   },
   "E7": {
     "approvalText": "This question needs the whole orders table, so the query costs more than usual. I'll run it once you approve.",
@@ -152,7 +169,12 @@
     "reviewerFailedTitle": "The reviewer could not run",
     "reviewerFailedDescription": "It stopped before reading the draft. Try again, or send the draft for approval without a verdict.",
     "tryAgain": "Try again",
-    "errorTitle": "This draft could not load"
+    "errorTitle": "This draft could not load",
+    "area": "Work",
+    "title": "Draft",
+    "reviseDraft": "Revise the draft “{title}”: ",
+    "sendDraft": "Send the draft “{title}” for approval",
+    "reviewDraft": "Review the draft “{title}” again"
   },
   "E9": {
     "waitingText": "Here is everything that goes out. These exact versions are published once you approve.",

@@ -330,7 +330,8 @@ function Figures({ figures, size, phone, across }: { figures: NonNullable<Approv
         <div key={figure.label} className={across ? 'min-w-0 rounded-input bg-accent px-3 py-2.5 max-md:px-2.5 max-md:py-2' : 'rounded-input bg-accent px-3 py-2.5'}>
           <Stat size={across ? 'compact' : (size ?? 'sm')}>
             <StatLabel>{figure.label}</StatLabel>
-            <StatValue>{figure.value}</StatValue>
+            {/* A value longer than its tile wraps at its spaces instead of running out of the card. */}
+            <StatValue className="whitespace-normal">{figure.value}</StatValue>
           </Stat>
         </div>
       ))}

@@ -152,7 +152,12 @@
     "tryAgain": "Try again",
     "emptyTitle": "No service yet",
     "emptyDescription": "This workspace has no service of its own. Once one is added, its health and a form to try it show here.",
-    "errorTitle": "The service status could not load"
+    "errorTitle": "The service status could not load",
+    "area": "Work",
+    "errors": {
+      "numbers": "Write numbers only, separated by commas: at least one, up to 10,000.",
+      "signedOut": "Your session has ended. Sign in again."
+    }
   },
   "E3": {
     "title": "Files",
@@ -186,7 +191,19 @@
     "retryNow": "Try again now",
     "emptyTitle": "No files yet",
     "emptyDescription": "Upload files, or ask Eve in the chat to write one. They are saved to your drive.",
-    "errorTitle": "Files could not load"
+    "errorTitle": "Files could not load",
+    "area": "Work",
+    "eve": "Eve",
+    "someone": "Someone",
+    "uploadFailedTitle": "The file was not uploaded",
+    "errors": {
+      "file": "Pick a file to upload.",
+      "name": "The file name is empty or longer than 200 characters.",
+      "size": "Files up to 4 MB fit in the drive.",
+      "limit": "The drive holds 500 files, the most there can be.",
+      "signedOut": "Your session has ended. Sign in again.",
+      "generic": "Something went wrong. Try again."
+    }
   },
   "E13": {
     "title": "Agent runs",
@@ -237,7 +254,14 @@
     "emptyTitle": "No runs yet",
     "emptyDescription": "Ask Eve to do something on a website, like download an invoice, and the run shows here step by step.",
     "errorTitle": "Runs could not load",
-    "detailErrorTitle": "This run could not load"
+    "detailErrorTitle": "This run could not load",
+    "area": "Work",
+    "someone": "Someone",
+    "stoppedEvent": "Stopped by the person who asked",
+    "signInStepTake": "Take over the browser",
+    "signInStepDo": "Sign in on the page that is open",
+    "signInStepBack": "Hand the browser back to Eve",
+    "runTitle": "Run"
   },
   "E10": {
     "title": "Watches",
@@ -279,7 +303,20 @@
     "noAlerts": "No alerts yet",
     "emptyTitle": "No watches yet",
     "emptyDescription": "Tell Eve what to watch, a price, a stock level or any change on a page, and you get a message when it happens.",
-    "errorTitle": "Watches could not load"
+    "errorTitle": "Watches could not load",
+    "area": "Work",
+    "web": "On the web",
+    "notChecked": "Not checked yet",
+    "anyChange": "Any change",
+    "watchDraft": "Watch ",
+    "errors": {
+      "what": "Write what to watch, up to 300 characters.",
+      "condition": "Keep the condition under 200 characters.",
+      "every": "Pick how often to check.",
+      "limit": "You have 50 watches, the most there can be. Ask Eve to stop one first.",
+      "signedOut": "Your session has ended. Sign in again.",
+      "generic": "The watch could not be saved. Try again."
+    }
   },
   "E15": {
     "title": "Factory",
@@ -321,7 +358,27 @@
     "onboardingDescription": "A pull request that sets the repo up opens in a few minutes. You can leave this page.",
     "emptyTitle": "No repos yet",
     "emptyDescription": "Add a repo and Eve opens a pull request that sets it up, then starts answering its issues.",
-    "errorTitle": "The factory could not load"
+    "errorTitle": "The factory could not load",
+    "area": "Work",
+    "range": "{from} to {to}",
+    "points": "{sign}{count} pts",
+    "minutes": "{count} min",
+    "minutesDelta": "{sign}{count} min",
+    "repoDetail": {
+      "active": "Onboarded {day} · {count, plural, =0 {no open pull requests} one {# open pull request} other {# open pull requests}}",
+      "failed": "Setup checks failed on {day}",
+      "onboarding": "Setup pull request waiting for review",
+      "opening": "Eve is opening the setup pull request"
+    },
+    "emptyMember": "An admin of the workspace adds a repo, and Eve opens a pull request that sets it up.",
+    "errors": {
+      "repo": "Write the repo as owner/name, or paste its GitHub address.",
+      "duplicate": "Eve already works on this repo.",
+      "admins": "Only an admin of the workspace can onboard a repo.",
+      "signedOut": "Your session has ended. Sign in again.",
+      "generic": "The repo could not be added. Try again."
+    },
+    "noLastWeek": "Nothing to compare with last week"
   },
   "E16": {
     "title": "Board",
@@ -349,6 +406,14 @@
     "openFactory": "Open the factory",
     "emptyTitle": "No threads yet",
     "emptyDescription": "Mention Eve in a GitHub issue or a Slack channel and the thread shows up here.",
-    "errorTitle": "The board could not load"
+    "errorTitle": "The board could not load",
+    "area": "Work",
+    "back": "All threads",
+    "errors": {
+      "reply": "Write a reply, up to 4,000 characters.",
+      "gone": "This thread is no longer on the board.",
+      "signedOut": "Your session has ended. Sign in again.",
+      "generic": "The reply could not be sent. Try again."
+    }
   }
 }

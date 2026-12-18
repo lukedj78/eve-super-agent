@@ -77,7 +77,14 @@
     "answer": "Risposta",
     "failedTitle": "L'esecuzione si è fermata",
     "restartStation": "Riavvia: {station}",
-    "errorTitle": "Non è stato possibile caricare questa esecuzione"
+    "errorTitle": "Non è stato possibile caricare questa esecuzione",
+    "title": "Esecuzione della fabbrica",
+    "errors": {
+      "answer": "Scrivi una risposta, fino a 4.000 caratteri.",
+      "moved": "L'esecuzione è andata avanti. Ricarica la pagina per vedere a che punto è.",
+      "signedOut": "La sessione è finita. Entra di nuovo.",
+      "generic": "Non è stato possibile inviare la risposta. Riprova."
+    }
   },
   "E6": {
     "description": "Chiesto da {person} in {place} · {when}",

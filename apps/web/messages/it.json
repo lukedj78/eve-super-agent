@@ -61,7 +61,10 @@
       "templates": "Template Eve",
       "runs": "Esecuzioni",
       "watches": "Avvisi",
-      "files": "File"
+      "files": "File",
+      "backend": "Stato del servizio",
+      "factory": "Fabbrica",
+      "board": "Bacheca"
     },
     "toggleSidebar": "Mostra o nascondi la barra laterale",
     "breadcrumb": "Percorso"

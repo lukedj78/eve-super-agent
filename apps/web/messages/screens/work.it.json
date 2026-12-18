@@ -152,7 +152,12 @@
     "tryAgain": "Riprova",
     "emptyTitle": "Ancora nessun servizio",
     "emptyDescription": "Quest'area di lavoro non ha un servizio suo. Quando ne aggiungi uno, qui vedi come sta e puoi provarlo.",
-    "errorTitle": "Lo stato del servizio non si è caricato"
+    "errorTitle": "Lo stato del servizio non si è caricato",
+    "area": "Lavoro",
+    "errors": {
+      "numbers": "Scrivi solo numeri separati da virgole: almeno uno, fino a 10.000.",
+      "signedOut": "La sessione è finita. Entra di nuovo."
+    }
   },
   "E3": {
     "title": "File",
@@ -353,7 +358,27 @@
     "onboardingDescription": "Tra pochi minuti si apre una pull request che prepara il repo. Puoi lasciare questa pagina.",
     "emptyTitle": "Ancora nessun repo",
     "emptyDescription": "Aggiungi un repo: Eve apre una pull request che lo prepara, poi inizia a rispondere alle sue issue.",
-    "errorTitle": "La fabbrica non si è caricata"
+    "errorTitle": "La fabbrica non si è caricata",
+    "area": "Lavoro",
+    "range": "Dal {from} al {to}",
+    "points": "{sign}{count} punti",
+    "minutes": "{count} min",
+    "minutesDelta": "{sign}{count} min",
+    "repoDetail": {
+      "active": "Aggiunto il {day} · {count, plural, =0 {nessuna pull request aperta} one {# pull request aperta} other {# pull request aperte}}",
+      "failed": "Controlli di configurazione falliti il {day}",
+      "onboarding": "Pull request di configurazione in attesa di revisione",
+      "opening": "Eve sta aprendo la pull request di configurazione"
+    },
+    "emptyMember": "Un amministratore dello spazio di lavoro aggiunge un repo, ed Eve apre una pull request che lo prepara.",
+    "errors": {
+      "repo": "Scrivi il repo come proprietario/nome, o incolla il suo indirizzo GitHub.",
+      "duplicate": "Eve lavora già su questo repo.",
+      "admins": "Solo un amministratore dello spazio di lavoro può aggiungere un repo.",
+      "signedOut": "La sessione è finita. Entra di nuovo.",
+      "generic": "Non è stato possibile aggiungere il repo. Riprova."
+    },
+    "noLastWeek": "Niente da confrontare con la settimana scorsa"
   },
   "E16": {
     "title": "Bacheca",
@@ -381,6 +406,14 @@
     "openFactory": "Apri la fabbrica",
     "emptyTitle": "Ancora nessuna conversazione",
     "emptyDescription": "Cita Eve in una issue di GitHub o in un canale Slack e la conversazione compare qui.",
-    "errorTitle": "La bacheca non si è caricata"
+    "errorTitle": "La bacheca non si è caricata",
+    "area": "Lavoro",
+    "back": "Tutte le conversazioni",
+    "errors": {
+      "reply": "Scrivi una risposta, fino a 4.000 caratteri.",
+      "gone": "Questa conversazione non è più nella bacheca.",
+      "signedOut": "La sessione è finita. Entra di nuovo.",
+      "generic": "Non è stato possibile inviare la risposta. Riprova."
+    }
   }
 }

@@ -6,7 +6,8 @@ import { mockModel } from "eve/evals"
 // below makes the model call one tool first, so the tests see what the chat draws for it: ASK a question (B8), SEND an
 // update that waits for approval (B6), REMEMBER a fact (B12, with "Ask before saving" on), CHECK a call that fails (B5),
 // SHOW chart|tasks|task|stats|analysis|broken a card drawn in the reply (B9, B15), RUNS record three browser runs (E13),
-// WATCHES check the person's watches once (E10), FILES edit|hold|release work on the drive (E3).
+// WATCHES check the person's watches once (E10), FILES edit|hold|release work on the drive (E3),
+// FACTORY record the software factory's repos, pull requests, threads and two runs (E15, E16, E5).
 
 // What SHOW draws (B9, B15): each card in the shape the chat reads; "broken" is a card the chat cannot draw.
 const CARDS: Record<string, Record<string, unknown>> = {
@@ -101,6 +102,7 @@ const calls: Record<string, (rest: string) => { name: string; input: unknown }> 
   RUNS: () => ({ name: "record_runs", input: {} }),
   WATCHES: () => ({ name: "check_watches", input: {} }),
   FILES: (rest) => ({ name: "change_files", input: { what: rest || "edit" } }),
+  FACTORY: () => ({ name: "record_factory", input: {} }),
 }
 
 export default defineAgent({

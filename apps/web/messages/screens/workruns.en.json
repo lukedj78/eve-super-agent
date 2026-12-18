@@ -77,7 +77,14 @@
     "answer": "Answer",
     "failedTitle": "The run stopped",
     "restartStation": "Restart the {station}",
-    "errorTitle": "This run could not load"
+    "errorTitle": "This run could not load",
+    "title": "Factory run",
+    "errors": {
+      "answer": "Write an answer, up to 4,000 characters.",
+      "moved": "The run has moved on. Reload the page to see where it is.",
+      "signedOut": "Your session has ended. Sign in again.",
+      "generic": "The answer could not be sent. Try again."
+    }
   },
   "E6": {
     "description": "Asked by {person} in {place} · {when}",

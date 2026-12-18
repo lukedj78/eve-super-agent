@@ -12,6 +12,8 @@ const nextConfig: NextConfig = {
   ],
   // Knowledge uploads (N2) carry a file of up to 4 MB in a server action.
   experimental: { serverActions: { bodySizeLimit: "5mb" } },
+  // When this build was made, for the service page's "Live since" (E12).
+  env: { EVE_BUILT_AT: new Date().toISOString() },
 }
 
 const withNextIntl = createNextIntlPlugin()

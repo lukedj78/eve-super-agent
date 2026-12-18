@@ -1,5 +1,10 @@
 import {
+  addDocument,
+  createPage,
+  indexDocument,
+  type KnowledgeReader,
   listPersonalMemories,
+  listProposals,
   listTeamMemories,
   saveMemorySettings,
 } from "@eve-super-agent/db"
@@ -169,5 +174,161 @@ describe("memory tools", () => {
     expect(suggested.map((m) => m.text)).toEqual(["Beta ships on Fridays"])
     expect(suggested[0]!.author).toEqual({ kind: "agent" })
     expect(await listTeamMemories(database.db, alpha, "suggested")).toEqual([])
+  }, 60_000)
+})
+
+describe("knowledge tools", () => {
+  let carol: Person // member of Alpha, with a grant to one restricted document
+  let dave: Person // member of Alpha, no grants
+  const OPEN = "ZEBRA-OPEN handbook: deploys happen on Tuesdays"
+  const SECRET_PLAN = "ZEBRA-RESTRICTED salary bands for next year"
+  const BETA_DOC = "ZEBRA-BETA roadmap of the other workspace"
+
+  beforeAll(async () => {
+    carol = await people.signIn("carol@alpha.test")
+    dave = await people.signIn("dave@alpha.test")
+    await people.addMember(alpha, carol)
+    await people.addMember(alpha, dave)
+    carol = await people.signIn("carol@alpha.test")
+    dave = await people.signIn("dave@alpha.test")
+    const owner: KnowledgeReader = {
+      organizationId: alpha,
+      userId: alice.userId,
+      role: "owner",
+    }
+    const open = await addDocument(database.db, owner, {
+      title: "Handbook",
+      kind: "text",
+      content: OPEN,
+    })
+    const restricted = await addDocument(database.db, owner, {
+      title: "Salaries",
+      kind: "text",
+      content: SECRET_PLAN,
+      visibility: "restricted",
+    })
+    const { setAccess } = await import("@eve-super-agent/db")
+    await setAccess(
+      database.db,
+      owner,
+      { documentId: restricted.id },
+      { visibility: "restricted", userIds: [carol.userId] }
+    )
+    const other = await addDocument(
+      database.db,
+      { organizationId: beta, userId: bob.userId, role: "owner" },
+      { title: "Beta roadmap", kind: "text", content: BETA_DOC }
+    )
+    for (const [org, id] of [
+      [alpha, open.id],
+      [alpha, restricted.id],
+      [beta, other.id],
+    ] as const)
+      expect(await indexDocument(database.db, org, id, null)).toMatchObject({
+        ok: true,
+      })
+    await createPage(database.db, owner, {
+      title: "Deploys",
+      body: "We ship on Tuesdays. See the Handbook.",
+    })
+    await createPage(database.db, owner, {
+      title: "Handbook",
+      body: "Start here.",
+    })
+  }, 60_000)
+
+  it("cite only the documents the person may open, in their workspace", async () => {
+    const asCarol = await chat(
+      carol,
+      call("search_knowledge", { question: "zebra" })
+    )
+    expect(asCarol.text).toContain("ZEBRA-OPEN")
+    expect(asCarol.text).toContain("ZEBRA-RESTRICTED")
+    expect(asCarol.text).toContain("/knowledge/documents/")
+    expect(asCarol.text).not.toContain("ZEBRA-BETA")
+    const asDave = await chat(
+      dave,
+      call("search_knowledge", { question: "zebra" })
+    )
+    expect(asDave.text).toContain("ZEBRA-OPEN")
+    expect(asDave.text).not.toContain("ZEBRA-RESTRICTED")
+    expect(asDave.text).not.toContain("ZEBRA-BETA")
+    const asBob = await chat(
+      bob,
+      call("search_knowledge", { question: "zebra" })
+    )
+    expect(asBob.text).toContain("ZEBRA-BETA")
+    expect(asBob.text).not.toContain("ZEBRA-OPEN")
+  }, 60_000)
+
+  it("read a wiki page of the workspace by its title, and not another workspace's", async () => {
+    const read = await chat(dave, call("read_wiki_page", { page: "Deploys" }))
+    expect(read.text).toContain("We ship on Tuesdays")
+    const elsewhere = await chat(
+      bob,
+      call("read_wiki_page", { page: "Deploys" })
+    )
+    expect(elsewhere.text).not.toContain("We ship on Tuesdays")
+  }, 60_000)
+
+  it("propose a page only after the person's yes, and change nothing until a reviewer decides", async () => {
+    const turn = await chat(
+      dave,
+      call("propose_wiki_page", {
+        title: "Release checklist",
+        body: "1. Tag. 2. Ship on Tuesday. See [[Deploys]].",
+      })
+    )
+    expect(turn.text).toContain("Propose a new wiki page “Release checklist”")
+    const owner = { organizationId: alpha, userId: alice.userId, role: "owner" }
+    expect(await listProposals(database.db, owner, null)).toEqual([])
+    await answer(turn, "approve")
+    const proposals = await listProposals(database.db, owner, null)
+    expect(proposals.map((p) => [p.kind, p.title])).toEqual([
+      ["new_page", "Release checklist"],
+    ])
+    const betaOwner = {
+      organizationId: beta,
+      userId: bob.userId,
+      role: "owner",
+    }
+    expect(await listProposals(database.db, betaOwner)).toEqual([])
+  }, 60_000)
+
+  it("cannot propose an edit to another workspace's page", async () => {
+    const turn = await chat(
+      bob,
+      call("propose_wiki_page", {
+        title: "Deploys",
+        body: "Overwritten from Beta",
+        page: "Deploys",
+      })
+    )
+    const after = await answer(turn, "approve")
+    expect(after).toContain("No page you may open has that name.")
+    const owner = { organizationId: alpha, userId: alice.userId, role: "owner" }
+    expect(
+      (await listProposals(database.db, owner)).filter((p) => p.kind === "edit")
+    ).toEqual([])
+  }, 60_000)
+
+  it("suggest links to pages a page mentions, as proposals", async () => {
+    const turn = await chat(
+      dave,
+      call("suggest_wiki_links", { page: "Deploys" })
+    )
+    expect(turn.text).toContain('\\"pending\\":1')
+  }, 60_000)
+
+  it("are left out for a workspace that turned them off", async () => {
+    const { saveTenantSettings } = await import("@eve-super-agent/db")
+    await saveTenantSettings(database.db, beta, bob.userId, {
+      disabledTools: ["search_knowledge"],
+    })
+    const turn = await chat(
+      bob,
+      call("search_knowledge", { question: "zebra" })
+    )
+    expect(turn.text).not.toContain("ZEBRA-BETA")
   }, 60_000)
 })

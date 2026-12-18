@@ -322,7 +322,10 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expect(
         page.getByRole("heading", { name: G9.title, exact: true })
       ).toBeVisible()
-      await expect(page.getByText(G9.privateTitle)).toBeVisible()
+      // In the page itself: a phone can still hold the page it came from for a moment while it leaves.
+      await expect(
+        page.getByRole("main").getByText(G9.privateTitle)
+      ).toBeVisible()
       await expect(page.getByText(G9.emptyTitle)).toBeVisible()
       await check(page, "the vault page, empty")
       await page.getByRole("button", { name: G9.importAction }).click()

@@ -1,1 +1,96 @@
-{}
+{
+  "I": {
+    "agent": "Agente"
+  },
+  "I1": {
+    "channel": "Slack",
+    "sources": "Fonti",
+    "quiet": "Eve ha letto il messaggio e non ha risposto: la domanda era per il team, non per lei."
+  },
+  "I2": {
+    "channel": "Slack",
+    "approve": "Approva",
+    "reject": "Rifiuta",
+    "open": "Apri in Eve",
+    "who": "Possono approvare solo {approvers}. La richiesta scade tra 24 ore.",
+    "state": {
+      "pending": "In attesa di approvazione",
+      "approved": "Approvato",
+      "rejected": "Rifiutato",
+      "expired": "Scaduto"
+    },
+    "approvedNote": "Approvato da {name} alle {time}.",
+    "rejectedNote": "Rifiutato da {name} alle {time}.",
+    "expiredNote": "Nessuno ha risposto entro 24 ore, quindi la richiesta è stata chiusa.",
+    "rejectedReply": "Va bene, non invio il rimborso. Se preferisci offrire al cliente una sostituzione, dimmelo qui.",
+    "expiredReply": "La richiesta è scaduta e non è partito nulla. Se il rimborso serve ancora, chiedimelo di nuovo in questo thread."
+  },
+  "I3": {
+    "channel": "Email",
+    "subject": "La tua settimana in {workspace}",
+    "greeting": "Buongiorno {name}, ecco com'è andata la settimana e cosa aspetta te.",
+    "figures": "Questa settimana",
+    "done": "Attività chiuse",
+    "answered": "Domande risolte",
+    "waiting": "Aspettano te",
+    "waitingList": "Aspettano te",
+    "replyHint": "Rispondi con il numero e cosa fare, per esempio \"approve 1\". Eve agisce solo sulle risposte dal tuo indirizzo e conferma in questa conversazione."
+  },
+  "I4": {
+    "channel": "Messaggi",
+    "linkNote": "Si apre sul web, vale 1 ora",
+    "approvedOnWeb": "Approvato sul web alle {time}",
+    "delivered": "Consegnato",
+    "read": "Letto"
+  },
+  "I5": {
+    "channel": "GitHub",
+    "open": "Aperta",
+    "wantsToMerge": "{author} vuole unire {commits, plural, one {# commit} other {# commit}} da {branch} in {base}",
+    "summary": "Riepilogo della pull request",
+    "risk": {
+      "low": "Rischio basso",
+      "medium": "Rischio medio",
+      "high": "Rischio alto"
+    },
+    "outsideNote": "Eve risponde alle menzioni solo di proprietari, membri e collaboratori del repository."
+  },
+  "I6": {
+    "channel": "Linear",
+    "steps": "Passaggi della sessione",
+    "waiting": "da approvare",
+    "openPr": "Apri la pull request",
+    "notNow": "Non ora"
+  },
+  "I7": {
+    "channel": "Discord",
+    "intro": "Ecco in breve le ultime {hours} ore di questo canale, {messages} messaggi:",
+    "digIn": "Chiedimi di uno di questi punti e ti mostro i messaggi.",
+    "source": "Dal messaggio di {source}",
+    "quiet": "Eve ha letto il messaggio e non ha risposto: non c'erano domande per lei."
+  },
+  "I8": {
+    "channel": "Slack",
+    "files": "{count, plural, one {# file modificato} other {# file modificati}}",
+    "behind": "{count, plural, one {# commit indietro rispetto a main} other {# commit indietro rispetto a main}}",
+    "status": {
+      "working": "Al lavoro",
+      "passing": "Test superati",
+      "failing": "Test non superati"
+    },
+    "lines": "+{added} −{removed}",
+    "openPr": "Apri la pull request",
+    "fullDiff": "Mostra tutte le modifiche"
+  },
+  "I9": {
+    "channel": "Chat con il cliente",
+    "shipped": "Spedito",
+    "joined": "Alle {time} {name} di {business} si unisce alla conversazione"
+  },
+  "I10": {
+    "channel": "GitHub",
+    "before": "Prima",
+    "after": "Dopo",
+    "play": "Guarda la presentazione"
+  }
+}

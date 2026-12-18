@@ -351,7 +351,7 @@ function Conversation({
 /** The shape of the console: the head, the queue of six rows, the conversation with its reply. */
 export function SupportConsoleSkeleton() {
   return (
-    <ScreenPageSkeleton wide>
+    <ScreenPageSkeleton wide badges>
       <div className="grid items-start gap-6 lg:grid-cols-[26rem_minmax(0,1fr)]">
         <Card size="sm">
           <div className="grid gap-2">

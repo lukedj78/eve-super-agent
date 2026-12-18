@@ -252,7 +252,7 @@ export function ContentDraftView({
 /** The shape of the loaded page: the head, the draft's paragraphs, the verdict with its findings and actions. */
 export function ContentDraftSkeleton() {
   return (
-    <ScreenPageSkeleton actions={0}>
+    <ScreenPageSkeleton actions={0} badges>
       <div className="grid items-start gap-6 md:grid-cols-[minmax(0,1fr)_24rem]">
         <Card size="sm" className="md:col-start-2 md:row-start-1">
           <CardHeader>

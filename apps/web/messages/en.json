@@ -36,7 +36,8 @@
       "ongoingWork": "Ongoing work",
       "library": "Library",
       "capabilities": "Capabilities",
-      "audit": "Audit trail"
+      "audit": "Audit trail",
+      "approvals": "Approval policy"
     },
     "toggleSidebar": "Toggle sidebar",
     "breadcrumb": "Breadcrumb"

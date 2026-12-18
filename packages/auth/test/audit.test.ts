@@ -1,10 +1,13 @@
 import {
+  getApprovalPolicy,
   getAuditEvent,
   getEnabledModules,
   listAudit,
   markAuditUndone,
   recordAudit,
   schema,
+  setApprovalRule,
+  setApprovalSetting,
   setModule,
 } from "@eve-super-agent/db"
 import { eq } from "drizzle-orm"
@@ -14,7 +17,8 @@ import { getTenantCaller } from "../src/index.ts"
 
 import { jsonPost, setup } from "./helpers.ts"
 
-// Modules (H2) and the audit trail (H5): a workspace's switches and events stay in that workspace; an event is undone
+// Modules (H2), the approval policy (H4) and the audit trail (H5): a workspace's switches, rules and events stay in
+// that workspace; an event is undone
 // once; a sign-in shows in every workspace of the person. Two workspaces: Alpha (Alice, owner; Mia, member, also in
 // Beta) and Beta (Bob, owner).
 
@@ -142,5 +146,33 @@ describe("audit trail", () => {
     expect(await markAuditUndone(ctx.db, alpha, id, aliceId)).toBe(false)
     expect((await getAuditEvent(ctx.db, alpha, id))!.undoneAt).not.toBeNull()
     expect((await getAuditEvent(ctx.db, alpha, never))!.undoneAt).toBeNull()
+  })
+})
+
+describe("approval policy", () => {
+  it("starts from careful defaults and keeps each workspace's rules apart", async () => {
+    const fresh = await getApprovalPolicy(ctx.db, alpha)
+    expect(fresh.rules.delete).toBe("block")
+    expect(fresh.rules.merge).toBe("owner")
+    expect(fresh.expiry).toBe("24h")
+    expect(await setApprovalRule(ctx.db, alpha, aliceId, "send", "owner")).toBe(
+      "ask"
+    )
+    expect(
+      await setApprovalSetting(ctx.db, alpha, aliceId, "expiry", "7d")
+    ).toBe("24h")
+    const changed = await getApprovalPolicy(ctx.db, alpha)
+    expect(changed.rules.send).toBe("owner")
+    expect(changed.rules.post).toBe("ask")
+    expect(changed.expiry).toBe("7d")
+    const other = await getApprovalPolicy(ctx.db, beta)
+    expect(other.rules.send).toBe("ask")
+    expect(other.expiry).toBe("24h")
+    await expect(
+      setApprovalRule(ctx.db, alpha, aliceId, "send", "never" as never)
+    ).rejects.toThrow()
+    await expect(
+      setApprovalSetting(ctx.db, alpha, aliceId, "expiry", "1y" as never)
+    ).rejects.toThrow()
   })
 })

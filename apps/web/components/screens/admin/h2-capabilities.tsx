@@ -155,12 +155,22 @@ export function CapabilitiesView({
   )
 }
 
-/** The shape of the loaded page: the head, the card of the two core modules, the card of the six others. */
-export function CapabilitiesSkeleton() {
+/**
+ * The shape of the loaded page: the head, the card of the two core modules, the card of the six others. `actions`: the
+ * head's buttons (none until the eval results page exists).
+ */
+export function CapabilitiesSkeleton({
+  actions = 1,
+  counted = true,
+}: {
+  actions?: number
+  /** Each core module also says how often it was used. */
+  counted?: boolean
+}) {
   return (
-    <ScreenPageSkeleton>
+    <ScreenPageSkeleton actions={actions}>
       <div className="grid gap-4">
-        <SettingsCardSkeleton rows={2} lines={3} />
+        <SettingsCardSkeleton rows={2} lines={counted ? 3 : 2} />
         <SettingsCardSkeleton rows={6} lines={3} />
       </div>
     </ScreenPageSkeleton>

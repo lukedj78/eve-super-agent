@@ -10,7 +10,7 @@ import { codeFor, en, expect, newEmail, send, signUp, test } from "./people.ts"
 const E1 = work.E1
 const E2 = work.E2
 const { F1, F2, F3, F4, F5, F7, F8, F11 } = memory
-const { H2, H5 } = admin
+const { H2, H4, H5 } = admin
 const { N1, N2, N3, N5, N6, N7, N8, N9, N10, N11 } = knowledge
 
 /**
@@ -235,6 +235,34 @@ for (const colorScheme of ["light", "dark"] as const) {
       await check(page, "the open invitations")
       await page.getByRole("tab", { name: en.Admin.members.tabRoles }).click()
       await check(page, "the roles")
+    })
+
+    test("the approval policy", async ({ page }) => {
+      await signUp(page)
+      await page.goto("/en/admin/approvals")
+      await expect(page.getByRole("heading", { name: H4.title })).toBeVisible()
+      await check(page, "the approval policy")
+      await page.getByRole("combobox", { name: H4.action.send.name }).click()
+      await page.getByRole("option", { name: H4.rule.owner }).click()
+      await expect(
+        page.getByText(H4.savedTitle.replace("{action}", H4.action.send.name))
+      ).toBeVisible()
+      await check(page, "the approval policy after a change")
+      // Saved: it is still there after a reload, and in the trail.
+      await page.reload()
+      await expect(
+        page.getByRole("combobox", { name: H4.action.send.name })
+      ).toContainText(H4.rule.owner)
+      await page.goto("/en/admin/audit")
+      await expect(
+        page
+          .getByText(
+            H5.events.approvalRule
+              .replace("{action}", H4.action.send.name)
+              .replace("{rule}", H4.rule.owner)
+          )
+          .filter({ visible: true })
+      ).toBeVisible()
     })
 
     test("the capabilities page and the audit trail", async ({ page }) => {

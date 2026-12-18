@@ -36,7 +36,8 @@
       "ongoingWork": "Lavori in corso",
       "library": "Libreria",
       "capabilities": "Funzioni",
-      "audit": "Registro modifiche"
+      "audit": "Registro modifiche",
+      "approvals": "Regole di approvazione"
     },
     "toggleSidebar": "Mostra o nascondi la barra laterale",
     "breadcrumb": "Percorso"

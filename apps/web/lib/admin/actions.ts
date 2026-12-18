@@ -2,6 +2,12 @@
 
 import {
   getAuditEvent,
+  isApprovalAction,
+  isApprovalChoice,
+  isApprovalRule,
+  isApprovalSetting,
+  setApprovalRule,
+  setApprovalSetting,
   getDb,
   isOptionalModule,
   isTenantModel,
@@ -251,9 +257,70 @@ export async function toggleModule(
   return { ok: true }
 }
 
+/** H4: one kind of action's rule. The trail can put the previous rule back. */
+export async function saveApprovalRule(
+  action: string,
+  rule: string
+): Promise<ActionResult> {
+  const tenant = await manager()
+  if (!tenant) return fail("notAllowed")
+  if (!isApprovalAction(action) || !isApprovalRule(rule)) return fail("generic")
+  try {
+    const before = await setApprovalRule(
+      getDb(),
+      tenant.organizationId,
+      tenant.userId,
+      action,
+      rule
+    )
+    if (before !== rule)
+      await recordChange(tenant, {
+        action: "approval.rule",
+        area: "approvals",
+        params: { action, rule },
+        undo: { type: "approval-rule", action, rule: before },
+      })
+  } catch {
+    return fail("generic")
+  }
+  revalidatePath("/admin/approvals", "page")
+  return { ok: true }
+}
+
+/** H4: one of the defaults (a new tool, how long a request waits, who answers). The trail can put it back. */
+export async function saveApprovalDefault(
+  setting: string,
+  value: string
+): Promise<ActionResult> {
+  const tenant = await manager()
+  if (!tenant) return fail("notAllowed")
+  if (!isApprovalSetting(setting) || !isApprovalChoice(setting, value))
+    return fail("generic")
+  try {
+    const before = await setApprovalSetting(
+      getDb(),
+      tenant.organizationId,
+      tenant.userId,
+      setting,
+      value as never
+    )
+    if (before !== value)
+      await recordChange(tenant, {
+        action: "approval.default",
+        area: "approvals",
+        params: { setting, value },
+        undo: { type: "approval-default", setting, value: before },
+      })
+  } catch {
+    return fail("generic")
+  }
+  revalidatePath("/admin/approvals", "page")
+  return { ok: true }
+}
+
 /**
- * H5: puts a change back, once. Only what the trail knows how to revert: a module's switch, the workspace's model, a
- * member's role (Better Auth checks that role change again). The undo is recorded too.
+ * H5: puts a change back, once. Only what the trail knows how to revert: a module's switch, the workspace's model, an
+ * approval rule or default, a member's role (Better Auth checks that role change again). The undo is recorded too.
  */
 export async function undoAuditEvent(id: string): Promise<ActionResult> {
   const tenant = await manager()
@@ -276,6 +343,30 @@ export async function undoAuditEvent(id: string): Promise<ActionResult> {
       await saveTenantSettings(db, tenant.organizationId, tenant.userId, {
         model: isTenantModel(undo.model) ? undo.model : null,
       })
+    } else if (
+      undo.type === "approval-rule" &&
+      isApprovalAction(undo.action) &&
+      isApprovalRule(undo.rule)
+    ) {
+      await setApprovalRule(
+        db,
+        tenant.organizationId,
+        tenant.userId,
+        undo.action,
+        undo.rule
+      )
+    } else if (
+      undo.type === "approval-default" &&
+      isApprovalSetting(undo.setting) &&
+      isApprovalChoice(undo.setting, undo.value)
+    ) {
+      await setApprovalSetting(
+        db,
+        tenant.organizationId,
+        tenant.userId,
+        undo.setting,
+        undo.value as never
+      )
     } else if (undo.type === "role" && undo.memberId && undo.role) {
       if (!(await memberOf(tenant.organizationId, undo.memberId)))
         return fail("memberGone")

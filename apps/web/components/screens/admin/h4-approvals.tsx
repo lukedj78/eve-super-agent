@@ -1,6 +1,7 @@
 "use client"
 
 import { useTranslations } from "next-intl"
+import { Alert, AlertDescription } from "@eve-super-agent/ui/components/alert"
 import { Button } from "@eve-super-agent/ui/components/button"
 import { Icon } from "@eve-super-agent/ui/components/icon"
 
@@ -27,8 +28,8 @@ export type ApprovalRuleKind = "ask" | "auto" | "owner" | "block"
 export type ApprovalRule = {
   action: ApprovalAction
   rule: ApprovalRuleKind
-  /** Requests of this kind this week. */
-  asked: number
+  /** Requests of this kind this week, when they are counted. */
+  asked?: number
 }
 
 export type ApprovalDefaults = {
@@ -41,6 +42,8 @@ export function ApprovalsView({
   defaults,
   rules,
   saved,
+  readOnly,
+  failure,
   error,
   onDefaults,
   onRule,
@@ -51,13 +54,19 @@ export function ApprovalsView({
   rules: readonly ApprovalRule[]
   /** The action whose rule was just changed: the page says it is saved and what it changes. */
   saved?: ApprovalAction
+  /** A member's view: every rule and default as words, with no control. */
+  readOnly?: boolean
+  /** A message key (Screens.H4.errors) when a change did not hold. */
+  failure?: string | null
   error?: ScreenError
   onDefaults?: (next: Partial<ApprovalDefaults>) => void
   onRule?: (action: ApprovalAction, rule: ApprovalRuleKind) => void
+  /** Rules for single tools; without it the page has no Add. */
   onAdd?: () => void
   onRetry?: () => void
 }) {
   const t = useTranslations("Screens.H4")
+  const savedRule = rules.find((rule) => rule.action === saved)?.rule
   const ruleOptions = (["ask", "auto", "owner", "block"] as const).map(
     (value) => ({
       value,
@@ -77,10 +86,13 @@ export function ApprovalsView({
       title={t("title")}
       description={t("description")}
       actions={
-        <Button onClick={onAdd}>
-          <Icon name="plus" />
-          {t("add")}
-        </Button>
+        onAdd &&
+        !readOnly && (
+          <Button onClick={onAdd}>
+            <Icon name="plus" />
+            {t("add")}
+          </Button>
+        )
       }
     >
       {error ? (
@@ -97,66 +109,91 @@ export function ApprovalsView({
               icon="circle-check"
               title={t("savedTitle", { action: t(`action.${saved}.name`) })}
             >
-              {t("savedDescription")}
+              {t(`savedDescription.${savedRule ?? "ask"}`)}
             </Notice>
+          )}
+          {failure && (
+            <Alert variant="destructive" appearance="soft-tone" live>
+              <Icon name="circle-alert" />
+              <AlertDescription>
+                {t.has(`errors.${failure}`)
+                  ? t(`errors.${failure}`)
+                  : t("errors.generic")}
+              </AlertDescription>
+            </Alert>
           )}
           <SettingsList
             title={t("defaultsTitle")}
+            description={readOnly ? t("readOnlyDescription") : undefined}
             density="compact"
             rows={[
               {
                 id: "new-tools",
                 label: t("newTools"),
                 description: t("newToolsDescription"),
-                control: {
-                  type: "segmented",
-                  value: defaults.newTools,
-                  options: (["ask", "auto", "block"] as const).map((value) => ({
-                    value,
-                    label: t(`short.${value}`),
-                  })),
-                  onChange: (value) =>
-                    onDefaults?.({
-                      newTools: value as ApprovalDefaults["newTools"],
-                    }),
-                },
+                control: readOnly
+                  ? { type: "fixed", label: t(`short.${defaults.newTools}`) }
+                  : {
+                      type: "segmented",
+                      value: defaults.newTools,
+                      options: (["ask", "auto", "block"] as const).map(
+                        (value) => ({
+                          value,
+                          label: t(`short.${value}`),
+                        })
+                      ),
+                      onChange: (value) =>
+                        onDefaults?.({
+                          newTools: value as ApprovalDefaults["newTools"],
+                        }),
+                    },
               },
               {
                 id: "expiry",
                 label: t("expiry"),
                 description: t("expiryDescription"),
-                control: {
-                  type: "select",
-                  value: defaults.expiry,
-                  options: (["1h", "24h", "7d"] as const).map((value) => ({
-                    value,
-                    label: t(`expiryOption.${value}`),
-                  })),
-                  onChange: (value) =>
-                    onDefaults?.({
-                      expiry: value as ApprovalDefaults["expiry"],
-                    }),
-                },
+                control: readOnly
+                  ? {
+                      type: "fixed",
+                      label: t(`expiryOption.${defaults.expiry}`),
+                    }
+                  : {
+                      type: "select",
+                      value: defaults.expiry,
+                      options: (["1h", "24h", "7d"] as const).map((value) => ({
+                        value,
+                        label: t(`expiryOption.${value}`),
+                      })),
+                      onChange: (value) =>
+                        onDefaults?.({
+                          expiry: value as ApprovalDefaults["expiry"],
+                        }),
+                    },
               },
               {
                 id: "answered-by",
                 label: t("answeredBy"),
                 description: t("answeredByDescription"),
-                control: {
-                  type: "select",
-                  value: defaults.answeredBy,
-                  options: (["requester", "owner", "anyone"] as const).map(
-                    (value) => ({
-                      value,
-                      label: t(`answeredByOption.${value}`),
-                    })
-                  ),
-                  confirm: t("answeredByConfirm"),
-                  onChange: (value) =>
-                    onDefaults?.({
-                      answeredBy: value as ApprovalDefaults["answeredBy"],
-                    }),
-                },
+                control: readOnly
+                  ? {
+                      type: "fixed",
+                      label: t(`answeredByOption.${defaults.answeredBy}`),
+                    }
+                  : {
+                      type: "select",
+                      value: defaults.answeredBy,
+                      options: (["requester", "owner", "anyone"] as const).map(
+                        (value) => ({
+                          value,
+                          label: t(`answeredByOption.${value}`),
+                        })
+                      ),
+                      confirm: t("answeredByConfirm"),
+                      onChange: (value) =>
+                        onDefaults?.({
+                          answeredBy: value as ApprovalDefaults["answeredBy"],
+                        }),
+                    },
               },
             ]}
           />
@@ -170,21 +207,29 @@ export function ApprovalsView({
               description: (
                 <>
                   {t(`action.${rule.action}.description`)}
-                  <span className="block">
-                    {t("asked", { count: rule.asked })}
-                  </span>
+                  {rule.asked !== undefined && (
+                    <span className="block">
+                      {t("asked", { count: rule.asked })}
+                    </span>
+                  )}
                 </>
               ),
-              control: {
-                type: "select",
-                value: rule.rule,
-                options: ruleOptions,
-                confirm: t("ruleConfirm", {
-                  action: t(`action.${rule.action}.name`),
-                }),
-                onChange: (value) =>
-                  onRule?.(rule.action, value as ApprovalRuleKind),
-              },
+              control: readOnly
+                ? {
+                    type: "fixed",
+                    label: t(`rule.${rule.rule}`),
+                    tone: ruleOptions.find((o) => o.value === rule.rule)?.tone,
+                  }
+                : {
+                    type: "select",
+                    value: rule.rule,
+                    options: ruleOptions,
+                    confirm: t("ruleConfirm", {
+                      action: t(`action.${rule.action}.name`),
+                    }),
+                    onChange: (value) =>
+                      onRule?.(rule.action, value as ApprovalRuleKind),
+                  },
             }))}
             footer={t("footer")}
           />
@@ -194,13 +239,22 @@ export function ApprovalsView({
   )
 }
 
-/** The shape of the loaded page: the head, the three defaults, the eight rules. */
-export function ApprovalsSkeleton() {
+/**
+ * The shape of the loaded page: the head, the three defaults, the eight rules. `actions`: the head's buttons (none until
+ * rules for single tools exist); `lines`: three when each rule also says how often it was asked.
+ */
+export function ApprovalsSkeleton({
+  actions = 1,
+  lines = 3,
+}: {
+  actions?: number
+  lines?: 2 | 3
+}) {
   return (
-    <ScreenPageSkeleton>
+    <ScreenPageSkeleton actions={actions}>
       <div className="grid gap-4">
         <SettingsCardSkeleton rows={3} control="select" />
-        <SettingsCardSkeleton rows={8} lines={3} control="select" />
+        <SettingsCardSkeleton rows={8} lines={lines} control="select" />
       </div>
     </ScreenPageSkeleton>
   )

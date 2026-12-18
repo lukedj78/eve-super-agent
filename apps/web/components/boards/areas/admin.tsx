@@ -160,6 +160,7 @@ export const ADMIN: BoardArea = {
             }
             saved={state === "extra-saved" ? "send" : undefined}
             error={error(state)}
+            onAdd={noop}
             onRetry={noop}
           />
         ),

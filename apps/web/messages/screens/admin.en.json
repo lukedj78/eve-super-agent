@@ -138,7 +138,12 @@
     "ruleConfirm": "Change the approval rule for “{action}”",
     "footer": "A change applies to new requests. Requests already waiting keep the rule they were made under.",
     "savedTitle": "Rule saved for “{action}”",
-    "savedDescription": "From now on only an owner can approve it. The 2 requests already waiting keep their old rule.",
+    "savedDescription": {
+      "ask": "From now on Eve asks before it does this. Requests already waiting keep the rule they were made under.",
+      "auto": "From now on Eve does this on its own. Requests already waiting keep the rule they were made under.",
+      "owner": "From now on only an owner can approve it. Requests already waiting keep the rule they were made under.",
+      "block": "From now on Eve never does this from a chat. Requests already waiting keep the rule they were made under."
+    },
     "errorTitle": "The approval policy could not load",
     "action": {
       "send": {
@@ -173,6 +178,11 @@
         "name": "Read and search",
         "description": "Files, channels and documents Eve can already see"
       }
+    },
+    "readOnlyDescription": "Only owners and admins can change the approval policy.",
+    "errors": {
+      "generic": "The change didn't hold. Try again in a moment.",
+      "notAllowed": "Only owners and admins can change the approval policy."
     }
   },
   "H5": {
@@ -232,13 +242,16 @@
       "memberRemoved": "Removed {name} from the workspace",
       "invitationCancelled": "Cancelled the invitation for {email}",
       "undone": "Undid: {change}",
-      "signin": "Signed in"
+      "signin": "Signed in",
+      "approvalRule": "Set “{action}” to {rule}",
+      "approvalDefault": "Set “{setting}” to {value}"
     },
     "areas": {
       "capabilities": "Capabilities",
       "members": "Members",
       "settings": "Workspace model",
-      "signin": "Sign-in"
+      "signin": "Sign-in",
+      "approvals": "Approval policy"
     },
     "errors": {
       "generic": "The change wasn't undone. Try again in a moment.",

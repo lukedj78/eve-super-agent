@@ -1,7 +1,9 @@
 import "server-only"
 
 import {
+  APPROVAL_ACTIONS,
   CORE_MODULES,
+  getApprovalPolicy,
   getDb,
   getEnabledModules,
   listAudit,
@@ -16,6 +18,10 @@ import { eq } from "drizzle-orm"
 import { getFormatter, getTranslations } from "next-intl/server"
 
 import type { Module } from "@/components/screens/admin/h2-capabilities"
+import type {
+  ApprovalDefaults,
+  ApprovalRule,
+} from "@/components/screens/admin/h4-approvals"
 import type {
   AuditEvent,
   AuditRange,
@@ -88,6 +94,29 @@ export async function getCapabilitiesPage(): Promise<{
   return {
     modules,
     workspace: workspace?.name ?? "",
+    readOnly: !isManager(tenant),
+  }
+}
+
+/** H4: the defaults and one rule per kind of action, with the product's defaults where the workspace chose nothing. */
+export async function getApprovalsPage(): Promise<{
+  defaults: ApprovalDefaults
+  rules: ApprovalRule[]
+  readOnly: boolean
+}> {
+  const tenant = await getSessionTenant()
+  if (!tenant) throw new Error("Not signed in")
+  const policy = await getApprovalPolicy(getDb(), tenant.organizationId)
+  return {
+    defaults: {
+      newTools: policy.newTools,
+      expiry: policy.expiry,
+      answeredBy: policy.answeredBy,
+    },
+    rules: APPROVAL_ACTIONS.map((action): ApprovalRule => ({
+      action,
+      rule: policy.rules[action],
+    })),
     readOnly: !isManager(tenant),
   }
 }
@@ -202,9 +231,10 @@ export async function auditView(
 
 /** A change in words, from its action and parameters. An undo words the change it reverted. */
 export async function changeWords() {
-  const [t, h2, admin, settings] = await Promise.all([
+  const [t, h2, h4, admin, settings] = await Promise.all([
     getTranslations("Screens.H5.events"),
     getTranslations("Screens.H2.modules"),
+    getTranslations("Screens.H4"),
     getTranslations("Admin.roles"),
     getTranslations("Settings.appearance.models"),
   ])
@@ -241,6 +271,29 @@ export async function changeWords() {
         return t("memberRemoved", { name: params.name ?? "" })
       case "invitation.cancelled":
         return t("invitationCancelled", { email: params.email ?? "" })
+      case "approval.rule":
+        return t("approvalRule", {
+          action: h4.has(`action.${params.action}.name`)
+            ? h4(`action.${params.action}.name`)
+            : (params.action ?? ""),
+          rule: h4.has(`rule.${params.rule}`)
+            ? h4(`rule.${params.rule}`)
+            : (params.rule ?? ""),
+        })
+      case "approval.default": {
+        const option = {
+          newTools: "short",
+          expiry: "expiryOption",
+          answeredBy: "answeredByOption",
+        }[params.setting ?? ""]
+        return t("approvalDefault", {
+          setting: option ? h4(params.setting!) : (params.setting ?? ""),
+          value:
+            option && h4.has(`${option}.${params.value}`)
+              ? h4(`${option}.${params.value}`)
+              : (params.value ?? ""),
+        })
+      }
       case "audit.undone": {
         const { action: original = "", ...rest } = params
         return t("undone", { change: words(original, rest) })

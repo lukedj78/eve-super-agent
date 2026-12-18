@@ -4,6 +4,7 @@ import * as React from "react"
 import { ThemeProvider as NextThemesProvider, useTheme } from "next-themes"
 
 import { afterTransitions } from "@/lib/after-transitions"
+import { isThemeHotkey } from "@/lib/theme-hotkey"
 
 function ThemeProvider({
   children,
@@ -41,15 +42,7 @@ function ThemeHotkey() {
 
   React.useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
-      if (event.defaultPrevented || event.repeat) {
-        return
-      }
-
-      if (event.metaKey || event.ctrlKey || event.altKey) {
-        return
-      }
-
-      if (event.key.toLowerCase() !== "d") {
+      if (!isThemeHotkey(event)) {
         return
       }
 

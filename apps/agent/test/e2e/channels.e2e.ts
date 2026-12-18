@@ -1,7 +1,8 @@
-import { createHmac, generateKeyPairSync } from "node:crypto"
+import { createHmac, generateKeyPairSync, sign } from "node:crypto"
 import { createServer, type Server } from "node:http"
 import type { AddressInfo } from "node:net"
 import { saveWorkspaceChannel, schema } from "@eve-super-agent/db"
+import { Client } from "eve/client"
 import { eq } from "drizzle-orm"
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
 
@@ -146,6 +147,11 @@ function fakeWork() {
         }
       else if (/^\/gh\/repos\/[^/]+\/[^/]+$/.test(path))
         answer = { default_branch: "main", private: true }
+      else if (/\/Accounts\/[^/]+\/Messages\.json$/.test(path))
+        answer = { sid: `SM${calls.length}`, status: "queued" }
+      else if (path.startsWith("/discord/channels/") && method === "GET")
+        answer = DISCORD_HISTORY()
+      else if (path.startsWith("/discord/")) answer = { id: `m${calls.length}` }
       response.setHeader("content-type", "application/json")
       response.end(JSON.stringify(answer))
     })
@@ -163,6 +169,59 @@ function fakeWork() {
 }
 
 const GITHUB_SECRET = "channels-eval-github-secret"
+const TWILIO_TOKEN = "channels-eval-twilio-token"
+const AGENT_NUMBER = "+15550142"
+const ALICE_PHONE = "+15550100"
+const GUILD = "G0ACME"
+const DISCORD_APP = "A0DISCORD"
+const DISCORD_CHANNEL = "C0GENERAL"
+const discordKeys = generateKeyPairSync("ed25519")
+
+/** The Discord channel's last messages, as its API lists them, newest first: one thread with two replies, one a bot's. */
+function DISCORD_HISTORY() {
+  const at = (minutes: number) =>
+    new Date(Date.now() - minutes * 60_000).toISOString()
+  const author = (name: string, bot = false) => ({
+    id: name,
+    username: name.toLowerCase(),
+    global_name: name,
+    bot,
+  })
+  return [
+    {
+      id: "5",
+      content: "Deploy done",
+      timestamp: at(5),
+      author: author("Deploybot", true),
+    },
+    {
+      id: "4",
+      content: "Agreed",
+      timestamp: at(10),
+      author: author("Marco"),
+      message_reference: { message_id: "1" },
+    },
+    {
+      id: "3",
+      content: "Friday works",
+      timestamp: at(20),
+      author: author("Giulia"),
+      message_reference: { message_id: "1" },
+    },
+    {
+      id: "2",
+      content: "Lunch?",
+      timestamp: at(60 * 30),
+      author: author("Marco"),
+    },
+    {
+      id: "1",
+      content: "Release moves to Friday",
+      timestamp: at(30),
+      author: author("Giulia"),
+    },
+  ]
+}
 const LINEAR_SECRET = "channels-eval-linear-secret"
 const INSTALLATION = 4242
 const LINEAR_ORG = "lin-org-acme"
@@ -349,6 +408,31 @@ beforeAll(async () => {
       secret: { access: "lin_oauth_test" },
     }
   )
+  // …and its Discord bot in the Acme server.
+  await saveWorkspaceChannel(
+    database.db,
+    SECRET,
+    alpha,
+    alice.userId,
+    "discord",
+    { account: "Acme", externalId: GUILD, secret: { guild: GUILD } }
+  )
+  // G6 and G3: Alice has her own agent number with texts on, and saved her phone.
+  await database.db.insert(schema.agentNumber).values({
+    organizationId: alpha,
+    userId: alice.userId,
+    number: AGENT_NUMBER,
+    texts: true,
+  })
+  await database.db.insert(schema.agentContext).values({
+    organizationId: alpha,
+    userId: alice.userId,
+    phone: "+1 555 0100",
+  })
+  await database.db
+    .update(schema.user)
+    .set({ timezone: "Europe/Rome" })
+    .where(eq(schema.user.id, alice.userId))
   agent = await startAgent({
     name: "channels-eval",
     fixture: new URL("./channels-agent.ts", import.meta.url),
@@ -369,6 +453,16 @@ beforeAll(async () => {
       LINEAR_AGENT_ACCESS_TOKEN: "lin_test",
       LINEAR_WEBHOOK_SECRET: LINEAR_SECRET,
       LINEAR_API_BASE_URL: `${workBase}/linear`,
+      DISCORD_APPLICATION_ID: DISCORD_APP,
+      DISCORD_BOT_TOKEN: "discord-bot-test",
+      DISCORD_PUBLIC_KEY: Buffer.from(
+        discordKeys.publicKey.export({ format: "jwk" }).x!,
+        "base64url"
+      ).toString("hex"),
+      DISCORD_API_BASE_URL: `${workBase}/discord`,
+      TWILIO_ACCOUNT_SID: "AC0test",
+      TWILIO_AUTH_TOKEN: TWILIO_TOKEN,
+      TWILIO_API_BASE_URL: workBase,
     },
   })
 }, 180_000)
@@ -735,4 +829,179 @@ describe("Linear", () => {
         .filter((text) => text.includes("as-2"))
     ).toEqual([])
   }, 60_000)
+})
+
+/** A slash command from the Acme server, signed as Discord signs it. */
+async function fromDiscord(
+  name: string,
+  options: { name: string; type: number; value: unknown }[],
+  guild = GUILD
+) {
+  events += 1
+  const body = JSON.stringify({
+    id: `i${events}`,
+    application_id: DISCORD_APP,
+    type: 2,
+    token: `itoken${events}`,
+    version: 1,
+    guild_id: guild,
+    channel_id: DISCORD_CHANNEL,
+    channel: { id: DISCORD_CHANNEL, type: 0 },
+    member: {
+      user: { id: "D0ALICE", username: "alice", global_name: "Alice" },
+    },
+    data: { id: `cmd-${name}`, name, type: 1, options },
+  })
+  const timestamp = String(Math.floor(Date.now() / 1000))
+  const signature = sign(
+    null,
+    Buffer.from(`${timestamp}${body}`),
+    discordKeys.privateKey
+  ).toString("hex")
+  const response = await fetch(`${agent.base}/eve/v1/discord`, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      "x-signature-ed25519": signature,
+      "x-signature-timestamp": timestamp,
+    },
+    body,
+  })
+  expect(response.status, await response.clone().text()).toBeLessThan(300)
+  return `itoken${events}`
+}
+
+const discordPosts = (token: string) =>
+  work.calls
+    .filter(
+      (call) => call.path.includes(`/webhooks/`) && call.path.includes(token)
+    )
+    .map((call) => JSON.stringify(call.body))
+
+describe("Discord", () => {
+  it("catches a person up on the channel: the window, the count, what drew talk (I7)", async () => {
+    const token = await fromDiscord("catchup", [
+      { name: "hours", type: 4, value: 2 },
+    ])
+    const deadline = Date.now() + 30_000
+    let said: string[] = []
+    while (Date.now() < deadline) {
+      said = discordPosts(token)
+      if (said.some((text) => text.includes("Here is the last"))) break
+      await new Promise((resolve) => setTimeout(resolve, 200))
+    }
+    const reply = said.find((text) => text.includes("Here is the last"))
+    // Two hours back: the release thread and its two replies; the bot and the old lunch message are left out.
+    expect(reply, `${said.join("\n")}\n${agent.log().slice(-3000)}`).toContain(
+      "Here is the last 2 hours in this channel, 3 messages in short"
+    )
+    expect(reply).toContain("Release moves to Friday (Giulia, 2 replies)")
+    expect(reply).not.toContain("Lunch")
+    expect(
+      work.calls.some(
+        (call) =>
+          call.method === "GET" &&
+          call.path.startsWith(`/discord/channels/${DISCORD_CHANNEL}/messages`)
+      )
+    ).toBe(true)
+  }, 60_000)
+
+  it("answers no command from a server it is not installed in (I7)", async () => {
+    const token = await fromDiscord(
+      "ask",
+      [{ name: "message", type: 3, value: "hello" }],
+      "G0OTHER"
+    )
+    await new Promise((resolve) => setTimeout(resolve, 4_000))
+    expect(discordPosts(token).filter((text) => text.includes("echo"))).toEqual(
+      []
+    )
+  }, 30_000)
+})
+
+/** A text to `to` from `from`, signed as Twilio signs it. */
+async function text(from: string, to: string, body: string) {
+  events += 1
+  const params = {
+    AccountSid: "AC0test",
+    Body: body,
+    From: from,
+    MessageSid: `SMin${events}`,
+    NumMedia: "0",
+    To: to,
+  }
+  const url = `${agent.base}/eve/v1/twilio/messages`
+  const base =
+    url +
+    Object.keys(params)
+      .sort()
+      .map((key) => key + params[key as keyof typeof params])
+      .join("")
+  const response = await fetch(url, {
+    method: "POST",
+    headers: {
+      "content-type": "application/x-www-form-urlencoded",
+      "x-twilio-signature": createHmac("sha1", TWILIO_TOKEN)
+        .update(base)
+        .digest("base64"),
+    },
+    body: new URLSearchParams(params).toString(),
+  })
+  expect(response.status, await response.clone().text()).toBeLessThan(300)
+}
+
+/** The texts Eve sent to `to`. */
+const texts = (to: string) =>
+  work.calls
+    .filter((call) => /\/Messages\.json$/.test(call.path))
+    .map((call) => new URLSearchParams(String(call.body)))
+    .filter((form) => form.get("To") === to)
+    .map((form) => form.get("Body") ?? "")
+
+async function texted(to: string, needle: string | RegExp, timeout = 30_000) {
+  const deadline = Date.now() + timeout
+  for (;;) {
+    const found = texts(to).find((body) =>
+      typeof needle === "string" ? body.includes(needle) : needle.test(body)
+    )
+    if (found) return found
+    if (Date.now() > deadline)
+      throw new Error(
+        `no text with ${String(needle)} to ${to}:\n${texts(to).join("\n")}\n${agent.log().slice(-3000)}`
+      )
+    await new Promise((resolve) => setTimeout(resolve, 200))
+  }
+}
+
+describe("Text messages", () => {
+  it("answers Alice from her saved phone, sends the approval to the web and confirms it there (I4)", async () => {
+    await text(ALICE_PHONE, AGENT_NUMBER, "REFUND the order of Marta")
+    const link = await texted(ALICE_PHONE, `${APP_URL}/s/`)
+    expect(link).toContain("Refund order #4821")
+    expect(link).toContain("Opens in Eve on the web, signed in as you")
+    // The same conversation opens on the web for Alice, and she approves there.
+    const sessionId = decodeURIComponent(/\/s\/(\S+)/.exec(link)![1]!)
+    const session = new Client({
+      baseUrl: agent.base,
+      headers: { cookie: alice.cookie },
+    }).sessions.attach(sessionId)
+    const snapshot = JSON.stringify(await session.snapshot())
+    const interactionId = /"interactionId":"([^"]+)"/.exec(snapshot)![1]!
+    const resumed = await session.respond([
+      { interactionId, optionId: "approve" },
+    ])
+    await resumed.result()
+    await texted(ALICE_PHONE, /^Approved on the web at \d\d:\d\d$/)
+    await texted(ALICE_PHONE, "Refund sent.")
+    // Never the options to answer by number: the thread holds no approval.
+    expect(
+      texts(ALICE_PHONE).filter((body) => /Reply with a number/.test(body))
+    ).toEqual([])
+  }, 90_000)
+
+  it("does not answer a text from any other phone, even to Alice's number (I4)", async () => {
+    await text("+15550999", AGENT_NUMBER, "hello from elsewhere")
+    await new Promise((resolve) => setTimeout(resolve, 4_000))
+    expect(texts("+15550999")).toEqual([])
+  }, 30_000)
 })

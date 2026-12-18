@@ -4,6 +4,7 @@ import {
   findChannelMember,
   findChannelWorkspace,
   findIntegrationMember,
+  findTextsMember,
   getDb,
   readWorkspaceChannelSecret,
 } from "@eve-super-agent/db"
@@ -66,21 +67,49 @@ export async function memberAuth(input: {
       input.account.name
     )
   if (!person) return null
-  // The same identity as the web app's (app-auth.ts), so the person opens this conversation on the web too: Open in
-  // Eve leads to the same session and the same waiting request.
+  return personAuth(input.channel, input.organizationId, person, input.via)
+}
+
+/**
+ * The same identity as the web app's (app-auth.ts), so the person opens this conversation on the web too: Open in Eve
+ * leads to the same session and the same waiting request.
+ */
+function personAuth(
+  channel: string,
+  organizationId: string,
+  person: { userId: string; role: string },
+  via: Record<string, string> | undefined
+): SessionAuthContext {
   return {
     authenticator: "app",
     issuer: "eve-super-agent",
     principalId: person.userId,
     principalType: "user",
-    subject: workspaceSubject(input.organizationId, person.userId),
+    subject: workspaceSubject(organizationId, person.userId),
     attributes: {
-      ...input.via,
-      tenantId: input.organizationId,
+      ...via,
+      tenantId: organizationId,
       role: person.role,
-      channel: input.channel,
+      channel,
     },
   }
+}
+
+/**
+ * The auth of a person texting their own agent number (I4), or null: the number must be theirs with texts on (G6), and
+ * the text must come from the phone they saved in their context (G3). Their time zone rides along for the times Eve
+ * writes back.
+ */
+export async function textsAuth(
+  to: string | undefined,
+  from: string
+): Promise<SessionAuthContext | null> {
+  if (!to || !ready()) return null
+  const person = await findTextsMember(getDb(), to, from)
+  if (!person) return null
+  return personAuth("texts", person.organizationId, person, {
+    ...(person.timezone ? { timezone: person.timezone } : {}),
+  })
 }
 
 /**

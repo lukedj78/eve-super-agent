@@ -57,6 +57,26 @@ export default defineAgent({
           .map((message) => message.text)
           .join("\n")
       )?.[1]
+    // A Discord catch-up: the channel's messages arrive as a block; sum them up as the instructions ask.
+    const catchUp = messages
+      .map((message) => message.text)
+      .join("\n")
+      .match(
+        /<channel_messages hours="(\d+)" count="(\d+)">\n(.*)\n<\/channel_messages>/
+      )
+    if (catchUp) {
+      const recent = JSON.parse(catchUp[3]!) as {
+        author: string
+        text: string
+        replies: number
+      }[]
+      return [
+        `Here is the last ${catchUp[1]} hours in this channel, ${catchUp[2]} messages in short:`,
+        ...recent.map(
+          (row) => `- ${row.text} (${row.author}, ${row.replies} replies)`
+        ),
+      ].join("\n")
+    }
     if (word && toolResults.length === 0) return { toolCalls: [CALLS[word]!] }
     if (word === "SOURCES")
       return "Refunds take 5 working days [1], by the handbook [2]."

@@ -61,6 +61,13 @@ puts its keys on the server; nothing is created or paid for here.
   Session events on, webhook URL `https://<agent>/eve/v1/linear`. Keys: `LINEAR_CLIENT_ID` and `LINEAR_CLIENT_SECRET`
   on the web app, `LINEAR_AGENT_ACCESS_TOKEN` and `LINEAR_WEBHOOK_SECRET` on the agent. eve's channel acts with one
   token, so one Linear organization per deployment for now.
+- **Discord** (I7): one Discord application with a bot. Interactions Endpoint URL `https://<agent>/eve/v1/discord`;
+  register the `/ask` command (a string option `message`) and `/catchup` (an integer option `hours`); the bot needs Read
+  Message History in the channels it catches up on. Keys: `DISCORD_APPLICATION_ID`, `DISCORD_BOT_TOKEN`,
+  `DISCORD_PUBLIC_KEY` on the agent. An admin adds the bot from H7, which keeps the server's id.
+- **Text messages** (I4): the Twilio numbers in the deployment's pool (G6), each with Messaging webhook
+  `https://<agent>/eve/v1/twilio/messages`. Keys: `TWILIO_ACCOUNT_SID` and `TWILIO_AUTH_TOKEN` on the agent. A person is
+  answered only from the phone saved in their agent context (G3), and approvals open on the web.
 
 ## Resend: limits and slots
 

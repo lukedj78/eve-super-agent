@@ -9,7 +9,9 @@ import {
 } from "drizzle-orm"
 
 import type { Db } from "./client.ts"
+import { agentContext } from "./schema/agent-context.ts"
 import { agentNumber } from "./schema/agent-number.ts"
+import { member, user } from "./schema/auth.ts"
 
 // Agent numbers (G6): the phone numbers the deployment's messaging provider owns are handed out one per person, in the
 // order people asked. The numbers come from the deployment's settings (`EVE_MESSAGING_NUMBERS`), never from a call to
@@ -145,4 +147,60 @@ export async function setAgentNumberChannels(
 export function formatPhoneNumber(number: string): string {
   const match = /^\+1(\d{3})(\d{3})(\d{4})$/.exec(number)
   return match ? `+1 (${match[1]}) ${match[2]}-${match[3]}` : number
+}
+
+export type TextsMember = {
+  organizationId: string
+  userId: string
+  role: string
+  /** IANA zone from the profile (G1), for the times Eve writes back; null when the person kept the browser's. */
+  timezone: string | null
+}
+
+/**
+ * Who a text to an agent number comes from (I4): the person the number belongs to, with texts on, and only when it
+ * comes from the phone they saved in their context (G3). A number alone says whose Eve was reached, not who wrote:
+ * a text from any other phone finds no one.
+ */
+export async function findTextsMember(
+  db: Db,
+  to: string,
+  from: string
+): Promise<TextsMember | null> {
+  const number = parseNumberPool(to)[0]
+  const sender = parseNumberPool(from)[0]
+  if (!number || !sender) return null
+  const [row] = await db
+    .select({
+      organizationId: agentNumber.organizationId,
+      userId: agentNumber.userId,
+      role: member.role,
+      timezone: user.timezone,
+      phone: agentContext.phone,
+    })
+    .from(agentNumber)
+    .innerJoin(
+      member,
+      and(
+        eq(member.organizationId, agentNumber.organizationId),
+        eq(member.userId, agentNumber.userId)
+      )
+    )
+    .innerJoin(
+      agentContext,
+      and(
+        eq(agentContext.organizationId, agentNumber.organizationId),
+        eq(agentContext.userId, agentNumber.userId)
+      )
+    )
+    .innerJoin(user, eq(user.id, agentNumber.userId))
+    .where(and(eq(agentNumber.number, number), eq(agentNumber.texts, true)))
+    .limit(1)
+  if (!row || parseNumberPool(row.phone)[0] !== sender) return null
+  return {
+    organizationId: row.organizationId,
+    userId: row.userId,
+    role: row.role,
+    timezone: row.timezone,
+  }
 }

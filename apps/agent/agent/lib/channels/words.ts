@@ -16,6 +16,10 @@ export type ChannelWords = {
   fullDiff: string
   openPrAsk: string
   notMember: string
+  webLink: string
+  webLinkNote: string
+  approvedOnWeb: (time: string) => string
+  declinedOnWeb: (time: string) => string
 }
 
 const WORDS: Record<ChannelLocale, ChannelWords> = {
@@ -38,6 +42,10 @@ const WORDS: Record<ChannelLocale, ChannelWords> = {
     openPrAsk: "Open the pull request for this change.",
     notMember:
       "Eve answers only the people of the workspace it is installed for. Ask an admin to add you, with the email of this account.",
+    webLink: "Answer on the web",
+    webLinkNote: "Opens in Eve on the web, signed in as you",
+    approvedOnWeb: (time: string) => `Approved on the web at ${time}`,
+    declinedOnWeb: (time: string) => `Declined on the web at ${time}`,
   },
   it: {
     sources: "Fonti",
@@ -60,6 +68,10 @@ const WORDS: Record<ChannelLocale, ChannelWords> = {
     openPrAsk: "Apri la pull request per questa modifica.",
     notMember:
       "Eve risponde solo alle persone del workspace in cui è installata. Chiedi a un admin di aggiungerti, con l'email di questo account.",
+    webLink: "Rispondi sul web",
+    webLinkNote: "Si apre in Eve sul web, con il tuo accesso",
+    approvedOnWeb: (time: string) => `Approvato sul web alle ${time}`,
+    declinedOnWeb: (time: string) => `Rifiutato sul web alle ${time}`,
   },
 }
 

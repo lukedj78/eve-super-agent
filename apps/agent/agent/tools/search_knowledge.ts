@@ -1,4 +1,9 @@
-import { embeddingsFromEnv, getDb, searchKnowledge } from "@eve-super-agent/db"
+import {
+  embeddingsFromEnv,
+  getDb,
+  recordCitations,
+  searchKnowledge,
+} from "@eve-super-agent/db"
 import { defineDynamic, defineTool } from "eve/tools"
 import { z } from "zod"
 
@@ -13,7 +18,8 @@ import {
 } from "../lib/knowledge"
 
 // The one retrieval tool (P-12, M-26), the same for the web chat and every channel: hybrid search over the passages the
-// reader may open, each with its document and version, numbered for citation.
+// reader may open, each with its document and version, numbered for citation. Passages from a company source are kept
+// as its citations (F6), for the person who asked.
 export default defineDynamic(async (ctx) => {
   const caller = await workspaceToolCaller(ctx, "search_knowledge")
   if (!caller) return null
@@ -42,6 +48,19 @@ export default defineDynamic(async (ctx) => {
         { limit: 6 }
       )
       const { citations, sources, text } = citedPassages(passages)
+      await recordCitations(
+        getDb(),
+        caller.tenantId,
+        caller.userId,
+        passages.map((p) => ({
+          documentId: p.documentId,
+          quote: p.content,
+          place: p.documentTitle,
+        }))
+      ).catch((error: unknown) =>
+        // A citation not kept never costs the person their answer.
+        console.error("[sources] citations not kept", error)
+      )
       return { found: passages.length, citations, sources, passages: text }
     },
     toModelOutput(output) {

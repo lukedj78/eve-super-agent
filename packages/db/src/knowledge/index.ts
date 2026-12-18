@@ -1,6 +1,7 @@
 export * from "./access.ts"
 export * from "./documents.ts"
 export * from "./embeddings.ts"
+export * from "./fetch-link.ts"
 export * from "./ingest.ts"
 export * from "./links.ts"
 export * from "./search.ts"

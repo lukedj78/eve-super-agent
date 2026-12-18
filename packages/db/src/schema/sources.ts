@@ -4,8 +4,8 @@ import { organization, user } from "./auth.ts"
 
 /**
  * A system Eve reads company knowledge from (F6): a website or help centre by address, a Notion space through the
- * connection of the person who added it, or Slack channels of the workspace. Syncing it into the knowledge base is a
- * separate step; until then a source waits (`pending`). `audience` says who may see answers drawn from it.
+ * connection of the person who added it, or Slack channels of the workspace. The agent syncs it into the knowledge
+ * base; until then a source waits (`pending`). `audience` says who may see answers drawn from it.
  */
 export const knowledgeSource = pgTable(
   "knowledge_source",
@@ -41,7 +41,7 @@ export const knowledgeSource = pgTable(
   (table) => [index("knowledge_source_org_idx").on(table.organizationId)]
 )
 
-/** A passage Eve quoted from a source in an answer (F6), written by the agent's retrieval tool (a separate step). */
+/** A passage Eve quoted from a source in an answer (F6), written by the agent's retrieval tool. */
 export const sourceCitation = pgTable(
   "source_citation",
   {

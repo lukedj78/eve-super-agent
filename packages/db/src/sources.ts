@@ -9,8 +9,8 @@ import { channelName } from "./watch.ts"
 
 // Company knowledge sources (F6). An owner or admin adds a website or help centre by its address, a Notion space
 // (read through their own Notion connection) or Slack channels of the workspace, names it and says who may see answers
-// drawn from it. Syncing a source and quoting it in answers are the agent's part (a separate step): a new source waits,
-// and the citations stay empty until then. Every read and write is for one workspace.
+// drawn from it. The agent syncs it and keeps what it quotes (`source-sync.ts`); a new source waits until then. Every
+// read and write is for one workspace.
 
 export const SOURCE_KINDS = [
   "website",

@@ -145,7 +145,7 @@ export const SCREENS = {
   I6: channel("linear", "ready"),
   I7: channel("discord", "ready"),
   I8: channel("slack", "ready"),
-  I9: channel("customer"),
+  I9: channel("customer", "live"),
   I10: channel("github", "ready"),
   K1: page("/support", "live"),
   K2: page("/support/orders", "live"),

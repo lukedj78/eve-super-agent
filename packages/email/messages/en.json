@@ -44,7 +44,7 @@
       "greetingAnonymous": "Good morning. Here is what happened this week and what is waiting for you.",
       "done": "Tasks done",
       "conversations": "Conversations",
-      "waiting": "Waiting on you",
+      "waiting": "Waiting",
       "waitingList": "Waiting on you",
       "nothingWaiting": "Nothing is waiting on you.",
       "replyHint": "Reply with the number and what to do, like \"approve 1\". Eve acts only on replies from your own address and confirms in this thread.",

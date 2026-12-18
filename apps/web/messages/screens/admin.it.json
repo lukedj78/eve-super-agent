@@ -754,7 +754,7 @@
     "count": "{count, plural, one {# template} other {# template}}",
     "guideTitle": "Come leggere questa pagina",
     "guideModules": "Ogni template sta sotto il modulo che ne ha preso di più. Le sue righe sono le nostre schermate che vengono da lì.",
-    "guideStates": "Nell'app: la pagina funziona con dati veri, anche se gli strumenti dell'agente dietro possono arrivare in un passo successivo. Disegnata: solo sulle tavole. Prevista: in elenco, non ancora disegnata.",
+    "guideStates": "Nell'app: la pagina funziona con dati veri, anche se gli strumenti dell'agente dietro possono arrivare in un passo successivo. Pronta da collegare: un canale costruito e provato, che aspetta le chiavi del servizio sul server. Disegnata: solo sulle tavole. Prevista: in elenco, non ancora disegnata.",
     "guideCopy": "Dai template non copiamo codice: ognuno è un riferimento, e «Cosa cambiamo» dice in cosa la nostra versione è diversa, già fatta o prevista.",
     "filter": "Mostra",
     "show": {

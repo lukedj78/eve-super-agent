@@ -31,8 +31,8 @@
     "greeting": "Buongiorno {name}, ecco com'è andata la settimana e cosa aspetta te.",
     "figures": "Questa settimana",
     "done": "Attività chiuse",
-    "answered": "Domande risolte",
-    "waiting": "Aspettano te",
+    "answered": "Conversazioni",
+    "waiting": "In attesa",
     "waitingList": "Aspettano te",
     "replyHint": "Rispondi con il numero e cosa fare, per esempio \"approve 1\". Eve agisce solo sulle risposte dal tuo indirizzo e conferma in questa conversazione."
   },

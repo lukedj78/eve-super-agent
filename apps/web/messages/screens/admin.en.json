@@ -754,7 +754,7 @@
     "count": "{count, plural, one {# template} other {# templates}}",
     "guideTitle": "How to read this page",
     "guideModules": "Each template sits under the module that took most of it. Its rows are the screens of ours that come from it.",
-    "guideStates": "In the app: the page works on real data, though the agent's tools behind it can still be a later step. Drawn: on the boards only. Planned: listed, not drawn yet.",
+    "guideStates": "In the app: the page works on real data, though the agent's tools behind it can still be a later step. Ready to connect: a channel built and tested, waiting for the service's keys on the server. Drawn: on the boards only. Planned: listed, not drawn yet.",
     "guideCopy": "No code is copied from the templates: each one is a reference, and What we change says how our version differs, built or planned.",
     "filter": "Show",
     "show": {

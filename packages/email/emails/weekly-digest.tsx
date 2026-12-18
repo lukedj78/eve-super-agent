@@ -26,6 +26,9 @@ export type WeeklyDigestEmailProps = {
   }
 }
 
+/** The same space on each side of the middle tile, so the three tiles are the same width. */
+const GAPS = ["pr-[6px]", "px-[3px]", "pl-[6px]"] as const
+
 /**
  * The Monday email (I3): the week in three figures, then what waits on the person, numbered, so a reply like
  * "approve 1" acts on it. Eve acts only on replies from the person's own address that pass the sender checks.
@@ -56,17 +59,10 @@ export default function WeeklyDigestEmail({
       </Text>
       <Row className="mt-[24px]">
         {tiles.map((tile, i) => (
-          <Column
-            key={tile.label}
-            className={i === 0 ? "w-1/3" : "w-1/3 pl-[8px]"}
-          >
-            <Section className="rounded-control border-outline border border-solid px-[16px] py-[12px]">
-              <Text className="text-small text-on-surface-muted m-0">
-                {tile.label}
-              </Text>
-              <Text className="text-on-surface m-0 mt-[4px] font-semibold text-brand">
-                {tile.value}
-              </Text>
+          <Column key={tile.label} className={`w-1/3 align-top ${GAPS[i]}`}>
+            <Section className="rounded-control border border-solid border-outline px-[12px] py-[12px]">
+              <Text className="m-0 text-small whitespace-nowrap text-on-surface-muted">{tile.label}</Text>
+              <Text className="m-0 mt-[4px] text-brand font-semibold text-on-surface">{tile.value}</Text>
             </Section>
           </Column>
         ))}
@@ -145,7 +141,7 @@ WeeklyDigestEmail.PreviewProps = {
       "Good morning, Maya. Here is what happened this week and what is waiting for you.",
     done: "Tasks done",
     conversations: "Conversations",
-    waiting: "Waiting on you",
+    waiting: "Waiting",
     waitingList: "Waiting on you",
     nothingWaiting: "Nothing is waiting on you.",
     replyHint:

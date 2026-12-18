@@ -24,7 +24,9 @@
       "security": "Sicurezza",
       "members": "Membri",
       "tasks": "Attività",
-      "apiDocs": "Documentazione API"
+      "apiDocs": "Documentazione API",
+      "memory": "Memoria",
+      "teamMemory": "Memoria del team"
     },
     "toggleSidebar": "Mostra o nascondi la barra laterale",
     "breadcrumb": "Percorso"

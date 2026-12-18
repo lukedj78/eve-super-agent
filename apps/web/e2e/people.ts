@@ -45,9 +45,11 @@ async function post(page: Page, path: string, data: unknown) {
 /** Signs a new person in without the pages (access.e2e.ts goes through those); `workspace: null` leaves them without. */
 export async function signUp(
   page: Page,
-  { workspace = "Acme Studio" }: { workspace?: string | null } = {}
+  {
+    workspace = "Acme Studio",
+    email = newEmail(),
+  }: { workspace?: string | null; email?: string } = {}
 ) {
-  const email = newEmail()
   await ownAddress(page)
   await post(page, "/email-otp/send-verification-otp", {
     email,

@@ -1,1 +1,96 @@
-{}
+{
+  "I": {
+    "agent": "Agent"
+  },
+  "I1": {
+    "channel": "Slack",
+    "sources": "Sources",
+    "quiet": "Eve read this and did not reply: the question was for the team, not for Eve."
+  },
+  "I2": {
+    "channel": "Slack",
+    "approve": "Approve",
+    "reject": "Reject",
+    "open": "Open in Eve",
+    "who": "Only {approvers} can approve. The request expires in 24 hours.",
+    "state": {
+      "pending": "Waiting for approval",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "expired": "Expired"
+    },
+    "approvedNote": "Approved by {name} at {time}.",
+    "rejectedNote": "Rejected by {name} at {time}.",
+    "expiredNote": "Nobody answered within 24 hours, so the request was closed.",
+    "rejectedReply": "Understood, I won't send the refund. Tell me here if you want me to offer the customer a replacement instead.",
+    "expiredReply": "The request expired and nothing was sent. Ask me again in this thread if the refund is still needed."
+  },
+  "I3": {
+    "channel": "Email",
+    "subject": "Your week at {workspace}",
+    "greeting": "Good morning, {name}. Here is what happened this week and what is waiting for you.",
+    "figures": "This week",
+    "done": "Tasks done",
+    "answered": "Questions answered",
+    "waiting": "Waiting on you",
+    "waitingList": "Waiting on you",
+    "replyHint": "Reply with the number and what to do, like \"approve 1\". Eve acts only on replies from your own address and confirms in this thread."
+  },
+  "I4": {
+    "channel": "Text messages",
+    "linkNote": "Opens on the web, valid for 1 hour",
+    "approvedOnWeb": "Approved on the web at {time}",
+    "delivered": "Delivered",
+    "read": "Read"
+  },
+  "I5": {
+    "channel": "GitHub",
+    "open": "Open",
+    "wantsToMerge": "{author} wants to merge {commits, plural, one {# commit} other {# commits}} into {base} from {branch}",
+    "summary": "Summary of this pull request",
+    "risk": {
+      "low": "Risk: low",
+      "medium": "Risk: medium",
+      "high": "Risk: high"
+    },
+    "outsideNote": "Eve answers mentions only from the repository's owners, members and collaborators."
+  },
+  "I6": {
+    "channel": "Linear",
+    "steps": "Steps of the session",
+    "waiting": "needs approval",
+    "openPr": "Open pull request",
+    "notNow": "Not now"
+  },
+  "I7": {
+    "channel": "Discord",
+    "intro": "Here is the last {hours} hours in this channel, {messages} messages in short:",
+    "digIn": "Ask me about any of these and I'll show you the messages.",
+    "source": "From the message by {source}",
+    "quiet": "Eve read this and did not reply: nothing in it was a question for Eve."
+  },
+  "I8": {
+    "channel": "Slack",
+    "files": "{count, plural, one {# file changed} other {# files changed}}",
+    "behind": "{count, plural, one {# commit behind main} other {# commits behind main}}",
+    "status": {
+      "working": "Working",
+      "passing": "Tests pass",
+      "failing": "Tests fail"
+    },
+    "lines": "+{added} −{removed}",
+    "openPr": "Open pull request",
+    "fullDiff": "Show full diff"
+  },
+  "I9": {
+    "channel": "Customer chat",
+    "shipped": "Shipped",
+    "joined": "{name} from {business} joined the conversation at {time}"
+  },
+  "I10": {
+    "channel": "GitHub",
+    "before": "Before",
+    "after": "After",
+    "play": "Play the walkthrough"
+  }
+}

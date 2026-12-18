@@ -33,8 +33,15 @@
     {
       "idx": 4,
       "version": "7",
-      "when": 1797553143354,
-      "tag": "0004_knowledge",
+      "when": 1797552968070,
+      "tag": "0004_memory",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797555517780,
+      "tag": "0005_knowledge",
       "breakpoints": true
     }
   ]

@@ -1,7 +1,8 @@
 "use client"
 
-import { Fragment } from "react"
+import { Fragment, useState, useTransition } from "react"
 import { useTranslations } from "next-intl"
+import { Alert, AlertDescription } from "@eve-super-agent/ui/components/alert"
 import { Badge } from "@eve-super-agent/ui/components/badge"
 import { Button } from "@eve-super-agent/ui/components/button"
 import {
@@ -11,12 +12,32 @@ import {
   CardTitle,
 } from "@eve-super-agent/ui/components/card"
 import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@eve-super-agent/ui/components/dialog"
+import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@eve-super-agent/ui/components/dropdown-menu"
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@eve-super-agent/ui/components/field"
 import { Icon } from "@eve-super-agent/ui/components/icon"
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@eve-super-agent/ui/components/input-group"
 import {
   Item,
   ItemActions,
@@ -32,6 +53,7 @@ import {
   SegmentedControlItem,
 } from "@eve-super-agent/ui/components/segmented-control"
 import { Skeleton } from "@eve-super-agent/ui/components/skeleton"
+import { Textarea } from "@eve-super-agent/ui/components/textarea"
 import {
   Table,
   TableBody,
@@ -79,12 +101,20 @@ export type MemorySuggestion = {
 
 export type TeamMemoryFilter = "all" | "workspace" | "channels"
 
+/** What the add and edit dialog sends: the fact, and the channel it is for ("" for the whole workspace). */
+export type TeamMemoryDraft = { text: string; channel: string }
+
+type Result = { ok: true } | { ok: false; error: string }
+
 export function TeamMemoryView({
   memories,
+  total = memories.length,
   suggestions = [],
   filter = "all",
   deletingId,
   error,
+  failure,
+  readOnly = false,
   onFilterChange,
   onAdd,
   onEdit,
@@ -95,11 +125,18 @@ export function TeamMemoryView({
   onDiscard,
   onRetry,
 }: {
+  /** The facts the filter shows. */
   memories: readonly TeamMemory[]
+  /** How many team facts the workspace has, whatever the filter. */
+  total?: number
   suggestions?: readonly MemorySuggestion[]
   filter?: TeamMemoryFilter
   deletingId?: string
   error?: ScreenError
+  /** A write that failed, by its key in Screens.F2.errors. */
+  failure?: string | null
+  /** A member who is not an admin reads the list: no add, edit, delete or review. */
+  readOnly?: boolean
   onFilterChange?: (filter: TeamMemoryFilter) => void
   onAdd?: () => void
   onEdit?: (id: string) => void
@@ -111,19 +148,23 @@ export function TeamMemoryView({
   onRetry?: () => void
 }) {
   const t = useTranslations("Screens.F2")
-  const empty = memories.length === 0 && suggestions.length === 0 && !error
+  const empty = total === 0 && suggestions.length === 0 && !error
   const deleting = memories.find((memory) => memory.id === deletingId)
-  const add = (
+  const add = readOnly ? undefined : (
     <Button onClick={onAdd}>
       <Icon name="plus" />
       {t("add")}
     </Button>
   )
+  const menu = (memory: TeamMemory) =>
+    readOnly ? null : (
+      <RowMenu memory={memory} onEdit={onEdit} onDelete={onDelete} />
+    )
   return (
     <ScreenPage
       title={t("title")}
       description={t("description")}
-      actions={empty ? undefined : add}
+      actions={empty || error ? undefined : add}
     >
       {error ? (
         <ScreenErrorAlert
@@ -135,12 +176,18 @@ export function TeamMemoryView({
         <ScreenEmpty
           icon="users"
           title={t("emptyTitle")}
-          description={t("emptyDescription")}
+          description={t(readOnly ? "emptyReadOnly" : "emptyDescription")}
           action={add}
         />
       ) : (
         <div className="grid gap-6">
-          {suggestions.length > 0 && (
+          {failure && (
+            <Alert variant="destructive" appearance="soft-tone" live>
+              <Icon name="circle-alert" />
+              <AlertDescription>{t(`errors.${failure}`)}</AlertDescription>
+            </Alert>
+          )}
+          {suggestions.length > 0 && !readOnly && (
             <Card size="sm">
               <CardHeader>
                 <CardTitle>
@@ -208,7 +255,19 @@ export function TeamMemoryView({
               {t("count", { count: memories.length })}
             </span>
           </div>
-          <Card size="sm" className="max-md:hidden">
+          {memories.length === 0 && (
+            <ScreenEmpty
+              icon={filter === "channels" ? "message-square" : "globe"}
+              title={t(`none.${filter}`)}
+              description={t(
+                readOnly ? "noneReadOnly" : `noneDescription.${filter}`
+              )}
+            />
+          )}
+          <Card
+            size="sm"
+            className={memories.length === 0 ? "hidden" : "max-md:hidden"}
+          >
             <Table aria-label={t("title")} appearance="card">
               <TableHeader>
                 <TableRow>
@@ -216,9 +275,11 @@ export function TeamMemoryView({
                   <TableHead>{t("scope")}</TableHead>
                   <TableHead>{t("addedBy")}</TableHead>
                   <TableHead>{t("updated")}</TableHead>
-                  <TableHead>
-                    <span className="sr-only">{t("actions")}</span>
-                  </TableHead>
+                  {!readOnly && (
+                    <TableHead>
+                      <span className="sr-only">{t("actions")}</span>
+                    </TableHead>
+                  )}
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -232,19 +293,16 @@ export function TeamMemoryView({
                       <AuthorLabel author={memory.author} />
                     </TableCell>
                     <TableCell>{memory.updated}</TableCell>
-                    <TableCell>
-                      <RowMenu
-                        memory={memory}
-                        onEdit={onEdit}
-                        onDelete={onDelete}
-                      />
-                    </TableCell>
+                    {!readOnly && <TableCell>{menu(memory)}</TableCell>}
                   </TableRow>
                 ))}
               </TableBody>
             </Table>
           </Card>
-          <Card size="sm" className="md:hidden">
+          <Card
+            size="sm"
+            className={memories.length === 0 ? "hidden" : "md:hidden"}
+          >
             <ItemGroup bleed>
               {memories.map((memory, index) => (
                 <Fragment key={memory.id}>
@@ -259,13 +317,7 @@ export function TeamMemoryView({
                         · {memory.author.name} · {memory.updated}
                       </ItemDescription>
                     </ItemContent>
-                    <ItemActions>
-                      <RowMenu
-                        memory={memory}
-                        onEdit={onEdit}
-                        onDelete={onDelete}
-                      />
-                    </ItemActions>
+                    {!readOnly && <ItemActions>{menu(memory)}</ItemActions>}
                   </Item>
                 </Fragment>
               ))}
@@ -340,6 +392,156 @@ function RowMenu({
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
+  )
+}
+
+/**
+ * Adds a team fact or changes one: the fact, and where it applies (the whole workspace, or one channel by its name).
+ * `memory` null: closed; "new": adding.
+ */
+export function TeamMemoryDialog({
+  memory,
+  onClose,
+  onSave,
+}: {
+  memory: TeamMemory | "new" | null
+  onClose: () => void
+  onSave: (draft: TeamMemoryDraft) => Promise<Result>
+}) {
+  const t = useTranslations("Screens.F2")
+  return (
+    <Dialog open={memory !== null} onOpenChange={(next) => !next && onClose()}>
+      <DialogContent
+        closeLabel={t("close")}
+        className="sm:max-w-md"
+        initialFocus="textarea"
+      >
+        <DialogHeader>
+          <DialogTitle>
+            {memory === "new" ? t("addTitle") : t("editTitle")}
+          </DialogTitle>
+          <DialogDescription>{t("formDescription")}</DialogDescription>
+        </DialogHeader>
+        {/* Mounted only while open, so each time starts from the fact as it is. */}
+        {memory && (
+          <TeamMemoryForm
+            memory={memory === "new" ? null : memory}
+            onClose={onClose}
+            onSave={onSave}
+          />
+        )}
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+/** The errors shown under their own field; the rest go in an alert above the form. */
+const FIELD_ERRORS = new Set(["text", "channel"])
+
+function TeamMemoryForm({
+  memory,
+  onClose,
+  onSave,
+}: {
+  memory: TeamMemory | null
+  onClose: () => void
+  onSave: (draft: TeamMemoryDraft) => Promise<Result>
+}) {
+  const t = useTranslations("Screens.F2")
+  const [text, setText] = useState(memory?.text ?? "")
+  const [where, setWhere] = useState<"workspace" | "channel">(
+    memory?.scope.kind ?? "workspace"
+  )
+  const [channel, setChannel] = useState(
+    memory?.scope.kind === "channel" ? memory.scope.name.replace(/^#/, "") : ""
+  )
+  const [failure, setFailure] = useState<string | null>(null)
+  const [pending, startTransition] = useTransition()
+  const fieldError = (field: string) =>
+    failure === field ? <FieldError>{t(`errors.${field}`)}</FieldError> : null
+  return (
+    <form
+      noValidate
+      className="grid gap-6"
+      onSubmit={(event) => {
+        event.preventDefault()
+        if (pending) return
+        setFailure(null)
+        if (!text.trim()) return setFailure("text")
+        if (where === "channel" && !channel.trim()) return setFailure("channel")
+        startTransition(async () => {
+          const result = await onSave({
+            text,
+            channel: where === "channel" ? channel : "",
+          })
+          if (!result.ok) return setFailure(result.error)
+          onClose()
+        })
+      }}
+    >
+      <FieldGroup>
+        {failure && !FIELD_ERRORS.has(failure) && (
+          <Alert variant="destructive" appearance="soft-tone" live>
+            <Icon name="circle-alert" />
+            <AlertDescription>{t(`errors.${failure}`)}</AlertDescription>
+          </Alert>
+        )}
+        <Field invalid={failure === "text"}>
+          <FieldLabel>{t("textLabel")}</FieldLabel>
+          <Textarea
+            name="text"
+            value={text}
+            rows={3}
+            maxLength={500}
+            onValueChange={setText}
+          />
+          <FieldDescription>{t("textHint")}</FieldDescription>
+          {fieldError("text")}
+        </Field>
+        <Field>
+          <FieldLabel id="team-memory-scope">{t("scope")}</FieldLabel>
+          <SegmentedControl
+            aria-labelledby="team-memory-scope"
+            value={where}
+            onValueChange={(next) =>
+              next && setWhere(next as "workspace" | "channel")
+            }
+          >
+            <SegmentedControlIndicator />
+            <SegmentedControlItem value="workspace">
+              {t("wholeWorkspace")}
+            </SegmentedControlItem>
+            <SegmentedControlItem value="channel">
+              {t("oneChannel")}
+            </SegmentedControlItem>
+          </SegmentedControl>
+        </Field>
+        {where === "channel" && (
+          <Field invalid={failure === "channel"}>
+            <FieldLabel>{t("channelLabel")}</FieldLabel>
+            <InputGroup>
+              <InputGroupAddon>#</InputGroupAddon>
+              <InputGroupInput
+                name="channel"
+                value={channel}
+                maxLength={80}
+                placeholder={t("channelPlaceholder")}
+                onValueChange={(next) => setChannel(next.replace(/^#/, ""))}
+              />
+            </InputGroup>
+            {fieldError("channel")}
+          </Field>
+        )}
+      </FieldGroup>
+      <DialogFooter>
+        <Button variant="outline" type="button" onClick={onClose}>
+          {t("cancel")}
+        </Button>
+        <Button type="submit" pending={pending}>
+          {memory ? t("save") : t("add")}
+        </Button>
+      </DialogFooter>
+    </form>
   )
 }
 

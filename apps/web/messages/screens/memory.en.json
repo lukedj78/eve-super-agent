@@ -21,7 +21,8 @@
     "fromChat": "from “{chat}”",
     "from": {
       "import": "imported",
-      "you": "added by you"
+      "you": "added by you",
+      "chat": "from a chat"
     },
     "editLabel": "Edit: {text}",
     "deleteLabel": "Forget: {text}",
@@ -33,7 +34,18 @@
     "deleteConfirm": "Forget",
     "emptyTitle": "No memories yet",
     "emptyDescription": "Eve saves lasting facts here as you chat. You can also bring them over from another assistant.",
-    "errorTitle": "Your memories could not load"
+    "errorTitle": "Your memories could not load",
+    "noMatchesTitle": "No memory matches",
+    "noMatchesDescription": "Nothing Eve remembers contains “{query}”.",
+    "clearSearch": "Clear search",
+    "errors": {
+      "text": "Write the memory in up to 500 characters.",
+      "category": "Pick one of the kinds of memory.",
+      "missing": "That memory is gone: it may have been forgotten in another tab.",
+      "tooLong": "That is too much at once. Import it in smaller parts.",
+      "signedOut": "Your session ended. Sign in again to save.",
+      "generic": "Something went wrong and nothing was saved. Try again."
+    }
   },
   "F2": {
     "title": "Team memory",
@@ -64,7 +76,40 @@
     "deleteConfirm": "Delete",
     "emptyTitle": "No team memory yet",
     "emptyDescription": "Add facts every member’s Eve should know, like who handles escalations or when the release freeze starts.",
-    "errorTitle": "Team memory could not load"
+    "errorTitle": "Team memory could not load",
+    "emptyReadOnly": "Admins add the facts every member’s Eve should know. They will show up here.",
+    "none": {
+      "all": "No team memory yet",
+      "workspace": "Nothing for the whole workspace",
+      "channels": "Nothing for a single channel"
+    },
+    "noneDescription": {
+      "all": "Add a fact for the whole workspace or for one channel.",
+      "workspace": "Facts here apply in every chat. Add one, or see the channel facts.",
+      "channels": "Facts here apply only in their channel. Add one, or see the workspace facts."
+    },
+    "noneReadOnly": "Admins add these. They will show up here.",
+    "close": "Close",
+    "addTitle": "Add team memory",
+    "editTitle": "Edit team memory",
+    "formDescription": "Every member’s Eve will know it. Members are not told when it changes.",
+    "textLabel": "Memory",
+    "textHint": "One fact, written as Eve should know it. Up to 500 characters.",
+    "wholeWorkspace": "Whole workspace",
+    "oneChannel": "One channel",
+    "channelLabel": "Channel",
+    "channelPlaceholder": "support",
+    "save": "Save",
+    "eve": "Eve",
+    "former": "Former member",
+    "errors": {
+      "text": "Write the memory in up to 500 characters.",
+      "channel": "Write the channel’s name, without spaces.",
+      "missing": "That memory is gone: someone may have deleted it.",
+      "notAllowed": "Only owners and admins can change team memory.",
+      "signedOut": "Your session ended. Sign in again to save.",
+      "generic": "Something went wrong and nothing was saved. Try again."
+    }
   },
   "F3": {
     "title": "Import memory",
@@ -94,7 +139,13 @@
     "save": "{count, plural, =0 {Save} one {Save # memory} other {Save # memories}}",
     "cancel": "Cancel",
     "done": "Done",
-    "promptTitle": "Message to send"
+    "promptTitle": "Message to send",
+    "errors": {
+      "nothing": "Eve found no facts in this text. Paste the list your other assistant wrote, one fact per line.",
+      "tooLong": "That is too much at once. Paste it in smaller parts.",
+      "signedOut": "Your session ended. Sign in again to import.",
+      "generic": "Something went wrong and nothing was saved. Try again."
+    }
   },
   "F4": {
     "title": "Skills",

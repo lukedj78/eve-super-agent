@@ -67,6 +67,7 @@ export function ImportMemoryDialog({
   found = [],
   unreadLines = [],
   savedCount = 0,
+  failure,
   onOpenChange,
   onTextChange,
   onRead,
@@ -81,6 +82,8 @@ export function ImportMemoryDialog({
   /** Lines of the pasted text Eve could not read (the error of this dialog): the rest is still offered. */
   unreadLines?: readonly number[]
   savedCount?: number
+  /** A read or a save that failed, by its key in Screens.F3.errors: the text and the choices stay as they were. */
+  failure?: string | null
   onOpenChange?: (open: boolean) => void
   onTextChange?: (text: string) => void
   onRead?: () => void
@@ -95,12 +98,20 @@ export function ImportMemoryDialog({
       <DialogContent
         closeLabel={t("close")}
         className="w-[min(600px,calc(100%-2rem))]"
+        // The box to paste in, not the Copy button: what the person does first.
+        initialFocus="textarea"
       >
         <DialogHeader>
           <DialogTitle>{t("title")}</DialogTitle>
           <DialogDescription>{t("description")}</DialogDescription>
         </DialogHeader>
 
+        {failure && (
+          <Alert variant="destructive" inset live>
+            <Icon name="circle-alert" />
+            <AlertDescription>{t(`errors.${failure}`)}</AlertDescription>
+          </Alert>
+        )}
         {step === "saved" ? (
           <Alert variant="success" inset>
             <Icon name="circle-check" />

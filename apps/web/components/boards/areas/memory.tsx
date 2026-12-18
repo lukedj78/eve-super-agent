@@ -107,7 +107,7 @@ export const MEMORY: BoardArea = {
       route: "/settings/team-memory",
       nav: "memory",
       crumbs: ["Settings", "Team memory"],
-      states: [...STATES, "extra-delete"],
+      states: [...STATES, "extra-delete", "extra-member"],
       render: (state) =>
         state === "loading" ? (
           <TeamMemorySkeleton />
@@ -115,6 +115,7 @@ export const MEMORY: BoardArea = {
           <TeamMemoryView
             memories={state === "empty" ? [] : TEAM_MEMORIES}
             suggestions={state === "empty" ? [] : MEMORY_SUGGESTIONS}
+            readOnly={state === "extra-member"}
             deletingId={state === "extra-delete" ? "t2" : undefined}
             error={state === "error" ? LOAD_ERROR : undefined}
             onRetry={noop}

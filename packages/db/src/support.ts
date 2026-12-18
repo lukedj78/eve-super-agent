@@ -445,6 +445,15 @@ export async function putSupportOrder(
     ...order,
     customerEmail: order.customerEmail.trim().toLowerCase(),
   }
+  const [before] = await db
+    .select({ status: supportOrder.status })
+    .from(supportOrder)
+    .where(
+      and(
+        eq(supportOrder.organizationId, organizationId),
+        eq(supportOrder.number, order.number)
+      )
+    )
   await db
     .insert(supportOrder)
     .values({ id: randomUUID(), organizationId, ...values })
@@ -452,6 +461,12 @@ export async function putSupportOrder(
       target: [supportOrder.organizationId, supportOrder.number],
       set: values,
     })
+  // I9: an order that has just shipped tells the customer, in their open chat about it, when updates are on (K3).
+  if (order.status === "shipped" && before?.status !== "shipped") {
+    const { sendOrderUpdate, orderShippedText } =
+      await import("./customer-chat.ts")
+    await sendOrderUpdate(db, organizationId, order.number, orderShippedText)
+  }
 }
 
 export type SupportCustomer = {
@@ -762,8 +777,8 @@ export async function setSupportTakeover(
     .update(supportCase)
     .set(
       on
-        ? { status: "specialist", takeoverBy: userId }
-        : { status: "eve", takeoverBy: null }
+        ? { status: "specialist", takeoverBy: userId, takeoverAt: new Date() }
+        : { status: "eve", takeoverBy: null, takeoverAt: null }
     )
     .where(eq(supportCase.id, id))
   return "ok"

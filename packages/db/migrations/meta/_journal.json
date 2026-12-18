@@ -271,8 +271,15 @@
     {
       "idx": 38,
       "version": "7",
-      "when": 1797626849561,
-      "tag": "0038_agent_number_phone_check",
+      "when": 1797625822644,
+      "tag": "0038_customer_chat",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1797633068860,
+      "tag": "0039_agent_number_phone_check",
       "breakpoints": true
     }
   ]

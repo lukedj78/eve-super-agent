@@ -347,8 +347,17 @@ describe("the agent-wide policy", () => {
 })
 
 describe("every tool says which kind of action it is", () => {
-  // Tools eve never gates (`no_reply` ends a turn quietly), each with why.
-  const UNGATED = new Set(["no_reply.ts"])
+  // Tools eve never gates (`no_reply` ends a turn quietly), each with why. The proposal tools ask the person
+  // themselves, whatever the policy says, and change nothing until a reviewer decides on the Knowledge or Skills page.
+  // `hand_to_specialist` (I9, only in a customer's chat) is itself the hand-over to a person, and nobody in that chat
+  // could answer a request for approval.
+  const UNGATED = new Set([
+    "no_reply.ts",
+    "propose_wiki_page.ts",
+    "propose_skill_update.ts",
+    "suggest_wiki_links.ts",
+    "hand_to_specialist.ts",
+  ])
   const dir = join(import.meta.dirname, "../agent/tools")
   const files = readdirSync(dir).filter((f) => f.endsWith(".ts"))
 

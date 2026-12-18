@@ -2,6 +2,7 @@ import { embeddingsFromEnv, getDb, searchKnowledge } from "@eve-super-agent/db"
 import { defineDynamic, defineTool } from "eve/tools"
 import { z } from "zod"
 
+import { askFor } from "../lib/approval-policy"
 import {
   citedPassages,
   dataAccess,
@@ -22,6 +23,8 @@ export default defineDynamic(async (ctx) => {
   return defineTool({
     description:
       "Search this workspace's documents for passages that answer a question. Answer only from the passages, cite each claim with its number in square brackets, like [1], and say you don't know when nothing relevant comes back.",
+    // Reading: on its own by default, or as the workspace's rule for reading says (H4).
+    approval: askFor("read"),
     inputSchema: z.object({
       question: z
         .string()
@@ -29,6 +32,7 @@ export default defineDynamic(async (ctx) => {
         .max(500)
         .describe("The question, in the words a document would use."),
     }),
+    approval: askFor("read"),
     async execute({ question }) {
       const passages = await searchKnowledge(
         getDb(),

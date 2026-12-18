@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright"
 import type { Page } from "@playwright/test"
 
 import admin from "../messages/screens/admin.en.json" with { type: "json" }
+import channels from "../messages/screens/channels.en.json" with { type: "json" }
 import chat from "../messages/screens/chat.en.json" with { type: "json" }
 import knowledge from "../messages/screens/knowledge.en.json" with { type: "json" }
 import settings from "../messages/screens/settings.en.json" with { type: "json" }
@@ -15,6 +16,7 @@ import { codeFor, en, expect, newEmail, send, signUp, test } from "./people.ts"
 const C1 = voice.C1
 const { B4, B6, B8, B9, B10, B11, B12, B13, B14, B15, B16, B17 } = chat
 const { K1, K2, K3 } = support
+const { I9 } = channels
 const { E1, E2, E3, E10, E12, E13, E15, E16 } = work
 const { E4, E5, E6, E7, E8, E9, E11 } = workruns
 const { F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11 } = memory
@@ -498,7 +500,10 @@ for (const colorScheme of ["light", "dark"] as const) {
       await signUp(page)
       await page.goto("/en/settings/context")
       await expect(page.getByRole("heading", { name: G3.title })).toBeVisible()
-      await expect(page.getByText(G3.firstVisit)).toBeVisible()
+      // A copy React is still swapping out can sit hidden beside the page for a moment: only the one shown counts.
+      await expect(
+        page.getByText(G3.firstVisit).filter({ visible: true })
+      ).toBeVisible()
       await check(page, "the agent context page, first visit")
       const field = (name: string) => page.getByRole("textbox", { name })
       await field(G3.agentName).fill("Ada")
@@ -808,7 +813,9 @@ for (const colorScheme of ["light", "dark"] as const) {
       // Starting an install with no app on the server comes back with the reason.
       await page.goto("/api/channels/slack/start?locale=en")
       await expect(page).toHaveURL(/\/admin\/channels\?failed=slack/)
-      await expect(page.getByText(H7.errors.notConfigured)).toBeVisible()
+      await expect(
+        page.getByText(H7.errors.notConfigured).filter({ visible: true })
+      ).toBeVisible()
     })
 
     test("the webhooks page and its intake", async ({ page }) => {
@@ -1226,6 +1233,60 @@ for (const colorScheme of ["light", "dark"] as const) {
       await check(page, "a session link that leads nowhere")
     })
 
+    test("the customer chat (I9)", async ({ page }) => {
+      await signUp(page)
+      // Off until the workspace turns Customer support on: the page says the chat is not available.
+      await page.goto("/en/admin/capabilities")
+      const supportModule = page.getByRole("switch", {
+        name: H2.modules.support.name,
+      })
+      await supportModule.click()
+      await expect(supportModule).toBeChecked()
+      // K3 says where the chat is.
+      await page.goto("/en/admin/support")
+      const address = page
+        .getByText(/\/help\/w-/)
+        .filter({ visible: true })
+        .first()
+      await expect(address).toBeVisible()
+      const path = /\/help\/[\w-]+/.exec((await address.textContent()) ?? "")
+      expect(path).not.toBeNull()
+      await page.goto(`/en${path![0]}`)
+      await expect(
+        page.getByRole("heading", { name: I9.channel })
+      ).toBeVisible()
+      await check(page, "the customer chat, before it starts")
+      // Nothing written: the first field says what is missing.
+      await page.getByRole("button", { name: I9.start }).click()
+      await expect(page.getByText(I9.nameRequired)).toBeVisible()
+      await check(page, "the customer chat with a missing field")
+      await page.getByLabel(I9.name).fill("Lena Park")
+      await page.getByLabel(I9.email).fill(newEmail())
+      await page.getByLabel(I9.message).fill("Where is my order?")
+      await page.getByRole("button", { name: I9.start }).click()
+      // The business answers (the mock model says back what it read), as its assistant.
+      await expect(page.getByText("Where is my order?").first()).toBeVisible()
+      await expect(
+        page.getByText("You asked: Where is my order?", { exact: false })
+      ).toBeVisible({ timeout: 30_000 })
+      await check(page, "the customer chat with an answer")
+      // The conversation stays with this browser: a reload opens it again, and the next message goes in.
+      await page.reload()
+      const composer = page.getByRole("textbox", { name: I9.composer })
+      await composer.fill("Thanks")
+      await composer.press("Enter")
+      await expect(
+        page.getByText("You asked: Thanks", { exact: false })
+      ).toBeVisible({
+        timeout: 30_000,
+      })
+      // An address no workspace has is the page that does not exist.
+      await page.goto("/en/help/no-such-workspace")
+      await expect(page.getByRole("heading", { name: I9.channel })).toHaveCount(
+        0
+      )
+    })
+
     test("the support pages", async ({ page }) => {
       await signUp(page)
       await page.goto("/en/support")
@@ -1638,7 +1699,9 @@ for (const colorScheme of ["light", "dark"] as const) {
 
       await page.goto(`/en/factory/${runs.failed}`)
       await expect(
-        page.getByText(E5.failedTitle, { exact: true })
+        page
+          .getByText(E5.failedTitle, { exact: true })
+          .filter({ visible: true })
       ).toBeVisible()
       await check(page, "a stopped factory run")
       await page
@@ -2216,6 +2279,19 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expect(
         page.getByText("Every day at 08:30").filter({ visible: true })
       ).toBeVisible()
+      // Run now: the agent runs it on the spot, the page says so, and the run shows when it ends.
+      await menu.click()
+      await page.getByRole("menuitem", { name: F5.runNow }).click()
+      await expect(
+        page.getByText(F5.started.replace("{name}", name))
+      ).toBeVisible()
+      await check(page, "the schedules page, a run started")
+      await expect(
+        page.getByText(F5.run.done).filter({ visible: true }).first()
+      ).toBeVisible({ timeout: 45_000 })
+      await expect(
+        page.getByText(F5.started.replace("{name}", name))
+      ).toBeHidden()
       // Deleted after the question: the page is empty again.
       await menu.click()
       await page.getByRole("menuitem", { name: F5.delete }).click()
@@ -2329,8 +2405,9 @@ for (const colorScheme of ["light", "dark"] as const) {
       await dialog.getByRole("button", { name: F9.save }).click()
       await expect(dialog).toBeHidden()
       await page.reload()
+      // In the page itself: a phone can still hold a copy of the list outside it for a moment.
       await expect(
-        page.getByText("Run the e2e tests before every merge")
+        page.getByRole("main").getByText("Run the e2e tests before every merge")
       ).toBeVisible()
       await page
         .getByRole("button", {

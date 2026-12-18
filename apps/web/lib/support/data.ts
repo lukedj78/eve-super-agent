@@ -18,7 +18,7 @@ import { eq } from "drizzle-orm"
 import { getFormatter, getTranslations } from "next-intl/server"
 
 import { isManager } from "@/lib/admin/audit"
-import { getSessionTenant } from "@/lib/session"
+import { getSessionTenant, getSessionWorkspace } from "@/lib/session"
 import type {
   SupportCase,
   SupportConversation,
@@ -232,10 +232,11 @@ export type SupportSettingsPage = {
 export async function getSupportSettingsPage(): Promise<SupportSettingsPage | null> {
   const tenant = await getSessionTenant()
   if (!tenant || !isManager(tenant)) return null
-  const [settings, t, format] = await Promise.all([
+  const [settings, t, format, workspace] = await Promise.all([
     getSupportSettings(getDb(), tenant.organizationId),
     getTranslations("Screens.K3"),
     getFormatter(),
+    getSessionWorkspace(),
   ])
   return {
     policy: {
@@ -250,7 +251,11 @@ export async function getSupportSettingsPage(): Promise<SupportSettingsPage | nu
     channels: SUPPORT_CHANNEL_IDS.map((id) => ({
       id,
       name: t(`channel.${id}.name`),
-      detail: t(`channel.${id}.detail`),
+      // Web chat says where the customers' chat is (I9): the workspace's public page.
+      detail:
+        id === "web" && workspace?.slug
+          ? t("channel.web.address", { address: `/help/${workspace.slug}` })
+          : t(`channel.${id}.detail`),
       on: settings.channels[id],
     })),
     tickets: {

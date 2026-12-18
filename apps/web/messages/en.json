@@ -9,6 +9,12 @@
     "intro": "The components the app uses, in both themes: colour roles, type, controls, status, overlays, navigation and the chat parts."
   },
   "App": {
+    "agentConfirm": {
+      "title": "An agent is asking",
+      "allowIt": "Allow it?",
+      "deny": "Don’t allow",
+      "allow": "Allow"
+    },
     "brand": "Eve",
     "sidebar": "Main navigation",
     "groups": {
@@ -510,7 +516,8 @@
       "actionsFor": "Actions for {email}",
       "resend": "Resend invitation",
       "resent": "Invitation sent again to {email}.",
-      "cancel": "Cancel invitation"
+      "cancel": "Cancel invitation",
+      "cancelConfirm": "Cancel the invitation for {email}"
     },
     "invite": {
       "title": "Invite a member",

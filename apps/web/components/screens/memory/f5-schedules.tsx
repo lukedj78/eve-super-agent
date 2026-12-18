@@ -130,6 +130,7 @@ export function SchedulesView({
   run,
   error,
   failure,
+  started,
   answering,
   deleting,
   onNew,
@@ -148,6 +149,8 @@ export function SchedulesView({
   error?: ScreenError
   /** A write that did not go through: the key of its message (Screens.F5.errors). */
   failure?: string | null
+  /** The name of the schedule just started with Run now, until its run is recorded. */
+  started?: string
   /** The answer is being sent. */
   answering?: boolean
   /** The schedule whose deletion waits for a yes. */
@@ -155,7 +158,7 @@ export function SchedulesView({
   onNew?: () => void
   onToggle?: (id: string, active: boolean) => void
   onOpen?: (id: string) => void
-  /** Left out until a runner can start a run on demand: the menu then has no Run now. */
+  /** Starts a run now; left out, the menu has no Run now. */
   onRunNow?: (id: string) => void
   onDelete?: (id: string) => void
   onConfirmDelete?: (id: string) => void
@@ -198,6 +201,14 @@ export function SchedulesView({
             <Alert variant="destructive" appearance="soft-tone" live>
               <Icon name="circle-alert" />
               <AlertDescription>{t(`errors.${failure}`)}</AlertDescription>
+            </Alert>
+          )}
+          {started && !failure && (
+            <Alert variant="success" appearance="soft-tone" live>
+              <Icon name="play" />
+              <AlertDescription>
+                {t("started", { name: started })}
+              </AlertDescription>
             </Alert>
           )}
           <Card size="sm" className="max-md:hidden">

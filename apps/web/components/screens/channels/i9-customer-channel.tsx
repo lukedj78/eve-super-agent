@@ -1,7 +1,6 @@
 "use client"
 
 import { useTranslations } from "next-intl"
-import { Badge } from "@eve-super-agent/ui/components/badge"
 import { Bubble, BubbleContent } from "@eve-super-agent/ui/components/bubble"
 import {
   Message,
@@ -16,6 +15,7 @@ import {
   ThreadText,
   type Speaker,
 } from "./channel-parts"
+import { OrderCard } from "./order-card"
 
 // I9 · Customer channel: order update and specialist reply (channel: the customer's own chat). What the customer of a
 // business sees: Eve, speaking for the business and saying it is an assistant, sends an order update unasked; when
@@ -58,24 +58,11 @@ export function CustomerChannelView({
     >
       <ThreadMessage from={channel.assistant} time={update.time}>
         <ThreadText text={update.text} />
-        <Bubble variant="outline" className="max-md:max-w-full">
-          <BubbleContent>
-            <div className="grid gap-2 py-1">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-label">{update.title}</span>
-                <Badge variant="info">{t("shipped")}</Badge>
-              </div>
-              <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 md:gap-x-6">
-                {update.details.map((detail) => (
-                  <div key={detail.label} className="contents">
-                    <dt className="text-muted-foreground">{detail.label}</dt>
-                    <dd>{detail.value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-          </BubbleContent>
-        </Bubble>
+        <OrderCard
+          title={update.title}
+          status={t("shipped")}
+          details={update.details}
+        />
       </ThreadMessage>
       <Message align="end">
         <MessageContent>

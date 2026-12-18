@@ -1,5 +1,5 @@
 {
-  "id": "cdab2eec-62cf-4d8c-ab9f-dccc05c076b2",
+  "id": "e1e2ae20-3b29-4045-81fa-f867c72d1d6a",
   "prevId": "a50ea6bf-6b4b-4703-997d-6a0e9d16c948",
   "version": "7",
   "dialect": "postgresql",
@@ -4755,37 +4755,6 @@
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
-        },
-        "verified_phone": {
-          "name": "verified_phone",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "check_phone": {
-          "name": "check_phone",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "check_code_hash": {
-          "name": "check_code_hash",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "check_expires_at": {
-          "name": "check_expires_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "check_tries": {
-          "name": "check_tries",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 0
         }
       },
       "indexes": {
@@ -7591,6 +7560,18 @@
           "primaryKey": false,
           "notNull": false
         },
+        "takeover_at": {
+          "name": "takeover_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "access_hash": {
+          "name": "access_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
         "resolved_by": {
           "name": "resolved_by",
           "type": "text",
@@ -7734,6 +7715,12 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true
+        },
+        "card": {
+          "name": "card",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
         },
         "created_at": {
           "name": "created_at",

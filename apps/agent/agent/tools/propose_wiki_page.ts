@@ -5,9 +5,9 @@ import {
   propose,
 } from "@eve-super-agent/db"
 import { defineDynamic, defineTool } from "eve/tools"
-import { always } from "eve/tools/approval"
 import { z } from "zod"
 
+import { askFor } from "../lib/approval-policy"
 import {
   dataAccess,
   findReadablePage,
@@ -45,13 +45,12 @@ export default defineDynamic(async (ctx) => {
         .optional()
         .describe("One line on why, shown to the reviewers."),
     }),
-    approval: {
-      request: always(),
-      prompt: ({ input }) =>
-        input.page
-          ? `Propose a new text for “${input.title}” to the wiki reviewers?`
-          : `Propose a new wiki page “${input.title}” to the wiki reviewers?`,
-    },
+    // It leaves the chat for the reviewers: a post, which the approval policy (H4) asks about by default.
+    approval: askFor("post", ({ input }) =>
+      input.page
+        ? `Propose a new text for “${input.title}” to the wiki reviewers?`
+        : `Propose a new wiki page “${input.title}” to the wiki reviewers?`
+    ),
     async execute({ title, body, page, reason }) {
       const db = getDb()
       if (page) {

@@ -190,7 +190,8 @@
     "channel": {
       "web": {
         "name": "Chat sul sito",
-        "detail": "Sulle pagine del tuo negozio"
+        "detail": "Sulle pagine del tuo negozio",
+        "address": "La chat dei tuoi clienti, su {address}"
       },
       "email": {
         "name": "Email",

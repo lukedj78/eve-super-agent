@@ -2,8 +2,11 @@ import { createHmac, generateKeyPairSync, sign } from "node:crypto"
 import { createServer, type Server } from "node:http"
 import type { AddressInfo } from "node:net"
 import {
+  putSupportOrder,
+  replyToSupportCase,
   saveWorkspaceChannel,
   schema,
+  setSupportTakeover,
   startPhoneCheck,
 } from "@eve-super-agent/db"
 import { Client } from "eve/client"
@@ -1187,4 +1190,206 @@ describe("Email", () => {
     expect(refunds.length).toBeGreaterThan(0)
     expect(refunds.filter((row) => row.settledAt === null)).toEqual([])
   }, 120_000)
+})
+
+describe("Customer chat", () => {
+  type ChatView = {
+    business: string
+    status: string
+    joined: { name: string; at: string } | null
+    messages: {
+      from: string
+      author: string
+      text: string
+      card: { order: string; status: string } | null
+    }[]
+  }
+  let slug = ""
+  const base = () => `${agent.base}/eve/v1/customer/${slug}`
+  const read = async (chat: string, secret: string) => {
+    const response = await fetch(`${base()}/chats/${chat}`, {
+      headers: { "x-chat-secret": secret },
+    })
+    return {
+      status: response.status,
+      body: (await response.json()) as ChatView,
+    }
+  }
+  const say = (chat: string, secret: string, text: string) =>
+    fetch(`${base()}/chats/${chat}/messages`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-chat-secret": secret },
+      body: JSON.stringify({ text }),
+    })
+  async function waitFor(
+    chat: string,
+    secret: string,
+    test: (view: ChatView) => boolean,
+    timeout = 30_000
+  ) {
+    const deadline = Date.now() + timeout
+    for (;;) {
+      const { body } = await read(chat, secret)
+      if (test(body)) return body
+      if (Date.now() > deadline)
+        throw new Error(
+          `${JSON.stringify(body, null, 1)}\n${agent.log().slice(-3000)}`
+        )
+      await new Promise((resolve) => setTimeout(resolve, 250))
+    }
+  }
+
+  beforeAll(async () => {
+    const [org] = await database.db
+      .select({ slug: schema.organization.slug })
+      .from(schema.organization)
+      .where(eq(schema.organization.id, alpha))
+    slug = org!.slug
+    // K3: Alpha turned support on, with the web chat and order updates.
+    await database.db
+      .insert(schema.tenantSettings)
+      .values({ organizationId: alpha, enabledModules: ["support"] })
+      .onConflictDoUpdate({
+        target: schema.tenantSettings.organizationId,
+        set: { enabledModules: ["support"] },
+      })
+    await database.db.insert(schema.supportSettings).values({
+      organizationId: alpha,
+      channels: { web: true, email: true, sms: false, updates: true },
+    })
+    await putSupportOrder(database.db, alpha, {
+      number: "4471",
+      customerName: "Lena Weber",
+      customerEmail: "lena@customer.test",
+      items: "Stoneware mug set, linen napkins",
+      totalCents: 8400,
+      status: "processing",
+      placedAt: new Date(Date.now() - 2 * 86_400_000),
+      shippedAt: null,
+      deliveredAt: null,
+    })
+  })
+
+  it("answers as the business, sends the update when the order ships, and hands over to a person (I9)", async () => {
+    expect(await (await fetch(base())).json()).toEqual({
+      business: "Alpha",
+      open: true,
+    })
+    const started = await fetch(`${base()}/chats`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        name: "Lena Weber",
+        email: "Lena@Customer.test",
+        text: "ORDERQ where is my order 4471?",
+      }),
+    })
+    expect(started.status).toBe(201)
+    const { chat, secret } = (await started.json()) as {
+      chat: string
+      secret: string
+    }
+    // Eve looks the order up and answers under the business's name.
+    let view = await waitFor(chat, secret, (v) =>
+      v.messages.some((m) => m.text === "Your order 4471 is processing.")
+    )
+    expect(view.messages.at(-1)).toMatchObject({ from: "eve", author: "Alpha" })
+    // Only this browser reads it.
+    expect((await read(chat, "not-the-secret")).status).toBe(404)
+
+    // The store marks it shipped: the update arrives unasked, as a card, once.
+    const shipped = {
+      number: "4471",
+      customerName: "Lena Weber",
+      customerEmail: "lena@customer.test",
+      items: "Stoneware mug set, linen napkins",
+      totalCents: 8400,
+      status: "shipped" as const,
+      placedAt: new Date(Date.now() - 2 * 86_400_000),
+      shippedAt: new Date(),
+      deliveredAt: null,
+    }
+    await putSupportOrder(database.db, alpha, shipped)
+    await putSupportOrder(database.db, alpha, shipped)
+    view = (await read(chat, secret)).body
+    const updates = view.messages.filter((m) => m.card?.order === "4471")
+    expect(updates).toHaveLength(1)
+    expect(updates[0]).toMatchObject({
+      from: "eve",
+      text: "Hi Lena, good news: your order is on its way.",
+      card: { order: "4471", status: "shipped" },
+    })
+
+    // A new address after shipping is not allowed: Eve says why and hands it to a specialist.
+    expect(
+      (await say(chat, secret, "ADDRESS can I change the address of 4471?"))
+        .status
+    ).toBe(202)
+    await waitFor(chat, secret, (v) => v.status === "escalated")
+    await waitFor(chat, secret, (v) =>
+      v.messages.some((m) =>
+        m.text.startsWith("Your order has already shipped")
+      )
+    )
+
+    // Alice takes it over and answers; the customer sees she joined, and Eve stays silent from now on.
+    expect(
+      await setSupportTakeover(database.db, alpha, chat, alice.userId, true)
+    ).toBe("ok")
+    expect(
+      await replyToSupportCase(
+        database.db,
+        alpha,
+        chat,
+        alice.userId,
+        "Alice",
+        "Hi Lena, I'm Alice. I can redirect it to a pickup point near you."
+      )
+    ).toBe("ok")
+    view = (await read(chat, secret)).body
+    expect(view.status).toBe("specialist")
+    expect(view.joined?.name).toBe("Alice")
+    expect(view.messages.at(-1)).toMatchObject({
+      from: "specialist",
+      author: "Alice",
+    })
+    expect((await say(chat, secret, "ORDERQ thanks! 4471")).status).toBe(202)
+    await new Promise((resolve) => setTimeout(resolve, 4_000))
+    view = (await read(chat, secret)).body
+    expect(view.messages.at(-1)).toMatchObject({
+      from: "customer",
+      text: "ORDERQ thanks! 4471",
+    })
+  }, 120_000)
+
+  it("tells nobody about an order that is not theirs (I9)", async () => {
+    const started = await fetch(`${base()}/chats`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        name: "Someone",
+        email: "someone@elsewhere.test",
+        text: "ORDERQ where is order 4471?",
+      }),
+    })
+    const { chat, secret } = (await started.json()) as {
+      chat: string
+      secret: string
+    }
+    const view = await waitFor(chat, secret, (v) =>
+      v.messages.some((m) => m.from === "eve")
+    )
+    expect(view.messages.at(-1)?.text).toBe(
+      "I can't find an order with that number for your email. Could you check it?"
+    )
+    expect(JSON.stringify(view)).not.toContain("Stoneware")
+    // And the update for 4471 never comes here.
+    expect(view.messages.some((m) => m.card)).toBe(false)
+  }, 60_000)
+
+  it("is closed where support or its web chat is off", async () => {
+    expect(
+      (await fetch(`${agent.base}/eve/v1/customer/no-such-place`)).status
+    ).toBe(404)
+  })
 })

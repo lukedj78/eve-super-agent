@@ -1,5 +1,10 @@
 import {
+  answeredScheduleRuns,
   answerScheduleRun,
+  claimScheduleRun,
+  continueScheduleRun,
+  dueScheduleRuns,
+  scheduleForRunNow,
   createSchedule,
   deleteSchedule,
   getSchedule,
@@ -300,5 +305,179 @@ describe("the next run", () => {
         new Date(Date.UTC(2026, 11, 18, 3))
       ).toISOString()
     ).toBe("2026-12-18T13:00:00.000Z")
+  })
+})
+
+describe("the runner", () => {
+  const at = (iso: string) => new Date(iso)
+  // A daily 08:00 in Rome is 07:00 UTC in winter.
+  const daily: ScheduleInput = {
+    ...report,
+    task: "Morning brief",
+    repeat: "daily",
+    day: null,
+  }
+
+  async function savedAt(id: string, iso: string) {
+    await ctx.db
+      .update(schema.schedule)
+      .set({ updatedAt: at(iso) })
+      .where(eq(schema.schedule.id, id))
+  }
+
+  it("finds each due schedule once, for the latest time it was due, as its own person", async () => {
+    const brief = await createSchedule(ctx.db, alpha, aliceId, daily)
+    await savedAt(brief.id, "2026-12-14T06:00:00Z")
+    const paused = await createSchedule(ctx.db, alpha, aliceId, {
+      ...daily,
+      active: false,
+    })
+    await savedAt(paused.id, "2026-12-14T06:00:00Z")
+    // Not yet due on the 14th before 07:00 UTC.
+    const before = await dueScheduleRuns(ctx.db, at("2026-12-14T06:59:00Z"))
+    expect(before.find((r) => r.scheduleId === brief.id)).toBeUndefined()
+    // Three days missed: one run, for the 17th.
+    const due = await dueScheduleRuns(ctx.db, at("2026-12-17T09:00:00Z"))
+    const mine = due.filter((r) => r.scheduleId === brief.id)
+    expect(mine).toHaveLength(1)
+    expect(mine[0]).toMatchObject({
+      organizationId: alpha,
+      userId: aliceId,
+      task: "Morning brief",
+      occurrence: at("2026-12-17T07:00:00Z"),
+    })
+    expect(due.find((r) => r.scheduleId === paused.id)).toBeUndefined()
+
+    // Claimed once; a second tick's claim of the same run records nothing.
+    const run = { status: "done" as const, output: ["Brief sent."] }
+    const times = {
+      startedAt: at("2026-12-17T09:00:00Z"),
+      finishedAt: at("2026-12-17T09:01:00Z"),
+    }
+    expect(
+      await claimScheduleRun(ctx.db, alpha, brief.id, mine[0]!.runId, {
+        ...run,
+        ...times,
+      })
+    ).toBe(true)
+    expect(
+      await claimScheduleRun(ctx.db, alpha, brief.id, mine[0]!.runId, {
+        ...run,
+        ...times,
+      })
+    ).toBe(false)
+    // Another workspace cannot record a run on it.
+    expect(
+      await claimScheduleRun(ctx.db, beta, brief.id, "other-run", {
+        ...run,
+        ...times,
+      })
+    ).toBe(false)
+    const after = await dueScheduleRuns(ctx.db, at("2026-12-17T09:30:00Z"))
+    expect(after.find((r) => r.scheduleId === brief.id)).toBeUndefined()
+    const nextDay = await dueScheduleRuns(ctx.db, at("2026-12-18T07:05:00Z"))
+    expect(nextDay.find((r) => r.scheduleId === brief.id)?.occurrence).toEqual(
+      at("2026-12-18T07:00:00Z")
+    )
+    await deleteSchedule(ctx.db, alpha, aliceId, brief.id)
+    await deleteSchedule(ctx.db, alpha, aliceId, paused.id)
+  })
+
+  it("leaves out the schedules of a person no longer in the workspace", async () => {
+    const mias = await createSchedule(ctx.db, beta, miaId, daily)
+    await savedAt(mias.id, "2026-12-14T06:00:00Z")
+    const now = at("2026-12-17T09:00:00Z")
+    expect(
+      (await dueScheduleRuns(ctx.db, now)).some((r) => r.scheduleId === mias.id)
+    ).toBe(true)
+    await ctx.db
+      .delete(schema.member)
+      .where(eq(schema.member.id, `mia-${beta}`))
+    expect(
+      (await dueScheduleRuns(ctx.db, now)).some((r) => r.scheduleId === mias.id)
+    ).toBe(false)
+  })
+
+  it("carries on an answered run once, and asks again when the run does", async () => {
+    const scan = await createSchedule(ctx.db, alpha, aliceId, daily)
+    const [due] = (
+      await dueScheduleRuns(ctx.db, at("2099-01-01T09:00:00Z"))
+    ).filter((r) => r.scheduleId === scan.id)
+    await claimScheduleRun(ctx.db, alpha, scan.id, due!.runId, {
+      status: "waiting",
+      output: ["Found a new plan."],
+      question: { text: "Add it?", options: ["Approve", "Deny"] },
+      startedAt: new Date(),
+      finishedAt: new Date(),
+    })
+    expect(
+      (await answeredScheduleRuns(ctx.db)).some((r) => r.runId === due!.runId)
+    ).toBe(false)
+    await answerScheduleRun(ctx.db, alpha, aliceId, due!.runId, "Approve")
+    const [answered] = (await answeredScheduleRuns(ctx.db)).filter(
+      (r) => r.runId === due!.runId
+    )
+    expect(answered).toMatchObject({
+      organizationId: alpha,
+      userId: aliceId,
+      answer: "Approve",
+      question: { text: "Add it?" },
+    })
+    const result = {
+      status: "waiting" as const,
+      output: ["Added. One more?"],
+      question: { text: "Send it?", options: ["Approve", "Deny"] },
+      finishedAt: new Date(),
+    }
+    expect(
+      await continueScheduleRun(
+        ctx.db,
+        beta,
+        due!.runId,
+        answered!.answeredAt,
+        result
+      )
+    ).toBe(false)
+    expect(
+      await continueScheduleRun(
+        ctx.db,
+        alpha,
+        due!.runId,
+        answered!.answeredAt,
+        result
+      )
+    ).toBe(true)
+    expect(
+      await continueScheduleRun(
+        ctx.db,
+        alpha,
+        due!.runId,
+        answered!.answeredAt,
+        result
+      )
+    ).toBe(false)
+    // Asked again: it waits for a new answer.
+    expect(await latestScheduleRun(ctx.db, alpha, aliceId)).toMatchObject({
+      id: due!.runId,
+      status: "waiting",
+      question: { text: "Send it?" },
+      answer: null,
+    })
+    expect(
+      (await answeredScheduleRuns(ctx.db)).some((r) => r.runId === due!.runId)
+    ).toBe(false)
+    await deleteSchedule(ctx.db, alpha, aliceId, scan.id)
+  })
+
+  it("runs now only the person's own schedule", async () => {
+    const own = await createSchedule(ctx.db, alpha, aliceId, daily)
+    expect(
+      await scheduleForRunNow(ctx.db, alpha, aliceId, own.id)
+    ).toMatchObject({ scheduleId: own.id, task: "Morning brief" })
+    expect(await scheduleForRunNow(ctx.db, alpha, miaId, own.id)).toBeNull()
+    await expect(
+      scheduleForRunNow(ctx.db, beta, aliceId, own.id)
+    ).rejects.toThrow()
+    await deleteSchedule(ctx.db, alpha, aliceId, own.id)
   })
 })

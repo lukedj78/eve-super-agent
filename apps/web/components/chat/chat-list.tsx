@@ -39,6 +39,7 @@ import {
   useChats,
   type ChatEntry,
 } from "@/lib/chat-history"
+import { confirmText } from "@/components/agent/confirm-text"
 
 /** "Today", "Yesterday", then the date, in the page's language. */
 function when(time: number, locale: string) {
@@ -103,7 +104,9 @@ export function ChatList({ onNavigate }: { onNavigate?: () => void }) {
         </div>
       ) : chats.length === 0 ? (
         // An empty side column is one muted line under its label (DESIGN.md, Empty states).
-        <p className="m-0 text-sm text-muted-foreground">{t("list.emptyTitle")}</p>
+        <p className="m-0 text-sm text-muted-foreground">
+          {t("list.emptyTitle")}
+        </p>
       ) : (
         <ul className="m-0 grid list-none gap-1 p-0">
           {chats.map((chat) => (
@@ -168,7 +171,10 @@ function ChatRow({
           <Icon name="more-horizontal" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-auto">
-          <DropdownMenuItem variant="destructive" onClick={() => setConfirming(true)}>
+          <DropdownMenuItem
+            variant="destructive"
+            onClick={() => setConfirming(true)}
+          >
             <DropdownMenuItemIcon>
               <Icon name="trash" />
             </DropdownMenuItemIcon>
@@ -180,11 +186,14 @@ function ChatRow({
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>{t("deleteTitle", { title })}</AlertDialogTitle>
-            <AlertDialogDescription>{t("deleteDescription")}</AlertDialogDescription>
+            <AlertDialogDescription>
+              {t("deleteDescription")}
+            </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
             <AlertDialogAction
+              data-agent-confirm={confirmText(t("deleteTitle", { title }))}
               variant="destructive"
               onClick={() => {
                 setConfirming(false)

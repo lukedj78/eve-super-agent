@@ -22,11 +22,11 @@ import {
 } from "@eve-super-agent/ui/components/trace"
 
 import { Attachments } from "./attachments"
-import { InteractionCard } from "./interaction-card"
+import { InteractionCard, type Answer } from "./interaction-card"
 import { Markdown } from "./markdown"
 import { MessageActions } from "./message-actions"
 
-export type Answer = { interactionId: string; optionId: string }
+export type { Answer } from "./interaction-card"
 
 const statusOf: Record<EveToolPart["state"], TraceStatus | undefined> = {
   streaming: "running",
@@ -57,15 +57,48 @@ function StatusIcon({ status }: { status?: TraceStatus }) {
 function ToolLine({ part }: { part: EveToolPart }) {
   const t = useTranslations("Chat.tool")
   const status = statusOf[part.state]
+  // A failed call says what failed in words (B5), not only that it failed.
+  const detail =
+    part.state === "failed" && part.error?.message
+      ? part.error.message
+      : t(part.state)
   return (
     <TraceLine status={status}>
       <TraceIcon>
         <StatusIcon status={status} />
       </TraceIcon>
       <TraceTitle>
-        {part.label} · {t(part.state)}
+        {part.label}
+        <span className="text-muted-foreground"> · {detail}</span>
       </TraceTitle>
     </TraceLine>
+  )
+}
+
+/** The calls of one run, folded under "N steps" (B5): open while one is still working or one failed. */
+function ToolGroup({ parts }: { parts: EveToolPart[] }) {
+  const t = useTranslations("Screens.B5")
+  const working = parts.some((part) => statusOf[part.state] === "running")
+  const failed = parts.some((part) => statusOf[part.state] === "error")
+  if (parts.length === 1) return <ToolLine part={parts[0]!} />
+  return (
+    <TraceCollapsible defaultOpen={working || failed}>
+      <TraceCollapsibleTrigger>
+        <TraceLine status={working ? "running" : failed ? "error" : undefined}>
+          <TraceIcon>
+            <Icon name={working ? "loader-circle" : "wrench"} />
+          </TraceIcon>
+          <TraceTitle>{t("steps", { count: parts.length })}</TraceTitle>
+        </TraceLine>
+      </TraceCollapsibleTrigger>
+      <TraceCollapsibleContent>
+        <Trace>
+          {parts.map((part) => (
+            <ToolLine key={part.callId} part={part} />
+          ))}
+        </Trace>
+      </TraceCollapsibleContent>
+    </TraceCollapsible>
   )
 }
 
@@ -109,11 +142,7 @@ function blocksOf(parts: readonly EveMessagePart[]): Block[] {
       const last = blocks.at(-1)
       if (last?.kind === "steps") last.parts.push(part)
       else blocks.push({ kind: "steps", parts: [part] })
-      if (
-        part.type === "tool" &&
-        part.interaction &&
-        part.interaction.request.kind !== "sign-in"
-      ) {
+      if (part.type === "tool" && part.interaction) {
         asked.push(part.interaction)
       }
       continue
@@ -121,7 +150,7 @@ function blocksOf(parts: readonly EveMessagePart[]): Block[] {
     flush()
     if (part.type === "text") {
       if (part.text.trim()) blocks.push({ kind: "text", text: part.text })
-    } else if (part.type === "interaction" && part.request.kind !== "sign-in") {
+    } else if (part.type === "interaction") {
       blocks.push({ kind: "interaction", interaction: part })
     }
   }
@@ -189,16 +218,13 @@ export function MessageView({
             )
           }
           // Reasoning reads first, then the calls it led to.
-          const ordered = [...block.parts].sort(
-            (a, b) =>
-              Number(b.type === "reasoning") - Number(a.type === "reasoning")
+          const tools = block.parts.filter(
+            (part): part is EveToolPart => part.type === "tool"
           )
           return (
             <Trace key={index}>
-              {ordered.map((part, at) =>
-                part.type === "tool" ? (
-                  <ToolLine key={part.callId} part={part} />
-                ) : part.type === "reasoning" ? (
+              {block.parts.map((part, at) =>
+                part.type === "reasoning" ? (
                   <Reasoning
                     key={part.id ?? at}
                     text={part.text}
@@ -206,6 +232,7 @@ export function MessageView({
                   />
                 ) : null
               )}
+              {tools.length > 0 && <ToolGroup parts={tools} />}
             </Trace>
           )
         })}

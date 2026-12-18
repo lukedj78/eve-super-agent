@@ -120,86 +120,112 @@ export function AskQuestionView({
         }
       >
         {!answered && (
-          <Card size="sm">
-            <CardHeader>
-              <CardTitle render={<h3 />}>{t("title")}</CardTitle>
-              <CardAction>
-                <Badge variant="warning">{t("waiting")}</Badge>
-              </CardAction>
-            </CardHeader>
-            <CardContent>
-              <Questionnaire
-                aria-label={t("title")}
-                shortcuts="letters"
-                defaultItem={active}
-                onSubmit={(event) => {
-                  event.preventDefault()
-                  const data = new FormData(event.currentTarget)
-                  onSubmit?.(
-                    Object.fromEntries(
-                      set.questions.map((question) => [
-                        question.name,
-                        String(data.get(question.name) ?? ""),
-                      ])
-                    )
-                  )
-                }}
-              >
-                {set.questions.length > 1 && <QuestionnaireProgress />}
-                {set.questions.map((question) => (
-                  <QuestionnaireItem
-                    key={question.name}
-                    name={question.name}
-                    required={question.required}
-                  >
-                    <QuestionnaireTitle>{question.title}</QuestionnaireTitle>
-                    {question.description && (
-                      <QuestionnaireDescription>
-                        {question.description}
-                      </QuestionnaireDescription>
-                    )}
-                    {question.choices ? (
-                      <QuestionnaireChoices>
-                        {question.choices.map((choice) => (
-                          <QuestionnaireChoice
-                            key={choice.value}
-                            value={choice.value}
-                          >
-                            {choice.label}
-                            {choice.detail && (
-                              <QuestionnaireChoiceDescription>
-                                {choice.detail}
-                              </QuestionnaireChoiceDescription>
-                            )}
-                          </QuestionnaireChoice>
-                        ))}
-                        <QuestionnaireInput
-                          aria-label={t("other")}
-                          placeholder={t("otherPlaceholder")}
-                        />
-                      </QuestionnaireChoices>
-                    ) : (
-                      <QuestionnaireInput
-                        aria-label={question.title}
-                        placeholder={question.placeholder}
-                      />
-                    )}
-                    <QuestionnaireError>
-                      {question.required ? t("required") : t("check")}
-                    </QuestionnaireError>
-                  </QuestionnaireItem>
-                ))}
-                <QuestionnaireActions>
-                  <QuestionnairePrevious>{t("previous")}</QuestionnairePrevious>
-                  <QuestionnaireSkip>{t("skip")}</QuestionnaireSkip>
-                  <QuestionnaireNext>{t("next")}</QuestionnaireNext>
-                  <QuestionnaireSubmit>{t("send")}</QuestionnaireSubmit>
-                </QuestionnaireActions>
-              </Questionnaire>
-            </CardContent>
-          </Card>
+          <QuestionCard
+            questions={set.questions}
+            active={active}
+            onSubmit={onSubmit}
+          />
         )}
       </AssistantMessage>
     </ConversationColumn>
+  )
+}
+
+/**
+ * The card itself, as the chat draws it while the turn waits: one question at a time with its progress, letters to
+ * pick, a typed answer in place of a choice. The answers go back by question name: a choice's value or the words typed.
+ */
+export function QuestionCard({
+  title,
+  questions,
+  active,
+  onSubmit,
+}: {
+  title?: string
+  questions: readonly Question[]
+  /** The question on screen (its name); the first by default. */
+  active?: string
+  onSubmit?: (answers: Record<string, string>) => void
+}) {
+  const t = useTranslations("Screens.B8")
+  return (
+    <Card size="sm">
+      <CardHeader>
+        <CardTitle render={<h3 />}>{title ?? t("title")}</CardTitle>
+        <CardAction>
+          <Badge variant="warning">{t("waiting")}</Badge>
+        </CardAction>
+      </CardHeader>
+      <CardContent>
+        <Questionnaire
+          aria-label={title ?? t("title")}
+          shortcuts="letters"
+          defaultItem={active}
+          onSubmit={(event) => {
+            event.preventDefault()
+            const data = new FormData(event.currentTarget)
+            onSubmit?.(
+              Object.fromEntries(
+                questions.map((question) => [
+                  question.name,
+                  String(data.get(question.name) ?? ""),
+                ])
+              )
+            )
+          }}
+        >
+          {questions.length > 1 && <QuestionnaireProgress />}
+          {questions.map((question) => (
+            <QuestionnaireItem
+              key={question.name}
+              name={question.name}
+              required={question.required}
+            >
+              <QuestionnaireTitle>{question.title}</QuestionnaireTitle>
+              {question.description && (
+                <QuestionnaireDescription>
+                  {question.description}
+                </QuestionnaireDescription>
+              )}
+              {question.choices ? (
+                <QuestionnaireChoices>
+                  {question.choices.map((choice) => (
+                    <QuestionnaireChoice
+                      key={choice.value}
+                      value={choice.value}
+                    >
+                      {choice.label}
+                      {choice.detail && (
+                        <QuestionnaireChoiceDescription>
+                          {choice.detail}
+                        </QuestionnaireChoiceDescription>
+                      )}
+                    </QuestionnaireChoice>
+                  ))}
+                  <QuestionnaireInput
+                    aria-label={t("other")}
+                    placeholder={t("otherPlaceholder")}
+                  />
+                </QuestionnaireChoices>
+              ) : (
+                <QuestionnaireInput
+                  aria-label={question.title}
+                  placeholder={question.placeholder}
+                />
+              )}
+              <QuestionnaireError>
+                {question.required ? t("required") : t("check")}
+              </QuestionnaireError>
+            </QuestionnaireItem>
+          ))}
+          <QuestionnaireActions>
+            <QuestionnairePrevious>{t("previous")}</QuestionnairePrevious>
+            <QuestionnaireSkip>{t("skip")}</QuestionnaireSkip>
+            <QuestionnaireNext>{t("next")}</QuestionnaireNext>
+            <QuestionnaireSubmit>{t("send")}</QuestionnaireSubmit>
+          </QuestionnaireActions>
+        </Questionnaire>
+      </CardContent>
+    </Card>
   )
 }

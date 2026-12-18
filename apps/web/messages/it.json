@@ -112,21 +112,15 @@
       "drop": "Rilascia i file per allegarli"
     },
     "error": {
-      "title": "Eve non ha potuto rispondere",
-      "description": "L'agente non ha risposto. Controlla che sia in esecuzione, poi invia di nuovo il messaggio.",
       "openTitle": "Impossibile aprire questa chat",
       "openDescription": "L'agente non ha una sessione con questo indirizzo, oppure non ha risposto. Inizia una nuova chat o controlla che l'agente sia in esecuzione."
     },
     "interaction": {
       "approval": {
-        "title": "Serve la tua approvazione",
-        "waiting": "In attesa di approvazione",
-        "settled": "Deciso"
+        "title": "Serve la tua approvazione"
       },
       "question": {
-        "title": "Eve ha una domanda",
-        "waiting": "In attesa della tua risposta",
-        "settled": "Risposto"
+        "answeredWith": "Risposta: {answer}"
       },
       "outcome": {
         "accepted": "Accettato.",
@@ -137,6 +131,9 @@
         "interrupted": "Interrotto.",
         "abandoned": "Abbandonato.",
         "expired": "Scaduto."
+      },
+      "signIn": {
+        "ended": "{app}: {outcome}"
       }
     },
     "list": {

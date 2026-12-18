@@ -22,7 +22,7 @@ import {
   FieldDescription,
   FieldLabel,
 } from "@eve-super-agent/ui/components/field"
-import { Icon } from "@eve-super-agent/ui/components/icon"
+import { Icon, type IconName } from "@eve-super-agent/ui/components/icon"
 import { Textarea } from "@eve-super-agent/ui/components/textarea"
 import { Trace } from "@eve-super-agent/ui/components/trace"
 import { Typeset } from "@eve-super-agent/ui/components/typography"
@@ -84,11 +84,6 @@ export function ApprovalCardView({
     { label: t("subject"), value: approval.subject },
     { label: t("from"), value: approval.from },
   ]
-  const preview = (
-    <Typeset preset="chat">
-      <blockquote>{approval.preview}</blockquote>
-    </Typeset>
-  )
   const waiting = stage === "waiting" || stage === "rejecting"
   return (
     <ConversationColumn composer={<ComposerShape busy={waiting && !error} />}>
@@ -114,118 +109,181 @@ export function ApprovalCardView({
           </Trace>
         }
       >
-        {error ? (
-          <ApprovalCard
-            title={approval.title}
-            description={approval.summary}
-            status={{ label: t("failed"), tone: "danger" }}
-            details={details}
-            primary={{
-              label: t("tryAgain"),
-              icon: "refresh-cw",
-              confirm: t("confirm", { to: approval.to }),
-              onClick: () => onRetry?.(),
-            }}
-          >
-            <Alert variant="destructive" inset live>
-              <Icon name="circle-alert" />
-              <AlertTitle>{t("errorTitle")}</AlertTitle>
-              <AlertDescription>
-                {error.message ?? t("errorDescription")}
-              </AlertDescription>
-            </Alert>
-          </ApprovalCard>
-        ) : stage === "rejecting" ? (
-          <Card size="sm">
-            <CardHeader>
-              <CardTitle render={<h3 />}>{t("rejectTitle")}</CardTitle>
-              <CardDescription>{approval.title}</CardDescription>
-              <CardAction>
-                <Badge variant="warning">{t("waiting")}</Badge>
-              </CardAction>
-            </CardHeader>
-            <form
-              onSubmit={(event) => {
-                event.preventDefault()
-                const field = new FormData(event.currentTarget).get("reason")
-                onReject?.(typeof field === "string" ? field.trim() : "")
-              }}
-            >
-              <CardContent>
-                <Field>
-                  <FieldLabel htmlFor="b6-reason">
-                    {t("reasonLabel")}
-                  </FieldLabel>
-                  <Textarea
-                    id="b6-reason"
-                    name="reason"
-                    rows={2}
-                    defaultValue={reason}
-                    placeholder={t("reasonPlaceholder")}
-                  />
-                  <FieldDescription>{t("reasonHint")}</FieldDescription>
-                </Field>
-              </CardContent>
-              <CardFooter>
-                <div className="flex w-full flex-wrap justify-end gap-2">
-                  <Button type="button" variant="ghost">
-                    {t("back")}
-                  </Button>
-                  <Button type="submit">{t("sendRejection")}</Button>
-                </div>
-              </CardFooter>
-            </form>
-          </Card>
-        ) : stage === "rejected" ? (
-          <Card size="sm">
-            <CardHeader>
-              <CardTitle render={<h3 />}>{approval.title}</CardTitle>
-              <CardDescription>
-                {t("rejectedDescription", { time: approval.decidedAt })}
-              </CardDescription>
-              <CardAction>
-                <Badge variant="destructive">{t("rejected")}</Badge>
-              </CardAction>
-            </CardHeader>
-            <CardContent>
-              <div className="grid gap-1.5">
-                <span className="text-caption text-muted-foreground">
-                  {t("yourReason")}
-                </span>
-                <Typeset preset="chat">
-                  <blockquote>{reason}</blockquote>
-                </Typeset>
-              </div>
-            </CardContent>
-          </Card>
-        ) : (
-          <ApprovalCard
-            title={approval.title}
-            description={approval.summary}
-            status={
-              stage === "approved"
-                ? { label: t("approved"), tone: "success" }
-                : { label: t("waiting"), tone: "warning" }
-            }
-            details={details}
-            decided={
-              stage === "approved"
-                ? t("sent", { to: approval.to, time: approval.decidedAt })
-                : undefined
-            }
-            primary={{
-              label: t("approve"),
-              icon: "send",
-              confirm: t("confirm", { to: approval.to }),
-              irreversible: t("irreversible"),
-              onClick: () => onApprove?.(),
-            }}
-            secondary={[{ label: t("reject"), onClick: () => onReject?.("") }]}
-          >
-            {preview}
-          </ApprovalCard>
-        )}
+        <ApprovalStageCard
+          title={approval.title}
+          summary={approval.summary}
+          details={details}
+          preview={approval.preview}
+          stage={stage}
+          reason={reason}
+          error={error}
+          approve={{ label: t("approve"), icon: "send" }}
+          confirm={t("confirm", { to: approval.to })}
+          irreversible={t("irreversible")}
+          decided={
+            stage === "approved"
+              ? t("sent", { to: approval.to, time: approval.decidedAt })
+              : t("rejectedDescription", { time: approval.decidedAt })
+          }
+          onApprove={onApprove}
+          onReject={onReject}
+          onRetry={onRetry}
+        />
       </AssistantMessage>
     </ConversationColumn>
+  )
+}
+
+/**
+ * The card itself, as the chat draws it in the turn that waits: what will happen and to whom, the one yellow Approve,
+ * Reject that asks for one sentence, and once decided what happened (approved with when, rejected with the reason,
+ * failed with Try again).
+ */
+export function ApprovalStageCard({
+  title,
+  summary,
+  details,
+  preview,
+  stage = "waiting",
+  reason,
+  error,
+  approve,
+  confirm,
+  irreversible,
+  decided,
+  onApprove,
+  onReject,
+  onBack,
+  onRetry,
+}: {
+  title: string
+  summary: string
+  details: readonly { label: string; value: string }[]
+  /** The words that will go out, quoted. */
+  preview?: string
+  stage?: ApprovalStage
+  reason?: string
+  error?: ScreenError
+  approve: { label: string; icon?: IconName }
+  /** The question Approve answers, for an assistant that presses it. */
+  confirm: string
+  irreversible?: string
+  /** Once decided: when, and to whom. */
+  decided?: string
+  onApprove?: () => void
+  /** With no words, Reject asks for them; with words, it sends them. */
+  onReject?: (reason: string) => void
+  onBack?: () => void
+  onRetry?: () => void
+}) {
+  const t = useTranslations("Screens.B6")
+  return error ? (
+    <ApprovalCard
+      title={title}
+      description={summary}
+      status={{ label: t("failed"), tone: "danger" }}
+      details={[...details]}
+      primary={{
+        label: t("tryAgain"),
+        icon: "refresh-cw",
+        confirm,
+        onClick: () => onRetry?.(),
+      }}
+    >
+      <Alert variant="destructive" inset live>
+        <Icon name="circle-alert" />
+        <AlertTitle>{t("errorTitle")}</AlertTitle>
+        <AlertDescription>
+          {error.message ?? t("errorDescription")}
+        </AlertDescription>
+      </Alert>
+    </ApprovalCard>
+  ) : stage === "rejecting" ? (
+    <Card size="sm">
+      <CardHeader>
+        <CardTitle render={<h3 />}>{t("rejectTitle")}</CardTitle>
+        <CardDescription>{title}</CardDescription>
+        <CardAction>
+          <Badge variant="warning">{t("waiting")}</Badge>
+        </CardAction>
+      </CardHeader>
+      <form
+        onSubmit={(event) => {
+          event.preventDefault()
+          const field = new FormData(event.currentTarget).get("reason")
+          onReject?.(typeof field === "string" ? field.trim() : "")
+        }}
+      >
+        <CardContent>
+          <Field>
+            <FieldLabel htmlFor="b6-reason">{t("reasonLabel")}</FieldLabel>
+            <Textarea
+              id="b6-reason"
+              name="reason"
+              rows={2}
+              defaultValue={reason}
+              placeholder={t("reasonPlaceholder")}
+            />
+            <FieldDescription>{t("reasonHint")}</FieldDescription>
+          </Field>
+        </CardContent>
+        <CardFooter>
+          <div className="flex w-full flex-wrap justify-end gap-2">
+            <Button type="button" variant="ghost" onClick={onBack}>
+              {t("back")}
+            </Button>
+            <Button type="submit">{t("sendRejection")}</Button>
+          </div>
+        </CardFooter>
+      </form>
+    </Card>
+  ) : stage === "rejected" ? (
+    <Card size="sm">
+      <CardHeader>
+        <CardTitle render={<h3 />}>{title}</CardTitle>
+        <CardDescription>{decided}</CardDescription>
+        <CardAction>
+          <Badge variant="destructive">{t("rejected")}</Badge>
+        </CardAction>
+      </CardHeader>
+      {reason && (
+        <CardContent>
+          <div className="grid gap-1.5">
+            <span className="text-caption text-muted-foreground">
+              {t("yourReason")}
+            </span>
+            <Typeset preset="chat">
+              <blockquote>{reason}</blockquote>
+            </Typeset>
+          </div>
+        </CardContent>
+      )}
+    </Card>
+  ) : (
+    <ApprovalCard
+      title={title}
+      description={summary}
+      status={
+        stage === "approved"
+          ? { label: t("approved"), tone: "success" }
+          : { label: t("waiting"), tone: "warning" }
+      }
+      details={[...details]}
+      decided={stage === "approved" ? decided : undefined}
+      primary={{
+        label: approve.label,
+        icon: approve.icon,
+        confirm,
+        irreversible,
+        onClick: () => onApprove?.(),
+      }}
+      secondary={[{ label: t("reject"), onClick: () => onReject?.("") }]}
+    >
+      {preview && (
+        <Typeset preset="chat">
+          <blockquote>{preview}</blockquote>
+        </Typeset>
+      )}
+    </ApprovalCard>
   )
 }

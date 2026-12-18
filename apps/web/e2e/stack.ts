@@ -13,6 +13,7 @@ const database = await startDatabase()
 const agent = await startAgent({
   name: "browser-tests",
   fixture: new URL("../../agent/test/e2e/browser-agent.ts", import.meta.url),
+  tools: new URL("../../agent/test/e2e/browser-tools/", import.meta.url),
   databaseUrl: database.url,
   secret,
   appUrl: baseURL,

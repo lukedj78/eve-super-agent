@@ -14,7 +14,10 @@
     "errorTitle": "This session could not open",
     "expiredTitle": "This link no longer works",
     "expiredDescription": "The session it pointed to was ended or removed. Ask the person who shared it for a new link, or start a chat of your own.",
-    "newChat": "New chat"
+    "newChat": "New chat",
+    "privateTitle": "This session is {owner}'s",
+    "privateDescription": "Only {owner} can go on in it. Ask them to share a read-only copy from the chat's Share menu, or start a chat of your own.",
+    "pageTitle": "Shared session"
   },
   "B14": {
     "badge": "Read-only",
@@ -27,7 +30,9 @@
     "errorTitle": "This copy could not open",
     "removedTitle": "This copy is no longer shared",
     "removedDescription": "{name} stopped sharing it. Ask for a new link, or start a chat of your own.",
-    "startChat": "Start a chat"
+    "startChat": "Start a chat",
+    "continueDraft": "Carry on from the shared conversation “{title}”. The last answer was: {answer}",
+    "pageTitle": "Shared conversation"
   },
   "B5": {
     "thinking": "Thinking",
@@ -238,10 +243,14 @@
     "conversation": "Conversation",
     "person": "Started by",
     "last": "Last message",
-    "rowDetail": "{messages} messages · {tokens} tokens · {last}",
+    "rowDetail": "{messages, plural, one {# message} other {# messages}} · {tokens} tokens · {last}",
     "emptyTitle": "No conversations yet",
     "emptyDescription": "Start a chat, or talk to Eve in Slack or on the phone: every conversation shows up here.",
     "newChat": "New chat",
-    "errorTitle": "Conversations could not load"
+    "errorTitle": "Conversations could not load",
+    "noMatch": "Nothing matches your search.",
+    "untitled": "Untitled conversation",
+    "none": "–",
+    "rowDetailNoUsage": "{messages, plural, one {# message} other {# messages}} · {last}"
   }
 }

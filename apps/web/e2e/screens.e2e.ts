@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright"
 import type { Page } from "@playwright/test"
 
 import admin from "../messages/screens/admin.en.json" with { type: "json" }
+import chat from "../messages/screens/chat.en.json" with { type: "json" }
 import knowledge from "../messages/screens/knowledge.en.json" with { type: "json" }
 import settings from "../messages/screens/settings.en.json" with { type: "json" }
 import memory from "../messages/screens/memory.en.json" with { type: "json" }
@@ -11,6 +12,7 @@ import work from "../messages/screens/work.en.json" with { type: "json" }
 import { codeFor, en, expect, newEmail, send, signUp, test } from "./people.ts"
 
 const C1 = voice.C1
+const { B4, B14, B17 } = chat
 const { K1, K2, K3 } = support
 const E1 = work.E1
 const E2 = work.E2
@@ -879,6 +881,80 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expect(page.getByText(C1.missing.engine)).toBeVisible()
       await expect(page.getByRole("button", { name: C1.start })).toHaveCount(0)
       await check(page, "voice without an engine")
+    })
+
+    test("all conversations, a shared copy and a session link", async ({
+      page,
+      context,
+    }) => {
+      await context.grantPermissions(["clipboard-read", "clipboard-write"])
+      await signUp(page)
+      await page.goto("/en/chat/history")
+      await expect(
+        page.getByRole("heading", { name: B17.emptyTitle })
+      ).toBeVisible()
+      await check(page, "all conversations, empty")
+      // A chat is recorded as it starts, and its Share menu shares a read-only copy and copies its link.
+      await page.goto("/en/chat")
+      await send(page, "Plan the spring launch")
+      await expect(
+        page.getByText("You asked: Plan the spring launch")
+      ).toBeVisible()
+      await expect(page).toHaveURL(/\/en\/chat\/[^/]+$/)
+      const conversation = page.url()
+      const share = page.getByRole("button", { name: en.Chat.shareMenu.label })
+      await share.click()
+      await page
+        .getByRole("menuitem", { name: en.Chat.shareMenu.shareCopy })
+        .click()
+      await expect(
+        page.getByText(en.Chat.shareMenu.copied).filter({ visible: true })
+      ).toBeVisible()
+      const link = await page.evaluate(() => navigator.clipboard.readText())
+      expect(link).toMatch(/\/en\/share\/[A-Za-z0-9_-]{32}$/)
+      // The history lists it, and its search narrows the rows.
+      await page.goto("/en/chat/history")
+      await expect(
+        page
+          // On a phone the whole row is the link (a row of the list, as the kit's rows are).
+          .locator("a")
+          .filter({ hasText: "Plan the spring launch", visible: true })
+      ).toBeVisible()
+      await check(page, "all conversations")
+      await page
+        .getByRole("searchbox", { name: B17.search })
+        .filter({ visible: true })
+        .fill("nothing like it")
+      await expect(
+        page.getByText(B17.noMatch).filter({ visible: true })
+      ).toBeVisible()
+      // The copy reads as it was shared, and goes once sharing stops.
+      await page.goto(link)
+      await expect(
+        page.getByText("You asked: Plan the spring launch")
+      ).toBeVisible()
+      await expect(page.getByText(B14.badge)).toBeVisible()
+      await check(page, "a shared copy")
+      await page.goto(conversation)
+      await expect(
+        page.getByText("You asked: Plan the spring launch")
+      ).toBeVisible()
+      await share.click()
+      await page.getByRole("menuitem", { name: en.Chat.shareMenu.stop }).click()
+      await expect(
+        page.getByText(en.Chat.shareMenu.stopped).filter({ visible: true })
+      ).toBeVisible()
+      await page.goto(link)
+      await expect(
+        page.getByRole("heading", { name: B14.removedTitle })
+      ).toBeVisible()
+      await check(page, "a copy no longer shared")
+      // A session link that leads nowhere says so.
+      await page.goto("/en/s/no-such-session")
+      await expect(
+        page.getByRole("heading", { name: B4.expiredTitle })
+      ).toBeVisible()
+      await check(page, "a session link that leads nowhere")
     })
 
     test("the support pages", async ({ page }) => {

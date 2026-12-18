@@ -67,7 +67,6 @@
     "download": "Scarica la specifica",
     "accessTitle": "Aperta a chi è entrato in {workspace}",
     "accessDescription": "Le chiamate usano la tua sessione: non serve creare una chiave. Indirizzo di base:",
-    "endpoints": "Endpoint",
     "count": "{count, plural, one {# endpoint} other {# endpoint}}",
     "call": "Chiamata",
     "terminal": "Terminale",
@@ -76,7 +75,30 @@
     "openStatus": "Apri lo stato del servizio",
     "emptyTitle": "Ancora nessun endpoint",
     "emptyDescription": "Quando il servizio è attivo, qui trovi i suoi endpoint con un esempio per ciascuno.",
-    "errorTitle": "La documentazione non si è caricata"
+    "errorTitle": "La documentazione non si è caricata",
+    "area": "Lavoro",
+    "groups": {
+      "tasks": "Attività"
+    },
+    "noContent": "(nessun contenuto)",
+    "operations": {
+      "list": {
+        "summary": "Le attività del workspace: prima le aperte, dalla scadenza più vicina, poi quelle fatte. Filtra con ?status=open o ?status=done."
+      },
+      "create": {
+        "summary": "Aggiunge un'attività. Senza responsabile è tua; \"agent\" la affida a Eve. Le persone ed Eve la vedono subito nella pagina Attività."
+      },
+      "get": {
+        "summary": "Un'attività del workspace. Quella di un altro workspace non si trova."
+      },
+      "update": {
+        "summary": "Cambia titolo, note, scadenza, responsabile o stato. Manda solo quello che cambia; null svuota un campo."
+      },
+      "delete": {
+        "summary": "Elimina un'attività per tutto il workspace."
+      }
+    },
+    "endpoints": "Endpoint"
   },
   "E12": {
     "title": "Stato del servizio",

@@ -97,7 +97,7 @@ export const WORK: BoardArea = {
         ) : (
           <ApiDocsView
             endpoints={state === "empty" ? [] : API_ENDPOINTS}
-            selectedId="a2"
+            selectedId="create"
             baseUrl={API_BASE}
             workspace="Acme Studio"
             error={state === "error" ? LOAD_ERROR : undefined}

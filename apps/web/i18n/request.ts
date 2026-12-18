@@ -13,5 +13,5 @@ export default getRequestConfig(async () => {
     import(`../messages/${locale}.json`).then((m) => m.default),
     screenMessages(locale),
   ])
-  return { locale, messages: { ...base, Screens: screens } }
+  return { locale, messages: { ...base, Screens: { ...base.Screens, ...screens } } }
 })

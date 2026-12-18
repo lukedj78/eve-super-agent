@@ -1149,8 +1149,6 @@ for (const colorScheme of ["light", "dark"] as const) {
         )
       ).toBeVisible()
       await check(page, "Eve's browser in the chat")
-      await page.screenshot({
-        path: `../../docs/screens/browser/browser-live-chat-${test.info().project.name}-${colorScheme}.png`,
       // D1: the steps Eve took and the screenshots its browser kept, as pictures.
       await page
         .getByRole("link", { name: en.Chat.browser.watch, exact: true })

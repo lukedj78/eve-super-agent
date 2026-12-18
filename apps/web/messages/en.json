@@ -156,7 +156,10 @@
     "message": {
       "copy": "Copy reply",
       "copied": "Copied",
-      "files": "Files in this message"
+      "files": "Files in this message",
+      "inspect": "Show the stream",
+      "hideInspect": "Hide the stream",
+      "none": "Not reported"
     },
     "catchingUp": "Catching up with the reply",
     "crumb": "Chat",

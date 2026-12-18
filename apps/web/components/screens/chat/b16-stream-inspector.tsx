@@ -67,11 +67,7 @@ export function StreamInspectorView({
   inspection: StreamInspection
   state?: "finished" | "streaming" | "failed"
 }) {
-  const t = useTranslations("Screens.B16")
   const streaming = state === "streaming"
-  const log = inspection.events
-    .map((event) => `${event.at}  ${event.kind.padEnd(7)} ${event.detail}`)
-    .join("\n")
   return (
     <ConversationColumn composer={<ComposerShape busy={streaming} />}>
       <UserMessage text={inspection.request} />
@@ -98,75 +94,99 @@ export function StreamInspectorView({
           </Trace>
         }
       >
-        <Card size="sm">
-          <CardHeader>
-            <CardTitle render={<h3 />}>{t("title")}</CardTitle>
-            <CardDescription>
-              {t("description", { run: inspection.runId })}
-            </CardDescription>
-            <CardAction>
-              <div className="flex gap-1.5">
-                <Badge variant="violet">{t("admin")}</Badge>
-                {state === "failed" ? (
-                  <Badge variant="destructive">{t("failed")}</Badge>
-                ) : streaming ? (
-                  <Badge variant="info">{t("streaming")}</Badge>
-                ) : (
-                  <Badge variant="success">{t("finished")}</Badge>
-                )}
-              </div>
-            </CardAction>
-          </CardHeader>
-          <CardContent>
-            <div className="grid gap-4">
-              <StatGroup
-                aria-label={t("figures")}
-                className="grid-cols-2 md:grid-cols-4"
-              >
-                <Stat size="xs">
-                  <StatLabel>{t("model")}</StatLabel>
-                  <StatValue>{inspection.model}</StatValue>
-                </Stat>
-                <Stat size="xs">
-                  <StatLabel>{t("latency")}</StatLabel>
-                  <StatValue>{streaming ? "…" : inspection.latency}</StatValue>
-                </Stat>
-                <Stat size="xs">
-                  <StatLabel>{t("tokens")}</StatLabel>
-                  <StatValue>{streaming ? "…" : inspection.tokens}</StatValue>
-                </Stat>
-                <Stat size="xs">
-                  <StatLabel>{t("cost")}</StatLabel>
-                  <StatValue>{streaming ? "…" : inspection.cost}</StatValue>
-                </Stat>
-              </StatGroup>
-              <CodeBlock size="sm" variant="muted">
-                <CodeBlockHeader>
-                  <CodeBlockTitle>
-                    {t("events", { count: inspection.events.length })}
-                  </CodeBlockTitle>
-                  <CodeBlockActions shown="always">
-                    <CodeBlockCopyButton
-                      value={log}
-                      labels={{ copy: t("copy"), copied: t("copied") }}
-                    />
-                  </CodeBlockActions>
-                </CodeBlockHeader>
-                <CodeBlockContent wrap>
-                  {inspection.events.map((event, index) => (
-                    <CodeBlockLine
-                      key={index}
-                      variant={event.failed ? "error" : "default"}
-                    >
-                      {`${event.at}  ${event.kind.padEnd(7)} ${event.detail}`}
-                    </CodeBlockLine>
-                  ))}
-                </CodeBlockContent>
-              </CodeBlock>
-            </div>
-          </CardContent>
-        </Card>
+        <StreamInspectorCard inspection={inspection} state={state} />
       </AssistantMessage>
     </ConversationColumn>
+  )
+}
+
+export type StreamFigures = Pick<
+  StreamInspection,
+  "runId" | "model" | "latency" | "tokens" | "cost" | "events"
+>
+
+export const lineOf = (event: StreamEvent) =>
+  `${event.at}  ${event.kind.padEnd(7)} ${event.detail}`
+
+/** The inspector card alone: the board draws it under its reply, the chat under each reply for an admin. */
+export function StreamInspectorCard({
+  inspection,
+  state = "finished",
+}: {
+  inspection: StreamFigures
+  state?: "finished" | "streaming" | "failed"
+}) {
+  const t = useTranslations("Screens.B16")
+  const streaming = state === "streaming"
+  const log = inspection.events.map(lineOf).join("\n")
+  return (
+    <Card size="sm">
+      <CardHeader>
+        <CardTitle render={<h3 />}>{t("title")}</CardTitle>
+        <CardDescription>
+          {t("description", { run: inspection.runId })}
+        </CardDescription>
+        <CardAction>
+          <div className="flex gap-1.5">
+            <Badge variant="violet">{t("admin")}</Badge>
+            {state === "failed" ? (
+              <Badge variant="destructive">{t("failed")}</Badge>
+            ) : streaming ? (
+              <Badge variant="info">{t("streaming")}</Badge>
+            ) : (
+              <Badge variant="success">{t("finished")}</Badge>
+            )}
+          </div>
+        </CardAction>
+      </CardHeader>
+      <CardContent>
+        <div className="grid gap-4">
+          <StatGroup
+            aria-label={t("figures")}
+            className="grid-cols-2 md:grid-cols-4"
+          >
+            <Stat size="xs">
+              <StatLabel>{t("model")}</StatLabel>
+              <StatValue>{inspection.model}</StatValue>
+            </Stat>
+            <Stat size="xs">
+              <StatLabel>{t("latency")}</StatLabel>
+              <StatValue>{streaming ? "…" : inspection.latency}</StatValue>
+            </Stat>
+            <Stat size="xs">
+              <StatLabel>{t("tokens")}</StatLabel>
+              <StatValue>{streaming ? "…" : inspection.tokens}</StatValue>
+            </Stat>
+            <Stat size="xs">
+              <StatLabel>{t("cost")}</StatLabel>
+              <StatValue>{streaming ? "…" : inspection.cost}</StatValue>
+            </Stat>
+          </StatGroup>
+          <CodeBlock size="sm" variant="muted">
+            <CodeBlockHeader>
+              <CodeBlockTitle>
+                {t("events", { count: inspection.events.length })}
+              </CodeBlockTitle>
+              <CodeBlockActions shown="always">
+                <CodeBlockCopyButton
+                  value={log}
+                  labels={{ copy: t("copy"), copied: t("copied") }}
+                />
+              </CodeBlockActions>
+            </CodeBlockHeader>
+            <CodeBlockContent wrap>
+              {inspection.events.map((event, index) => (
+                <CodeBlockLine
+                  key={index}
+                  variant={event.failed ? "error" : "default"}
+                >
+                  {lineOf(event)}
+                </CodeBlockLine>
+              ))}
+            </CodeBlockContent>
+          </CodeBlock>
+        </div>
+      </CardContent>
+    </Card>
   )
 }

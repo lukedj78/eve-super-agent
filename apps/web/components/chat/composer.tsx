@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, useState, type FormEvent } from "react"
+import { useRef, useState, type FormEvent, type ReactNode } from "react"
 import { useLocale, useTranslations } from "next-intl"
 import { Icon } from "@eve-super-agent/ui/components/icon"
 import {
@@ -33,6 +33,10 @@ type Props = {
   busy: boolean
   /** Catching up on a saved session: show the conversation but accept nothing yet. */
   disabled?: boolean
+  /** Says why the field is off, when it is (B11). */
+  placeholder?: string | undefined
+  /** Beside the attach button: the connections menu (B10). */
+  tools?: ReactNode
   onSend: (text: string, files: File[]) => void | Promise<void>
   onStop: () => void
   /** Text to start from, typed by nothing yet (setup's first task): the person reads it and sends it themselves. */
@@ -43,7 +47,15 @@ type Props = {
  * The message field with attachments, on one row as boards B1 and B2 draw it: attach, the field (one line that grows
  * with the text), Send. Enter sends, Shift+Enter breaks the line; the one primary action is Send.
  */
-export function Composer({ busy, disabled, onSend, onStop, draft }: Props) {
+export function Composer({
+  busy,
+  disabled,
+  onSend,
+  onStop,
+  draft,
+  placeholder,
+  tools,
+}: Props) {
   const t = useTranslations("Chat.composer")
   const locale = useLocale()
   const [text, setText] = useState(draft ?? "")
@@ -147,7 +159,7 @@ export function Composer({ busy, disabled, onSend, onStop, draft }: Props) {
             ref={field}
             inline
             aria-label={t("label")}
-            placeholder={t("placeholder")}
+            placeholder={placeholder ?? t("placeholder")}
             value={text}
             disabled={disabled}
             onValueChange={setText}
@@ -170,6 +182,7 @@ export function Composer({ busy, disabled, onSend, onStop, draft }: Props) {
             >
               <Icon name="plus" />
             </FileInputTrigger>
+            {tools}
           </InputGroupAddon>
           <InputGroupAddon align="inline-end">
             {busy ? (

@@ -3,6 +3,7 @@
 import {
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
@@ -52,12 +53,43 @@ import {
   shareCopy,
   stopSharing,
 } from "@/lib/chats/actions"
+import { inspectTurns } from "@/lib/chat/inspect"
+import { SetupBlockerAlert } from "@/components/screens/chat/b11-setup-blocker"
+import {
+  ConnectionsMenu,
+  type ChatConnection,
+} from "@/components/screens/chat/b10-connections-menu"
+import { useChatApps } from "@/lib/chat/apps"
 
 import { Composer } from "./composer"
 import { ConversationSkeleton } from "./conversation-skeleton"
 import { MessageView, type Answer } from "./message-view"
 
 const suggestions = ["summary", "reply", "plan"] as const
+
+export type ChatSetup = { manager: boolean; admin: string; workspace: string }
+
+/**
+ * B11: whether eve's agent service fails its health check (not deployed, not running, or failing). Asked once, on a
+ * new chat; a browser that is offline is told so by the toast instead.
+ */
+function useAgentDown(check: boolean) {
+  const [down, setDown] = useState(false)
+  useEffect(() => {
+    if (!check) return
+    let live = true
+    fetch("/eve/v1/health", { cache: "no-store" })
+      .then((response) => response.ok)
+      .catch(() => false)
+      .then((ok) => {
+        if (live && !ok && navigator.onLine) setDown(true)
+      })
+    return () => {
+      live = false
+    }
+  }, [check])
+  return down
+}
 
 /** The conversation's column: 768px at most, centred in the panel, with the page gutter (DESIGN.md, Top bar). */
 const COLUMN = "mx-auto box-border w-full max-w-[768px] px-6 max-md:px-4"
@@ -112,12 +144,21 @@ export function ChatScreen({
   name,
   workspace,
   draft,
+  inspector = false,
+  setup,
+  connections,
 }: {
   sessionId?: string
   name?: string | undefined
   workspace?: string | undefined
   /** A first message to start from, not sent until the person sends it. */
   draft?: string | undefined
+  /** An owner or admin reads each turn's stream under its reply (B16). */
+  inspector?: boolean
+  /** On a new chat: who can fix a workspace whose agent does not answer (B11). */
+  setup?: ChatSetup | undefined
+  /** The person's apps for the composer's connections menu (B10). */
+  connections?: readonly ChatConnection[] | undefined
 }) {
   const t = useTranslations("Chat")
   const locale = useLocale()
@@ -144,7 +185,24 @@ export function ChatScreen({
     },
   })
   const chats = useChats()
+  const blocked = useAgentDown(!sessionId && Boolean(setup))
+  const tBlocker = useTranslations("Screens.B11")
+  const none = t("message.none")
+  const inspections = useMemo(
+    () => (inspector ? inspectTurns(agent.events, locale, none) : null),
+    [inspector, agent.events, locale, none]
+  )
+  // A turn can show as several agent messages; its inspector sits under the last one.
+  const lastOfTurn = useMemo(() => {
+    const last = new Map<string, string>()
+    for (const message of agent.messages) {
+      const turnId = message.metadata?.turnId
+      if (message.role === "assistant" && turnId) last.set(turnId, message.id)
+    }
+    return last
+  }, [agent.messages])
   const id = agent.session?.sessionId ?? sessionId
+  const apps = useChatApps(id)
   const entry = id ? chats?.find((chat) => chat.id === id) : undefined
   const turn = activeTurn(agent.view)
   const busy = agent.status === "busy"
@@ -274,18 +332,27 @@ export function ChatScreen({
                 {workspace ? t("workOn", { workspace }) : t("hint")}
               </p>
             </div>
-            <div className="flex flex-wrap gap-2">
-              {suggestions.map((key) => (
-                <Button
-                  key={key}
-                  variant="outline"
-                  size="sm"
-                  onClick={() => void send(t(`suggestions.${key}.prompt`))}
-                >
-                  {t(`suggestions.${key}.label`)}
-                </Button>
-              ))}
-            </div>
+            {blocked && setup ? (
+              <SetupBlockerAlert
+                blocker={setup}
+                role={setup.manager ? "admin" : "member"}
+                reason="agent"
+                setupHref="/admin/setup"
+              />
+            ) : (
+              <div className="flex flex-wrap gap-2">
+                {suggestions.map((key) => (
+                  <Button
+                    key={key}
+                    variant="outline"
+                    size="sm"
+                    onClick={() => void send(t(`suggestions.${key}.prompt`))}
+                  >
+                    {t(`suggestions.${key}.label`)}
+                  </Button>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       ) : (
@@ -304,6 +371,12 @@ export function ChatScreen({
                         message={message}
                         onAnswer={answer}
                         answering={resuming}
+                        inspection={
+                          message.metadata?.turnId &&
+                          lastOfTurn.get(message.metadata.turnId) === message.id
+                            ? inspections?.get(message.metadata.turnId)
+                            : undefined
+                        }
                       />
                     </MessageScrollerItem>
                   ))}
@@ -331,10 +404,25 @@ export function ChatScreen({
       <div className={`${COLUMN} grid flex-none gap-3 pb-6 max-md:pb-4`}>
         <Composer
           busy={busy || turn !== undefined}
-          disabled={resuming || missing}
+          disabled={resuming || missing || blocked}
+          placeholder={blocked ? tBlocker("agentPlaceholder") : undefined}
           onSend={send}
           onStop={() => void agent.cancel()}
           draft={draft}
+          tools={
+            connections && !blocked ? (
+              <ConnectionsMenu
+                compact
+                connections={connections.map((connection) =>
+                  connection.state === "on" && apps.off.includes(connection.id)
+                    ? { ...connection, state: "off" as const }
+                    : connection
+                )}
+                onToggle={apps.toggle}
+                manageHref="/settings/integrations"
+              />
+            ) : undefined
+          }
         />
       </div>
     </div>

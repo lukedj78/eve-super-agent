@@ -156,7 +156,10 @@
     "message": {
       "copy": "Copia la risposta",
       "copied": "Copiato",
-      "files": "File di questo messaggio"
+      "files": "File di questo messaggio",
+      "inspect": "Mostra il flusso",
+      "hideInspect": "Nascondi il flusso",
+      "none": "Non indicato"
     },
     "catchingUp": "Recupero la risposta in corso",
     "crumb": "Chat",

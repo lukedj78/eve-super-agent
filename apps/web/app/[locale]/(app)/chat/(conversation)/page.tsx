@@ -1,4 +1,6 @@
 import { NewChat } from "@/components/chat/new-chat"
+import { getChatSetup } from "@/lib/chats/data"
+import { getChatConnections } from "@/lib/integrations/data"
 import { getSessionCaller, getSessionWorkspace } from "@/lib/session"
 import { pageTitle } from "@/lib/page-title"
 
@@ -11,9 +13,11 @@ export default async function ChatPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
-  const [caller, workspace, query] = await Promise.all([
+  const [caller, workspace, setup, connections, query] = await Promise.all([
     getSessionCaller(),
     getSessionWorkspace(),
+    getChatSetup(),
+    getChatConnections(),
     searchParams,
   ])
   const draft =
@@ -23,6 +27,9 @@ export default async function ChatPage({
       name={caller?.name.split(" ")[0]}
       workspace={workspace?.name}
       draft={draft}
+      inspector={setup.manager}
+      setup={setup}
+      connections={connections}
     />
   )
 }

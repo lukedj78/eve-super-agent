@@ -1,5 +1,6 @@
 "use client"
 
+import { useState } from "react"
 import { useLocale, useTranslations } from "next-intl"
 import type {
   EveMessage,
@@ -20,6 +21,9 @@ import {
   TraceTitle,
   type TraceStatus,
 } from "@eve-super-agent/ui/components/trace"
+
+import { StreamInspectorCard } from "@/components/screens/chat/b16-stream-inspector"
+import type { TurnInspection } from "@/lib/chat/inspect"
 
 import { Attachments } from "./attachments"
 import { InteractionCard, type Answer } from "./interaction-card"
@@ -162,13 +166,17 @@ export function MessageView({
   message,
   onAnswer,
   answering,
+  inspection,
 }: {
   message: EveMessage
   onAnswer: (answer: Answer) => void
   answering: boolean
+  /** For an admin, on the last message of a turn: the turn's stream (B16), opened from under the reply. */
+  inspection?: TurnInspection | undefined
 }) {
   const t = useTranslations("Chat.message")
   const locale = useLocale()
+  const [inspecting, setInspecting] = useState(false)
   if (message.role === "user") {
     const text = message.parts
       .flatMap((part) => (part.type === "text" ? [part.text] : []))
@@ -236,7 +244,25 @@ export function MessageView({
             </Trace>
           )
         })}
-        {!streaming && written.trim() && <MessageActions text={written} />}
+        {((!streaming && written.trim()) || inspection) && (
+          <MessageActions
+            text={!streaming && written.trim() ? written : undefined}
+            inspect={
+              inspection
+                ? {
+                    open: inspecting,
+                    onToggle: () => setInspecting((open) => !open),
+                  }
+                : undefined
+            }
+          />
+        )}
+        {inspection && inspecting && (
+          <StreamInspectorCard
+            inspection={inspection.figures}
+            state={inspection.state}
+          />
+        )}
       </MessageContent>
     </Message>
   )

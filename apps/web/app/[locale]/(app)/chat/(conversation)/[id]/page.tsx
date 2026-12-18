@@ -1,5 +1,7 @@
 import { ChatScreen } from "@/components/chat/chat-screen"
-import { getSessionCaller } from "@/lib/session"
+import { isManager } from "@/lib/admin/audit"
+import { getChatConnections } from "@/lib/integrations/data"
+import { getSessionCaller, getSessionTenant } from "@/lib/session"
 import { pageTitle } from "@/lib/page-title"
 
 export const generateMetadata = pageTitle("Chat", "conversation")
@@ -12,6 +14,18 @@ export default async function ConversationPage({
   readonly params: Promise<{ readonly id: string }>
 }) {
   const { id } = await params
-  const caller = await getSessionCaller()
-  return <ChatScreen key={id} sessionId={id} name={caller?.name.split(" ")[0]} />
+  const [caller, tenant, connections] = await Promise.all([
+    getSessionCaller(),
+    getSessionTenant(),
+    getChatConnections(),
+  ])
+  return (
+    <ChatScreen
+      key={id}
+      sessionId={id}
+      name={caller?.name.split(" ")[0]}
+      inspector={tenant ? isManager(tenant) : false}
+      connections={connections}
+    />
+  )
 }

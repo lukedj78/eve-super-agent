@@ -10,7 +10,7 @@ import { codeFor, en, expect, newEmail, send, signUp, test } from "./people.ts"
 
 const E1 = work.E1
 const E2 = work.E2
-const { F1, F2, F3, F4, F5, F6, F7, F8, F9, F11 } = memory
+const { F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11 } = memory
 const { H2, H3, H4, H5, H6, H7, H8, H9, H10, H11, H12 } = admin
 const { G2, G3, G5, G6, G8, G9 } = settings
 const { N1, N2, N3, N5, N6, N7, N8, N9, N10, N11 } = knowledge
@@ -1477,6 +1477,56 @@ for (const colorScheme of ["light", "dark"] as const) {
         .getByRole("button", { name: F6.removeConfirm })
         .click()
       await expect(page.getByText(F6.emptyTitle)).toBeVisible()
+    })
+
+    test("the data catalogue page", async ({ page }) => {
+      await signUp(page)
+      await page.goto("/en/knowledge/data")
+      await expect(
+        page.getByRole("heading", { name: F10.title, exact: true })
+      ).toBeVisible()
+      await expect(page.getByText(F10.emptyTitle)).toBeVisible()
+      await check(page, "data catalogue with no table")
+      await page.getByRole("button", { name: F10.add }).first().click()
+      const dialog = page.getByRole("dialog")
+      await dialog.getByLabel(F10.nameLabel).fill("analytics.orders")
+      await dialog.getByLabel(F10.columnsLabel).fill("order_id")
+      await dialog.getByRole("button", { name: F10.add }).click()
+      await expect(dialog.getByText(F10.errors.columns)).toBeVisible()
+      await dialog
+        .getByLabel(F10.columnsLabel)
+        .fill("order_id uuid The order\namount_cents integer Total paid")
+      await dialog.getByRole("button", { name: F10.add }).click()
+      await expect(dialog).toBeHidden()
+      await expect(page).toHaveURL(/model=/)
+      await expect(page.getByText("amount_cents")).toBeVisible()
+      await check(page, "data catalogue with a table")
+      // Access saved at once, still there after a reload, then removed after a yes.
+      await page
+        .getByRole("combobox", {
+          name: F10.accessLabel.replace("{name}", "analytics.orders"),
+        })
+        .filter({ visible: true })
+        .click()
+      await page.getByRole("option", { name: F10.access.allowed }).click()
+      await page.reload()
+      await expect(
+        page
+          .getByText(F10.badge.allowed, { exact: true })
+          .filter({ visible: true })
+      ).toBeVisible()
+      await page
+        .getByRole("button", {
+          name: F10.editLabel.replace("{name}", "analytics.orders"),
+        })
+        .filter({ visible: true })
+        .click()
+      await dialog.getByRole("button", { name: F10.remove }).click()
+      await page
+        .getByRole("alertdialog")
+        .getByRole("button", { name: F10.removeConfirm })
+        .click()
+      await expect(page.getByText(F10.emptyTitle)).toBeVisible()
     })
 
     test("the library page", async ({ page }) => {

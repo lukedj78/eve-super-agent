@@ -301,6 +301,13 @@ L'item `agent` fornisce bridge, conferma azioni (confirm-store/confirm) e dipend
 - Le righe dell'elenco sono bottoni che scelgono, non un elenco da leggere: niente ruoli di lista, ognuna si annuncia come bottone.
 - Gli esempi sono gli stessi della spec scaricabile e dei test (`lib/api/spec.ts`).
 
+## Catalogo dei dati (F10)
+- **Solo proprietari e amministratori**: un membro riceve la pagina non trovata.
+- **Due colonne da 1024px**: a sinistra la `Card size="sm"` delle tabelle documentate (righe-bottone con nome, cosa contiene e l'accesso come `Badge`: `success` consentita, `warning` chiede prima, `destructive` bloccata), a destra quella aperta; sotto 1024px quella aperta va sotto l'elenco. Quella aperta è nell'indirizzo (`?model=`), la prima per nome se non c'è.
+- **La tabella aperta**: nome, dove si trova, righe (quando Eve le ha contate) e quando è stata documentata; la matita `outline icon-sm` e il `Select sm` dell'accesso stanno nella testata della carta da 640px, sopra il testo sul telefono. Il `Select` salva subito e va nel registro delle modifiche. Poi cosa contiene, le colonne in una `Table inset` (nome e tipo in monospazio) e le domande a cui risponde; senza colonne o domande una riga `muted` dice cosa scrivere.
+- **Documenta una tabella** giallo in testata (nello stato vuoto è l'azione dell'`Empty`): un `Dialog` con il nome come lo scrive il warehouse (con lo schema prima del punto), dove si trova, cosa contiene, le colonne una per riga (`nome tipo cosa contiene`) e fino a 10 domande. Una tabella nuova parte da "Eve chiede prima". La stessa finestra modifica, con "Remove table" `destructive-outline` (a tutta larghezza sul telefono) che chiede conferma in un `AlertDialog destructive`.
+- **Cambiato dalla tavola**: le domande le scrivono le persone; quelle a cui Eve ha risposto e il numero di righe arrivano con l'agente, che legge il catalogo prima di scrivere una query (passo a parte).
+
 ## Memoria dei repository (F9)
 - **Tutti leggono, proprietari e amministratori scrivono**, come la memoria del team: un membro vede repository e note senza bottoni.
 - **Repository per nome GitHub** (`owner/name`, anche incollando l'indirizzo): un `Select` con accanto `+` `outline icon` per aggiungerne uno in un `Dialog`; quello scelto è nell'indirizzo (`?repo=`), di base il primo in ordine. Cambiato dalla tavola: "Onboard repository" diventa Add repository, perché l'onboarding fatto dalla fabbrica è il collegamento con l'agente.

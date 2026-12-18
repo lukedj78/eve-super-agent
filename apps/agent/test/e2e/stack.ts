@@ -1,18 +1,12 @@
 import { type ChildProcess, execFile, spawn } from "node:child_process"
-import {
-  cpSync,
-  mkdirSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs"
+import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { createServer } from "node:net"
 import { fileURLToPath } from "node:url"
 import { promisify } from "node:util"
-import { PGlite } from "@electric-sql/pglite"
+import type { PGlite } from "@electric-sql/pglite"
 import { PGLiteSocketServer } from "@electric-sql/pglite-socket"
 import { createDb } from "@eve-super-agent/db"
+import { migratedPglite } from "@eve-super-agent/db/pglite"
 
 // What the cross-tenant eval (this folder) and the browser tests (apps/web/e2e) both stand on: a throwaway Postgres
 // (PGlite behind a socket, the real migrations) and the real agent, built and started in production mode, so
@@ -20,9 +14,6 @@ import { createDb } from "@eve-super-agent/db"
 
 const run = promisify(execFile)
 const agentDir = fileURLToPath(new URL("../../", import.meta.url))
-const migrationsDir = fileURLToPath(
-  new URL("../../../../packages/db/migrations/", import.meta.url)
-)
 
 async function freePort(): Promise<number> {
   return await new Promise((resolve, reject) => {
@@ -64,15 +55,7 @@ function serveWholeQueries(pg: PGlite) {
 }
 
 export async function startDatabase() {
-  const pg = await PGlite.create()
-  for (const file of readdirSync(migrationsDir)
-    .filter((f) => f.endsWith(".sql"))
-    .sort())
-    for (const statement of readFileSync(
-      `${migrationsDir}${file}`,
-      "utf8"
-    ).split("--> statement-breakpoint"))
-      await pg.exec(statement)
+  const pg = await migratedPglite()
   serveWholeQueries(pg)
   const port = await freePort()
   const server = new PGLiteSocketServer({

@@ -1,22 +1,12 @@
-import { readFileSync, readdirSync } from "node:fs"
-import { fileURLToPath } from "node:url"
-import { PGlite } from "@electric-sql/pglite"
 import type { Db } from "@eve-super-agent/db"
+import { migratedPglite } from "@eve-super-agent/db/pglite"
 import { drizzle } from "drizzle-orm/pglite"
 
 import { createAuth } from "../src/index.ts"
 
-// The real migration on an in-process Postgres (PGlite), so the schema Better Auth expects is the one that ships.
-const migrationsDir = fileURLToPath(
-  new URL("../../db/migrations/", import.meta.url)
-)
-const migrations = readdirSync(migrationsDir)
-  .filter((file) => file.endsWith(".sql"))
-  .sort()
-  .map((file) => readFileSync(`${migrationsDir}${file}`, "utf8"))
-
 export type Sent = { to: string; subject: string; text: string }
 
+// The real migrations on an in-process Postgres (PGlite), so the schema Better Auth expects is the one that ships.
 export async function setup(
   options: {
     signupMode?: "open" | "invite"
@@ -24,10 +14,7 @@ export async function setup(
     codeCooldownSeconds?: number
   } = {}
 ) {
-  const client = new PGlite()
-  for (const migration of migrations)
-    for (const statement of migration.split("--> statement-breakpoint"))
-      await client.exec(statement)
+  const client = await migratedPglite()
   const db = drizzle(client) as unknown as Db
   const sent: Sent[] = []
   const auth = createAuth({

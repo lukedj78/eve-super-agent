@@ -29,6 +29,10 @@ import {
 import { WatchSkeleton, WatchView } from "@/components/screens/admin/h10-watch"
 import { EvalsSkeleton, EvalsView } from "@/components/screens/admin/h11-evals"
 import {
+  TemplatesSkeleton,
+  TemplatesView,
+} from "@/components/screens/admin/h13-templates"
+import {
   DataRolesSkeleton,
   DataRolesView,
 } from "@/components/screens/admin/h12-data-roles"
@@ -363,6 +367,27 @@ export const ADMIN: BoardArea = {
             sources={DATA_SOURCES}
             roles={state === "empty" ? [] : DATA_ROLES}
             filter={state === "extra-channels" ? "channels" : "people"}
+            error={error(state)}
+            onRetry={noop}
+          />
+        ),
+    },
+    {
+      id: "H13",
+      title: "Eve templates: where each template lives here",
+      area: "admin",
+      route: "/admin/templates",
+      nav: "admin",
+      crumbs: ["Admin", "Eve templates"],
+      // Never empty: the catalogue is static. "empty" is a search with no match.
+      states: [...STATES, "extra-web"],
+      render: (state) =>
+        state === "loading" ? (
+          <TemplatesSkeleton />
+        ) : (
+          <TemplatesView
+            filter={state === "extra-web" ? "web" : "all"}
+            query={state === "empty" ? "spreadsheet" : ""}
             error={error(state)}
             onRetry={noop}
           />

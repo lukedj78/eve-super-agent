@@ -56,7 +56,8 @@
       "dataRoles": "Data roles",
       "evals": "Evals",
       "support": "Support",
-      "supportSettings": "Support settings"
+      "supportSettings": "Support settings",
+      "templates": "Eve templates"
     },
     "toggleSidebar": "Toggle sidebar",
     "breadcrumb": "Breadcrumb"

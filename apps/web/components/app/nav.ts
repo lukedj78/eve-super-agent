@@ -95,6 +95,7 @@ export const NAV: NavGroup[] = [
       { id: "supportSettings", href: "/admin/support", icon: "ticket" },
       { id: "evals", href: "/admin/evals", icon: "chart-column" },
       { id: "audit", href: "/admin/audit", icon: "timeline" },
+      { id: "templates", href: "/admin/templates", icon: "layout-template" },
     ],
   },
 ]

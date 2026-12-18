@@ -28,7 +28,8 @@
       "apiDocs": "Documentazione API",
       "memory": "Memoria",
       "teamMemory": "Memoria del team",
-      "documents": "Documenti"
+      "documents": "Documenti",
+      "wiki": "Wiki"
     },
     "toggleSidebar": "Mostra o nascondi la barra laterale",
     "breadcrumb": "Percorso"

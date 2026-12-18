@@ -32,7 +32,10 @@ export const NAV: NavGroup[] = [
   },
   {
     id: "knowledge",
-    items: [{ id: "documents", href: "/knowledge", icon: "file-text" }],
+    items: [
+      { id: "documents", href: "/knowledge", icon: "file-text" },
+      { id: "wiki", href: "/knowledge/wiki", icon: "book-open" },
+    ],
   },
   {
     id: "settings",

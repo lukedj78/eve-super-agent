@@ -1,10 +1,24 @@
 import "server-only"
 
-import type { DocumentRecord, DocumentVersionRecord } from "@eve-super-agent/db"
+import type {
+  DocumentRecord,
+  DocumentVersionRecord,
+  KnowledgeGraph,
+  PageDetail,
+  PageSummary,
+  Proposal,
+} from "@eve-super-agent/db"
 import { getFormatter, getTranslations } from "next-intl/server"
 
 import type { KnowledgeDocument } from "@/components/screens/knowledge/knowledge-parts"
 import type { DocumentVersion } from "@/components/screens/knowledge/n3-document"
+import type { WikiPageDetail } from "@/components/screens/knowledge/n11-page"
+import type {
+  WikiGraph,
+  WikiPageItem,
+  WikiProposalItem,
+} from "@/components/screens/knowledge/wiki-parts"
+import { wikiHref } from "@/lib/knowledge/paths"
 
 // The knowledge pages' records as the views take them: dates said the way the reader says them, on the server, so the
 // page and its first paint agree.
@@ -60,5 +74,94 @@ export async function knowledgeWords() {
       restoredFrom: restored ? Number(restored[1]) : null,
     }
   }
-  return { when, document, version }
+  const wikiPage = (record: PageSummary): WikiPageItem => ({
+    id: record.id,
+    slug: record.slug,
+    title: record.title,
+    status: record.status,
+    tags: record.tags,
+    visibility: record.visibility,
+    stale: record.stale,
+    pending: record.pending,
+    byAgent: record.createdByAgent,
+    updated: when(record.updatedAt),
+  })
+  const proposal = (record: Proposal): WikiProposalItem => ({
+    id: record.id,
+    kind: record.kind,
+    title: record.title,
+    body: record.body,
+    phrase: record.phrase,
+    reason: record.reason,
+    created: when(record.createdAt),
+  })
+  const pageDetail = (record: PageDetail): WikiPageDetail => ({
+    ...wikiPage(record),
+    body: withoutTitleHeading(record.body, record.title),
+    currentVersion: record.currentVersion,
+    links: record.links.map((l) => ({
+      title: l.title,
+      slug: l.page?.slug ?? null,
+    })),
+    backlinks: record.backlinks.map(({ slug, title, context }) => ({
+      slug,
+      title,
+      context: plainText(context),
+    })),
+    mentions: record.mentions.map(({ id, slug, title, context }) => ({
+      id,
+      slug,
+      title,
+      context: plainText(context),
+    })),
+    sources: record.sources,
+    versions: record.versions.map((v) => ({
+      version: v.version,
+      byAgent: v.byAgent,
+      byline: [when(v.createdAt), v.byAgent ? t("eve") : v.author]
+        .filter(Boolean)
+        .join(", "),
+    })),
+    proposals: record.proposals.map(proposal),
+  })
+  return { when, document, version, wikiPage, proposal, pageDetail }
+}
+
+/** The graph as the component draws it, and where each node opens. */
+export function wikiGraph(graph: KnowledgeGraph): WikiGraph {
+  const hrefs: Record<string, string> = {}
+  for (const node of graph.nodes) {
+    if (node.kind === "page" && node.slug) hrefs[node.id] = wikiHref(node.slug)
+    if (node.kind === "document")
+      hrefs[node.id] = `/knowledge/documents/${node.id.replace(/^doc:/, "")}`
+  }
+  return {
+    nodes: graph.nodes.map((node) => ({
+      id: node.id,
+      label: node.label,
+      kind: node.kind === "page" ? "note" : node.kind,
+      status: node.stale ? "stale" : node.draft ? "draft" : undefined,
+    })),
+    edges: graph.edges,
+    hrefs,
+  }
+}
+
+/** A page that opens with its own title as a heading shows it once, in the page's header. */
+export function withoutTitleHeading(body: string, title: string) {
+  const first = /^\s*#\s+(.+?)\s*#*\s*(?:\n|$)/.exec(body)
+  if (!first || first[1]!.toLowerCase() !== title.toLowerCase()) return body
+  return body.slice(first[0].length).replace(/^\s*\n/, "")
+}
+
+/** A passage quoted out of its page, as it reads: links as their words, no Markdown marks. */
+export function plainText(text: string) {
+  return text
+    .replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, "$2")
+    .replace(/\[\[([^\]]+)\]\]/g, "$1")
+    .replace(/(^|\s)#{1,6}\s+/g, "$1")
+    .replace(/(\*\*|__|`)/g, "")
+    .replace(/(^|\s)[-*]\s+/g, "$1")
+    .replace(/\s+/g, " ")
+    .trim()
 }

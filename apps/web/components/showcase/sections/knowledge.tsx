@@ -8,6 +8,11 @@ import {
   type KnowledgeGraphEdge,
   type KnowledgeGraphNode,
 } from "@eve-super-agent/ui/components/knowledge-graph"
+import {
+  completeWikilink,
+  openWikilinkAt,
+} from "@eve-super-agent/ui/components/knowledge-graph-model"
+import { Textarea } from "@eve-super-agent/ui/components/textarea"
 
 import { Caption, Demo, Section } from "../demo"
 
@@ -99,6 +104,45 @@ export function Knowledge() {
           }
         />
       </Demo>
+      <Demo title="Wikilink completion" items={["knowledge-graph-model"]}>
+        <WikilinkDemo />
+      </Demo>
     </Section>
+  )
+}
+
+// openWikilinkAt finds the [[ being typed at the caret; Tab completes it to the first title that matches.
+function WikilinkDemo() {
+  const [text, setText] = useState("Late parcels follow [[Ship")
+  const [caret, setCaret] = useState(text.length)
+  const open = openWikilinkAt(text, caret)
+  const match = open
+    ? NODES.find((n) =>
+        n.label.toLowerCase().startsWith(open.query.toLowerCase())
+      )
+    : undefined
+  return (
+    <div className="grid gap-2">
+      <Textarea
+        aria-label="Note text"
+        rows={3}
+        value={text}
+        onValueChange={setText}
+        onSelect={(event) => setCaret(event.currentTarget.selectionStart)}
+        onKeyDown={(event) => {
+          if (event.key !== "Tab" || !match) return
+          const done = completeWikilink(text, caret, match.label)
+          if (!done) return
+          event.preventDefault()
+          setText(done.text)
+          setCaret(done.caret)
+        }}
+      />
+      <Caption>
+        {match
+          ? `Tab links ${match.label}`
+          : "Type [[ and the start of a note's title"}
+      </Caption>
+    </div>
   )
 }

@@ -46,7 +46,10 @@
       "providers": "Model providers",
       "setup": "Setup",
       "webhooks": "Webhooks",
-      "channels": "Channels"
+      "channels": "Channels",
+      "access": "Who can use Eve",
+      "watch": "Watched channels",
+      "dataRoles": "Data roles"
     },
     "toggleSidebar": "Toggle sidebar",
     "breadcrumb": "Breadcrumb"

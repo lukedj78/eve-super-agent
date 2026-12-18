@@ -11,7 +11,7 @@ import { codeFor, en, expect, newEmail, send, signUp, test } from "./people.ts"
 const E1 = work.E1
 const E2 = work.E2
 const { F1, F2, F3, F4, F5, F7, F8, F11 } = memory
-const { H2, H3, H4, H5, H6, H7, H9 } = admin
+const { H2, H3, H4, H5, H6, H7, H8, H9, H10, H12 } = admin
 const { G2, G3, G5, G6, G8, G9 } = settings
 const { N1, N2, N3, N5, N6, N7, N8, N9, N10, N11 } = knowledge
 
@@ -511,6 +511,153 @@ for (const colorScheme of ["light", "dark"] as const) {
             .getByText(event.replace("{provider}", anthropic))
             .filter({ visible: true })
         ).toBeVisible()
+    })
+
+    test("data roles", async ({ page }) => {
+      await signUp(page)
+      await page.goto("/en/admin/data-roles")
+      await expect(
+        page.getByRole("heading", { name: H12.title, exact: true })
+      ).toBeVisible()
+      await expect(page.getByText(H12.emptyTitle).first()).toBeVisible()
+      await check(page, "data roles, empty")
+      await page.getByRole("button", { name: H12.add }).first().click()
+      const dialog = page.getByRole("dialog")
+      await dialog.getByLabel(H12.roleLabel).fill("Owner")
+      await dialog
+        .getByRole("combobox", { name: H12.source["team-memory"] })
+        .click()
+      await page.getByRole("option", { name: H12.access.read }).click()
+      await check(page, "the add role dialog")
+      await dialog.getByRole("button", { name: H12.addConfirm }).click()
+      await expect(dialog).toBeHidden()
+      await expect(page.getByText(H12.savedTitle)).toBeVisible()
+      // A channel by its Slack name; one Slack would not allow is refused under the field.
+      await page.getByRole("button", { name: H12.add }).first().click()
+      await dialog.getByRole("radio", { name: H12.channel }).click()
+      await dialog.getByLabel(H12.channel, { exact: true }).fill("Support Team")
+      await dialog.getByLabel(H12.roleLabel).fill("Support")
+      await dialog.getByRole("button", { name: H12.addConfirm }).click()
+      await expect(dialog.getByText(H12.errors.channel)).toBeVisible()
+      await dialog.getByLabel(H12.channel, { exact: true }).fill("#support")
+      await dialog.getByRole("button", { name: H12.addConfirm }).click()
+      await expect(dialog).toBeHidden()
+      await expect(page).toHaveURL(/show=channels/)
+      await expect(
+        page.getByText("#support", { exact: true }).filter({ visible: true })
+      ).toBeVisible()
+      await check(page, "data roles of channels")
+      // Saved: still there after a reload, and in the trail.
+      await page.reload()
+      await page.getByRole("radio", { name: H12.people }).click()
+      await expect(
+        page.getByText(/Owner/).filter({ visible: true }).first()
+      ).toBeVisible()
+      await page.goto("/en/admin/audit")
+      await expect(
+        page
+          .getByText(
+            H5.events.dataRoleSaved
+              .replace("{name}", "#support")
+              .replace("{role}", "Support")
+          )
+          .filter({ visible: true })
+      ).toBeVisible()
+    })
+
+    test("watched channels", async ({ page }) => {
+      await signUp(page)
+      await page.goto("/en/admin/watch")
+      await expect(
+        page.getByRole("heading", { name: H10.title, exact: true })
+      ).toBeVisible()
+      // A new workspace has no Slack: the page says so and stays usable.
+      await expect(page.getByText(H10.blocked.slack.title)).toBeVisible()
+      await expect(page.getByText(H10.emptyTitle).first()).toBeVisible()
+      await check(page, "watched channels, empty")
+      await page.getByRole("button", { name: H10.watch }).first().click()
+      const dialog = page.getByRole("dialog")
+      await dialog.getByLabel(H10.nameLabel, { exact: true }).fill("Acme Ops!")
+      await dialog.getByRole("button", { name: H10.watchConfirm }).click()
+      await expect(dialog.getByText(H10.errors.name)).toBeVisible()
+      await check(page, "the watch dialog with an error")
+      await dialog.getByLabel(H10.nameLabel, { exact: true }).fill("#acme-ops")
+      await dialog.getByLabel(H10.purposeLabel).fill("Alerts and deploys")
+      await dialog.getByRole("button", { name: H10.watchConfirm }).click()
+      await expect(
+        page.getByText(H10.savedWatch.replace("{name}", "#acme-ops"))
+      ).toBeVisible()
+      await page.getByRole("combobox", { name: "#acme-ops" }).click()
+      await page.getByRole("option", { name: H10.mode.draft }).click()
+      await expect(
+        page.getByText(
+          H10.savedMode
+            .replace("{name}", "#acme-ops")
+            .replace("{mode}", H10.mode.draft)
+        )
+      ).toBeVisible()
+      await page.getByRole("switch", { name: H10.evidence.metrics }).click()
+      await expect(page.getByText(H10.savedRunbook)).toBeVisible()
+      await check(page, "watched channels after a change")
+      // Saved: still there after a reload, and in the trail.
+      await page.reload()
+      await expect(
+        page.getByRole("combobox", { name: "#acme-ops" })
+      ).toContainText(H10.mode.draft)
+      await expect(
+        page.getByRole("switch", { name: H10.evidence.metrics })
+      ).not.toBeChecked()
+      await page.goto("/en/admin/audit")
+      await expect(
+        page
+          .getByText(H5.events.watchAdded.replace("{name}", "#acme-ops"))
+          .filter({ visible: true })
+      ).toBeVisible()
+    })
+
+    test("who can use Eve", async ({ page }) => {
+      await signUp(page)
+      await page.goto("/en/admin/access")
+      await expect(
+        page.getByRole("heading", { name: H8.title, exact: true })
+      ).toBeVisible()
+      await check(page, "who can use Eve")
+      await page.getByRole("combobox", { name: H8.role.member }).click()
+      await page.getByRole("option", { name: H8.level.ask }).click()
+      await expect(page.getByText(H8.savedTitle)).toBeVisible()
+      await page
+        .getByRole("radiogroup", { name: H7.kind.slack.name })
+        .getByRole("radio", { name: H8.who.nobody })
+        .click()
+      await expect(
+        page.getByText(
+          H8.savedChannel
+            .replace("{channel}", H7.kind.slack.name)
+            .replace("{who}", H8.who.nobody)
+        )
+      ).toBeVisible()
+      await check(page, "who can use Eve after a change")
+      // Saved: still there after a reload, and in the trail.
+      await page.reload()
+      await expect(
+        page.getByRole("combobox", { name: H8.role.member })
+      ).toContainText(H8.level.ask)
+      // A new workspace has only its owner: no one to list by name yet.
+      await page.getByRole("button", { name: H8.add }).first().click()
+      await expect(
+        page.getByRole("dialog").getByText(H8.noOneToAdd)
+      ).toBeVisible()
+      await check(page, "the add person dialog with no one to add")
+      await page.goto("/en/admin/audit")
+      await expect(
+        page
+          .getByText(
+            H5.events.accessRole
+              .replace("{role}", H8.role.member)
+              .replace("{level}", H8.level.ask)
+          )
+          .filter({ visible: true })
+      ).toBeVisible()
     })
 
     test("the channels page", async ({ page }) => {

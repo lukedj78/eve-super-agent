@@ -75,7 +75,7 @@ export const PROVIDERS: readonly Provider[] = [
     id: "gateway",
     name: "Local gateway on the studio server",
     key: "saved",
-    savedBy: "Luca Ferri",
+    savedBy: "Leo Ferri",
     savedOn: "9 Dec",
     status: "working",
     usedFor: ["watches"],
@@ -180,7 +180,7 @@ export const AUDIT: readonly AuditEvent[] = [
     id: "a6",
     when: "Yesterday",
     who: { name: "Eve", agent: true },
-    onBehalfOf: "Luca Ferri",
+    onBehalfOf: "Leo Ferri",
     change: "Saved a memory: “Client Lumen Bakery prefers calls on Tuesdays”",
     where: "Memory",
     undo: "available",
@@ -188,7 +188,7 @@ export const AUDIT: readonly AuditEvent[] = [
   {
     id: "a7",
     when: "15 Dec",
-    who: { name: "Luca Ferri" },
+    who: { name: "Leo Ferri" },
     change: "Replaced the key of the local gateway",
     where: "Model providers",
     undo: "never",
@@ -221,50 +221,21 @@ export const CHANNELS_CONNECTING: readonly Channel[] = CHANNELS.map((c) =>
 // H8
 export const ROLE_ACCESS: readonly RoleAccess[] = [
   { role: "owner", people: 2, level: "approve" },
+  { role: "admin", people: 3, level: "approve" },
   { role: "member", people: 9, level: "approve" },
-  { role: "collaborator", people: 4, level: "ask" },
-  { role: "guest", people: 6, level: "none" },
+  { role: "guest", level: "none" },
 ]
 export const PLACE_ACCESS: readonly PlaceAccess[] = [
-  { id: "p1", name: "#acme-ops", kind: "slack", members: 18, who: "members" },
-  {
-    id: "p2",
-    name: "#support-escalations",
-    kind: "slack",
-    members: 7,
-    who: "everyone",
-  },
-  {
-    id: "p3",
-    name: "Acme community",
-    kind: "discord",
-    members: 412,
-    who: "nobody",
-  },
-  { id: "p4", name: "acme/web", kind: "github", members: 11, who: "members" },
+  { id: "slack", kind: "slack", detail: "Acme Studio", who: "members" },
+  { id: "discord", kind: "discord", detail: "Acme community", who: "nobody" },
+  { id: "email", kind: "email", detail: "eve@acme.example", who: "everyone" },
+  { id: "texts", kind: "texts", detail: "20 numbers", who: "members" },
+  { id: "github", kind: "github", detail: "acme", who: "members" },
+  { id: "linear", kind: "linear", who: "members" },
 ]
 export const LISTED_PEOPLE: readonly ListedPerson[] = [
-  {
-    id: "l1",
-    name: "Priya Nair",
-    role: "collaborator",
-    where: "#acme-ops only",
-    level: "ask",
-  },
-  {
-    id: "l2",
-    name: "Tomás Ortega",
-    role: "collaborator",
-    where: "acme/web pull requests",
-    level: "approve",
-  },
-  {
-    id: "l3",
-    name: "Helen Okafor",
-    role: "guest",
-    where: "#support-escalations",
-    level: "ask",
-  },
+  { id: "l1", name: "Priya Nair", role: "member", level: "ask" },
+  { id: "l2", name: "Tomás Ortega", role: "admin", level: "none" },
 ]
 
 // H9
@@ -354,31 +325,27 @@ export const WATCHED: readonly WatchedChannel[] = [
     id: "c1",
     name: "#acme-ops",
     purpose: "Alerts and deploys",
-    alerts: 12,
     mode: "draft",
   },
   {
     id: "c2",
     name: "#support-escalations",
     purpose: "Customer issues",
-    alerts: 5,
     mode: "watch",
   },
   {
     id: "c3",
     name: "#payments-alerts",
     purpose: "Failed payments and refunds",
-    alerts: 3,
     mode: "reply",
   },
   {
     id: "c4",
     name: "#infra-monitoring-europe-west-and-staging-clusters",
     purpose: "Uptime and latency",
-    alerts: 27,
     mode: "watch",
   },
-  { id: "c5", name: "#random", purpose: "Social", alerts: 0, mode: "off" },
+  { id: "c5", name: "#random", purpose: "Social", mode: "off" },
 ]
 export const RUNBOOK: RunbookDefaults = {
   onAlert: "investigate",
@@ -409,10 +376,11 @@ export const EVAL_RESULTS: readonly EvalResult[] = [
 
 // H12
 export const DATA_SOURCES: readonly DataSource[] = [
-  { id: "orders", name: "Orders" },
-  { id: "billing", name: "Billing" },
-  { id: "customers", name: "Customers" },
-  { id: "docs", name: "Internal docs" },
+  "documents",
+  "wiki",
+  "library",
+  "tasks",
+  "team-memory",
 ]
 export const DATA_ROLES: readonly DataRole[] = [
   {
@@ -421,10 +389,10 @@ export const DATA_ROLES: readonly DataRole[] = [
     name: "Maya Rossi",
     role: "Owner",
     access: {
-      orders: "read",
-      billing: "read",
-      customers: "read",
-      docs: "read",
+      documents: "read",
+      tasks: "read",
+      library: "read",
+      "team-memory": "read",
     },
   },
   {
@@ -433,10 +401,10 @@ export const DATA_ROLES: readonly DataRole[] = [
     name: "Noah Bianchi",
     role: "Operations",
     access: {
-      orders: "read",
-      billing: "none",
-      customers: "read",
-      docs: "read",
+      documents: "read",
+      tasks: "none",
+      library: "read",
+      "team-memory": "read",
     },
   },
   {
@@ -445,25 +413,35 @@ export const DATA_ROLES: readonly DataRole[] = [
     name: "Sara Conti",
     role: "Finance",
     access: {
-      orders: "read",
-      billing: "read",
-      customers: "none",
-      docs: "read",
+      documents: "read",
+      tasks: "read",
+      library: "none",
+      "team-memory": "read",
     },
   },
   {
     id: "r4",
     kind: "person",
-    name: "Luca Ferri",
+    name: "Leo Ferri",
     role: "Support lead",
-    access: { orders: "read", billing: "own", customers: "read", docs: "read" },
+    access: {
+      documents: "read",
+      tasks: "own",
+      library: "read",
+      "team-memory": "read",
+    },
   },
   {
     id: "r5",
     kind: "person",
     name: "Priya Nair",
     role: "Collaborator, northern region account management",
-    access: { orders: "own", billing: "none", customers: "own", docs: "none" },
+    access: {
+      documents: "own",
+      tasks: "none",
+      library: "own",
+      "team-memory": "none",
+    },
   },
   {
     id: "r6",
@@ -471,10 +449,10 @@ export const DATA_ROLES: readonly DataRole[] = [
     name: "Tomás Ortega",
     role: "Contractor",
     access: {
-      orders: "none",
-      billing: "none",
-      customers: "none",
-      docs: "read",
+      documents: "none",
+      tasks: "none",
+      library: "none",
+      "team-memory": "read",
     },
   },
   {
@@ -483,10 +461,10 @@ export const DATA_ROLES: readonly DataRole[] = [
     name: "#support-escalations",
     role: "Support",
     access: {
-      orders: "read",
-      billing: "none",
-      customers: "read",
-      docs: "read",
+      documents: "read",
+      tasks: "none",
+      library: "read",
+      "team-memory": "read",
     },
   },
   {
@@ -495,10 +473,10 @@ export const DATA_ROLES: readonly DataRole[] = [
     name: "#acme-ops",
     role: "Operations",
     access: {
-      orders: "read",
-      billing: "none",
-      customers: "none",
-      docs: "read",
+      documents: "read",
+      tasks: "none",
+      library: "none",
+      "team-memory": "read",
     },
   },
   {
@@ -506,6 +484,11 @@ export const DATA_ROLES: readonly DataRole[] = [
     kind: "channel",
     name: "Customer chat",
     role: "Customers",
-    access: { orders: "own", billing: "own", customers: "none", docs: "none" },
+    access: {
+      documents: "own",
+      tasks: "own",
+      library: "none",
+      "team-memory": "none",
+    },
   },
 ]

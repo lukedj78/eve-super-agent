@@ -237,12 +237,14 @@ export async function auditView(
 
 /** A change in words, from its action and parameters. An undo words the change it reverted. */
 export async function changeWords() {
-  const [t, h2, h3, h4, h7, admin, settings] = await Promise.all([
+  const [t, h2, h3, h4, h7, h8, h10, admin, settings] = await Promise.all([
     getTranslations("Screens.H5.events"),
     getTranslations("Screens.H2.modules"),
     getTranslations("Screens.H3"),
     getTranslations("Screens.H4"),
     getTranslations("Screens.H7.kind"),
+    getTranslations("Screens.H8"),
+    getTranslations("Screens.H10.mode"),
     getTranslations("Admin.roles"),
     getTranslations("Settings.appearance.models"),
   ])
@@ -317,6 +319,51 @@ export async function changeWords() {
           }[action],
           { provider: providerName(params.provider) }
         )
+      case "watch.added":
+        return t("watchAdded", { name: params.name ?? "" })
+      case "watch.mode":
+        return t("watchMode", {
+          name: params.name ?? "",
+          mode: h10.has(params.mode ?? "")
+            ? h10(params.mode!)
+            : (params.mode ?? ""),
+        })
+      case "watch.defaults":
+        return t("watchDefaults")
+      case "dataRole.saved":
+        return t("dataRoleSaved", {
+          name: params.name ?? "",
+          role: params.role ?? "",
+        })
+      case "dataRole.removed":
+        return t("dataRoleRemoved", { name: params.name ?? "" })
+      case "access.role":
+        return t("accessRole", {
+          role: h8.has(`role.${params.role}`)
+            ? h8(`role.${params.role}`)
+            : (params.role ?? ""),
+          level: h8.has(`level.${params.level}`)
+            ? h8(`level.${params.level}`)
+            : (params.level ?? ""),
+        })
+      case "access.channel":
+        return t("accessChannel", {
+          channel: h7.has(`${params.channel}.name`)
+            ? h7(`${params.channel}.name`)
+            : (params.channel ?? ""),
+          who: h8.has(`who.${params.who}`)
+            ? h8(`who.${params.who}`)
+            : (params.who ?? ""),
+        })
+      case "access.person":
+        return t("accessPerson", {
+          name: params.name ?? "",
+          level: h8.has(`level.${params.level}`)
+            ? h8(`level.${params.level}`)
+            : (params.level ?? ""),
+        })
+      case "access.person.removed":
+        return t("accessPersonRemoved", { name: params.name ?? "" })
       case "channel.added":
       case "channel.removed": {
         const channel = h7.has(`${params.channel}.name`)

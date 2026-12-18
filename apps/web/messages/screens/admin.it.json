@@ -278,7 +278,16 @@
       "webhookResumed": "Ha riattivato il webhook {name}",
       "webhookDeleted": "Ha eliminato il webhook {name}",
       "channelAdded": "Ha aggiunto il canale {channel} ({account})",
-      "channelRemoved": "Ha rimosso il canale {channel}"
+      "channelRemoved": "Ha rimosso il canale {channel}",
+      "accessRole": "Ha impostato {role} su {level}",
+      "accessChannel": "Ha impostato a chi risponde Eve su {channel}: {who}",
+      "accessPerson": "Ha impostato {name} su {level}",
+      "accessPersonRemoved": "Ha tolto {name} dall’elenco delle persone con una regola sua",
+      "watchAdded": "Ha iniziato a sorvegliare {name}",
+      "watchMode": "Ha impostato {name} su {mode}",
+      "watchDefaults": "Ha cambiato le impostazioni di base del runbook",
+      "dataRoleSaved": "Dato a {name} il ruolo dati {role}",
+      "dataRoleRemoved": "Tolto il ruolo dati di {name}"
     },
     "areas": {
       "capabilities": "Funzioni",
@@ -288,7 +297,10 @@
       "approvals": "Regole di approvazione",
       "providers": "Fornitori di modelli",
       "webhooks": "Webhook",
-      "channels": "Canali"
+      "channels": "Canali",
+      "access": "Accessi",
+      "watch": "Canali sorvegliati",
+      "dataRoles": "Ruoli dati"
     },
     "errors": {
       "generic": "La modifica non è stata annullata. Riprova tra poco.",
@@ -413,9 +425,9 @@
     "rolesDescription": "Cosa può fare con Eve ogni ruolo dell’area di lavoro.",
     "role": {
       "owner": "Proprietari",
+      "admin": "Amministratori",
       "member": "Membri",
-      "collaborator": "Collaboratori",
-      "guest": "Ospiti"
+      "guest": "Tutti gli altri"
     },
     "people": "{count, plural, one {# persona} other {# persone}}",
     "level": {
@@ -424,10 +436,9 @@
       "none": "Escluso"
     },
     "roleConfirm": "Cambia cosa può fare con Eve il ruolo {role}",
-    "rolesFooter": "I proprietari possono sempre chiedere e approvare. Su GitHub Eve risponde solo a proprietari, membri e collaboratori del repository.",
+    "rolesFooter": "I proprietari possono sempre chiedere e approvare. Chi è nell’elenco per nome qui sotto segue la sua regola.",
     "placesTitle": "Per canale",
-    "placesDescription": "A chi risponde Eve in ogni canale in cui si trova.",
-    "placeLine": "{channel} · {count, plural, one {# membro} other {# membri}}",
+    "placesDescription": "A chi risponde Eve in ogni canale. Membri vuol dire le persone con un account in questo workspace.",
     "who": {
       "everyone": "Tutti",
       "members": "Membri",
@@ -437,7 +448,35 @@
     "listedDescription": "Una regola propria, che prevale su quella del ruolo.",
     "personConfirm": "Cambia cosa può fare {name} con Eve",
     "savedTitle": "Accessi aggiornati",
-    "errorTitle": "Non è stato possibile caricare gli accessi"
+    "errorTitle": "Non è stato possibile caricare gli accessi",
+    "roleOne": {
+      "owner": "Proprietario",
+      "admin": "Amministratore",
+      "member": "Membro",
+      "guest": "Ospite"
+    },
+    "guestLine": "Le persone che Eve incontra in un canale senza un account qui",
+    "placeNotSet": "Non ancora configurato: la regola vale appena lo è",
+    "levelRole": "Come il suo ruolo",
+    "listedEmpty": "Nessuno è nell’elenco. Aggiungi qualcuno per dargli una regola tutta sua.",
+    "addTitle": "Aggiungi una persona",
+    "addDescription": "Dai a un membro o a un amministratore di questo workspace una regola sua, sopra quella del ruolo.",
+    "personLabel": "Persona",
+    "personHint": "I proprietari chiedono e approvano sempre, per questo non ci sono.",
+    "levelLabel": "Cosa può fare",
+    "addConfirm": "Aggiungi persona",
+    "noOneToAdd": "Chi può essere nell’elenco c’è già. Invita prima le persone da Membri.",
+    "close": "Chiudi",
+    "cancel": "Annulla",
+    "savedRole": "{role}: {level}.",
+    "savedChannel": "{channel}: {who}.",
+    "savedPerson": "{name}: {level}.",
+    "errors": {
+      "notAllowed": "Solo proprietari e amministratori possono cambiare chi usa Eve.",
+      "notMember": "Questa persona non è più nel workspace.",
+      "generic": "Non è andata a buon fine. Riprova."
+    },
+    "numbers": "{count, plural, one {# numero} other {# numeri}}"
   },
   "H9": {
     "title": "Webhook",
@@ -508,11 +547,10 @@
   },
   "H10": {
     "title": "Canali sorvegliati",
-    "description": "I canali Slack in cui Eve legge gli avvisi, e cosa fa di solito quando ne arriva uno.",
+    "description": "I canali Slack in cui Eve legge gli avvisi, e cosa fa di base quando ne arriva uno.",
     "watch": "Sorveglia un canale",
     "channelsTitle": "Canali che Eve sorveglia",
     "channelsDescription": "Fin dove può spingersi Eve in ogni canale.",
-    "channelLine": "{purpose} · {count, plural, =0 {nessun avviso questa settimana} one {# avviso questa settimana} other {# avvisi questa settimana}}",
     "mode": {
       "off": "Spento",
       "watch": "Solo lettura",
@@ -532,7 +570,7 @@
       "page": "Indaga e chiama chi è di turno"
     },
     "collect": "Prove da raccogliere",
-    "collectDescription": "Elencate nel thread, ognuna con la sua fonte",
+    "collectDescription": "Raccolte ed elencate nella discussione dell’avviso, ognuna con la sua fonte",
     "evidence": {
       "logs": "Log",
       "deploys": "Rilasci recenti",
@@ -547,7 +585,42 @@
     "closeDescription": "Con un riassunto di cosa è successo",
     "emptyTitle": "Nessun canale sorvegliato",
     "emptyDescription": "Scegli un canale Slack in cui arrivano gli avvisi: Eve li leggerà e avvierà la procedura.",
-    "errorTitle": "Non è stato possibile caricare i canali sorvegliati"
+    "errorTitle": "Non è stato possibile caricare i canali sorvegliati",
+    "noPurpose": "Nessuno scopo indicato",
+    "blocked": {
+      "module": {
+        "title": "La sorveglianza è spenta",
+        "description": "Eve non legge nessun canale finché il modulo Sorveglianza e incidenti non è acceso in Funzioni.",
+        "action": "Apri Funzioni"
+      },
+      "slack": {
+        "title": "Slack non è configurato",
+        "description": "Eve sorveglia canali Slack: aggiungilo prima al workspace da Canali.",
+        "action": "Apri Canali"
+      }
+    },
+    "savedTitle": "Salvato",
+    "savedMode": "{name}: {mode}.",
+    "savedRunbook": "Impostazioni di base del runbook aggiornate.",
+    "savedWatch": "Eve ora legge {name}, in sola lettura.",
+    "watchTitle": "Sorveglia un canale",
+    "watchDescription": "Eve parte in sola lettura: legge gli avvisi e non scrive niente finché non glielo permetti.",
+    "nameLabel": "Canale",
+    "nameHint": "Il suo nome in Slack, come #alerts. Eve deve essere nel canale per leggerlo.",
+    "purposeLabel": "Cosa arriva lì",
+    "purposeHint": "Facoltativo: avvisi e rilasci, problemi dei clienti…",
+    "watchConfirm": "Sorveglia canale",
+    "closeDialog": "Chiudi",
+    "cancel": "Annulla",
+    "errors": {
+      "name": "Usa il nome del canale in Slack: lettere minuscole, cifre, - e _.",
+      "duplicate": "Eve sorveglia già questo canale.",
+      "purpose": "Resta sotto i 120 caratteri.",
+      "time": "Usa un orario come 22:00.",
+      "notAllowed": "Solo proprietari e amministratori possono cambiare i canali sorvegliati.",
+      "gone": "Questo canale non è più nell’elenco. Ricarica la pagina.",
+      "generic": "Non è andata a buon fine. Riprova."
+    }
   },
   "H11": {
     "title": "Test di qualità",
@@ -585,8 +658,8 @@
     "errorTitle": "Non è stato possibile caricare i risultati"
   },
   "H12": {
-    "title": "Ruoli sui dati",
-    "description": "Quali dati Eve può leggere per ogni persona e in ogni canale. Eve controlla il ruolo prima di ogni interrogazione.",
+    "title": "Ruoli dati",
+    "description": "Quali dati Eve può leggere per ogni persona e in ogni canale Slack. Eve controlla il ruolo prima di ogni ricerca.",
     "add": "Aggiungi ruolo",
     "filter": "Mostra",
     "people": "Persone",
@@ -595,19 +668,62 @@
     "channel": "Canale",
     "role": "Ruolo",
     "edit": "Modifica",
-    "editName": "Modifica il ruolo sui dati di {name}",
+    "editName": "Modifica il ruolo dati di {name}",
     "access": {
       "read": "Può leggere",
-      "own": "Solo i propri",
+      "own": "Solo i suoi",
       "none": "Nessun accesso"
     },
+    "source": {
+      "documents": "Documenti",
+      "wiki": "Wiki",
+      "library": "Libreria",
+      "tasks": "Attività",
+      "team-memory": "Memoria del team"
+    },
     "reads": "legge {list}",
-    "ownOf": "{name} (solo i propri)",
+    "ownOf": "{name} suoi",
     "nothing": "niente",
-    "footer": "Ogni modifica a un ruolo viene registrata nel registro delle modifiche.",
-    "emptyTitle": "Nessun ruolo sui dati",
-    "emptyDescription": "Assegna un ruolo a una persona o a un canale, così Eve sa quali dati può leggere per loro.",
-    "errorTitle": "Non è stato possibile caricare i ruoli sui dati",
-    "count": "{count, plural, one {# ruolo} other {# ruoli}}"
+    "footer": "Senza un ruolo, Eve legge solo i dati della persona, e niente in un canale. Ogni modifica è nel registro.",
+    "emptyTitle": "Ancora nessun ruolo dati",
+    "emptyDescription": "Finché non ne aggiungi uno, Eve legge solo i dati di ciascuno, e niente in un canale.",
+    "noneShown": {
+      "people": "Nessuna persona ha un ruolo",
+      "channels": "Nessun canale ha un ruolo"
+    },
+    "noneShownDescription": {
+      "people": "Tutti hanno il comportamento di base: solo i propri dati.",
+      "channels": "Eve non legge niente per un canale finché non ha un ruolo."
+    },
+    "errorTitle": "Non è stato possibile caricare i ruoli dati",
+    "count": "{count, plural, one {# ruolo} other {# ruoli}}",
+    "savedTitle": "Salvato",
+    "savedRole": "{name} ora ha il ruolo {role}.",
+    "savedRemoved": "{name} torna al comportamento di base.",
+    "addTitle": "Aggiungi un ruolo dati",
+    "addDescription": "Per una persona, o per un canale Slack, dove tutti vedono la risposta di Eve.",
+    "editTitle": "Ruolo dati di {name}",
+    "editDescription": "Cosa Eve può leggere quando risponde qui.",
+    "forLabel": "Per",
+    "channelHint": "Il suo nome in Slack, come #support.",
+    "roleLabel": "Nome del ruolo",
+    "rolePlaceholder": "Finanza, Responsabile supporto…",
+    "ownHint": "Solo i suoi: quello che chi chiede ha aggiunto, o che gli è assegnato.",
+    "noOneToAdd": "Tutti nel workspace hanno già un ruolo. Cambiane uno dall'elenco, o invita persone in Membri.",
+    "remove": "Togli ruolo",
+    "save": "Salva",
+    "addConfirm": "Aggiungi ruolo",
+    "cancel": "Annulla",
+    "closeDialog": "Chiudi",
+    "errors": {
+      "channel": "Usa il nome del canale in Slack: lettere minuscole, cifre, - e _.",
+      "subject": "Scegli qualcuno del workspace.",
+      "duplicate": "Ha già un ruolo: cambialo dall'elenco.",
+      "role": "Dai un nome al ruolo, fino a 40 caratteri.",
+      "notAllowed": "Solo proprietari e amministratori possono cambiare i ruoli dati.",
+      "gone": "Questo ruolo non è più in elenco. Ricarica la pagina.",
+      "generic": "Non è andata a buon fine. Riprova."
+    },
+    "readsLabel": "Cosa Eve può leggere"
   }
 }

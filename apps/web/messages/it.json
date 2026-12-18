@@ -46,7 +46,10 @@
       "providers": "Fornitori di modelli",
       "setup": "Configurazione",
       "webhooks": "Webhook",
-      "channels": "Canali"
+      "channels": "Canali",
+      "access": "Chi usa Eve",
+      "watch": "Canali sorvegliati",
+      "dataRoles": "Ruoli dati"
     },
     "toggleSidebar": "Mostra o nascondi la barra laterale",
     "breadcrumb": "Percorso"

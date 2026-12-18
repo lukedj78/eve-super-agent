@@ -260,7 +260,7 @@ export function InvestigationView({
 /** The shape of the loaded page: the head, the conclusion with its evidence footer, the steps beside it. */
 export function InvestigationSkeleton() {
   return (
-    <ScreenPageSkeleton>
+    <ScreenPageSkeleton badges>
       <div className="grid items-start gap-6 md:grid-cols-[minmax(0,1fr)_22rem]">
         <Card size="sm">
           <CardHeader>

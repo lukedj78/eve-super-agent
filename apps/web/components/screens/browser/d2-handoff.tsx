@@ -214,7 +214,7 @@ export function HandoffView({
 /** The shape of the handoff: the head, the address and the screen, the card of steps beside them. */
 export function HandoffSkeleton() {
   return (
-    <ScreenPageSkeleton actions={0}>
+    <ScreenPageSkeleton actions={0} badges>
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="grid gap-3">
           <Skeleton shape="field" className="w-full" />

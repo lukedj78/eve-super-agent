@@ -355,7 +355,7 @@ function PullRequestCard({
 /** The shape of the loaded page: the head with its context badges, the activity, two file diffs, the pull request. */
 export function CodeRunSkeleton() {
   return (
-    <ScreenPageSkeleton>
+    <ScreenPageSkeleton badges>
       <div className="-mt-4 flex flex-wrap gap-2">
         <Skeleton shape="pill" className="h-6 w-16" />
         <Skeleton shape="pill" className="h-6 w-24" />

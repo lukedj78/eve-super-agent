@@ -160,8 +160,8 @@ export function WikiEditorView({
 
   const back = (
     <Button
-      variant="ghost"
-      size="sm"
+      variant="link-plain"
+      size="inline"
       render={<Link href={page ? wikiHref(page.slug) : WIKI_PATH} />}
     >
       <Icon name="arrow-left" />
@@ -189,7 +189,7 @@ export function WikiEditorView({
       back={back}
       description={t("description")}
     >
-      <div className="grid w-full max-w-4xl gap-6">
+      <div className="grid gap-6">
         {proposals.map((proposal) => (
           <ProposalCard
             key={proposal.id}
@@ -482,8 +482,8 @@ function ProposalCard({
 /** The shape of the loaded page: the form. */
 export function WikiEditorSkeleton() {
   return (
-    <ScreenPageSkeleton actions={0}>
-      <div className="grid w-full max-w-4xl gap-6">
+    <ScreenPageSkeleton actions={0} back>
+      <div className="grid gap-6">
         <Card>
           <CardContent>
             <div className="grid gap-4">

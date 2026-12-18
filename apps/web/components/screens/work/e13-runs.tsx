@@ -504,7 +504,7 @@ export function RunsSkeleton() {
 /** The shape of a run: the way back, the head, the events beside the summary. */
 export function RunDetailSkeleton() {
   return (
-    <ScreenPageSkeleton actions={1}>
+    <ScreenPageSkeleton actions={1} back badges>
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,320px)]">
         <Card size="sm">
           <div className="grid gap-2">

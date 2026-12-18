@@ -1023,10 +1023,20 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expect(
         page.getByRole("heading", { name: B12.savedTitle })
       ).toBeVisible()
+      // Undo forgets it, and "Save after all" keeps it again.
+      await page.getByRole("button", { name: B12.undo }).click()
+      await expect(
+        page.getByRole("heading", { name: B12.skippedTitle })
+      ).toBeVisible()
+      await check(page, "a fact to remember, undone")
+      await page.getByRole("button", { name: B12.saveAnyway }).click()
+      await expect(
+        page.getByRole("heading", { name: B12.savedTitle })
+      ).toBeVisible()
       await page.goto("/en/settings/memory")
       await expect(
-        page.getByText("Prefers updates on Monday mornings").first()
-      ).toBeVisible()
+        page.getByText("Prefers updates on Monday mornings")
+      ).toHaveCount(1)
     })
 
     test("the chat's stream inspector, connections and setup blocker", async ({

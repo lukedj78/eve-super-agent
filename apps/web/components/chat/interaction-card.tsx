@@ -18,8 +18,12 @@ import {
   type ConnectStage,
 } from "@/components/screens/chat/b7-connect-prompt"
 import { QuestionCard } from "@/components/screens/chat/b8-ask-question"
-import { SaveMemoryCard } from "@/components/screens/chat/b12-save-memory"
+import {
+  type MemoryStage,
+  SaveMemoryCard,
+} from "@/components/screens/chat/b12-save-memory"
 import { useRouter } from "@/i18n/navigation"
+import { rememberAfterAll, undoRemembered } from "@/lib/memory/actions"
 
 /** What goes back to eve: the option picked, the words written, or both (a rejection with its reason). */
 export type Answer = { interactionId: string; optionId?: string; text?: string }
@@ -170,29 +174,58 @@ function RememberCard({ interaction, onAnswer, disabled }: Props) {
   const save = options.find(isPrimary) ?? options[0]
   const skip = refusalOf(options)
   const input = interaction.call?.input
-  const memory =
+  const fields =
     input && typeof input === "object" && !Array.isArray(input)
-      ? String((input as { text?: unknown }).text ?? request.prompt)
-      : request.prompt
-  const stage =
+      ? (input as { text?: unknown; category?: unknown })
+      : null
+  const memory = fields ? String(fields.text ?? request.prompt) : request.prompt
+  const settled: MemoryStage =
     interaction.status === "open"
       ? "waiting"
       : interaction.outcome === "accepted" &&
           interaction.answer?.optionId !== skip?.id
         ? "saved"
         : "skipped"
+  // Once eve settled it, the person can still change their mind here (B12): Undo forgets the fact, and "Save after
+  // all" keeps a skipped one. Both act on the Memory page's data, not on the settled interaction.
+  const [changed, setChanged] = useState<MemoryStage | null>(null)
+  const [failed, setFailed] = useState(false)
+  const [working, setWorking] = useState(false)
+  const stage = changed ?? settled
+  const change =
+    (next: MemoryStage, act: () => Promise<{ ok: boolean }>) => async () => {
+      if (working) return
+      setWorking(true)
+      setFailed(false)
+      const result = await act().catch(() => ({ ok: false }))
+      setWorking(false)
+      if (result.ok) setChanged(next)
+      else setFailed(true)
+    }
   return (
     <SaveMemoryCard
       memory={memory}
       stage={stage}
+      error={failed ? {} : undefined}
       onSave={
-        stage === "waiting" && save && !disabled
-          ? () => onAnswer({ interactionId, optionId: save.id })
-          : undefined
+        disabled
+          ? undefined
+          : stage === "waiting" && save
+            ? () => onAnswer({ interactionId, optionId: save.id })
+            : stage === "skipped"
+              ? change("saved", () =>
+                  rememberAfterAll(memory, String(fields?.category ?? ""))
+                )
+              : undefined
       }
       onSkip={
-        skip && !disabled
+        stage === "waiting" && skip && !disabled
           ? () => onAnswer({ interactionId, optionId: skip.id })
+          : undefined
+      }
+      onUndo={
+        stage === "saved" && !disabled
+          ? change("skipped", () => undoRemembered(memory))
           : undefined
       }
       onOpenMemory={() => router.push("/settings/memory")}

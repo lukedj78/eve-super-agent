@@ -143,7 +143,11 @@ export function DocumentView({
   }
 
   const back = (
-    <Button variant="ghost" size="sm" render={<Link href={DOCUMENTS_PATH} />}>
+    <Button
+      variant="link-plain"
+      size="inline"
+      render={<Link href={DOCUMENTS_PATH} />}
+    >
       <Icon name="arrow-left" />
       {t("back")}
     </Button>
@@ -461,7 +465,7 @@ function NewVersion({
 /** The shape of the loaded page: the head, the text, and the three cards beside it. */
 export function DocumentSkeleton() {
   return (
-    <ScreenPageSkeleton actions={2}>
+    <ScreenPageSkeleton actions={2} back>
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <Card>
           <CardContent>

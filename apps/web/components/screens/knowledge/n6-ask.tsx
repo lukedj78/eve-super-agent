@@ -69,7 +69,7 @@ export function AskView({
   const t = useTranslations("Screens.N6")
   return (
     <ScreenPage title={t("title")} description={t("description")}>
-      <div className="grid w-full max-w-3xl gap-6">
+      <div className="grid gap-6">
         <AskField key={question} question={question} onAsk={onAsk} />
         {error ? (
           <ScreenErrorAlert
@@ -205,7 +205,7 @@ function AskField({
 export function AskSkeleton() {
   return (
     <ScreenPageSkeleton actions={0}>
-      <div className="grid w-full max-w-3xl gap-6">
+      <div className="grid gap-6">
         <Skeleton shape="field" className="w-full" />
         <div className="grid gap-3">
           {Array.from({ length: 3 }, (_, i) => (

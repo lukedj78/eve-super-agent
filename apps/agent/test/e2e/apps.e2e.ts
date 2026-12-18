@@ -1,6 +1,10 @@
 import { createServer, type Server } from "node:http"
 import type { AddressInfo } from "node:net"
-import { listIntegrations, saveIntegration } from "@eve-super-agent/db"
+import {
+  listChats,
+  listIntegrations,
+  saveIntegration,
+} from "@eve-super-agent/db"
 import { Client } from "eve/client"
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
 
@@ -175,6 +179,24 @@ describe("the person's own apps (G2, B10)", () => {
     expect(
       services.seen.find((s) => s.path.startsWith("/search/issues"))?.auth
     ).toBe("Bearer alice-github")
+  })
+
+  it("keeps the web conversation's tokens; a model with no list price has no cost (B4, B17)", async () => {
+    const turn = await chat(alice, "TOOLS")
+    const deadline = Date.now() + 10_000
+    let row: Awaited<ReturnType<typeof listChats>>[number] | undefined
+    while (Date.now() < deadline) {
+      row = (
+        await listChats(database.db, {
+          organizationId: alpha,
+          userId: alice.userId,
+        })
+      ).find((chat) => chat.id === turn.session.id)
+      if (row?.tokens) break
+      await new Promise((resolve) => setTimeout(resolve, 200))
+    }
+    expect(row).toMatchObject({ channel: "web", costMicros: null })
+    expect(row!.tokens).toBeGreaterThan(0)
   })
 
   it("sends an email only after the person says yes", async () => {

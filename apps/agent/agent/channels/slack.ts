@@ -36,6 +36,7 @@ import {
   type ChannelLocale,
   wordsFor,
 } from "../lib/channels/words"
+import { spokenText } from "../lib/usage"
 
 // Slack (I1, I2, I8). Eve's Slack app is one app installed in many workspaces (H7 stores each workspace's bot token,
 // sealed); a request is verified with the app's signing secret (SLACK_SIGNING_SECRET) and acts with the token of the
@@ -282,8 +283,11 @@ const eveSlack = defineSlackRenderer({
           .find((part) => part.kind === "text")
         ctx.waitUntil(
           recordChat(getDb(), tenantId, caller.principalId, ctx.session.id, {
+            // What the person wrote, without the envelope the model reads it in.
             title:
-              first && "text" in first ? String(first.text).slice(0, 120) : "",
+              first && "text" in first
+                ? spokenText(String(first.text)).slice(0, 120)
+                : "",
             sent: true,
             channel: "slack",
           })

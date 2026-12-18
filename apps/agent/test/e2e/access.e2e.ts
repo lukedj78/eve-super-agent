@@ -3,6 +3,7 @@ import { createServer, type Server } from "node:http"
 import type { AddressInfo } from "node:net"
 import {
   addDataRole,
+  listChats,
   saveWorkspaceChannel,
   setChannelAccess,
   setModule,
@@ -295,6 +296,22 @@ describe("who can use Eve (H8)", () => {
     expect(await reply(thread, "may read")).toContain(
       '\\"level\\":\\"approve\\"'
     )
+    // The conversation is Bob's, on Slack, with its first words and its usage (B17, B4).
+    const deadline = Date.now() + 10_000
+    let found: Awaited<ReturnType<typeof listChats>>[number] | undefined
+    while (!found && Date.now() < deadline) {
+      found = (
+        await listChats(
+          database.db,
+          { organizationId: alpha, userId: bob.userId },
+          "slack"
+        )
+      )[0]
+      if (!found) await new Promise((resolve) => setTimeout(resolve, 200))
+    }
+    expect(found).toMatchObject({ channel: "slack", messages: 1 })
+    expect(found!.title).toContain("ACCESS")
+    expect(found!.tokens).toBeGreaterThan(0)
   }, 60_000)
 
   it("stays silent on a channel set to answer nobody, and answers again once it is back", async () => {

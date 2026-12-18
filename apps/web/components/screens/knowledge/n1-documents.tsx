@@ -566,7 +566,6 @@ function FolderLink({
     <Item
       size="xs"
       nowrap
-      variant={active ? "muted" : "default"}
       aria-current={active ? "page" : undefined}
       render={<Link href={href} />}
     >

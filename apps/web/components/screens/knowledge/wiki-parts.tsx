@@ -95,7 +95,6 @@ export function WikiTree({
                 key={page.id}
                 size="xs"
                 nowrap
-                variant={page.slug === activeSlug ? "muted" : "default"}
                 aria-current={page.slug === activeSlug ? "page" : undefined}
                 render={<Link href={wikiHref(page.slug)} />}
               >

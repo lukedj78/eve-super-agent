@@ -144,7 +144,6 @@ function ChatRow({
     <li className="relative">
       <Item
         size="sm"
-        variant={active ? "outline" : "default"}
         render={
           <Link
             href={`/chat/${encodeURIComponent(chat.id)}`}

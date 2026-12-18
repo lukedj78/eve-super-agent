@@ -111,6 +111,10 @@ function Item({
       'data-[tone=danger]:bg-(--destructive-soft) data-[tone=warning]:bg-(--warning-soft) data-[tone=success]:bg-(--success-soft) data-[tone=info]:bg-(--info-soft)',
       // As a link or a button, it reads as one control.
       '[&:is(a,button)]:cursor-pointer [&:is(a,button)]:hover:bg-accent [&:is(a,button)]:active:scale-[0.985]',
+      // The row of the page you are on (aria-current="page"): the sidebar's grey pill, the text colour at 8%, on hover too.
+      'aria-[current=page]:bg-[color-mix(in_srgb,var(--foreground)_8%,transparent)] aria-[current=page]:[&:is(a,button)]:hover:bg-[color-mix(in_srgb,var(--foreground)_8%,transparent)]',
+      // On the pill the grey line is a step darker (muted-foreground with 15% of the text colour), so it keeps 4.5:1.
+      'aria-[current=page]:[&_[data-slot=item-description]]:text-[color-mix(in_srgb,var(--muted-foreground)_85%,var(--foreground))]',
       // In a group the group's fill glides under it instead (it is the anchor), and the row sits above that fill.
       'in-[.c-item-group]:relative in-[.c-item-group]:z-1 in-[.c-item-group]:[&:is(a,button)]:hover:[anchor-name:--kit-row] supports-[anchor-name:--kit-row]:in-[.c-item-group]:[&:is(a,button)]:not-data-[variant=muted]:hover:bg-transparent',
       // After Keyframery's: its trailing chevron steps 2px on (320ms on the glide curve).

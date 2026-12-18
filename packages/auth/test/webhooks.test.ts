@@ -1,10 +1,13 @@
 import {
+  claimDelivery,
   createWebhook,
   deleteWebhook,
   deliveryNote,
   listDeliveries,
   listWebhooks,
+  pendingDeliveryIds,
   receiveWebhook,
+  recordDeliveryWork,
   rotateWebhookToken,
   schema,
   setWebhookState,
@@ -194,6 +197,73 @@ describe("webhooks", () => {
         .from(schema.webhookDelivery)
         .where(eq(schema.webhookDelivery.endpointId, made.id))
     ).toEqual([])
+  })
+
+  it("hands a received call to the agent once, with its instruction, and keeps what came of it", async () => {
+    const made = await createWebhook(ctx.db, alpha, alice, {
+      name: "Alerts",
+      starts: "Investigate the alert",
+    })
+    const at = new Date("2026-12-18T12:00:00Z")
+    const later = new Date("2026-12-18T12:02:00Z")
+    const received = await receiveWebhook(
+      ctx.db,
+      made.id,
+      made.token,
+      body({ title: "Disk full" }),
+      at
+    )
+    expect(received).toMatchObject({ status: 202, result: "delivered" })
+    const id = "deliveryId" in received ? received.deliveryId : ""
+    const refused = await receiveWebhook(
+      ctx.db,
+      made.id,
+      "whk_no",
+      body({}),
+      at
+    )
+    expect(refused.status).toBe(401)
+    const pending = await pendingDeliveryIds(ctx.db, { now: later })
+    expect(pending).toContain(id)
+    expect(
+      await pendingDeliveryIds(ctx.db, { now: new Date(at.getTime() + 1000) })
+    ).not.toContain(id)
+    const claimed = await claimDelivery(ctx.db, id, later)
+    expect(claimed).toMatchObject({
+      organizationId: alpha,
+      endpoint: "Alerts",
+      starts: "Investigate the alert",
+      payload: { title: "Disk full" },
+    })
+    expect(await claimDelivery(ctx.db, id, later)).toBeNull()
+    expect(await pendingDeliveryIds(ctx.db, { now: later })).not.toContain(id)
+    await recordDeliveryWork(ctx.db, id, { sessionId: "s1" })
+    await recordDeliveryWork(ctx.db, id, { reply: "Cleaned the logs." })
+    const [row] = await ctx.db
+      .select()
+      .from(schema.webhookDelivery)
+      .where(eq(schema.webhookDelivery.id, id))
+    expect([row!.sessionId, row!.reply, !!row!.finishedAt]).toEqual([
+      "s1",
+      "Cleaned the logs.",
+      true,
+    ])
+    // Too old, paused, or not received: nothing to take up.
+    const old = await receiveWebhook(ctx.db, made.id, made.token, body({}), at)
+    const oldId = "deliveryId" in old ? old.deliveryId : ""
+    expect(
+      await claimDelivery(ctx.db, oldId, new Date("2026-12-20T12:00:00Z"))
+    ).toBeNull()
+    const fresh = await receiveWebhook(
+      ctx.db,
+      made.id,
+      made.token,
+      body({}),
+      at
+    )
+    await setWebhookState(ctx.db, alpha, made.id, "paused")
+    const freshId = "deliveryId" in fresh ? fresh.deliveryId : ""
+    expect(await claimDelivery(ctx.db, freshId, later)).toBeNull()
   })
 
   it("takes the log line from the body's own summary", () => {

@@ -747,5 +747,254 @@
       "generic": "That didn't go through. Try again."
     },
     "readsLabel": "What Eve may read"
+  },
+  "H13": {
+    "title": "Eve templates",
+    "description": "Where each Eve template lives in this app: the pages, chat parts and channels that took its ideas.",
+    "count": "{count, plural, one {# template} other {# templates}}",
+    "guideTitle": "How to read this page",
+    "guideModules": "Each template sits under the module that took most of it. Its rows are the screens of ours that come from it.",
+    "guideStates": "In the app: the page works on real data, though the agent's tools behind it can still be a later step. Drawn: on the boards only. Planned: listed, not drawn yet.",
+    "guideCopy": "No code is copied from the templates: each one is a reference, and What we change says how our version differs, built or planned.",
+    "filter": "Show",
+    "show": {
+      "all": "All",
+      "web": "Web pages",
+      "channels": "Channels only"
+    },
+    "search": "Search templates or screens",
+    "shown": "{count, plural, =0 {None shown} one {# shown} other {# shown}}",
+    "moduleLine": "{description}. {count, plural, one {# template} other {# templates}}.",
+    "surface": {
+      "web": "Web pages",
+      "channels": "Channels only",
+      "showcase": "Showcase"
+    },
+    "whereHere": "Where it is here",
+    "whatWeChange": "What we change",
+    "partOf": "Part of {route}",
+    "channelMessage": "{channel} message",
+    "state": {
+      "live": "In the app",
+      "drawn": "Drawn",
+      "planned": "Planned"
+    },
+    "openTemplate": "Open the {name} template",
+    "noScreens": "No screen of ours: it shows what Eve can do.",
+    "nomatchTitle": "No template matches",
+    "nomatchDescription": "Try a number like T6, a name like Slack, or a screen like Vault.",
+    "clear": "Clear search",
+    "errorTitle": "The templates could not load",
+    "channel": {
+      "web": "Web",
+      "slack": "Slack",
+      "discord": "Discord",
+      "email": "Email",
+      "imessage": "iMessage",
+      "github": "GitHub",
+      "linear": "Linear",
+      "webhook": "Webhook",
+      "http": "HTTP API",
+      "texts": "Text",
+      "customer": "Customer channel"
+    },
+    "templates": {
+      "T1": {
+        "summary": "The smallest agent: it answers in Slack with one sample tool and one sample skill.",
+        "change": "Slack is one channel among seven here, set up in Channels. A flow may use Slack, never only Slack."
+      },
+      "T2": {
+        "summary": "A web chat with a history sidebar, a connections menu for Notion, Linear and Sentry, and a Slack channel.",
+        "change": "We add stop, retry and delete with confirmation, which it lacks. Sign-in is a page with passkey and code instead of a modal, and connections live in Integrations."
+      },
+      "T3": {
+        "summary": "A chat behind a password with stop, steering, attachments and generative UI cards from a catalogue.",
+        "change": "Sign-in is per person, not one shared password. Its resume link becomes a share link, and the generative cards use our primitives."
+      },
+      "T4": {
+        "summary": "One page to talk with the agent: start, mute and end, with approvals and questions shown beside the call.",
+        "change": "The call is part of the app, behind the Voice module, and an approval can be answered by voice or on screen."
+      },
+      "T5": {
+        "summary": "A Discord agent that reads recent messages, catches you up and can stay silent.",
+        "change": "Discord is one card in Channels. We add account linking, which the template does not have."
+      },
+      "T6": {
+        "summary": "A personal assistant with chat, profile, integrations you can test and disconnect, Slack and iMessage.",
+        "change": "Memory gets pages of its own instead of a section of the profile, and a phone number is verified with a code before it identifies anyone."
+      },
+      "T7": {
+        "summary": "Remembers each person and each Slack channel, with no page to see it.",
+        "change": "Both memories have pages where people read, edit and delete what Eve remembers."
+      },
+      "T8": {
+        "summary": "Remember and recall tools over Mem0, for each caller.",
+        "change": "Memory is per workspace and per person in our database. Callers without sign-in never share one memory, as they do in the template."
+      },
+      "T9": {
+        "summary": "The team's brain in Slack: it searches Linear, Notion and PagerDuty, cites sources, keeps versioned skills and schedules.",
+        "change": "Its ideas live in Knowledge: cited answers, sources, skills with versions and rollback, and schedules as pages rather than chat commands."
+      },
+      "T10": {
+        "summary": "Reads a snapshot of a Drive and saves files back, one writer at a time.",
+        "change": "Drive is one source of the knowledge base, next to uploads, with permissions per workspace that the template does not have."
+      },
+      "T11": {
+        "summary": "Codes from Slack and GitHub mentions, with a code channel that shows the context and the diff.",
+        "change": "The run gets a web page, and who may start it is one rule for every channel in Who can use Eve, not only for GitHub."
+      },
+      "T12": {
+        "summary": "Five stations, from classifier to reviewer, take a ticket to a draft pull request, with CI diagnosis.",
+        "change": "Runs and the repository memory become pages, and webhook intake gets tokens you manage instead of one secret in the environment."
+      },
+      "T13": {
+        "summary": "A maintainer that writes the Monday digest, summarises pull requests and answers by email, GitHub and Linear.",
+        "change": "Schedules are a page, not fixed in code. Preferences stay private, and email answers only the senders you allow."
+      },
+      "T14": {
+        "summary": "Investigates alerts in Slack with an evidence list, watches channels and keeps runbooks.",
+        "change": "Watched channels and runbook defaults are an admin page, and skills keep their versions where the template overwrites them."
+      },
+      "T15": {
+        "summary": "Answers data questions in Slack with charts, and asks before an expensive query.",
+        "change": "Data roles per person and per channel are a page. The answer with chart, table and cost approval is drawn for the chat."
+      },
+      "T16": {
+        "summary": "A chat beside a Python service: a task list shared with the agent, API docs and a service page.",
+        "change": "Tasks and API docs are pages of ours on the workspace's data; the service page and the result cards are drawn."
+      },
+      "T17": {
+        "summary": "Writes in five styles and checks them, then a reviewer says ready or revise. Keeps an asset library.",
+        "change": "Assets live in the Library, and the draft with the reviewer's verdict gets a web page instead of a Slack thread."
+      },
+      "T18": {
+        "summary": "Five specialists share a brand context and send by email and social, with a check before sending.",
+        "change": "The brand context is versioned and saved only with approval, with undo; the template overwrites it."
+      },
+      "T19": {
+        "summary": "Previews and publishes Contentful entries after approval, and mirrors the content every night.",
+        "change": "Contentful is a knowledge source, and every new entry asks for approval, also the supporting ones the template publishes at once."
+      },
+      "T20": {
+        "summary": "Each person signs in to Sanity and Notion, and changes and publishing ask for approval.",
+        "change": "Sanity is a knowledge source, and drafts and publishing approval move from Slack cards to pages and chat cards."
+      },
+      "T21": {
+        "summary": "A shopping agent in iMessage with phone sign-in, the agent's number, personal info and watches.",
+        "change": "Number, context, appearance and setup are built pages. Watches and purchases get their own approval in the app instead of the payment page."
+      },
+      "T22": {
+        "summary": "A browser agent: live capture, human handoff, saved logins, watches and purchases with approval.",
+        "change": "Browser session, handoff, sign-in approval and saved identities are pages, and a purchase asks in the app as well as by text."
+      },
+      "T23": {
+        "summary": "The showcase page of what Eve can do; there is no template repository behind it.",
+        "change": "Nothing to place: we use it only as a reference for the product's story."
+      },
+      "T24": {
+        "summary": "A factory that works from one board of GitHub and Slack threads, with setup in checked steps.",
+        "change": "Its setup in steps is our Setup page, and the overview and the board are drawn for the Code module."
+      },
+      "T25": {
+        "summary": "Drives a browser or a Linux desktop with a live screen, take over and hand back.",
+        "change": "The live screen and handoff are in the browser session, and each person sees only their own screens, unlike its shared password."
+      },
+      "T26": {
+        "summary": "Read-only SQL in Slack, after reading the dbt documentation of the models.",
+        "change": "The documented models are a page, the Data catalogue, and its listed people and channels become Who can use Eve."
+      },
+      "T27": {
+        "summary": "Customer support with an escalation queue, human takeover and order actions that policy allows.",
+        "change": "Console, orders and support settings are built. The policy is a setting instead of code, and an order needs more than its number and an email."
+      },
+      "T28": {
+        "summary": "A personal assistant in iMessage with the widest web app: vault, chat with activity, browser runs.",
+        "change": "The vault keeps a wallet instead of full card numbers, and email, calendar and purchases get approvals in code."
+      }
+    },
+    "screens": {
+      "A1": "Sign in and sign up",
+      "A2": "Password gate",
+      "A3": "Sign up and workspace",
+      "A6": "Sign-in error",
+      "A7": "Link Slack and phone",
+      "A8": "One-time code",
+      "B1": "New chat",
+      "B2": "Conversation",
+      "B4": "Link that resumes a session",
+      "B5": "Reasoning and tool steps",
+      "B6": "Approval card",
+      "B7": "Connect or skip prompt",
+      "B8": "Question with choices",
+      "B9": "Generative UI card",
+      "B10": "Connections menu",
+      "B11": "Setup blocker",
+      "B12": "Save memory card",
+      "B15": "Result cards",
+      "B17": "All conversations",
+      "C1": "Voice call",
+      "C2": "Approval during a call",
+      "D1": "Browser session",
+      "D2": "Handoff and live view",
+      "D3": "Question while browsing",
+      "E1": "Tasks",
+      "E2": "API docs",
+      "E3": "Files workspace",
+      "E4": "Code run",
+      "E5": "Factory run",
+      "E6": "Investigation",
+      "E7": "Analyst answer",
+      "E8": "Content draft",
+      "E9": "Publication approval",
+      "E10": "Alerts and watches",
+      "E11": "Purchase approval",
+      "E12": "Service status",
+      "E13": "Agent runs",
+      "E15": "Factory overview",
+      "E16": "Shared board",
+      "F1": "Personal memory",
+      "F2": "Team memory",
+      "F3": "Import memory",
+      "F4": "Skills and runbooks",
+      "F5": "Schedules",
+      "F6": "Sources",
+      "F7": "Library",
+      "F8": "Brand context",
+      "F9": "Repository memory",
+      "F10": "Data catalogue",
+      "F11": "Ongoing work",
+      "G1": "Profile",
+      "G2": "Integrations",
+      "G3": "Agent context",
+      "G4": "Model and theme",
+      "G5": "Setup",
+      "G6": "Agent number",
+      "G7": "Sign-in approval",
+      "G8": "Browser identities and wallet",
+      "G9": "Vault",
+      "H7": "Channels",
+      "H8": "Who can use Eve",
+      "H9": "Webhooks",
+      "H10": "Watched channels",
+      "H11": "Evals",
+      "H12": "Data roles",
+      "I1": "Slack thread with sources",
+      "I2": "Slack approval buttons",
+      "I3": "Email digest and reply",
+      "I4": "Text with approval link",
+      "I5": "Pull request summary",
+      "I6": "Linear session",
+      "I7": "Discord catch-up",
+      "I8": "Slack code channel",
+      "I9": "Order update to the customer",
+      "I10": "Pull request with video",
+      "K1": "Support console",
+      "K2": "Customer orders",
+      "K3": "Support settings",
+      "N1": "Documents",
+      "N6": "Ask the knowledge base",
+      "N8": "Wiki editor",
+      "N9": "Knowledge settings"
+    }
   }
 }

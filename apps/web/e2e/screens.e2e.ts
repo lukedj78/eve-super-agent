@@ -15,7 +15,7 @@ const { K1, K2, K3 } = support
 const E1 = work.E1
 const E2 = work.E2
 const { F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11 } = memory
-const { H2, H3, H4, H5, H6, H7, H8, H9, H10, H11, H12 } = admin
+const { H2, H3, H4, H5, H6, H7, H8, H9, H10, H11, H12, H13 } = admin
 const { G2, G3, G5, G6, G8, G9 } = settings
 const { N1, N2, N3, N5, N6, N7, N8, N9, N10, N11 } = knowledge
 
@@ -552,6 +552,29 @@ for (const colorScheme of ["light", "dark"] as const) {
       await check(page, "how to run the evals")
       await dialog.getByRole("button", { name: H11.close }).last().click()
       await expect(dialog).toBeHidden()
+    })
+
+    test("eve templates", async ({ page }) => {
+      await signUp(page)
+      await page.goto("/en/admin/templates")
+      await expect(
+        page.getByRole("heading", { name: H13.title, exact: true })
+      ).toBeVisible()
+      await expect(page.getByText(H13.templates.T27.summary)).toBeVisible()
+      await check(page, "eve templates")
+      // A live screen's row opens its page.
+      await expect(
+        page.getByRole("link", { name: /K1 Support console/ }).first()
+      ).toHaveAttribute("href", "/en/support")
+      // Only the templates with web pages; then a search with no match, cleared.
+      await page.getByRole("radio", { name: H13.show.web }).click()
+      await expect(page).toHaveURL(/show=web/)
+      await expect(page.getByText(H13.templates.T1.summary)).toBeHidden()
+      await page.getByLabel(H13.search).fill("spreadsheet")
+      await expect(page.getByText(H13.nomatchTitle)).toBeVisible()
+      await check(page, "eve templates, no match")
+      await page.getByRole("button", { name: H13.clear }).click()
+      await expect(page.getByText(H13.templates.T1.summary)).toBeVisible()
     })
 
     test("data roles", async ({ page }) => {

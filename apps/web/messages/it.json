@@ -56,7 +56,8 @@
       "dataRoles": "Ruoli dati",
       "evals": "Test di qualità",
       "support": "Assistenza",
-      "supportSettings": "Impostazioni assistenza"
+      "supportSettings": "Impostazioni assistenza",
+      "templates": "Template Eve"
     },
     "toggleSidebar": "Mostra o nascondi la barra laterale",
     "breadcrumb": "Percorso"

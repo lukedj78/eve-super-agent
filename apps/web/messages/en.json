@@ -20,6 +20,7 @@
     },
     "nav": {
       "chat": "Chat",
+      "voice": "Voice call",
       "profile": "Profile",
       "appearance": "Appearance",
       "security": "Security",

@@ -5,9 +5,11 @@ import admin from "../messages/screens/admin.en.json" with { type: "json" }
 import knowledge from "../messages/screens/knowledge.en.json" with { type: "json" }
 import settings from "../messages/screens/settings.en.json" with { type: "json" }
 import memory from "../messages/screens/memory.en.json" with { type: "json" }
+import voice from "../messages/screens/voice.en.json" with { type: "json" }
 import work from "../messages/screens/work.en.json" with { type: "json" }
 import { codeFor, en, expect, newEmail, send, signUp, test } from "./people.ts"
 
+const C1 = voice.C1
 const E1 = work.E1
 const E2 = work.E2
 const { F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11 } = memory
@@ -837,6 +839,26 @@ for (const colorScheme of ["light", "dark"] as const) {
           )
           .filter({ visible: true })
       ).toBeVisible()
+    })
+
+    test("the voice call page", async ({ page }) => {
+      await signUp(page)
+      await page.goto("/en/voice")
+      // Voice is off for a new workspace: the page says so, and the owner is sent to Capabilities.
+      await expect(page.getByText(C1.notConfiguredTitle)).toBeVisible()
+      await expect(page.getByText(C1.missing.moduleManager)).toBeVisible()
+      await check(page, "voice with the module off")
+      await page.getByRole("button", { name: C1.openCapabilities }).click()
+      await expect(page).toHaveURL(/\/admin\/capabilities/)
+      await page.getByRole("switch", { name: H2.modules.voice.name }).click()
+      await expect(
+        page.getByRole("switch", { name: H2.modules.voice.name })
+      ).toBeChecked()
+      // With the module on, what is missing is the deployment's voice engine.
+      await page.goto("/en/voice")
+      await expect(page.getByText(C1.missing.engine)).toBeVisible()
+      await expect(page.getByRole("button", { name: C1.start })).toHaveCount(0)
+      await check(page, "voice without an engine")
     })
 
     test("the capabilities page and the audit trail", async ({ page }) => {

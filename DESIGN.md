@@ -339,6 +339,12 @@ L'item `agent` fornisce bridge, conferma azioni (confirm-store/confirm) e dipend
 - **Nuova e modifica** nello stesso `Dialog` (fuoco sul testo): cosa deve fare Eve, ogni quanto, il giorno (attivo solo per "ogni settimana"), l'ora, dove inviare, "Ask before acting". Un errore di campo sta sotto il campo e sparisce appena il campo cambia. Elimina dal menu della riga chiede conferma con `AlertDialog destructive` e suggerisce di spegnerla invece.
 - **Senza agente, per ora**: le esecuzioni le scrive chi esegue le pianificazioni, collegato all'agente in un passo a parte; per questo il menu non ha ancora "Run now" (la tavola lo mostra).
 
+## Chiamata vocale (C1, C2)
+- **Una voce del gruppo Chat** ("Voice call", icona `mic`), per tutti. La pagina riempie il pannello sotto la barra superiore, come una conversazione: colonna centrata, testata della chiamata con il tempo sul limite (10 minuti) come barra, trascrizione, `ConversationBar` in fondo con muto, tastiera e fine.
+- **Prima di chiamare** un solo passo: "Start call", che chiede il microfono al browser. Microfono negato: uno stato vuoto che dice dove consentirlo, con "Try again". Al limite la chiamata finisce da sola e un `Alert` lo dice; la durata la conta il server, mai oltre il limite.
+- **Non configurata**: uno stato vuoto che dice cosa manca. Il modulo Voice spento in Funzioni (H2): al proprietario o all'amministratore "Open Capabilities" `outline`, a un membro di chiederlo e "Open the chat". Il motore vocale del deployment assente: lo dice, con "Open the chat". Nessun bottone di chiamata finché manca qualcosa.
+- **Cambiato dalla tavola**: il motore vocale (microfono verso il modello e risposte di Eve, l'approvazione a voce di C2) è il passo dell'agente; fino ad allora ogni deployment mostra lo stato non configurato e gli stati della chiamata si vedono sulle tavole.
+
 ## Fonti (F6)
 - **Solo proprietari e amministratori**: la pagina è dell'amministrazione della conoscenza; un membro riceve la pagina non trovata, come per le altre pagine di gestione.
 - **Elenco**: da 768px `Table appearance="card"` (fonte con icona del tipo e indirizzo, elementi, chi la vede, ultima lettura, stato); sotto 768px una `Card size="sm"` di righe-bottone. Lo stato è un `Badge`: `success` aggiornata, `info` con la rotella mentre legge, `destructive` da sistemare, `outline` in attesa della prima lettura, `secondary` in pausa. Una riga apre la fonte in un `Dialog`.

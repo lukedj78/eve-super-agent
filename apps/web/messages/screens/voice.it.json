@@ -46,6 +46,13 @@
       "waveLive": "La tua voce",
       "waveProcessing": "In attesa di Eve",
       "waveIdle": "Microfono spento"
+    },
+    "pageTitle": "Chiamata vocale",
+    "openCapabilities": "Apri Funzioni",
+    "missing": {
+      "moduleManager": "La voce è spenta per questo workspace. Accendila in Funzioni; nel frattempo puoi chiedere le stesse cose a Eve nella chat.",
+      "moduleMember": "La voce è spenta per questo workspace. Chiedi a un proprietario o a un amministratore di accenderla; nel frattempo puoi chiedere le stesse cose a Eve nella chat.",
+      "engine": "Questo deployment non ha ancora un motore vocale, quindi le chiamate non possono partire. Nel frattempo puoi chiedere le stesse cose a Eve nella chat."
     }
   },
   "C2": {

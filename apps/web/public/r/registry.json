@@ -1,0 +1,50 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "eve-super-agent",
+  "homepage": "https://github.com/lukedj78/eve-super-agent",
+  "items": [
+    {
+      "name": "knowledge-graph",
+      "type": "registry:ui",
+      "title": "Knowledge graph",
+      "description": "A linked notebook's two views: notes, documents and tags as a graph (whole or around one note) with select, open, kind filters, search, pan, zoom and keyboard walk; and a note's markdown with its [[wikilinks]]. Data in as props, events out; tokens only, icons from the kit's Icon.",
+      "author": "eve-super-agent",
+      "registryDependencies": [
+        "https://ui-agent-lab.vercel.app/r/base.json",
+        "https://ui-agent-lab.vercel.app/r/button.json",
+        "https://ui-agent-lab.vercel.app/r/icon.json",
+        "https://ui-agent-lab.vercel.app/r/typography.json",
+        "https://ui-agent-lab.vercel.app/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/eve/ui/knowledge-graph.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/eve/ui/knowledge-graph-model.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "knowledge-graph-demo",
+      "type": "registry:example",
+      "title": "Knowledge graph demo",
+      "description": "A small notebook: the full graph with a search and a kind filter, the local graph of the chosen note and its body with [[wikilinks]].",
+      "author": "eve-super-agent",
+      "registryDependencies": [
+        "https://ui-agent-lab.vercel.app/r/base.json",
+        "https://ui-agent-lab.vercel.app/r/card.json",
+        "https://ui-agent-lab.vercel.app/r/utils.json",
+        "https://raw.githubusercontent.com/lukedj78/eve-super-agent/main/apps/web/public/r/knowledge-graph.json"
+      ],
+      "files": [
+        {
+          "path": "registry/eve/examples/knowledge-graph-demo.tsx",
+          "type": "registry:example"
+        }
+      ]
+    }
+  ]
+}

@@ -1,11 +1,17 @@
-import { createHmac } from "node:crypto"
+import { createHmac, generateKeyPairSync } from "node:crypto"
 import { createServer, type Server } from "node:http"
 import type { AddressInfo } from "node:net"
 import { saveWorkspaceChannel, schema } from "@eve-super-agent/db"
 import { eq } from "drizzle-orm"
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
 
-import { APP_URL, createPeople, type Person, SECRET } from "./harness.ts"
+import {
+  APP_URL,
+  asCaller,
+  createPeople,
+  type Person,
+  SECRET,
+} from "./harness.ts"
 import { startAgent, startDatabase } from "./stack.ts"
 
 // The channels, end to end (area I): the real agent with its Slack channel, a scripted mock model, and a stand-in for
@@ -87,7 +93,82 @@ function fakeSlack() {
   }
 }
 
+/** A stand-in for GitHub's REST API and Linear's GraphQL, on one port: answers what eve asks, keeps every call. */
+function fakeWork() {
+  const calls: { path: string; method: string; body: unknown }[] = []
+  let comment = 900
+  const server: Server = createServer((request, response) => {
+    let raw = ""
+    request.on("data", (chunk) => (raw += chunk))
+    request.on("end", () => {
+      const path = request.url ?? ""
+      const method = request.method ?? "GET"
+      let body: unknown
+      try {
+        body = raw ? JSON.parse(raw) : null
+      } catch {
+        body = raw
+      }
+      calls.push({ path, method, body })
+      let answer: unknown = {}
+      if (path.startsWith("/linear"))
+        answer = {
+          data: {
+            agentActivityCreate: {
+              success: true,
+              agentActivity: { id: `act-${calls.length}` },
+            },
+            agentSessionUpdate: { success: true },
+            agentSession: { activities: { nodes: [] } },
+          },
+        }
+      else if (/access_tokens$/.test(path))
+        answer = {
+          token: "ghs_test",
+          expires_at: new Date(Date.now() + 3_600_000).toISOString(),
+        }
+      else if (/\/pulls\/\d+\/files/.test(path)) answer = []
+      else if (/\/pulls\/\d+$/.test(path))
+        answer = {
+          number: Number(path.split("/").at(-1)),
+          title: "A change",
+          body: "",
+          state: "open",
+          draft: false,
+          head: { sha: "abc123", ref: "eve/change" },
+          base: { sha: "def456", ref: "main" },
+          user: { login: "alice-gh", id: 1, type: "User" },
+        }
+      else if (/\/comments$/.test(path) && method === "POST")
+        answer = {
+          id: ++comment,
+          html_url: `https://github.com/acme/web/pull/1#c${comment}`,
+        }
+      else if (/^\/gh\/repos\/[^/]+\/[^/]+$/.test(path))
+        answer = { default_branch: "main", private: true }
+      response.setHeader("content-type", "application/json")
+      response.end(JSON.stringify(answer))
+    })
+  })
+  return {
+    calls,
+    async start() {
+      await new Promise<void>((resolve) =>
+        server.listen(0, "127.0.0.1", resolve)
+      )
+      return `http://127.0.0.1:${(server.address() as AddressInfo).port}`
+    },
+    stop: () => new Promise((resolve) => server.close(resolve)),
+  }
+}
+
+const GITHUB_SECRET = "channels-eval-github-secret"
+const LINEAR_SECRET = "channels-eval-linear-secret"
+const INSTALLATION = 4242
+const LINEAR_ORG = "lin-org-acme"
+
 let database: Awaited<ReturnType<typeof startDatabase>>
+let work: ReturnType<typeof fakeWork>
 let agent: Awaited<ReturnType<typeof startAgent>>
 let slack: ReturnType<typeof fakeSlack>
 let alice: Person
@@ -223,6 +304,9 @@ function buttonsOf(call: Call) {
 beforeAll(async () => {
   slack = fakeSlack()
   const apiBase = await slack.start()
+  work = fakeWork()
+  const workBase = await work.start()
+  const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 })
   database = await startDatabase()
   const people = createPeople(database.db)
   alice = await people.signIn("alice@alpha.test")
@@ -240,6 +324,31 @@ beforeAll(async () => {
       secret: { access: "xoxb-alpha-test" },
     }
   )
+  // …and its GitHub App on the acme account, and its Linear app in the Acme organization.
+  await saveWorkspaceChannel(
+    database.db,
+    SECRET,
+    alpha,
+    alice.userId,
+    "github",
+    {
+      account: "acme",
+      externalId: String(INSTALLATION),
+      secret: { installation: String(INSTALLATION) },
+    }
+  )
+  await saveWorkspaceChannel(
+    database.db,
+    SECRET,
+    alpha,
+    alice.userId,
+    "linear",
+    {
+      account: "Acme",
+      externalId: LINEAR_ORG,
+      secret: { access: "lin_oauth_test" },
+    }
+  )
   agent = await startAgent({
     name: "channels-eval",
     fixture: new URL("./channels-agent.ts", import.meta.url),
@@ -247,7 +356,20 @@ beforeAll(async () => {
     databaseUrl: database.url,
     secret: SECRET,
     appUrl: APP_URL,
-    env: { SLACK_SIGNING_SECRET: SIGNING, SLACK_API_BASE_URL: apiBase },
+    env: {
+      SLACK_SIGNING_SECRET: SIGNING,
+      SLACK_API_BASE_URL: apiBase,
+      GITHUB_APP_ID: "12345",
+      GITHUB_APP_SLUG: "eve",
+      GITHUB_APP_PRIVATE_KEY: privateKey
+        .export({ type: "pkcs8", format: "pem" })
+        .toString(),
+      GITHUB_WEBHOOK_SECRET: GITHUB_SECRET,
+      GITHUB_API_BASE_URL: `${workBase}/gh`,
+      LINEAR_AGENT_ACCESS_TOKEN: "lin_test",
+      LINEAR_WEBHOOK_SECRET: LINEAR_SECRET,
+      LINEAR_API_BASE_URL: `${workBase}/linear`,
+    },
   })
 }, 180_000)
 
@@ -255,6 +377,7 @@ afterAll(async () => {
   await agent?.stop()
   await database?.stop()
   await slack?.stop()
+  await work?.stop()
 })
 
 describe("Slack", () => {
@@ -330,6 +453,12 @@ describe("Slack", () => {
       (button) => button.action_id === "eve_app:open"
     )
     expect(open?.url).toMatch(new RegExp(`^${APP_URL}/s/[^/]+$`))
+    // Open in Eve: the same session opens on the web for Alice, with her own cookie.
+    const sessionId = decodeURIComponent(open!.url!.split("/s/")[1]!)
+    expect(
+      (await asCaller(agent.base, alice.cookie).events(sessionId)).status
+    ).toBe(200)
+    expect((await asCaller(agent.base).events(sessionId)).status).not.toBe(200)
     const controls = await posted(thread, "eve_input:")
     const approve = buttonsOf(controls).find(
       (button) =>
@@ -356,6 +485,254 @@ describe("Slack", () => {
     )
     expect(openPr).toBeTruthy()
     await click(ALICE, { ts: "1800000999.000100", thread }, openPr!)
-    await posted(thread, "Apri la pull request per questa modifica.")
+    // The click asks Eve in the same thread, as Alice: a second turn answers there.
+    const deadline = Date.now() + 30_000
+    while (
+      Date.now() < deadline &&
+      posts(thread).filter((call) =>
+        asText(call).includes("Here is the change.")
+      ).length < 2
+    )
+      await new Promise((resolve) => setTimeout(resolve, 200))
+    expect(
+      posts(thread).filter((call) =>
+        asText(call).includes("Here is the change.")
+      ).length
+    ).toBeGreaterThanOrEqual(2)
   }, 90_000)
+})
+
+const REPOSITORY = {
+  id: 1,
+  name: "web",
+  full_name: "acme/web",
+  owner: { login: "acme", id: 9, type: "Organization" },
+  private: true,
+  default_branch: "main",
+}
+const ALICE_GH = { login: "alice-gh", id: 1, type: "User" }
+let deliveries = 0
+
+/** A GitHub webhook, signed as GitHub signs it. */
+async function fromGitHub(event: string, payload: Record<string, unknown>) {
+  deliveries += 1
+  const body = JSON.stringify({
+    ...payload,
+    repository: REPOSITORY,
+    installation: { id: INSTALLATION },
+  })
+  const response = await fetch(`${agent.base}/eve/v1/github`, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      "x-github-event": event,
+      "x-github-delivery": `delivery-${deliveries}`,
+      "x-hub-signature-256": `sha256=${createHmac("sha256", GITHUB_SECRET).update(body).digest("hex")}`,
+    },
+    body,
+  })
+  expect(response.status, await response.clone().text()).toBeLessThan(300)
+}
+
+/** The comments Eve posted on a pull request or issue. */
+const commentsOn = (number: number) =>
+  work.calls
+    .filter(
+      (call) =>
+        call.method === "POST" &&
+        call.path.startsWith(`/gh/repos/acme/web/issues/${number}/comments`)
+    )
+    .map((call) => String((call.body as { body?: unknown })?.body ?? ""))
+
+async function commented(number: number, needle: string, timeout = 30_000) {
+  const deadline = Date.now() + timeout
+  for (;;) {
+    const found = commentsOn(number).find((body) => body.includes(needle))
+    if (found) return found
+    if (Date.now() > deadline)
+      throw new Error(
+        `no comment with ${needle} on #${number}:\n${commentsOn(number).join("\n---\n")}\n${work.calls.map((c) => `${c.method} ${c.path}`).join("\n")}\n${agent.log().slice(-3000)}`
+      )
+    await new Promise((resolve) => setTimeout(resolve, 200))
+  }
+}
+
+const pullRequest = (number: number, title: string) => ({
+  number,
+  title,
+  body: "",
+  state: "open",
+  draft: false,
+  head: { sha: "abc123", ref: "eve/change" },
+  base: { sha: "def456", ref: "main" },
+  user: ALICE_GH,
+  html_url: `https://github.com/acme/web/pull/${number}`,
+})
+
+const mentionOnPr = (
+  number: number,
+  body: string,
+  association: string,
+  user = ALICE_GH
+) =>
+  fromGitHub("issue_comment", {
+    action: "created",
+    issue: {
+      number,
+      title: "A change",
+      pull_request: {
+        url: `https://api.github.com/repos/acme/web/pulls/${number}`,
+      },
+      user: ALICE_GH,
+    },
+    comment: {
+      id: 100 + number,
+      body,
+      user,
+      author_association: association,
+      html_url: `https://github.com/acme/web/pull/${number}#issuecomment-${100 + number}`,
+    },
+    sender: user,
+  })
+
+describe("GitHub", () => {
+  it("sums up a pull request when it opens: what changes, the risk and how it was checked (I5)", async () => {
+    await fromGitHub("pull_request", {
+      action: "opened",
+      number: 11,
+      pull_request: pullRequest(11, "SUMMARY Refunds in 5 working days"),
+      sender: ALICE_GH,
+    })
+    const summary = await commented(11, "**Summary of this pull request**")
+    expect(summary).toContain(
+      "- Refunds now say 5 working days instead of 10, on the page and in the email."
+    )
+    expect(summary).toContain(
+      "**Risk: low** · Read both files and ran the refunds tests: 12 pass."
+    )
+    expect(summary).not.toContain("Summary posted.")
+  }, 60_000)
+
+  it("answers a member's mention with the code that proves it (I5)", async () => {
+    await mentionOnPr(12, "@eve QUOTE why 5 days?", "MEMBER")
+    const answer = await commented(12, "Refunds take 5 working days, set here:")
+    expect(answer).toContain(
+      "[`app/refunds/policy.ts` lines 12–13](https://github.com/acme/web/blob/abc123/app/refunds/policy.ts#L12-L13)"
+    )
+    expect(answer).toContain(
+      "```\nexport const REFUND_DAYS = 5\n// working days, from the order\n```"
+    )
+  }, 60_000)
+
+  it("gives no answer to a mention from outside the repository (I5)", async () => {
+    await mentionOnPr(13, "@eve QUOTE why 5 days?", "NONE", {
+      login: "drive-by",
+      id: 77,
+      type: "User",
+    })
+    await mentionOnPr(14, "QUOTE no mention of Eve here", "MEMBER")
+    await new Promise((resolve) => setTimeout(resolve, 5_000))
+    expect(commentsOn(13)).toEqual([])
+    expect(commentsOn(14)).toEqual([])
+  }, 60_000)
+
+  it("shows a change before and after, and its walkthrough (I10)", async () => {
+    await mentionOnPr(15, "@eve MEDIA show the refunds page", "COLLABORATOR")
+    const media = await commented(15, "| Before | After |")
+    expect(media).toContain(
+      "| ![Before](https://media.example.com/before.png) | ![After](https://media.example.com/after.png) |"
+    )
+    expect(media).toContain("<sub>1440 × 900, light</sub>")
+    expect(media).toContain(
+      "**[Play the walkthrough](https://media.example.com/walkthrough.mp4)** · The refunds page, desktop and phone · 0:48 · the new copy and the phone layout"
+    )
+  }, 60_000)
+})
+
+/** A Linear Agent Session webhook, signed as Linear signs it. */
+async function fromLinear(payload: Record<string, unknown>) {
+  const body = JSON.stringify({
+    type: "AgentSessionEvent",
+    organizationId: LINEAR_ORG,
+    createdAt: new Date().toISOString(),
+    webhookTimestamp: Date.now(),
+    webhookId: `wh-${Math.random()}`,
+    ...payload,
+  })
+  const response = await fetch(`${agent.base}/eve/v1/linear`, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      "linear-signature": createHmac("sha256", LINEAR_SECRET)
+        .update(body)
+        .digest("hex"),
+      "linear-delivery": `ld-${Math.random()}`,
+      "linear-event": "AgentSessionEvent",
+    },
+    body,
+  })
+  expect(response.status, await response.clone().text()).toBeLessThan(300)
+}
+
+/** The activities Eve posted in a Linear Agent Session, as their content. */
+const activities = () =>
+  work.calls
+    .filter((call) => call.path.startsWith("/linear"))
+    .map((call) => JSON.stringify(call.body))
+    .filter((text) => text.includes("agentActivityCreate"))
+
+async function activity(needle: string, timeout = 30_000) {
+  const deadline = Date.now() + timeout
+  for (;;) {
+    const found = activities().find((text) => text.includes(needle))
+    if (found) return found
+    if (Date.now() > deadline)
+      throw new Error(
+        `no activity with ${needle}:\n${activities().join("\n")}\n${agent.log().slice(-3000)}`
+      )
+    await new Promise((resolve) => setTimeout(resolve, 200))
+  }
+}
+
+describe("Linear", () => {
+  const session = (id: string, email: string) => ({
+    id,
+    organizationId: LINEAR_ORG,
+    issue: {
+      id: `issue-${id}`,
+      identifier: "ENG-12",
+      title: "PLAN Refunds copy",
+      url: "https://linear.app/acme/issue/ENG-12",
+    },
+    creator: { id: "lin-alice", name: "Alice", email },
+  })
+
+  it("works a delegated issue in its session and stops before the step that needs a person (I6)", async () => {
+    await fromLinear({
+      action: "created",
+      agentSession: session("as-1", "alice@alpha.test"),
+      promptContext:
+        '<issue identifier="ENG-12"><title>PLAN Refunds copy</title></issue>',
+      previousComments: [],
+    })
+    await activity('"type":"thought"')
+    await activity("Open the pull request?")
+  }, 60_000)
+
+  it("does not take an issue from someone outside the workspace (I6)", async () => {
+    const before = activities().length
+    await fromLinear({
+      action: "created",
+      agentSession: session("as-2", "someone@elsewhere.test"),
+      promptContext:
+        '<issue identifier="ENG-13"><title>PLAN other</title></issue>',
+      previousComments: [],
+    })
+    await new Promise((resolve) => setTimeout(resolve, 5_000))
+    expect(
+      activities()
+        .slice(before)
+        .filter((text) => text.includes("as-2"))
+    ).toEqual([])
+  }, 60_000)
 })

@@ -1,7 +1,9 @@
 import {
   type ChannelKindInstalled,
+  type ChannelMember,
   findChannelMember,
   findChannelWorkspace,
+  findIntegrationMember,
   getDb,
   readWorkspaceChannelSecret,
 } from "@eve-super-agent/db"
@@ -41,24 +43,33 @@ export async function channelSecret(
 }
 
 /**
- * The auth of a member writing on a channel, or null when the email is no member's. `via` keeps where the message
- * came from (the channel, its ids), so a tool can tell, but the identity is the member's own.
+ * The auth of a member writing on a channel, or null when nobody of the workspace is found: by the email the service
+ * holds for them, or by the account they connected themselves (G2) when the service gives no email. `via` keeps where
+ * the message came from (the channel, its ids), so a tool can tell, but the identity is the member's own.
  */
 export async function memberAuth(input: {
   channel: string
   organizationId: string
-  email: string | undefined
+  email?: string | undefined
+  account?: { service: string; name: string | undefined }
   via?: Record<string, string>
 }): Promise<SessionAuthContext | null> {
-  if (!input.email || !ready()) return null
-  const person = await findChannelMember(
-    getDb(),
-    input.organizationId,
-    input.email
-  )
+  if (!ready()) return null
+  let person: ChannelMember | null = null
+  if (input.email)
+    person = await findChannelMember(getDb(), input.organizationId, input.email)
+  if (!person && input.account?.name)
+    person = await findIntegrationMember(
+      getDb(),
+      input.organizationId,
+      input.account.service,
+      input.account.name
+    )
   if (!person) return null
+  // The same identity as the web app's (app-auth.ts), so the person opens this conversation on the web too: Open in
+  // Eve leads to the same session and the same waiting request.
   return {
-    authenticator: `channel:${input.channel}`,
+    authenticator: "app",
     issuer: "eve-super-agent",
     principalId: person.userId,
     principalType: "user",
@@ -67,6 +78,31 @@ export async function memberAuth(input: {
       ...input.via,
       tenantId: input.organizationId,
       role: person.role,
+      channel: input.channel,
+    },
+  }
+}
+
+/**
+ * The auth of the workspace itself, for work a channel starts with no member behind it (a pull request opened by a
+ * collaborator who has no account in Eve). It reaches the workspace's settings and nothing a person owns: tools that
+ * need a member refuse it, since `tenantCaller` takes only a person.
+ */
+export function workspaceAuth(input: {
+  channel: string
+  organizationId: string
+  who: string
+  via?: Record<string, string>
+}): SessionAuthContext {
+  return {
+    authenticator: `channel:${input.channel}`,
+    issuer: "eve-super-agent",
+    principalId: `${input.channel}:${input.who}`,
+    principalType: "service",
+    subject: `workspace:${input.organizationId}:${input.channel}:${input.who}`,
+    attributes: {
+      ...input.via,
+      tenantId: input.organizationId,
       channel: input.channel,
     },
   }

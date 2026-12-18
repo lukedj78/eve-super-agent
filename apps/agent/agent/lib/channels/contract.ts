@@ -145,3 +145,79 @@ export function changeOf(output: unknown): CodeChange | null {
     ...(fullDiffUrl ? { fullDiffUrl } : {}),
   }
 }
+
+export type PullRequestSummary = {
+  points: string[]
+  risk: "low" | "medium" | "high"
+  checked: string
+}
+
+const RISKS = ["low", "medium", "high"] as const
+
+/** A pull request's summary (I5): what changes, in a few points, the risk, and how Eve checked it. */
+export function summaryOf(value: unknown): PullRequestSummary | null {
+  if (!isRecord(value) || !isRecord(value.summary)) return null
+  const summary = value.summary
+  const risk = RISKS.find((level) => level === summary.risk)
+  const checked = text(summary.checked, 300)
+  if (!risk || !checked || !Array.isArray(summary.points)) return null
+  const points = summary.points
+    .slice(0, 8)
+    .map((point) => text(point, 300))
+    .filter((point): point is string => point !== null)
+  return points.length > 0 ? { points, risk, checked } : null
+}
+
+export type CodeQuote = {
+  file: string
+  startLine: number
+  lines: string[]
+  url?: string
+}
+
+/** The code an answer rests on (I5): a file, where it starts, its lines, and a link to them. */
+export function quoteOf(value: unknown): CodeQuote | null {
+  if (!isRecord(value) || !isRecord(value.quote)) return null
+  const quote = value.quote
+  const file = text(quote.file, 300)
+  const startLine = count(quote.startLine)
+  if (!file || !startLine || !Array.isArray(quote.lines)) return null
+  const lines = quote.lines
+    .slice(0, 30)
+    .filter(
+      (line): line is string => typeof line === "string" && line.length <= 400
+    )
+  if (lines.length === 0) return null
+  const url = httpsUrl(quote.url)
+  return { file, startLine, lines, ...(url ? { url } : {}) }
+}
+
+export type ChangeMedia = {
+  viewport: string
+  before: string
+  after: string
+  video?: { url: string; title: string; length: string; covers: string }
+}
+
+/** What a change looks like (I10): the page before and after at one size, and a narrated recording. */
+export function mediaOf(value: unknown): ChangeMedia | null {
+  if (!isRecord(value) || !isRecord(value.media)) return null
+  const media = value.media
+  const viewport = text(media.viewport, 80)
+  const before = httpsUrl(media.before)
+  const after = httpsUrl(media.after)
+  if (!viewport || !before || !after) return null
+  const video = isRecord(media.video) ? media.video : null
+  const url = video ? httpsUrl(video.url) : null
+  const title = video ? text(video.title, 150) : null
+  const length = video ? text(video.length, 20) : null
+  const covers = video ? text(video.covers, 200) : null
+  return {
+    viewport,
+    before,
+    after,
+    ...(url && title && length && covers
+      ? { video: { url, title, length, covers } }
+      : {}),
+  }
+}

@@ -4,8 +4,16 @@ import {
   approvalOf,
   changeOf,
   codeOf,
+  mediaOf,
   sourcesOf,
+  summaryOf,
 } from "../agent/lib/channels/contract"
+import {
+  mediaComment,
+  plain,
+  quoteBlock,
+  summaryComment,
+} from "../agent/lib/channels/github-markdown"
 import {
   approvalDetails,
   changeMessage,
@@ -144,5 +152,59 @@ describe("what Eve posts in Slack", () => {
     expect(channelLocale("it")).toBe("it")
     expect(channelLocale("ita")).toBe("en")
     expect(channelLocale(undefined)).toBe("en")
+  })
+})
+
+describe("what Eve comments on GitHub", () => {
+  it("keeps a tool's words from becoming markup or mentions", () => {
+    expect(plain("<b>@team</b> | x\nnext")).toBe(
+      "&lt;b&gt;@\u200bteam&lt;/b&gt; \\| x next"
+    )
+  })
+  it("always states the risk and how it was checked", () => {
+    const summary = summaryOf({
+      summary: { points: ["One", 3], risk: "medium", checked: "Ran tests" },
+    })
+    expect(summary).toEqual({
+      points: ["One"],
+      risk: "medium",
+      checked: "Ran tests",
+    })
+    expect(summaryComment(summary!)).toBe(
+      "**Summary of this pull request**\n\n- One\n\n**Risk: medium** · Ran tests"
+    )
+    expect(
+      summaryOf({ summary: { points: ["One"], risk: "none", checked: "x" } })
+    ).toBeNull()
+  })
+  it("fences quoted code longer than any backticks in it", () => {
+    const block = quoteBlock({
+      file: "a.md",
+      startLine: 3,
+      lines: ["```js", "x"],
+    })
+    expect(block).toBe("`a.md` lines 3–4\n\n````\n```js\nx\n````")
+  })
+  it("shows before and after only from https pictures", () => {
+    expect(
+      mediaOf({
+        media: {
+          viewport: "1440",
+          before: "http://x/a.png",
+          after: "https://x/b.png",
+        },
+      })
+    ).toBeNull()
+    expect(
+      mediaComment(
+        mediaOf({
+          media: {
+            viewport: "1440",
+            before: "https://x/a.png",
+            after: "https://x/b.png",
+          },
+        })!
+      )
+    ).toContain("| ![Before](https://x/a.png) | ![After](https://x/b.png) |")
   })
 })

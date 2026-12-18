@@ -54,6 +54,13 @@ puts its keys on the server; nothing is created or paid for here.
   Interactivity and each slash command; code channels on. Keys: `SLACK_CLIENT_ID` and `SLACK_CLIENT_SECRET` on the web
   app, `SLACK_SIGNING_SECRET` on the agent. An admin then adds it from H7, which keeps the workspace's bot token
   sealed and the Slack team id the agent finds the workspace by.
+- **GitHub** (I5, I10): one GitHub App. Webhook URL `https://<agent>/eve/v1/github` with `issue_comment`,
+  `pull_request_review_comment` and `pull_request`; setup URL `https://<app>/api/channels/github/callback`. Keys:
+  `GITHUB_APP_SLUG`, `GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY` on both, `GITHUB_WEBHOOK_SECRET` on the agent.
+- **Linear** (I6): one Linear OAuth app with `actor=app` and the `app:assignable`, `app:mentionable` scopes, Agent
+  Session events on, webhook URL `https://<agent>/eve/v1/linear`. Keys: `LINEAR_CLIENT_ID` and `LINEAR_CLIENT_SECRET`
+  on the web app, `LINEAR_AGENT_ACCESS_TOKEN` and `LINEAR_WEBHOOK_SECRET` on the agent. eve's channel acts with one
+  token, so one Linear organization per deployment for now.
 
 ## Resend: limits and slots
 

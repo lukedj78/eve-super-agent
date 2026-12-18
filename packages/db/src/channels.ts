@@ -3,6 +3,7 @@ import { and, eq, sql } from "drizzle-orm"
 import type { Db } from "./client.ts"
 import { member, user } from "./schema/auth.ts"
 import { workspaceChannel } from "./schema/channels.ts"
+import { integration } from "./schema/integrations.ts"
 import { openSecret, sealSecret } from "./secrets.ts"
 
 // Workspace channels (H7): Eve's app installed in a Slack workspace, a Discord server, a GitHub account or a Linear
@@ -169,6 +170,40 @@ export async function findChannelMember(
       and(
         eq(member.organizationId, organizationId),
         sql`lower(${user.email}) = ${address}`
+      )
+    )
+    .limit(1)
+  return row ?? null
+}
+
+/**
+ * The member of the workspace who connected this account of a service to Eve (G2), or null: how a channel whose
+ * service gives no email (GitHub gives a login) knows the person. Only someone who proved the account with its own
+ * sign-in is found; a login alone, typed anywhere else, finds no one.
+ */
+export async function findIntegrationMember(
+  db: Db,
+  organizationId: string,
+  service: string,
+  account: string
+): Promise<ChannelMember | null> {
+  if (!account) return null
+  const [row] = await db
+    .select({ userId: user.id, name: user.name, role: member.role })
+    .from(integration)
+    .innerJoin(user, eq(user.id, integration.userId))
+    .innerJoin(
+      member,
+      and(
+        eq(member.userId, integration.userId),
+        eq(member.organizationId, integration.organizationId)
+      )
+    )
+    .where(
+      and(
+        eq(integration.organizationId, organizationId),
+        eq(integration.service, service),
+        sql`lower(${integration.account}) = ${account.toLowerCase()}`
       )
     )
     .limit(1)

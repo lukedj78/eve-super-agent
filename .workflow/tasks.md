@@ -29,7 +29,7 @@ Source: `.workflow/PRD.md`. Each task is 2-8 hours. Model and effort follow `doc
 - [ ] T-16. `data-agent-confirm` on irreversible UI actions and an audit-trail hook (Sonnet 5.5 high)
 
 ## US-4 Memory
-- [ ] T-17. Person and team memory scopes from verified identity, Blob provider (Sonnet 5.5 high)
+- [x] T-17. Person and team memory scopes from verified identity, Blob provider (Sonnet 5.5 high) (Postgres in place of Blob: the memory tables and pages of PR 44. The agent recalls the person's facts and the workspace's team facts before each turn through an eve memory slot scoped to the verified workspace and person (`apps/agent/agent/memory.ts`), fenced as data; tools `memory__remember` (only while the person lets Eve save, asking first when they chose to), `memory__forget` and `memory__suggest_team_fact` (both after the person's yes). A person's facts are neither recalled nor changed in a channel other people share. End-to-end on the real agent with a scripted mock model: `apps/agent/test/e2e/tools.e2e.ts`, isolation cases in `isolation.e2e.ts`. Channel-scoped team facts wait for the workspace channels, H7)
 - [ ] T-18. Mem0 provider behind the same interface (Sonnet 5.5 medium)
 
 ## US-5 Capability manifest

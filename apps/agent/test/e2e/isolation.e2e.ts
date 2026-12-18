@@ -1,4 +1,8 @@
-import { saveTenantSettings } from "@eve-super-agent/db"
+import {
+  addPersonalMemories,
+  addTeamMemory,
+  saveTenantSettings,
+} from "@eve-super-agent/db"
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
 
 import {
@@ -192,6 +196,74 @@ describe("one person in two workspaces", () => {
     // Moving to the workspace she still has does not bring Alpha's chat with her.
     await people.setActive(erinIn, beta)
     expect((await client.events(sessionId)).status).toBe(404)
+  }, 60_000)
+})
+
+describe("what Eve remembers", () => {
+  const CAROL_ALPHA_FACT = "CAROL-ALPHA-FACT prefers Italian"
+  const ALICE_FACT = "ALICE-PRIVATE-FACT works late"
+  const ALPHA_TEAM = "ALPHA-TEAM-FACT standup at 9:30"
+  const BETA_TEAM = "BETA-TEAM-FACT release on Fridays"
+
+  beforeAll(async () => {
+    await addPersonalMemories(database.db, alpha, carol.userId, [
+      { text: CAROL_ALPHA_FACT, category: "preferences", source: "you" },
+    ])
+    await addPersonalMemories(database.db, alpha, alice.userId, [
+      { text: ALICE_FACT, category: "work", source: "you" },
+    ])
+    await addTeamMemory(
+      database.db,
+      alpha,
+      { userId: alice.userId },
+      {
+        text: ALPHA_TEAM,
+      }
+    )
+    await addTeamMemory(
+      database.db,
+      beta,
+      { userId: bob.userId },
+      {
+        text: BETA_TEAM,
+      }
+    )
+    await addTeamMemory(
+      database.db,
+      alpha,
+      { agent: true },
+      {
+        text: "ALPHA-SUGGESTION not yet kept",
+      }
+    )
+  })
+
+  it("recalls a person's own facts and their workspace's, and no one else's", async () => {
+    const { stream } = await chat(carol, "what do you remember?")
+    expect(stream).toContain(CAROL_ALPHA_FACT)
+    expect(stream).toContain(ALPHA_TEAM)
+    expect(stream).not.toContain(ALICE_FACT)
+    expect(stream).not.toContain(BETA_TEAM)
+    expect(stream).not.toContain("ALPHA-SUGGESTION")
+  }, 60_000)
+
+  it("leaves a person's facts in the workspace they were saved in", async () => {
+    await people.setActive(carol, beta)
+    try {
+      const { stream } = await chat(carol, "and in Beta?")
+      expect(stream).toContain(BETA_TEAM)
+      expect(stream).not.toContain(CAROL_ALPHA_FACT)
+      expect(stream).not.toContain(ALPHA_TEAM)
+    } finally {
+      await people.setActive(carol, alpha)
+    }
+  }, 60_000)
+
+  it("never shows one workspace's team facts to another", async () => {
+    const { stream } = await chat(bob, "what does my team know?")
+    expect(stream).toContain(BETA_TEAM)
+    expect(stream).not.toContain(ALPHA_TEAM)
+    expect(stream).not.toContain(CAROL_ALPHA_FACT)
   }, 60_000)
 })
 

@@ -2364,8 +2364,9 @@ for (const colorScheme of ["light", "dark"] as const) {
       await dialog.getByRole("button", { name: F9.save }).click()
       await expect(dialog).toBeHidden()
       await page.reload()
+      // In the page itself: a phone can still hold a copy of the list outside it for a moment.
       await expect(
-        page.getByText("Run the e2e tests before every merge")
+        page.getByRole("main").getByText("Run the e2e tests before every merge")
       ).toBeVisible()
       await page
         .getByRole("button", {

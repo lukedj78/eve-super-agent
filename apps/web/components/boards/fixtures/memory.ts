@@ -509,7 +509,7 @@ export const DATA_MODEL_DETAIL: DataModelDetail = {
   description:
     "One row per paid order. Refunded orders stay, with refunded_at set; amounts are in cents, in the currency of the order.",
   location: "Warehouse › analytics",
-  size: "1.2 million rows",
+  rows: 1200000,
   updated: "Dec 9",
   access: "allowed",
   columns: [

@@ -162,6 +162,27 @@
       "when": 1797577900652,
       "tag": "0022_evals",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1797578613772,
+      "tag": "0023_repo_memory",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797579510915,
+      "tag": "0024_sources",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1797580897063,
+      "tag": "0025_data_catalogue",
+      "breakpoints": true
     }
   ]
 }

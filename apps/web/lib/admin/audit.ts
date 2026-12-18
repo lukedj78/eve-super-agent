@@ -237,7 +237,7 @@ export async function auditView(
 
 /** A change in words, from its action and parameters. An undo words the change it reverted. */
 export async function changeWords() {
-  const [t, h2, h3, h4, h7, h8, h10, admin, settings] = await Promise.all([
+  const [t, h2, h3, h4, h7, h8, h10, f10, admin, settings] = await Promise.all([
     getTranslations("Screens.H5.events"),
     getTranslations("Screens.H2.modules"),
     getTranslations("Screens.H3"),
@@ -245,6 +245,7 @@ export async function changeWords() {
     getTranslations("Screens.H7.kind"),
     getTranslations("Screens.H8"),
     getTranslations("Screens.H10.mode"),
+    getTranslations("Screens.F10"),
     getTranslations("Admin.roles"),
     getTranslations("Settings.appearance.models"),
   ])
@@ -335,6 +336,21 @@ export async function changeWords() {
           name: params.name ?? "",
           role: params.role ?? "",
         })
+      case "source.added":
+        return t("sourceAdded", { name: params.name ?? "" })
+      case "source.removed":
+        return t("sourceRemoved", { name: params.name ?? "" })
+      case "dataModel.added":
+        return t("dataModelAdded", { name: params.name ?? "" })
+      case "dataModel.access":
+        return t("dataModelAccess", {
+          name: params.name ?? "",
+          access: f10.has(`access.${params.access}`)
+            ? f10(`access.${params.access}`)
+            : (params.access ?? ""),
+        })
+      case "dataModel.removed":
+        return t("dataModelRemoved", { name: params.name ?? "" })
       case "dataRole.removed":
         return t("dataRoleRemoved", { name: params.name ?? "" })
       case "access.role":

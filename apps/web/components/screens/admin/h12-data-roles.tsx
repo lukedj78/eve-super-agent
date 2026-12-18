@@ -594,7 +594,7 @@ function RoleForm({
           <Button
             variant="destructive-outline"
             type="button"
-            className="sm:me-auto"
+            className="w-full sm:w-auto sm:me-auto"
             disabled={pending}
             onClick={() => run(onRemove)}
           >

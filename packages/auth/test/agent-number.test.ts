@@ -68,9 +68,9 @@ beforeAll(async () => {
     "Beta"
   )
   await signIn("mia@example.com", "Mia Ross")
-  ;[alice, bob, mia] = await Promise.all(
+  ;[alice, bob, mia] = (await Promise.all(
     ["alice", "bob", "mia"].map((name) => idOf(`${name}@example.com`))
-  )
+  )) as [string, string, string]
 })
 
 const at = (minute: number) => new Date(Date.UTC(2026, 11, 1, 9, minute))

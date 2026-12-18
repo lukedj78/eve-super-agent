@@ -296,7 +296,10 @@
       "tag": "Etichetta",
       "stale": "Da aggiornare",
       "draft": "Bozza",
-      "selected": "Selezionato"
+      "selected": "Selezionato",
+      "links": "{count, plural, one {# collegamento} other {# collegamenti}}",
+      "keys": "Le frecce passano da un nodo all'altro. Invio apre, Spazio sceglie, Esc toglie la scelta.",
+      "zoomKeys": "Più e meno ingrandiscono e riducono, 0 adatta il grafo alla vista."
     }
   },
   "N7": {

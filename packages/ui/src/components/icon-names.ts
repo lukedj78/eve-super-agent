@@ -136,7 +136,7 @@ import {
   KeyboardIcon as HuKeyboard,
   Luggage01Icon as HuLuggage01,
   MailIcon as HuMail,
-  Maximize01Icon as HuMaximize01,
+  FullScreenIcon as HuFullScreen,
   Menu01Icon as HuMenu01,
   MessageSquareIcon as HuMessageSquare,
   MessageSquareTextIcon as HuMessageSquareText,
@@ -866,7 +866,7 @@ const iconNames = {
   luggage: { lucide: LuLuggage, hugeicons: HuLuggage01, phosphor: PhSuitcaseRolling }, // a checked bag; Phosphor's is a rolling suitcase
   mail: { lucide: LuMail, hugeicons: HuMail, phosphor: PhEnvelopeSimple },
   'map-pin': { lucide: LuMapPin, hugeicons: HuLocation01, phosphor: PhMapPin },
-  maximize: { lucide: LuMaximize, hugeicons: HuMaximize01, phosphor: PhCornersOut },
+  maximize: { lucide: LuMaximize, hugeicons: HuFullScreen, phosphor: PhCornersOut },
   megaphone: { lucide: LuMegaphone, hugeicons: HuMegaphone01, phosphor: PhMegaphone },
   menu: { lucide: LuMenu, hugeicons: HuMenu01, phosphor: PhList },
   'message-square': { lucide: LuMessageSquare, hugeicons: HuMessageSquare, phosphor: PhChat },

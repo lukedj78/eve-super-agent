@@ -3,7 +3,9 @@
   "compilerOptions": {
     "paths": {
       "@eve-super-agent/ui/*": ["./src/*"]
-    }
+    },
+    "allowImportingTsExtensions": true,
+    "noEmit": true
   },
   "include": ["."],
   "exclude": ["node_modules", "dist"]

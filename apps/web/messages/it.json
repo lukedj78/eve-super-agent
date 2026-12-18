@@ -37,7 +37,8 @@
       "library": "Libreria",
       "capabilities": "Funzioni",
       "audit": "Registro modifiche",
-      "approvals": "Regole di approvazione"
+      "approvals": "Regole di approvazione",
+      "context": "Contesto dell'agente"
     },
     "toggleSidebar": "Mostra o nascondi la barra laterale",
     "breadcrumb": "Percorso"

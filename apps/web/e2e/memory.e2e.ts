@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test"
 
 import admin from "../messages/screens/admin.en.json" with { type: "json" }
 import memory from "../messages/screens/memory.en.json" with { type: "json" }
+import settings from "../messages/screens/settings.en.json" with { type: "json" }
 import { en, expect, newEmail, signUp, test } from "./people.ts"
 
 // Memory (F1, F2), skills (F4), schedules (F5), the library (F7) and the brand context (F8) keep to their owner: a
@@ -92,6 +93,12 @@ test("memory, skills, schedules, files and the brand stay with their person and 
   await writeBrand(page, voice)
   await uploadFile(page, "Team handbook.txt", false)
   await uploadFile(page, "My notes.txt", true)
+  // What the owner tells Eve about themselves (G3) is theirs alone.
+  const about = "Leads the studio, answers in Italian"
+  await page.goto("/en/settings/context")
+  await page.getByRole("textbox", { name: settings.G3.about }).fill(about)
+  await page.getByRole("button", { name: settings.G3.save }).click()
+  await expect(page.getByText(settings.G3.savedTitle)).toBeVisible()
 
   // A member of the same workspace: none of the owner's own facts, the team's to read only.
   const email = newEmail()
@@ -154,6 +161,11 @@ test("memory, skills, schedules, files and the brand stay with their person and 
   ).toBeVisible()
   await expect(member.getByText(schedule)).toHaveCount(0)
   // The modules (H2) to read, with no switch; the audit trail (H5) is not theirs: the page does not exist for them.
+  await member.goto("/en/settings/context")
+  await expect(
+    member.getByRole("textbox", { name: settings.G3.about })
+  ).toHaveValue("")
+  await expect(member.getByText(settings.G3.firstVisit)).toBeVisible()
   await member.goto("/en/admin/capabilities")
   await expect(
     member.getByRole("heading", { name: admin.H2.title })

@@ -153,6 +153,12 @@ L'item `agent` fornisce bridge, conferma azioni (confirm-store/confirm) e dipend
 - **Stato vuoto in una card**: `Empty size="sm"` con le sue quattro parti; l'azione dello stato vuoto prende il posto di quella della `CardAction`.
 - **Caricamento**: la stessa colonna, la testata vera e le card con i loro campi o righe come `Skeleton` della stessa misura. **Errore**: la testata vera e un `Alert destructive` con "Try again".
 
+## Contesto dell'agente (G3)
+- **Della persona**, in un workspace: nessun altro lo legge, nemmeno proprietari e amministratori. La prima visita parte dal profilo (nome e indirizzo di accesso) con la frase che dice perché compilarlo.
+- **Due colonne da 1024px**: a sinistra la `Card size="sm"` con il modulo (nome dell'agente e il tuo, "About you" `Textarea`, email e telefono, indirizzo, data di nascita come GG/MM/AAAA), Salva giallo nel piede con a sinistra "Changes not saved yet" o "Only you and Eve see this."; a destra "What Eve may use" (`SettingsList` con tre switch che valgono subito).
+- **Errori** sotto il campo (`FieldError`, il campo `invalid`): un indirizzo email non valido, una data che non esiste o nel futuro, un testo troppo lungo (200 caratteri, 2.000 per "About you"). Salvato: `Alert success` inset in fondo al modulo.
+- **Collegamento con l'agente** (leggerlo prima di ogni risposta, proporre dettagli imparati dalle chat): passo a parte.
+
 ## Pagine di amministrazione (H1, H2, H4, H5)
 - **Larghezza piena** del contenitore (1280px): testata di pagina con l'azione primaria ("Invite member", solo per proprietari e amministratori), poi `Tabs` con `TabsList variant="line"` sottolineata (testo sans, non mono).
 - **Elenco di record**: da 768px una `Table density="snug" cellAlign="middle"` (righe di 52px, tutto centrato sulla riga), la prima colonna in `foreground`, le altre in `muted-foreground`, lo stato come `Badge` (`success` attivo, `warning` invitato, `destructive` scaduto), il menu della riga `ghost icon-sm` in fondo. Sotto 768px ogni record è una `Card size="sm"`: titolo, menu nella `CardAction`, le altre colonne come etichetta e valore in una `Table appearance="inset"`.

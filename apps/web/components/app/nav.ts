@@ -46,6 +46,7 @@ export const NAV: NavGroup[] = [
     id: "settings",
     items: [
       { id: "profile", href: "/settings/profile", icon: "user" },
+      { id: "context", href: "/settings/context", icon: "sparkle" },
       { id: "appearance", href: "/settings/appearance", icon: "palette" },
       { id: "security", href: "/settings/security", icon: "shield-check" },
       { id: "memory", href: "/settings/memory", icon: "bookmark" },

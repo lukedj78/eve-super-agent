@@ -3,6 +3,7 @@ import type { Page } from "@playwright/test"
 
 import admin from "../messages/screens/admin.en.json" with { type: "json" }
 import knowledge from "../messages/screens/knowledge.en.json" with { type: "json" }
+import settings from "../messages/screens/settings.en.json" with { type: "json" }
 import memory from "../messages/screens/memory.en.json" with { type: "json" }
 import work from "../messages/screens/work.en.json" with { type: "json" }
 import { codeFor, en, expect, newEmail, send, signUp, test } from "./people.ts"
@@ -11,6 +12,7 @@ const E1 = work.E1
 const E2 = work.E2
 const { F1, F2, F3, F4, F5, F7, F8, F11 } = memory
 const { H2, H4, H5 } = admin
+const { G3 } = settings
 const { N1, N2, N3, N5, N6, N7, N8, N9, N10, N11 } = knowledge
 
 /**
@@ -235,6 +237,36 @@ for (const colorScheme of ["light", "dark"] as const) {
       await check(page, "the open invitations")
       await page.getByRole("tab", { name: en.Admin.members.tabRoles }).click()
       await check(page, "the roles")
+    })
+
+    test("the agent context page", async ({ page }) => {
+      await signUp(page)
+      await page.goto("/en/settings/context")
+      await expect(page.getByRole("heading", { name: G3.title })).toBeVisible()
+      await expect(page.getByText(G3.firstVisit)).toBeVisible()
+      await check(page, "the agent context page, first visit")
+      const field = (name: string) => page.getByRole("textbox", { name })
+      await field(G3.agentName).fill("Ada")
+      await field(G3.about).fill("Product designer. Short answers, please.")
+      await field(G3.birthday).fill("31/02/1990")
+      await page.getByRole("button", { name: G3.save }).click()
+      await expect(page.getByText(G3.errors.birthday)).toBeVisible()
+      await check(page, "the agent context page with an error")
+      await field(G3.birthday).fill("12/04/1990")
+      await page.getByRole("button", { name: G3.save }).click()
+      await expect(page.getByText(G3.savedTitle)).toBeVisible()
+      await page.getByRole("switch", { name: G3.useAddress }).click()
+      await expect(
+        page.getByRole("switch", { name: G3.useAddress })
+      ).toBeChecked()
+      // Saved: it is all still there after a reload.
+      await page.reload()
+      await expect(field(G3.agentName)).toHaveValue("Ada")
+      await expect(field(G3.birthday)).toHaveValue("12/04/1990")
+      await expect(
+        page.getByRole("switch", { name: G3.useAddress })
+      ).toBeChecked()
+      await check(page, "the agent context page")
     })
 
     test("the approval policy", async ({ page }) => {

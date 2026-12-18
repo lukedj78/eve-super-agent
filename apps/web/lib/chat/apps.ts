@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react"
 
 // B10: the apps a person turned off for one chat, kept in this browser by chat id. Every connected app is on until it
 // is turned off. A new chat has no id until its first message: its choice is held here and saved under the id the
-// session gets. The agent reading this choice is roadmap P-8.
+// session gets. Each message carries the list (`chat-screen.tsx`), and the agent offers none of those apps' tools.
 
 const key = (chatId: string) => `eve:chat-apps:${chatId}`
 

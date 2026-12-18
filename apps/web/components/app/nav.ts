@@ -35,7 +35,10 @@ export const NAV: NavGroup[] = [
       { id: "runs", href: "/runs", icon: "timeline" },
       { id: "watches", href: "/watches", icon: "bell" },
       { id: "support", href: "/support", icon: "inbox" },
+      { id: "factory", href: "/factory", icon: "layers" },
+      { id: "board", href: "/board", icon: "layout-grid" },
       { id: "apiDocs", href: "/api-docs", icon: "code-xml" },
+      { id: "backend", href: "/backend", icon: "chart-line" },
     ],
   },
   {

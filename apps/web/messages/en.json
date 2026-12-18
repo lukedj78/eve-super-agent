@@ -61,7 +61,10 @@
       "templates": "Eve templates",
       "runs": "Runs",
       "watches": "Watches",
-      "files": "Files"
+      "files": "Files",
+      "backend": "Service status",
+      "factory": "Factory",
+      "board": "Board"
     },
     "toggleSidebar": "Toggle sidebar",
     "breadcrumb": "Breadcrumb"

@@ -28,6 +28,7 @@ import {
 import {
   Field,
   FieldDescription,
+  FieldError,
   FieldLabel,
 } from "@eve-super-agent/ui/components/field"
 import { Icon } from "@eve-super-agent/ui/components/icon"
@@ -100,6 +101,7 @@ export function ServiceStatusView({
   waking,
   computing,
   tryFailed,
+  tryError,
   error,
   onCompute,
   onOpenDocs,
@@ -115,6 +117,8 @@ export function ServiceStatusView({
   computing?: boolean
   /** The last try got no answer in time. */
   tryFailed?: boolean
+  /** Why the numbers were refused, in the page's words. */
+  tryError?: string
   error?: ScreenError
   onCompute?: (values: string) => void
   onOpenDocs?: () => void
@@ -201,6 +205,7 @@ export function ServiceStatusView({
               result={result}
               computing={computing}
               failed={tryFailed}
+              invalid={tryError}
               onCompute={onCompute}
             />
             <Card size="sm">
@@ -282,12 +287,14 @@ function TryIt({
   result,
   computing,
   failed,
+  invalid,
   onCompute,
 }: {
   values?: string
   result?: StatsResult
   computing?: boolean
   failed?: boolean
+  invalid?: string
   onCompute?: (values: string) => void
 }) {
   const t = useTranslations("Screens.E12")
@@ -316,7 +323,7 @@ function TryIt({
             onCompute?.(field.trim())
         }}
       >
-        <Field>
+        <Field invalid={Boolean(invalid)}>
           <FieldLabel>{t("values")}</FieldLabel>
           <div className="flex gap-2 max-sm:flex-col">
             <Input
@@ -331,6 +338,7 @@ function TryIt({
             </Button>
           </div>
           <FieldDescription>{t("valuesHelp")}</FieldDescription>
+          {invalid && <FieldError>{invalid}</FieldError>}
         </Field>
       </form>
       {failed ? (

@@ -1,6 +1,7 @@
 "use client"
 
 import { useTranslations } from "next-intl"
+import { useRef, useState, useTransition } from "react"
 import { Badge } from "@eve-super-agent/ui/components/badge"
 import { Bubble, BubbleContent } from "@eve-super-agent/ui/components/bubble"
 import { Button } from "@eve-super-agent/ui/components/button"
@@ -11,6 +12,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@eve-super-agent/ui/components/card"
+import { Field, FieldError } from "@eve-super-agent/ui/components/field"
 import { Icon, type IconName } from "@eve-super-agent/ui/components/icon"
 import {
   InputGroup,
@@ -38,6 +40,7 @@ import {
   SegmentedControlItem,
 } from "@eve-super-agent/ui/components/segmented-control"
 import { Skeleton } from "@eve-super-agent/ui/components/skeleton"
+import { cn } from "@eve-super-agent/ui/lib/cn"
 
 import {
   ScreenEmpty,
@@ -89,8 +92,10 @@ export function BoardView({
   messages,
   filter = "all",
   error,
+  focused = false,
   onFilterChange,
   onSelect,
+  onBack,
   onReply,
   onOpenFactory,
   onRetry,
@@ -100,9 +105,12 @@ export function BoardView({
   messages: readonly ThreadMessage[]
   filter?: BoardFilter
   error?: ScreenError
+  /** The person opened a thread: on a phone it fills the page, with a way back to the list. */
+  focused?: boolean
   onFilterChange?: (filter: BoardFilter) => void
   onSelect?: (id: string) => void
-  onReply?: (text: string) => void
+  onBack?: () => void
+  onReply?: Reply
   onOpenFactory?: () => void
   onRetry?: () => void
 }) {
@@ -135,7 +143,20 @@ export function BoardView({
         />
       ) : (
         <div className="grid gap-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          {focused && (
+            <div className="lg:hidden">
+              <Button variant="link-plain" size="inline" onClick={onBack}>
+                <Icon name="arrow-left" />
+                {t("back")}
+              </Button>
+            </div>
+          )}
+          <div
+            className={cn(
+              "flex flex-wrap items-center justify-between gap-3",
+              focused && "max-lg:hidden"
+            )}
+          >
             <SegmentedControl
               aria-label={t("filter")}
               value={filter}
@@ -155,7 +176,7 @@ export function BoardView({
             </span>
           </div>
           <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,460px)]">
-            <Card size="sm">
+            <Card size="sm" className={cn(focused && "max-lg:hidden")}>
               <ItemGroup bleed>
                 {threads.map((thread) => (
                   <Item
@@ -193,7 +214,7 @@ export function BoardView({
               </ItemGroup>
             </Card>
             {selected && (
-              <Card size="sm" className="max-lg:hidden">
+              <Card size="sm" className={cn(!focused && "max-lg:hidden")}>
                 <CardHeader>
                   <CardTitle>{selected.title}</CardTitle>
                   <CardDescription>
@@ -234,7 +255,7 @@ export function BoardView({
                     </Message>
                   ))}
                 </div>
-                <Reply onReply={onReply} />
+                <ReplyField key={selected.id} onReply={onReply} />
               </Card>
             )}
           </div>
@@ -249,30 +270,56 @@ const SOURCE_ICON: Record<ThreadSource, IconName> = {
   slack: "message-square-text",
 }
 
-function Reply({ onReply }: { onReply?: (text: string) => void }) {
+/** A reply's answer: ok, or the key of what to say (Screens.E16.errors). */
+type Reply = (
+  text: string
+) => Promise<{ ok: true } | { ok: false; error: string }>
+
+const replied: Reply = async () => ({ ok: true })
+
+function ReplyField({ onReply = replied }: { onReply?: Reply }) {
   const t = useTranslations("Screens.E16")
+  const form = useRef<HTMLFormElement>(null)
+  const [failure, setFailure] = useState<string | null>(null)
+  const [pending, startTransition] = useTransition()
   return (
     <form
+      ref={form}
+      noValidate
       onSubmit={(event) => {
         event.preventDefault()
-        const field = new FormData(event.currentTarget).get("reply")
-        if (typeof field === "string" && field.trim()) onReply?.(field.trim())
+        if (pending) return
+        const text = String(
+          new FormData(event.currentTarget).get("reply") ?? ""
+        ).trim()
+        if (!text) return setFailure("reply")
+        setFailure(null)
+        startTransition(async () => {
+          const result = await onReply(text)
+          if (!result.ok) return setFailure(result.error)
+          form.current?.reset()
+        })
       }}
     >
-      <InputGroup>
-        <InputGroupTextarea
-          name="reply"
-          aria-label={t("reply")}
-          placeholder={t("replyPlaceholder")}
-        />
-        <InputGroupAddon align="block-end">
-          <span className="flex-1 text-caption">{t("replyHint")}</span>
-          <Button type="submit" size="sm">
-            <Icon name="send" />
-            {t("send")}
-          </Button>
-        </InputGroupAddon>
-      </InputGroup>
+      <Field invalid={failure !== null}>
+        <InputGroup>
+          <InputGroupTextarea
+            name="reply"
+            aria-label={t("reply")}
+            placeholder={t("replyPlaceholder")}
+            maxLength={4000}
+            onChange={() => failure && setFailure(null)}
+          />
+          <InputGroupAddon align="block-end">
+            <span className="flex-1 text-caption">{t("replyHint")}</span>
+            <Button type="submit" size="sm" pending={pending}>
+              <Icon name="send" />
+              {t("send")}
+            </Button>
+          </InputGroupAddon>
+        </InputGroup>
+        {failure && <FieldError>{t(`errors.${failure}`)}</FieldError>}
+      </Field>
     </form>
   )
 }

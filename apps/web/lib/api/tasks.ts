@@ -1,6 +1,8 @@
 import "server-only"
 
 import {
+  countApiRequest,
+  getDb,
   TaskInputError,
   type TaskAssignee,
   type TaskRecord,
@@ -67,6 +69,8 @@ export async function tenantFor(request: Request, write: boolean) {
   }
   const tenant = await getSessionTenant()
   if (!tenant) return { refused: problem(401, "signed_out") }
+  // A call the workspace's API answers: the service page counts them (E12).
+  await countApiRequest(getDb(), tenant.organizationId)
   return { tenant }
 }
 

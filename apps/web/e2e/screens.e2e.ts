@@ -9,12 +9,14 @@ import memory from "../messages/screens/memory.en.json" with { type: "json" }
 import support from "../messages/screens/support.en.json" with { type: "json" }
 import voice from "../messages/screens/voice.en.json" with { type: "json" }
 import work from "../messages/screens/work.en.json" with { type: "json" }
+import workruns from "../messages/screens/workruns.en.json" with { type: "json" }
 import { codeFor, en, expect, newEmail, send, signUp, test } from "./people.ts"
 
 const C1 = voice.C1
 const { B4, B6, B8, B9, B10, B11, B12, B13, B14, B15, B16, B17 } = chat
 const { K1, K2, K3 } = support
-const { E1, E2, E3, E10, E13 } = work
+const { E1, E2, E3, E10, E12, E13, E15, E16 } = work
+const { E5 } = workruns
 const { F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11 } = memory
 const { H2, H3, H4, H5, H6, H7, H8, H9, H10, H11, H12, H13 } = admin
 const { G2, G3, G5, G6, G8, G9 } = settings
@@ -1369,6 +1371,35 @@ for (const colorScheme of ["light", "dark"] as const) {
       ).toBeVisible()
     })
 
+    test("the service status page", async ({ page }) => {
+      await signUp(page)
+      await page.goto("/en/backend")
+      await expect(
+        page.getByRole("heading", { name: E12.title, exact: true })
+      ).toBeVisible()
+      // The page checks the service as it opens: the agent of the tests is ready.
+      await expect(badge(page, E12.health.healthy)).toBeVisible()
+      await expect(page.getByRole("main").getByText(E12.noResult)).toBeVisible()
+      await check(page, "the service status page")
+      const numbers = page.getByRole("textbox", { name: E12.values })
+      await numbers.fill("12, 18, nine")
+      await page.getByRole("button", { name: E12.compute }).click()
+      await expect(page.getByText(E12.errors.numbers)).toBeVisible()
+      await numbers.fill("12, 18, 9, 31")
+      await page.getByRole("button", { name: E12.compute }).click()
+      const result = page.getByRole("group", { name: E12.result })
+      await expect(result.getByText("17.5", { exact: true })).toBeVisible()
+      await expect(result.getByText("8.44", { exact: true })).toBeVisible()
+      await check(page, "the service status page with a result")
+      // The try was a call the API answered.
+      await page.reload()
+      await expect(
+        page.getByRole("group", { name: E12.figures }).getByText("1", {
+          exact: true,
+        })
+      ).toBeVisible()
+    })
+
     test("the files page", async ({ page }) => {
       await signUp(page)
       await page.goto("/en/files")
@@ -1484,6 +1515,112 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expect(page.getByText(E13.stoppedEvent)).toBeVisible()
       await expect(page.getByRole("button", { name: E13.stop })).toHaveCount(0)
       await check(page, "a stopped run")
+    })
+
+    test("the factory, its board and a run", async ({ page }) => {
+      await signUp(page)
+      await page.goto("/en/factory")
+      await expect(
+        page.getByRole("heading", { name: E15.emptyTitle })
+      ).toBeVisible()
+      await check(page, "the factory, empty")
+      const repo = page.getByRole("textbox", { name: E15.repoField })
+      await repo.fill("acme")
+      await page.getByRole("button", { name: E15.onboard }).click()
+      await expect(page.getByText(E15.errors.repo)).toBeVisible()
+      await page.goto("/en/factory/not-a-run")
+      await expect(
+        page.getByRole("heading", { name: en.System.notFound.title })
+      ).toBeVisible()
+      // Eve's factory records its work (here the test agent's FACTORY); the pages read it.
+      await page.goto("/en/chat")
+      await send(page, "FACTORY")
+      const done = page.getByText(/Done: /)
+      await expect(done).toBeVisible()
+      const runs = JSON.parse(
+        ((await done.textContent()) ?? "").replace(/^.*?Done: /, "")
+      ) as { asking: string; failed: string }
+
+      await page.goto("/en/factory")
+      await expect(
+        page.getByText("acme/mobile", { exact: true }).filter({ visible: true })
+      ).toBeVisible()
+      await expect(badge(page, E15.repoState.failed)).toBeVisible()
+      await expect(
+        page.getByText(E15.counts.merged.replace("{count}", "2"))
+      ).toBeVisible()
+      await check(page, "the factory")
+      await page
+        .getByRole("textbox", { name: E15.repoField })
+        .fill("https://github.com/acme/billing")
+      await page.getByRole("button", { name: E15.onboard }).click()
+      await expect(
+        page.getByText(E15.onboardingTitle.replace("{repo}", "acme/billing"))
+      ).toBeVisible()
+      await check(page, "the factory, onboarding a repo")
+
+      await page.getByRole("button", { name: E15.openBoard }).click()
+      await expect(page).toHaveURL(/\/board$/)
+      const refund = "Refund policy question from a customer who paid twice"
+      // A thread is a row of the list, and on a computer the open one is beside it too.
+      const row = (title: string) =>
+        page
+          .getByRole("main")
+          .locator("button", { hasText: title })
+          .filter({ visible: true })
+      await expect(row(refund)).toBeVisible()
+      await check(page, "the board")
+      await page.getByRole("radio", { name: E16.source.slack }).click()
+      await expect(page).toHaveURL(/source=slack/)
+      await expect(row("#471 Prices round wrong on checkout")).toHaveCount(0)
+      await row(refund).click()
+      await expect(page).toHaveURL(/thread=/)
+      const main = page.getByRole("main")
+      await expect(
+        main.getByText("A customer paid twice for the annual plan. Can we refund one?")
+      ).toBeVisible()
+      await page.getByRole("button", { name: E16.send }).click()
+      await expect(page.getByText(E16.errors.reply)).toBeVisible()
+      await page
+        .getByRole("textbox", { name: E16.reply })
+        .fill("We refund the second payment today.")
+      await page.getByRole("button", { name: E16.send }).click()
+      await expect(
+        main.getByText("We refund the second payment today.")
+      ).toBeVisible()
+      await expect(badge(page, E16.state.answered).first()).toBeVisible()
+      await check(page, "a thread of the board")
+
+      await page.goto(`/en/factory/${runs.asking}`)
+      await expect(
+        page.getByRole("heading", {
+          name: "Round prices in cents at checkout",
+          level: 1,
+        })
+      ).toBeVisible()
+      await page.getByRole("button", { name: E5.sendAnswer }).click()
+      await expect(page.getByText(E5.errors.answer)).toBeVisible()
+      await check(page, "a factory run waiting for an answer")
+      await page
+        .getByRole("textbox", { name: "Should prices below $1.00 be allowed?" })
+        .fill("No. The lowest price is $1.00.")
+      await page.getByRole("button", { name: E5.sendAnswer }).click()
+      await expect(page.getByText(E5.clarification)).toBeVisible()
+      await expect(badge(page, E5.run.running).first()).toBeVisible()
+      await check(page, "an answered factory run")
+
+      await page.goto(`/en/factory/${runs.failed}`)
+      await expect(page.getByText(E5.failedTitle, { exact: true })).toBeVisible()
+      await check(page, "a stopped factory run")
+      await page
+        .getByRole("button", {
+          name: E5.restartStation.replace("{station}", "implementer"),
+        })
+        .click()
+      await expect(page.getByText(E5.failedTitle, { exact: true })).toHaveCount(0)
+      await page.getByRole("button", { name: E5.stop }).click()
+      await expect(badge(page, E5.run.failed)).toBeVisible()
+      await expect(page.getByRole("button", { name: E5.stop })).toHaveCount(0)
     })
 
     test("the watches page", async ({ page }) => {

@@ -44,3 +44,9 @@ export const getSessionWorkspace = cache(
     return row ?? null
   }
 )
+
+/** When the caller's session began (their last sign-in, or passkey unlock), or null without a session. */
+export const getSessionSignedInAt = cache(async (): Promise<Date | null> => {
+  const session = await getAuth().api.getSession({ headers: await headers() })
+  return session ? new Date(session.session.createdAt) : null
+})

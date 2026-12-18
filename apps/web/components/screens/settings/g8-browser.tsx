@@ -1,6 +1,6 @@
 "use client"
 
-import { Fragment } from "react"
+import { Fragment, useState, useTransition } from "react"
 import { useTranslations } from "next-intl"
 import {
   Alert,
@@ -9,7 +9,40 @@ import {
   AlertTitle,
 } from "@eve-super-agent/ui/components/alert"
 import { Avatar, AvatarFallback } from "@eve-super-agent/ui/components/avatar"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@eve-super-agent/ui/components/alert-dialog"
 import { Badge } from "@eve-super-agent/ui/components/badge"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@eve-super-agent/ui/components/dialog"
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@eve-super-agent/ui/components/field"
+import { Input } from "@eve-super-agent/ui/components/input"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@eve-super-agent/ui/components/select"
 import { Button } from "@eve-super-agent/ui/components/button"
 import {
   Card,
@@ -112,7 +145,7 @@ export function BrowserView({
   onAdd?: () => void
   onSignOut?: (id: string) => void
   onOpenVault?: () => void
-  onWallet?: (action: "set-up" | "sign-in-again" | "disconnect") => void
+  onWallet?: (action: "set-up" | "change" | "disconnect") => void
   onManager?: (action: "connect" | "disconnect") => void
   onRulesChange?: (rules: BrowserRules) => void
   onRetry?: () => void
@@ -239,6 +272,18 @@ export function BrowserView({
                           </ItemContent>
                           <ItemActions>
                             <Status status={identity.status} />
+                            {identity.status === "signed-in" && (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                aria-label={t("signOutNamed", {
+                                  name: identity.name,
+                                })}
+                                onClick={() => onSignOut?.(identity.id)}
+                              >
+                                {t("signOut")}
+                              </Button>
+                            )}
                           </ItemActions>
                         </Item>
                       </Fragment>
@@ -297,9 +342,9 @@ export function BrowserView({
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => onWallet?.("sign-in-again")}
+                        onClick={() => onWallet?.("change")}
                       >
-                        {t("signInAgain")}
+                        {t("changeCard")}
                       </Button>
                       <Button
                         variant="ghost"
@@ -458,6 +503,354 @@ function Status({ status }: { status: BrowserIdentity["status"] }) {
         ? "destructive"
         : "secondary"
   return <Badge variant={variant}>{t(`state.${status}`)}</Badge>
+}
+
+export type BrowserSaveResult = { ok: true } | { ok: false; error: string }
+
+/** A login the person can give an identity: one of the vault's. */
+export type BrowserVaultLogin = { id: string; site: string; username: string }
+
+export type BrowserIdentityDraft = {
+  name: string
+  /** A vault login's id, or "manager" for a login from the password manager. */
+  login: string
+  site: string
+  account: string
+}
+
+/**
+ * Add an identity ahead of Eve's first sign-in: a name the person recognises and the login, picked from the vault, or a
+ * site and account the password manager holds (when one is connected).
+ */
+export function AddIdentityDialog({
+  open,
+  logins,
+  manager,
+  onClose,
+  onSave,
+  onOpenVault,
+}: {
+  open: boolean
+  logins: readonly BrowserVaultLogin[]
+  manager?: string
+  onClose: () => void
+  onSave: (draft: BrowserIdentityDraft) => Promise<BrowserSaveResult>
+  onOpenVault?: () => void
+}) {
+  const t = useTranslations("Screens.G8")
+  return (
+    <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
+      <DialogContent closeLabel={t("close")} className="sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>{t("addTitle")}</DialogTitle>
+          <DialogDescription>{t("addDescription")}</DialogDescription>
+        </DialogHeader>
+        {open && (
+          <IdentityForm
+            logins={logins}
+            manager={manager}
+            onClose={onClose}
+            onSave={onSave}
+            onOpenVault={onOpenVault}
+          />
+        )}
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+function IdentityForm({
+  logins,
+  manager,
+  onClose,
+  onSave,
+  onOpenVault,
+}: {
+  logins: readonly BrowserVaultLogin[]
+  manager?: string
+  onClose: () => void
+  onSave: (draft: BrowserIdentityDraft) => Promise<BrowserSaveResult>
+  onOpenVault?: () => void
+}) {
+  const t = useTranslations("Screens.G8")
+  const options = [
+    ...logins.map((login) => ({
+      value: login.id,
+      label: `${login.site} · ${login.username}`,
+    })),
+    ...(manager
+      ? [{ value: "manager", label: t("fromManager", { vault: manager }) }]
+      : []),
+  ]
+  const [draft, setDraft] = useState<BrowserIdentityDraft>({
+    name: "",
+    login: options[0]?.value ?? "",
+    site: "",
+    account: "",
+  })
+  const [failure, setFailure] = useState<string | null>(null)
+  const [pending, startTransition] = useTransition()
+  const fromManager = draft.login === "manager"
+  const fields = ["name", ...(fromManager ? ["site", "account"] : [])]
+  const set = (name: keyof BrowserIdentityDraft) => (value: string) => {
+    setDraft((current) => ({ ...current, [name]: value }))
+    if (failure === name) setFailure(null)
+  }
+  if (options.length === 0)
+    return (
+      <div className="grid gap-6">
+        <Alert variant="primary" appearance="soft-tone">
+          <Icon name="lock" />
+          <AlertTitle>{t("noLoginsTitle")}</AlertTitle>
+          <AlertDescription>{t("noLoginsDescription")}</AlertDescription>
+        </Alert>
+        <DialogFooter>
+          <Button variant="cancel" type="button" onClick={onClose}>
+            {t("cancel")}
+          </Button>
+          <Button type="button" onClick={onOpenVault}>
+            <Icon name="lock" />
+            {t("openVault")}
+          </Button>
+        </DialogFooter>
+      </div>
+    )
+  return (
+    <form
+      noValidate
+      className="grid gap-6"
+      onSubmit={(event) => {
+        event.preventDefault()
+        if (pending) return
+        const missing = fields.find(
+          (name) => !draft[name as keyof BrowserIdentityDraft].trim()
+        )
+        if (missing) return setFailure(missing)
+        setFailure(null)
+        startTransition(async () => {
+          const result = await onSave(draft).catch((): BrowserSaveResult => ({
+            ok: false,
+            error: "generic",
+          }))
+          if (!result.ok) return setFailure(result.error)
+          onClose()
+        })
+      }}
+    >
+      <FieldGroup>
+        {failure && !["name", "site", "account"].includes(failure) && (
+          <Alert variant="destructive" appearance="soft-tone" live>
+            <Icon name="circle-alert" />
+            <AlertDescription>{t("errors.generic")}</AlertDescription>
+          </Alert>
+        )}
+        <Field invalid={failure === "name"}>
+          <FieldLabel htmlFor="identity-name">{t("identityName")}</FieldLabel>
+          <Input
+            id="identity-name"
+            value={draft.name}
+            autoComplete="off"
+            placeholder={t("identityNamePlaceholder")}
+            onValueChange={set("name")}
+          />
+          {failure === "name" && <FieldError>{t("errors.name")}</FieldError>}
+        </Field>
+        <Field>
+          <FieldLabel id="identity-login">{t("login")}</FieldLabel>
+          <Select
+            items={options}
+            value={draft.login}
+            onValueChange={(next) => next && set("login")(String(next))}
+          >
+            <SelectTrigger aria-labelledby="identity-login">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {options.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <FieldDescription>{t("loginHint")}</FieldDescription>
+        </Field>
+        {fromManager &&
+          (["site", "account"] as const).map((name) => (
+            <Field key={name} invalid={failure === name}>
+              <FieldLabel htmlFor={`identity-${name}`}>{t(name)}</FieldLabel>
+              <Input
+                id={`identity-${name}`}
+                value={draft[name]}
+                autoComplete="off"
+                spellCheck={false}
+                onValueChange={set(name)}
+              />
+              {failure === name && (
+                <FieldError>{t(`errors.${name}`)}</FieldError>
+              )}
+            </Field>
+          ))}
+      </FieldGroup>
+      <DialogFooter>
+        <Button variant="cancel" type="button" onClick={onClose}>
+          {t("cancel")}
+        </Button>
+        <Button type="submit" pending={pending}>
+          {t("add")}
+        </Button>
+      </DialogFooter>
+    </form>
+  )
+}
+
+/** Connect a password manager: the name of its vault and an access token, typed once and sealed. */
+export function ConnectManagerDialog({
+  open,
+  onClose,
+  onSave,
+}: {
+  open: boolean
+  onClose: () => void
+  onSave: (input: {
+    vault: string
+    token: string
+  }) => Promise<BrowserSaveResult>
+}) {
+  const t = useTranslations("Screens.G8")
+  return (
+    <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
+      <DialogContent closeLabel={t("close")} className="sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>{t("connectTitle")}</DialogTitle>
+          <DialogDescription>{t("connectDescription")}</DialogDescription>
+        </DialogHeader>
+        {open && <ManagerForm onClose={onClose} onSave={onSave} />}
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+function ManagerForm({
+  onClose,
+  onSave,
+}: {
+  onClose: () => void
+  onSave: (input: {
+    vault: string
+    token: string
+  }) => Promise<BrowserSaveResult>
+}) {
+  const t = useTranslations("Screens.G8")
+  const [vault, setVault] = useState("")
+  const [token, setToken] = useState("")
+  const [failure, setFailure] = useState<string | null>(null)
+  const [pending, startTransition] = useTransition()
+  return (
+    <form
+      noValidate
+      className="grid gap-6"
+      onSubmit={(event) => {
+        event.preventDefault()
+        if (pending) return
+        if (!vault.trim()) return setFailure("vault")
+        if (token.trim().length < 20) return setFailure("token")
+        setFailure(null)
+        startTransition(async () => {
+          const result = await onSave({ vault, token }).catch(
+            (): BrowserSaveResult => ({ ok: false, error: "generic" })
+          )
+          if (!result.ok) return setFailure(result.error)
+          onClose()
+        })
+      }}
+    >
+      <FieldGroup>
+        {failure && failure !== "vault" && failure !== "token" && (
+          <Alert variant="destructive" appearance="soft-tone" live>
+            <Icon name="circle-alert" />
+            <AlertDescription>{t("errors.generic")}</AlertDescription>
+          </Alert>
+        )}
+        <Field invalid={failure === "vault"}>
+          <FieldLabel htmlFor="manager-vault">{t("managerVault")}</FieldLabel>
+          <Input
+            id="manager-vault"
+            value={vault}
+            autoComplete="off"
+            placeholder={t("managerVaultPlaceholder")}
+            onValueChange={(value) => {
+              setVault(value)
+              if (failure === "vault") setFailure(null)
+            }}
+          />
+          {failure === "vault" && <FieldError>{t("errors.vault")}</FieldError>}
+        </Field>
+        <Field invalid={failure === "token"}>
+          <FieldLabel htmlFor="manager-token">{t("managerToken")}</FieldLabel>
+          <Input
+            id="manager-token"
+            type="password"
+            value={token}
+            autoComplete="off"
+            spellCheck={false}
+            onValueChange={(value) => {
+              setToken(value)
+              if (failure === "token") setFailure(null)
+            }}
+          />
+          {failure === "token" ? (
+            <FieldError>{t("errors.token")}</FieldError>
+          ) : (
+            <FieldDescription>{t("managerTokenHint")}</FieldDescription>
+          )}
+        </Field>
+      </FieldGroup>
+      <DialogFooter>
+        <Button variant="cancel" type="button" onClick={onClose}>
+          {t("cancel")}
+        </Button>
+        <Button type="submit" pending={pending}>
+          {t("connect")}
+        </Button>
+      </DialogFooter>
+    </form>
+  )
+}
+
+/** Disconnecting the password manager asks first: Eve forgets its token and can no longer sign in with its logins. */
+export function DisconnectManagerDialog({
+  open,
+  manager,
+  onOpenChange,
+  onConfirm,
+}: {
+  open: boolean
+  manager: string
+  onOpenChange: (open: boolean) => void
+  onConfirm: () => Promise<void>
+}) {
+  const t = useTranslations("Screens.G8")
+  return (
+    <AlertDialog open={open} onOpenChange={onOpenChange}>
+      <AlertDialogContent variant="destructive">
+        <AlertDialogHeader>
+          <AlertDialogTitle>
+            {t("disconnectTitle", { vault: manager })}
+          </AlertDialogTitle>
+          <AlertDialogDescription>
+            {t("disconnectDescription")}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel variant="cancel">{t("cancel")}</AlertDialogCancel>
+          <AlertDialogAction variant="destructive" onClick={onConfirm}>
+            {t("disconnect")}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  )
 }
 
 /** The shape of the loaded page: the identities' table (six rows), then the wallet and logins beside the rules. */

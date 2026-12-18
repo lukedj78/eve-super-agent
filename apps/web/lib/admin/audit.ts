@@ -6,6 +6,7 @@ import {
   MODEL_PROVIDER_NAMES,
   getApprovalPolicy,
   getDb,
+  countWorkspaceBrowserIdentities,
   getEnabledModules,
   listAudit,
   MODULE_NEEDS,
@@ -76,12 +77,15 @@ export async function getCapabilitiesPage(): Promise<{
   modules: Module[]
   workspace: string
   readOnly: boolean
+  /** Identities Eve's browser keeps in the workspace: turning the browser off deletes them (H6). */
+  browserIdentities: number
 }> {
   const tenant = await getSessionTenant()
   if (!tenant) throw new Error("Not signed in")
-  const [enabled, workspace] = await Promise.all([
+  const [enabled, workspace, browserIdentities] = await Promise.all([
     getEnabledModules(getDb(), tenant.organizationId),
     getSessionWorkspace(),
+    countWorkspaceBrowserIdentities(getDb(), tenant.organizationId),
   ])
   const modules: Module[] = [
     ...CORE_MODULES.map((id): Module => ({ id, state: "always" })),
@@ -96,6 +100,7 @@ export async function getCapabilitiesPage(): Promise<{
     modules,
     workspace: workspace?.name ?? "",
     readOnly: !isManager(tenant),
+    browserIdentities,
   }
 }
 

@@ -278,7 +278,10 @@
     "errorTitle": "Non è stato possibile caricare la richiesta",
     "errorDescription": "Qualcosa non ha funzionato da parte nostra. Riprova tra poco: il link resta valido finché non scade.",
     "reference": "Riferimento {digest}",
-    "tryAgain": "Riprova"
+    "tryAgain": "Riprova",
+    "fromEveVault": "Il tuo vault in Eve",
+    "minutes": "{count, plural, one {# minuto} other {# minuti}}",
+    "failed": "Non è stato possibile salvare la risposta. Riprova: il link funziona finché non scade."
   },
   "G8": {
     "title": "Browser",
@@ -315,7 +318,6 @@
     "cardFacts": "Scade {expires} · fino a {limit} per acquisto",
     "walletNone": "Configura un portafoglio per far comprare a Eve quello che approvi.",
     "setUpWallet": "Configura il portafoglio",
-    "signInAgain": "Accedi di nuovo",
     "disconnect": "Scollega",
     "connect": "Collega",
     "loginsTitle": "Da dove arrivano le credenziali",
@@ -337,7 +339,37 @@
     "keep": "Resta collegato per",
     "keepHint": "Poi Eve esce dal sito",
     "days": "{count, plural, one {# giorno} other {# giorni}}",
-    "errorTitle": "Non è stato possibile caricare le impostazioni del browser"
+    "errorTitle": "Non è stato possibile caricare le impostazioni del browser",
+    "changeCard": "Cambia carta",
+    "close": "Chiudi",
+    "cancel": "Annulla",
+    "addTitle": "Aggiungi un'identità",
+    "addDescription": "Eve la usa la prima volta che un compito ha bisogno del sito, e prima ti chiede se le tue regole lo dicono.",
+    "fromManager": "Dal gestore di password ({vault})",
+    "noLoginsTitle": "Ancora nessun login da usare",
+    "noLoginsDescription": "Aggiungi un login al vault, o collega un gestore di password, poi dagli un nome qui.",
+    "identityName": "Nome",
+    "identityNamePlaceholder": "Account di lavoro",
+    "loginHint": "Eve lo inserisce senza vedere la password.",
+    "site": "Sito",
+    "account": "Account",
+    "connectTitle": "Collega un gestore di password",
+    "connectDescription": "Eve accede con i login che tieni già lì, e tu approvi ogni accesso.",
+    "managerVault": "Nome del vault",
+    "managerVaultPlaceholder": "Vault di lavoro",
+    "managerToken": "Token di accesso",
+    "managerTokenHint": "Un token di account di servizio con accesso solo a quel vault. Viene sigillato e non si vede più.",
+    "disconnectTitle": "Scollegare {vault}?",
+    "disconnectDescription": "Eve dimentica il token di accesso e non può più accedere con questi login. Le identità che li usano restano, disconnesse.",
+    "errors": {
+      "generic": "Non è stato possibile salvare. Riprova.",
+      "name": "Dai un nome all'identità.",
+      "site": "Scrivi il sito, come billing.example.",
+      "account": "Scrivi l'account.",
+      "vault": "Scrivi il nome del vault.",
+      "token": "Incolla tutto il token di accesso.",
+      "limit": "Scrivi un importo in euro interi."
+    }
   },
   "G9": {
     "title": "Cassaforte",
@@ -384,6 +416,87 @@
     "lockedTitle": "La cassaforte è chiusa",
     "lockedDescription": "I link privati restano aperti 15 minuti. Sbloccala con la tua passkey, o chiedi a Eve un nuovo link.",
     "unlock": "Sblocca con la passkey",
-    "errorTitle": "Non è stato possibile caricare la cassaforte"
+    "errorTitle": "Non è stato possibile caricare la cassaforte",
+    "unlockFailed": "La passkey non ha aperto il vault. Riprova, o chiedi a Eve un nuovo link.",
+    "sectionEmpty": "Ancora niente qui.",
+    "importing": "Importo i tuoi login…",
+    "importResult": {
+      "imported": "Login importati",
+      "unreadable": "Questo file non è un'esportazione di password",
+      "failed": "Non è stato possibile importare i login"
+    },
+    "importCounts": "{added, plural, one {# login nuovo} other {# login nuovi}}, {updated} aggiornati, {skipped, plural, one {# riga saltata} other {# righe saltate}}.",
+    "close": "Chiudi",
+    "cancel": "Annulla",
+    "save": "Salva",
+    "delete": "Elimina",
+    "deleteConfirm": "Eliminarlo per sempre?",
+    "today": "Oggi",
+    "yesterday": "Ieri",
+    "never": "Mai",
+    "minutes": "{count, plural, one {# minuto} other {# minuti}}",
+    "dialog": {
+      "logins": {
+        "add": "Aggiungi un login",
+        "edit": "Modifica login",
+        "description": "Eve lo inserisce nel sito senza vedere la password."
+      },
+      "cards": {
+        "add": "Aggiungi una carta",
+        "edit": "Modifica carta",
+        "description": "Si tengono solo il circuito, le ultime quattro cifre e la scadenza, mai il numero intero."
+      },
+      "addresses": {
+        "add": "Aggiungi un indirizzo",
+        "edit": "Modifica indirizzo",
+        "description": "Per consegne, prenotazioni e moduli."
+      },
+      "contacts": {
+        "add": "Aggiungi un contatto",
+        "edit": "Modifica contatto",
+        "description": "Una persona che Eve può inserire nei moduli."
+      }
+    },
+    "fields": {
+      "logins": {
+        "site": "Sito",
+        "username": "Nome utente o email",
+        "password": "Password"
+      },
+      "cards": {
+        "brand": "Circuito",
+        "last4": "Ultime quattro cifre",
+        "holder": "Nome sulla carta",
+        "expires": "Scadenza",
+        "primary": "Paga con questa carta",
+        "primaryHint": "Il portafoglio in Browser. Ogni pagamento ti chiede comunque prima."
+      },
+      "addresses": {
+        "label": "Etichetta",
+        "lines": "Indirizzo"
+      },
+      "contacts": {
+        "name": "Nome",
+        "detail": "Email, telefono o nota"
+      },
+      "passwordKeep": "Lasciala vuota per tenere la password salvata.",
+      "last4Hint": "Si tengono solo queste quattro cifre.",
+      "expiresHint": "Mese e anno, come 08/28."
+    },
+    "errors": {
+      "generic": "Non è stato possibile salvare. Riprova.",
+      "locked": "Il vault si è chiuso. Sbloccalo di nuovo per salvare.",
+      "site": "Scrivi il sito, come shop.example.",
+      "username": "Scrivi il nome utente o l'email.",
+      "password": "Scrivi la password.",
+      "brand": "Scrivi il circuito della carta.",
+      "last4": "Scrivi solo le ultime quattro cifre.",
+      "holder": "Scrivi il nome sulla carta.",
+      "expires": "Scrivi mese e anno come MM/AA.",
+      "label": "Scrivi un'etichetta, come Casa.",
+      "lines": "Scrivi l'indirizzo.",
+      "name": "Scrivi un nome.",
+      "detail": "Scrivi come raggiungerla."
+    }
   }
 }

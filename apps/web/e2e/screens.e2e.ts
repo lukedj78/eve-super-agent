@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright"
 import type { Page } from "@playwright/test"
 
 import admin from "../messages/screens/admin.en.json" with { type: "json" }
+import browserScreens from "../messages/screens/browser.en.json" with { type: "json" }
 import channels from "../messages/screens/channels.en.json" with { type: "json" }
 import chat from "../messages/screens/chat.en.json" with { type: "json" }
 import knowledge from "../messages/screens/knowledge.en.json" with { type: "json" }
@@ -11,9 +12,11 @@ import support from "../messages/screens/support.en.json" with { type: "json" }
 import voice from "../messages/screens/voice.en.json" with { type: "json" }
 import work from "../messages/screens/work.en.json" with { type: "json" }
 import workruns from "../messages/screens/workruns.en.json" with { type: "json" }
+import { baseURL } from "./env.ts"
 import { codeFor, en, expect, newEmail, send, signUp, test } from "./people.ts"
 
 const C1 = voice.C1
+const { D1, D2 } = browserScreens
 const { B4, B5, B6, B7, B8, B9, B10, B11, B12, B13, B14, B15, B16, B17 } = chat
 const { K1, K2, K3 } = support
 const { I9 } = channels
@@ -1102,6 +1105,68 @@ for (const colorScheme of ["light", "dark"] as const) {
       await signIn.close()
       // The card waits for the sign-in, without Skip.
       await expect(page.getByRole("button", { name: B7.skip })).toHaveCount(0)
+    })
+
+    test("Eve's browser from the chat, its screen and the handoff", async ({
+      page,
+    }) => {
+      await signUp(page)
+      // Eve opens the page once the person approves (D1); here on the local Chromium, at the app's own home page.
+      await page.goto("/en/chat")
+      await send(page, `BROWSE ${baseURL}/en`)
+      await expect(
+        page.getByRole("heading", { name: "Approval needed" })
+      ).toBeVisible()
+      await page.getByRole("button", { name: /^Approve/ }).click()
+      await expect(
+        page.getByText("I opened the page and I'm working on it.")
+      ).toBeVisible()
+      await expect(page.getByText(en.Chat.browser.taskTitle)).toBeVisible()
+      const chat = page.url()
+      await send(page, "SHOT")
+      await expect(
+        page.getByText("Here is the screen as it is now.")
+      ).toBeVisible()
+      // A step only the person can do: the card links to the handoff (D2), until the link expires.
+      await send(page, "HANDOFF")
+      await expect(page.getByText(en.Chat.browser.handoffTitle)).toBeVisible()
+      await expect(
+        page.getByText(
+          "Sign in to the supplier's portal with your own account."
+        )
+      ).toBeVisible()
+      await check(page, "Eve's browser in the chat")
+      // D1: the steps Eve took and the screenshots its browser kept, as pictures.
+      await page.getByRole("link", { name: en.Chat.browser.watch, exact: true }).click()
+      await expect(page).toHaveURL(/\/browser\/[\w-]+$/)
+      await expect(page.getByText(/^Opened http:\/\/localhost/).first()).toBeVisible()
+      await expect(badge(page, D1.status.waiting)).toBeVisible()
+      const picture = page
+        .locator('img[src^="/api/browser/shots/"]')
+        .filter({ visible: true })
+        .first()
+      await expect(picture).toBeVisible()
+      await expect
+        .poll(() =>
+          picture.evaluate((img: HTMLImageElement) => img.naturalWidth)
+        )
+        .toBeGreaterThan(0)
+      await check(page, "Eve's browser session")
+      // D2: the last screenshot until the live view of a hosted browser, then hand back and Eve hears it in the chat.
+      await page.goto(chat)
+      await page.getByRole("link", { name: en.Chat.browser.takeOver, exact: true }).click()
+      await expect(page).toHaveURL(/\/handoff\/[\w-]+$/)
+      await expect(
+        page
+          .locator('img[src^="/api/browser/shots/"]')
+          .filter({ visible: true })
+      ).toBeVisible()
+      await check(page, "a handoff from the chat")
+      await page.getByRole("button", { name: D2.takeOver }).click()
+      await page.getByRole("button", { name: D2.handBack }).click()
+      await expect(page.getByText(D2.handedBackTitle)).toBeVisible()
+      await page.goto(chat)
+      await expect(page.getByText(`You asked: ${D2.handBackSay}`)).toBeVisible()
     })
 
     test("the chat's stream inspector, connections and setup blocker", async ({

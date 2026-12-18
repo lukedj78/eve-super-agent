@@ -57,6 +57,9 @@ export class BrowserUnavailable extends Error {
   }
 }
 
+/** The screen Eve works on: 16:10, as the task's page draws it (D1, D2). */
+const VIEWPORT = { width: 1280, height: 800 }
+
 async function firstPage(browser: Browser): Promise<Page> {
   const context = browser.contexts()[0] ?? (await browser.newContext())
   return context.pages()[0] ?? (await context.newPage())
@@ -78,7 +81,8 @@ export async function openBrowser(): Promise<{
         : {}),
     })
     const remoteId = `local-${randomUUID()}`
-    held.set(remoteId, { browser, page: await firstPage(browser) })
+    const context = await browser.newContext({ viewport: VIEWPORT })
+    held.set(remoteId, { browser, page: await context.newPage() })
     return { remoteId, liveUrl: null }
   }
   if (engine !== "browserbase")
@@ -88,6 +92,7 @@ export async function openBrowser(): Promise<{
     JSON.stringify({
       ...(projectId ? { projectId } : {}),
       timeout: LIFETIME_SECONDS,
+      browserSettings: { viewport: VIEWPORT },
       ...(keepAlive ? { keepAlive: true } : {}),
     })
   // Kept alive when the plan allows it, so a later step can connect again; otherwise for as long as this process holds it.

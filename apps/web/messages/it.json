@@ -235,6 +235,14 @@
         "linear": ["Creare, cambiare o chiudere issue"],
         "notion": ["Modificare o cancellare le tue pagine"]
       }
+    },
+    "browser": {
+      "taskTitle": "Eve sta lavorando nel browser",
+      "taskDescription": "{title}. Segui ogni passo e screenshot.",
+      "watch": "Guarda",
+      "handoffTitle": "Eve ha bisogno di te sullo schermo",
+      "takeOver": "Prendi il controllo",
+      "expires": "Il link vale fino alle {time}."
     }
   },
   "Auth": {

@@ -107,7 +107,11 @@ export async function recordStep(
   const db = getDb()
   const now = new Date()
   await updateBrowserTask(db, caller.tenantId, caller.userId, task.id, {
-    step: { label: step.label, status: step.failed ? "error" : "done" },
+    // A wait runs until the next step: the person's part is still to do.
+    step: {
+      label: step.label,
+      status: step.failed ? "error" : step.kind === "wait" ? "running" : "done",
+    },
     ...(step.location ? { location: step.location } : {}),
   })
   const run = await runOfBrowserSession(db, caller.tenantId, task.id)

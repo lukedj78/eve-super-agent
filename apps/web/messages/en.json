@@ -232,6 +232,14 @@
         "linear": ["Create, change or close issues"],
         "notion": ["Edit or delete your pages"]
       }
+    },
+    "browser": {
+      "taskTitle": "Eve is working in the browser",
+      "taskDescription": "{title}. Follow every step and screenshot.",
+      "watch": "Watch",
+      "handoffTitle": "Eve needs you on the screen",
+      "takeOver": "Take over",
+      "expires": "The link works until {time}."
     }
   },
   "Auth": {

@@ -1,0 +1,73 @@
+"use client"
+
+import { useFormatter, useTranslations } from "next-intl"
+import { Button } from "@eve-super-agent/ui/components/button"
+import { Icon } from "@eve-super-agent/ui/components/icon"
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemMedia,
+  ItemTitle,
+} from "@eve-super-agent/ui/components/item"
+
+import { Link } from "@/i18n/navigation"
+import type { BrowserCard as BrowserCardData } from "@/lib/chat/answer-parts"
+
+// Eve's browser in the chat, under the step that started it: the task it works on, with Watch to follow it on D1,
+// or the step it hands to the person, with Take over (the D2 link, the turn's main action) and until when it works.
+
+export function BrowserCard({ card }: { card: BrowserCardData }) {
+  const t = useTranslations("Chat.browser")
+  const format = useFormatter()
+  if (card.kind === "task")
+    return (
+      <Item variant="outline" size="sm">
+        <ItemMedia variant="icon">
+          <Icon name="globe" />
+        </ItemMedia>
+        <ItemContent>
+          <ItemTitle>{t("taskTitle")}</ItemTitle>
+          <ItemDescription>
+            {t("taskDescription", { title: card.title })}
+          </ItemDescription>
+        </ItemContent>
+        <ItemActions>
+          <Button
+            variant="outline"
+            size="sm"
+            render={<Link href={`/browser/${card.id}`} />}
+          >
+            <Icon name="monitor" />
+            {t("watch")}
+          </Button>
+        </ItemActions>
+      </Item>
+    )
+  return (
+    <Item variant="outline" size="sm" tone="warning">
+      <ItemMedia variant="icon">
+        <Icon name="hand" />
+      </ItemMedia>
+      <ItemContent>
+        <ItemTitle>{t("handoffTitle")}</ItemTitle>
+        <ItemDescription>{card.need}</ItemDescription>
+        <ItemDescription>
+          {t("expires", {
+            time: format.dateTime(card.expiresAt, {
+              hour: "2-digit",
+              minute: "2-digit",
+            }),
+          })}
+        </ItemDescription>
+      </ItemContent>
+      <ItemActions>
+        <Button size="sm" render={<Link href={card.path} />}>
+          <Icon name="hand" />
+          {t("takeOver")}
+        </Button>
+      </ItemActions>
+    </Item>
+  )
+}

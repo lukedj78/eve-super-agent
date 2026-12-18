@@ -1,6 +1,6 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto"
 
-import { and, asc, desc, eq } from "drizzle-orm"
+import { and, asc, desc, eq, sql } from "drizzle-orm"
 
 import type { Db } from "./client.ts"
 import {
@@ -32,7 +32,8 @@ const mine = (organizationId: string, userId: string, id: string) =>
   )
 
 export type BrowserSessionRecord = typeof browserSession.$inferSelect & {
-  shots: { id: string; label: string; takenAt: Date }[]
+  /** `image`: the shot has its picture (the agent's browser keeps one; the boards' sessions have none). */
+  shots: { id: string; label: string; takenAt: Date; image: boolean }[]
 }
 
 /** Starts a session for a person (the agent's browser calls this); its id. */
@@ -198,6 +199,7 @@ export async function getBrowserSession(
       id: browserShot.id,
       label: browserShot.label,
       takenAt: browserShot.takenAt,
+      image: sql<boolean>`${browserShot.image} is not null`,
     })
     .from(browserShot)
     .where(
@@ -366,6 +368,9 @@ export type HandoffRecord = {
   steps: string[]
   stage: "waiting" | "in-control" | "handed-back"
   expired: boolean
+  /** The agent's browser: the live screen to drive, and the chat Eve works in (told when the person hands back). */
+  liveUrl: string | null
+  chatSessionId: string | null
 }
 
 /** The handoff behind a link, for its person only; null when unknown or not theirs. Expired once its time is up. */
@@ -387,6 +392,8 @@ export async function getHandoff(
       title: browserSession.title,
       device: browserSession.device,
       location: browserSession.location,
+      liveUrl: browserSession.liveUrl,
+      chatSessionId: browserSession.chatSessionId,
     })
     .from(browserHandoff)
     .innerJoin(browserSession, eq(browserSession.id, browserHandoff.sessionId))

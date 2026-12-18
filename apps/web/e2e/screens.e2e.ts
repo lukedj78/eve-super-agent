@@ -5,6 +5,7 @@ import work from "../messages/screens/work.en.json" with { type: "json" }
 import { codeFor, en, expect, newEmail, send, signUp, test } from "./people.ts"
 
 const E1 = work.E1
+const E2 = work.E2
 
 /**
  * Every screen, in both themes and at both widths (the two projects of playwright.config.ts): axe finds no WCAG 2.1 AA
@@ -282,6 +283,21 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expect(
         page.getByRole("heading", { name: E1.emptyTitle })
       ).toBeVisible()
+    })
+
+    test("the API docs page", async ({ page }) => {
+      await signUp(page)
+      await page.goto("/en/api-docs")
+      await expect(page.getByRole("heading", { name: E2.title })).toBeVisible()
+      await expect(
+        page.getByText(E2.operations.list.summary).filter({ visible: true })
+      ).toBeVisible()
+      await check(page, "the API docs page")
+      await page.getByRole("button", { name: /^POST\s*\/api\/tasks$/ }).click()
+      await expect(
+        page.getByText(E2.operations.create.summary).filter({ visible: true })
+      ).toBeVisible()
+      await check(page, "the API docs page, an endpoint with a body")
     })
 
     test("the invitation page", async ({ page, browser }) => {

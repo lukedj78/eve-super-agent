@@ -166,3 +166,9 @@ L'item `agent` fornisce bridge, conferma azioni (confirm-store/confirm) e dipend
 - **Menu della riga**: Segna come fatta o Riapri, Modifica (un `Dialog` con titolo, responsabile tra le persone del workspace o Eve o nessuno, scadenza, note), Elimina con `AlertDialog` `destructive`. Un errore di salvataggio va in un `Alert soft-tone` sopra l'elenco; quello della riga per aggiungere sotto il campo.
 - **Filtro vuoto** (nessuna aperta, niente di fatto): stato vuoto senza azione al posto dell'elenco, filtro e riga per aggiungere restano. **Workspace senza attività**: lo stato vuoto con la riga per aggiungere come azione.
 
+## Documentazione API (E2)
+- **Testata** con "Download spec" `outline` (un link che scarica `/api/openapi`, OpenAPI 3.1), poi un `Alert` che dice chi può chiamare e l'indirizzo di base in mono.
+- **Due colonne da 1024px**: a sinistra la `Card size="sm"` degli endpoint raggruppati (etichetta di sezione, righe `Item size="xs"` con il metodo come `Badge square`, `destructive` solo per DELETE, il percorso in mono; quella aperta `muted`); a destra l'endpoint aperto: metodo e percorso, cosa fa, la chiamata da terminale, il corpo e la risposta in `CodeBlock` con Copia. Sotto 1024px l'endpoint aperto va sotto l'elenco e la pagina ci scorre quando lo si sceglie.
+- Le righe dell'elenco sono bottoni che scelgono, non un elenco da leggere: niente ruoli di lista, ognuna si annuncia come bottone.
+- Gli esempi sono gli stessi della spec scaricabile e dei test (`lib/api/spec.ts`).
+

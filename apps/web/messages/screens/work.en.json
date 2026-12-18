@@ -67,7 +67,6 @@
     "download": "Download spec",
     "accessTitle": "Open to everyone signed in to {workspace}",
     "accessDescription": "Calls use your own session, so there is no key to create. Base address:",
-    "endpoints": "Endpoints",
     "count": "{count, plural, one {# endpoint} other {# endpoints}}",
     "call": "Call",
     "terminal": "Terminal",
@@ -76,7 +75,30 @@
     "openStatus": "Open service status",
     "emptyTitle": "No endpoints yet",
     "emptyDescription": "Once the service is running, its endpoints are listed here with an example for each.",
-    "errorTitle": "The API docs could not load"
+    "errorTitle": "The API docs could not load",
+    "area": "Work",
+    "groups": {
+      "tasks": "Tasks"
+    },
+    "noContent": "(no content)",
+    "operations": {
+      "list": {
+        "summary": "The workspace's tasks: open ones first, nearest day first, then the done ones. Filter with ?status=open or ?status=done."
+      },
+      "create": {
+        "summary": "Adds a task. Without an owner it is yours; \"agent\" gives it to Eve. People and Eve see it on the Tasks page at once."
+      },
+      "get": {
+        "summary": "One task of the workspace. A task of another workspace is not found."
+      },
+      "update": {
+        "summary": "Changes a task's title, notes, due day, owner or status. Send only what changes; null clears a field."
+      },
+      "delete": {
+        "summary": "Deletes a task for everyone in the workspace."
+      }
+    },
+    "endpoints": "Endpoints"
   },
   "E12": {
     "title": "Service status",

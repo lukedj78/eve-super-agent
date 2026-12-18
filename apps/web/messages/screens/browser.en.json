@@ -1,1 +1,78 @@
-{}
+{
+  "capture": {
+    "address": "Page address",
+    "window": "Open window",
+    "history": "Screenshots so far",
+    "shot": "Screenshot at {time}: {label}"
+  },
+  "D1": {
+    "conversation": "Conversation",
+    "panel": "Eve's screen",
+    "message": "Message",
+    "placeholder": "Steer Eve or ask something…",
+    "placeholderFirst": "Describe a task on the web, like checking an order on a supplier's site…",
+    "send": "Send message",
+    "stop": "Stop Eve",
+    "browser": "Browser",
+    "desktop": "Desktop",
+    "auto": "Auto",
+    "device": "Where Eve works",
+    "status": {
+      "working": "Working",
+      "waiting": "Waiting for you",
+      "done": "Done",
+      "stopped": "Stopped"
+    },
+    "step": {
+      "done": "done",
+      "running": "running",
+      "error": "failed"
+    },
+    "past": "{time} · {index} of {total}",
+    "float": "Float the screen over the chat",
+    "dock": "Dock the screen beside the chat",
+    "takeOver": "Take over",
+    "backToLive": "Back to live",
+    "shots": "{count, plural, one {# screenshot} other {# screenshots}}",
+    "earlier": "Earlier",
+    "screenLive": "Live screen: {location}",
+    "screenPast": "Screenshot at {time}: {location}",
+    "emptyTitle": "No screen yet",
+    "emptyDescription": "Pick where Eve works, then describe the task below. You'll watch every step here.",
+    "errorTitle": "This session could not load"
+  },
+  "D2": {
+    "title": "Take over from Eve",
+    "description": "Eve paused at a step that needs you. Take over, do it on this page, then hand back.",
+    "status": {
+      "waiting": "Waiting for you",
+      "inControl": "You're in control",
+      "handedBack": "Eve is working"
+    },
+    "screen": "Live screen: {location}",
+    "driveHint": "Click and type on the screen as you would in your own browser.",
+    "needTitle": "What Eve needs",
+    "privacyNote": "While you're in control Eve is paused and doesn't see what you type.",
+    "pausedNote": "Eve is paused. When you hand back, it looks at the page again and carries on.",
+    "takeOver": "Take over",
+    "handBack": "Hand back to Eve",
+    "cancel": "Cancel task",
+    "openChat": "Open the chat",
+    "handedBackTitle": "Handed back",
+    "handedBackDescription": "Eve is looking at the page again and will carry on. You can follow it in the chat.",
+    "expiredTitle": "This link has expired",
+    "expiredDescription": "Handoff links work for a short time and only once. Ask Eve for a new one in the chat.",
+    "errorTitle": "The live screen lost its connection"
+  },
+  "D3": {
+    "asks": "Eve asks",
+    "label": "Question from Eve",
+    "other": "Another answer",
+    "otherPlaceholder": "Something else…",
+    "skip": "Skip",
+    "send": "Send answer",
+    "answered": "Answered",
+    "youAnswered": "You answered: {answer}",
+    "youSkipped": "You skipped this. Eve carried on without it."
+  }
+}

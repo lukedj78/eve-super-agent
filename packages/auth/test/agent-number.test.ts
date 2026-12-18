@@ -95,7 +95,12 @@ describe("agent numbers", () => {
     const first = await claimAgentNumber(ctx.db, pool, alpha, alice, at(1))
     expect(first).toEqual({
       status: "ready",
-      record: { number: "+12025550188", texts: true, calls: false },
+      record: {
+        number: "+12025550188",
+        texts: true,
+        calls: false,
+        verifiedPhone: null,
+      },
     })
     expect(await claimAgentNumber(ctx.db, pool, beta, bob, at(2))).toEqual({
       status: "waiting",
@@ -111,7 +116,12 @@ describe("agent numbers", () => {
     })
     expect(await claimAgentNumber(ctx.db, grown, beta, bob, at(5))).toEqual({
       status: "ready",
-      record: { number: "+12025550189", texts: true, calls: false },
+      record: {
+        number: "+12025550189",
+        texts: true,
+        calls: false,
+        verifiedPhone: null,
+      },
     })
     // Loading again keeps the same number.
     expect(await claimAgentNumber(ctx.db, grown, alpha, alice, at(6))).toEqual(
@@ -127,7 +137,12 @@ describe("agent numbers", () => {
     const pool = ["+12025550188", "+12025550189"]
     expect(await claimAgentNumber(ctx.db, pool, alpha, alice)).toEqual({
       status: "ready",
-      record: { number: "+12025550188", texts: false, calls: true },
+      record: {
+        number: "+12025550188",
+        texts: false,
+        calls: true,
+        verifiedPhone: null,
+      },
     })
     expect(await claimAgentNumber(ctx.db, pool, beta, bob)).toMatchObject({
       record: { texts: true, calls: false },
@@ -139,7 +154,12 @@ describe("agent numbers", () => {
     })
     expect(await claimAgentNumber(ctx.db, without, alpha, alice)).toEqual({
       status: "ready",
-      record: { number: "+12025550190", texts: false, calls: true },
+      record: {
+        number: "+12025550190",
+        texts: false,
+        calls: true,
+        verifiedPhone: null,
+      },
     })
     // Deleting a workspace frees its numbers for the next person waiting.
     await ctx.db

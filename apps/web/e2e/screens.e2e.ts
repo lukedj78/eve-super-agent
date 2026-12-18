@@ -1,7 +1,10 @@
 import AxeBuilder from "@axe-core/playwright"
 import type { Page } from "@playwright/test"
 
+import work from "../messages/screens/work.en.json" with { type: "json" }
 import { codeFor, en, expect, newEmail, send, signUp, test } from "./people.ts"
+
+const E1 = work.E1
 
 /**
  * Every screen, in both themes and at both widths (the two projects of playwright.config.ts): axe finds no WCAG 2.1 AA
@@ -225,6 +228,60 @@ for (const colorScheme of ["light", "dark"] as const) {
       await check(page, "the open invitations")
       await page.getByRole("tab", { name: en.Admin.members.tabRoles }).click()
       await check(page, "the roles")
+    })
+
+    test("the tasks page", async ({ page }) => {
+      await signUp(page)
+      await page.goto("/en/tasks")
+      await expect(
+        page.getByRole("heading", { name: E1.emptyTitle })
+      ).toBeVisible()
+      await check(page, "the tasks page, empty")
+      const title = "Call the printer about the proofs"
+      await page.getByRole("textbox", { name: E1.newTask }).fill(title)
+      await page.getByRole("button", { name: E1.add }).click()
+      const row = page
+        .getByText(title, { exact: true })
+        .filter({ visible: true })
+      await expect(row).toBeVisible()
+      await check(page, "the tasks page")
+      const menu = () =>
+        page
+          .getByRole("button", {
+            name: E1.actionsFor.replace("{title}", title),
+          })
+          .filter({ visible: true })
+          .click()
+      // A day already past: the task is overdue.
+      await menu()
+      await page.getByRole("menuitem", { name: E1.edit }).click()
+      const dialog = page.getByRole("dialog")
+      await dialog.getByLabel(E1.due).fill("2020-01-15")
+      await check(page, "the edit dialog")
+      await dialog.getByRole("button", { name: E1.save }).click()
+      await expect(dialog).toBeHidden()
+      await expect(
+        page.getByText(E1.state.overdue).filter({ visible: true })
+      ).toBeVisible()
+      // Done: it leaves the open tasks and shows under Done.
+      await menu()
+      await page.getByRole("menuitem", { name: E1.markDone }).click()
+      await expect(
+        page.getByRole("heading", { name: E1.noneOpen })
+      ).toBeVisible()
+      await check(page, "the tasks page, nothing open")
+      await page.getByRole("radio", { name: E1.done }).click()
+      await expect(page).toHaveURL(/filter=done/)
+      await expect(row).toBeVisible()
+      await menu()
+      await page.getByRole("menuitem", { name: E1.delete }).click()
+      await page
+        .getByRole("alertdialog")
+        .getByRole("button", { name: E1.delete })
+        .click()
+      await expect(
+        page.getByRole("heading", { name: E1.emptyTitle })
+      ).toBeVisible()
     })
 
     test("the invitation page", async ({ page, browser }) => {

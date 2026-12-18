@@ -11,6 +11,7 @@ enforced, and the tests that fail when it breaks.
 | A chat belongs to the person **in the workspace** where it began. eve gives a session to the identity that created it (authenticator, issuer, type, id, subject), not to its attributes, so the subject is `workspace:<org>:user:<user>`. | `appSession()` in `apps/agent/agent/lib/app-auth.ts` |
 | Workspace settings (model, instruction, disabled tools) are read by the verified tenant id, once per turn. | `apps/agent/agent/lib/tenant-settings.ts`, `packages/db/src/tenant-settings.ts` |
 | The chat list in the browser is one list per person and workspace. | `apps/web/lib/chat-history.ts` (`setChatScope`), set by `ChatHistoryScope` in the `(app)` layout |
+| The task list (E1, and the agent's tools of T16 later) is read and written only through `packages/db/src/tasks.ts`, whose every query is narrowed to the verified tenant; a task can only be assigned to a member of the same workspace, so no other workspace's name can show. | `packages/db/src/tasks.ts`, used by `apps/web/lib/tasks/` |
 | Workspace endpoints (switch, read, members, invitations, update, delete) check membership and role. | Better Auth's organization plugin, pinned at 1.7.30; checked by the tests below |
 
 ## Leaks found and fixed by T-14
@@ -42,6 +43,7 @@ enforced, and the tests that fail when it breaks.
 |---|---|---|
 | `apps/agent/test/e2e/isolation.e2e.ts` | The real agent built and started in production mode (`localDev()` admits nobody), a mock model that repeats what reached it, Postgres in-process (PGlite) with the real migrations, people signed in through the app's Better Auth. Two workspaces and a person in both: no cookie, forged or re-signed cookie, no workspace, sign-out, agent info, another workspace's chat on every session route (stream, send, prewarm, cancel, compact, clear, end), the workspace switch, removal with a second workspace to fall back on, each workspace's instruction reaching only its own model. | `pnpm --filter @eve-super-agent/agent test:isolation` (Node 24; no network, no model, about 20 s) |
 | `packages/auth/test/isolation.test.ts` | Better Auth's workspace endpoints from Alpha against Beta: switch, read by id or slug, members, invitations, update, delete, invite, remove, change role, cancel, accept or reject someone else's invitation; inside a workspace, a member cannot invite, rename, delete or promote themselves. A refusal must name membership or permission, so a malformed request cannot pass for one. | `pnpm --filter @eve-super-agent/auth test` |
+| `packages/auth/test/tasks.test.ts` | The task list from two workspaces and a person in both: another workspace's task is not listed, found, changed or deleted by its id; no assignee from outside the workspace; the list follows the session's active workspace; tasks go with their workspace. | `pnpm --filter @eve-super-agent/auth test` |
 | `apps/agent/test/tenant.test.ts` | The principal's subject per workspace; the tenant from route auth only; settings by tenant. | `pnpm --filter @eve-super-agent/agent test` |
 
 A new tool, connection, memory scope or data table that holds tenant data adds its case to the end-to-end eval: the

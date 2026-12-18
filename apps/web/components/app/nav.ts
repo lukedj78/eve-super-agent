@@ -24,6 +24,10 @@ export const NAV: NavGroup[] = [
     items: [{ id: "chat", href: "/chat", icon: "message-square" }],
   },
   {
+    id: "work",
+    items: [{ id: "tasks", href: "/tasks", icon: "square-check" }],
+  },
+  {
     id: "settings",
     items: [
       { id: "profile", href: "/settings/profile", icon: "user" },

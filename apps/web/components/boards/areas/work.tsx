@@ -67,13 +67,17 @@ export const WORK: BoardArea = {
       route: "/tasks",
       nav: "tasks",
       crumbs: ["Work", "Tasks"],
-      states: STATES,
+      states: [...STATES, "extra-none-open"],
       render: (state) =>
         state === "loading" ? (
           <TasksSkeleton />
+        ) : state === "extra-none-open" ? (
+          // Every task is done: the Open filter shows its own empty state, the list and the add line stay.
+          <TasksView tasks={[]} total={TASKS.length} filter="open" />
         ) : (
           <TasksView
             tasks={state === "empty" ? [] : TASKS}
+            filter="all"
             error={state === "error" ? LOAD_ERROR : undefined}
             onRetry={noop}
           />

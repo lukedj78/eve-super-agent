@@ -159,3 +159,10 @@ L'item `agent` fornisce bridge, conferma azioni (confirm-store/confirm) e dipend
 - **Chi non può agire** (un membro) vede gli stessi elenchi senza azioni e un `Alert outline` che dice chi può.
 - **Conferme**: rimuovere una persona chiede un `AlertDialog` con il bottone `destructive`; un esito (invito rinviato) o un errore va in un `Alert soft-tone` sopra l'elenco, annunciato.
 
+## Attività (E1)
+- **Un solo elenco** per persone ed Eve: testata con "Ask Eve to add" `outline` (porta in chat), filtro `SegmentedControl` Tutte, Aperte, Fatte (nell'indirizzo, `?filter=`, aperte di default) con il conteggio a destra, poi l'elenco, poi la riga per aggiungere (`Input` e il solo bottone giallo della pagina).
+- **Elenco**: da 768px una `Table appearance="card" cellAlign="middle"`: titolo in `foreground`, responsabile con `Avatar sm` (iniziali, scintilla per Eve, persona per nessuno), scadenza detta come la legge chi guarda ("Today", "Tomorrow", "Dec 19"; "No date" in `muted-foreground`), stato come `Badge` (`info` aperta, `destructive` in ritardo, `success` fatta), menu della riga `ghost icon-sm` in fondo. Sotto 768px una `Card size="sm"` di `Item` a righe: titolo, responsabile e scadenza sotto, stato e menu a destra.
+- **In ritardo** non si salva: è un'attività aperta con il giorno passato nel fuso di chi guarda (quello del profilo, UTC se non scelto).
+- **Menu della riga**: Segna come fatta o Riapri, Modifica (un `Dialog` con titolo, responsabile tra le persone del workspace o Eve o nessuno, scadenza, note), Elimina con `AlertDialog` `destructive`. Un errore di salvataggio va in un `Alert soft-tone` sopra l'elenco; quello della riga per aggiungere sotto il campo.
+- **Filtro vuoto** (nessuna aperta, niente di fatto): stato vuoto senza azione al posto dell'elenco, filtro e riga per aggiungere restano. **Workspace senza attività**: lo stato vuoto con la riga per aggiungere come azione.
+

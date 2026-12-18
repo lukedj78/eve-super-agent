@@ -233,8 +233,7 @@ export const I9_CHANNEL: CustomerChannel = {
     title: "Order 4471",
     details: [
       { label: "Items", value: "Stoneware mug set, linen napkins" },
-      { label: "Arrives", value: "Thu 19 Dec" },
-      { label: "Tracking", value: "AS-4471-0093" },
+      { label: "Shipped", value: "Wed 17 Dec" },
     ],
   },
   question: { time: "09:30", text: "Can I change the delivery address? I won't be home on Thursday." },

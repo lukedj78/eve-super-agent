@@ -57,6 +57,40 @@ export default defineAgent({
           .map((message) => message.text)
           .join("\n")
       )?.[1]
+    // A customer of the business (I9): ORDERQ looks the order up and says where it is; ADDRESS looks it up and, when the
+    // rules don't allow a new address, hands the conversation to a specialist.
+    const customer = /\b(ORDERQ|ADDRESS)\b/.exec(lastUserMessage ?? "")?.[1]
+    if (customer) {
+      // A customer's conversation is one session over many turns: only this turn's tool results count.
+      const lastUser = messages
+        .map((message) => message.role)
+        .lastIndexOf("user")
+      const turnTools = messages
+        .slice(lastUser + 1)
+        .filter((message) => message.role === "tool").length
+      const results = turnTools ? toolResults.slice(-turnTools) : []
+      const order = /\b(\d{4})\b/.exec(lastUserMessage ?? "")?.[1] ?? "0000"
+      if (results.length === 0)
+        return { toolCalls: [{ name: "customer_order", input: { order } }] }
+      const found = JSON.stringify(results[0]?.output ?? {})
+      if (!found.includes('"found":true'))
+        return "I can't find an order with that number for your email. Could you check it?"
+      if (customer === "ORDERQ")
+        return `Your order ${order} is ${/"status":"(\w+)"/.exec(found)?.[1] ?? "on file"}.`
+      const blocked = /"action":"address","verdict":"not-allowed"/.test(found)
+      if (blocked && results.length === 1)
+        return {
+          toolCalls: [
+            {
+              name: "hand_to_specialist",
+              input: { reason: "Wants a new address after shipping." },
+            },
+          ],
+        }
+      return blocked
+        ? "Your order has already shipped, so I can't change the address from here. I've asked a specialist to look at the options with you."
+        : "I can change the address while it's still with us."
+    }
     // A Discord catch-up: the channel's messages arrive as a block; sum them up as the instructions ask.
     const catchUp = messages
       .map((message) => message.text)

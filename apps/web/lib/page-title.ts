@@ -49,6 +49,7 @@ export function pageTitle(
     | "Screens.H11"
     | "Screens.H12"
     | "Screens.H13"
+    | "Screens.I9"
     | "Screens.K1"
     | "Screens.K2"
     | "Screens.K3"

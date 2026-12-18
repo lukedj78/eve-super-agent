@@ -31,13 +31,17 @@ export const getSessionTenant = cache(
   }
 )
 
-/** The name of the caller's workspace, for the user menu and the new chat's greeting. Null without a workspace. */
+/** The caller's workspace, for the user menu, the new chat's greeting and its public addresses. Null without one. */
 export const getSessionWorkspace = cache(
-  async (): Promise<{ id: string; name: string } | null> => {
+  async (): Promise<{ id: string; name: string; slug: string } | null> => {
     const tenant = await getSessionTenant()
     if (!tenant) return null
     const [row] = await getDb()
-      .select({ id: schema.organization.id, name: schema.organization.name })
+      .select({
+        id: schema.organization.id,
+        name: schema.organization.name,
+        slug: schema.organization.slug,
+      })
       .from(schema.organization)
       .where(eq(schema.organization.id, tenant.organizationId))
       .limit(1)

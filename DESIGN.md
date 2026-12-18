@@ -131,6 +131,13 @@ L'item `agent` fornisce bridge, conferma azioni (confirm-store/confirm) e dipend
 - Dicono cosa è successo e cosa può fare la persona, senza termini da sviluppatore ("the agent is running", codici HTTP). Un errore che si risolve riprovando ha un'azione "Try again".
 - Errore di un'azione nella chat: `Toast` (tavola B13); errore che blocca la vista: `Alert` sopra il composer o la pagina di errore.
 
+## Dialog e drawer
+- **Sul telefono ogni dialog è un drawer dal basso con la maniglia in alto.** Sotto 768px (`PHONE` in `phone.ts`, con il mouse o con il dito) il `Dialog` del kit si apre come foglio dal basso: largo quanto lo schermo, angoli in alto `--radius-feature`, al massimo l'85% dell'altezza (scorre dentro), margine per la safe area, la maniglia (40 × 4px, `border`, `rounded-pill`) in cima al contenuto, e si chiude trascinandolo in giù, con Esc, con la X o premendo fuori. Da 768px è un dialog al centro (su un piccolo schermo touch resta un foglio, l'`auto` di ui-sdk).
+- **Lo fa il primitivo, non la pagina**: `Dialog` sceglie `presentation` da sé (`usePhoneSheet`), e lo stesso fa `CommandDialog`. Chi lo usa non passa `presentation` né classi per il telefono; `presentation="dialog"` su un dialog dell'app non si scrive.
+- **Le conferme restano dialog al centro**, su ogni schermo: chiedere "sei sicuro?" (eliminare, revocare, scollegare, uscire senza salvare) è un `AlertDialog`, che non diventa mai un foglio e non ha la maniglia. Un dialog con un modulo, una scelta o un contenuto da leggere è un `Dialog`, anche se ha un bottone `destructive` nel piede.
+- **Un pannello di navigazione o di dettaglio** accanto alla pagina è un `Sheet` (la sidebar sul telefono, da sinistra); con `phoneSide="bottom"` scende dal basso sul telefono, con la stessa maniglia.
+- **Prova**: `e2e/dialogs.e2e.ts` apre a 390 il dialog della vetrina e ne misura il foglio (`data-presentation="sheet"`, attaccato al fondo, largo quanto lo schermo, maniglia visibile in alto), poi l'`AlertDialog`, che resta al centro senza maniglia; a 1440 lo stesso dialog è al centro.
+
 ## Pagine di accesso (A1-A11)
 - **Split**: pannello del marchio (Mercury scuro, fondo `card` con filo `border-muted`) a 5/12 della larghezza, form a 7/12; sul telefono il pannello diventa una fascia sopra il form (marchio, hub piccolo, promessa).
 - **Hub Eve**: disegno nostro (`components/auth/eve-hub.tsx`), cerchio giallo con "Eve" e i sei strumenti sui raggi; decorativo.

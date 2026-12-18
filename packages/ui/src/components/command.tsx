@@ -25,6 +25,7 @@ import { cn } from '@eve-super-agent/ui/lib/cn'
 import { Button, buttonClass, type ButtonVariant } from '@eve-super-agent/ui/components/button'
 import { Icon } from '@eve-super-agent/ui/components/icon'
 import { dialogOverlay, dialogSurfaceMotion, popupHighlight, popupRowAnchor, sheetGrip, sheetPresentation } from '@eve-super-agent/ui/components/popup'
+import { usePhoneSheet } from '@eve-super-agent/ui/components/phone'
 
 // Tailwind trial (23/11). The `c-command…` names stay as hooks (the header block restyles the shortcut by them);
 
@@ -268,13 +269,17 @@ function CommandDialog({
   className,
   showCloseButton = false,
   children,
-  ...props
+  presentation,
+  ...rest
 }: CommandDialogProps) {
-  if (hasContent(children)) return <Dialog {...props}>{children}</Dialog>
+  // A sheet from the bottom on a phone, as every dialog (dialog.tsx).
+  const phone = usePhoneSheet()
+  const mode = presentation ?? phone
+  if (hasContent(children)) return <Dialog presentation={mode} {...rest}>{children}</Dialog>
   const all = Children.toArray(children)
   const isTrigger = (child: ReactNode) => isValidElement(child) && child.type === CommandDialogTrigger
   return (
-    <Dialog {...props}>
+    <Dialog presentation={mode} {...rest}>
       {all.filter(isTrigger)}
       <CommandDialogContent title={title} description={description} className={className} showCloseButton={showCloseButton}>
         {all.filter((child) => !isTrigger(child))}

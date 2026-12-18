@@ -45,6 +45,12 @@ const app = spawn(
           [`${app}_CLIENT_SECRET`, ""],
         ])
       ),
+      // A few made-up numbers (555-01xx is reserved for fiction): each person who opens the agent number page takes one.
+      EVE_MESSAGING_NUMBERS: Array.from(
+        { length: 20 },
+        (_, i) => `+120255501${String(i + 50)}`
+      ).join(","),
+      EVE_AGENT_EMAIL: "",
       // The agent is already up: any value keeps `next start` from starting apps/agent itself.
       EVE_NEXT_PRODUCTION_ORIGIN: `http://127.0.0.1:${agentPort}`,
     },

@@ -33,9 +33,10 @@ import { SkeletonCardHead, SkeletonRows } from "./skeleton-rows"
 
 export type AgentNumber = {
   number: string
-  /** The person's own phone, recognised as them. */
+  /** The person's own phone, recognised as them; empty until they add it in Agent context (G3). */
   yourPhone: string
-  card: { name: string; email: string; organisation: string }
+  /** `email` is shown only when the deployment gives Eve an address. */
+  card: { name: string; email?: string; organisation: string }
   texts: boolean
   calls: boolean
 }
@@ -46,6 +47,7 @@ export function AgentNumberView({
   state = "ready",
   agent,
   admin,
+  copied,
   error,
   onOpenMessages,
   onCopy,
@@ -53,21 +55,24 @@ export function AgentNumberView({
   onChannelsChange,
   onChangePhone,
   onTryAgain,
-  onSetup,
+  onAskAdmin,
   onRetry,
 }: {
   state?: AgentNumberState
   agent?: AgentNumber
-  /** The person runs the workspace: setup is theirs to open. */
+  /** The person runs the workspace: setting the numbers up is theirs to do. */
   admin?: boolean
+  /** The number was just copied. */
+  copied?: boolean
   error?: ScreenError
   onOpenMessages?: () => void
   onCopy?: () => void
   onDownloadCard?: () => void
   onChannelsChange?: (channels: { texts: boolean; calls: boolean }) => void
   onChangePhone?: () => void
+  /** Try again, or check again once the numbers are set up. */
   onTryAgain?: () => void
-  onSetup?: () => void
+  onAskAdmin?: () => void
   onRetry?: () => void
 }) {
   const t = useTranslations("Screens.G6")
@@ -100,9 +105,13 @@ export function AgentNumberView({
           }
           action={
             admin ? (
-              <Button onClick={onSetup}>{t("openSetup")}</Button>
+              <Button variant="outline" onClick={onTryAgain}>
+                <Icon name="refresh-cw" />
+                {t("checkAgain")}
+              </Button>
             ) : (
-              <Button variant="outline" onClick={onSetup}>
+              <Button variant="outline" onClick={onAskAdmin}>
+                <Icon name="mail" />
                 {t("askAdmin")}
               </Button>
             )
@@ -124,7 +133,9 @@ export function AgentNumberView({
                       {t("ready")}
                     </Badge>
                     <span className="text-sm text-muted-foreground">
-                      {t("numberHint", { phone: agent.yourPhone })}
+                      {agent.yourPhone
+                        ? t("numberHint", { phone: agent.yourPhone })
+                        : t("numberHintNoPhone")}
                     </span>
                   </div>
                 </div>
@@ -135,8 +146,8 @@ export function AgentNumberView({
                   {t("openMessages")}
                 </Button>
                 <Button variant="outline" onClick={onCopy}>
-                  <Icon name="copy" />
-                  {t("copy")}
+                  <Icon name={copied ? "check" : "copy"} />
+                  {copied ? t("copied") : t("copy")}
                 </Button>
               </CardFooter>
             </Card>
@@ -169,10 +180,10 @@ export function AgentNumberView({
                 {
                   id: "phone",
                   label: t("yourPhone"),
-                  description: agent.yourPhone,
+                  description: agent.yourPhone || t("noPhone"),
                   control: {
                     type: "link",
-                    label: t("changePhone"),
+                    label: agent.yourPhone ? t("changePhone") : t("addPhone"),
                     onClick: () => onChangePhone?.(),
                   },
                 },
@@ -204,8 +215,12 @@ export function AgentNumberView({
                 <dl>
                   <dt>{t("mobile")}</dt>
                   <dd>{agent.number}</dd>
-                  <dt>{t("email")}</dt>
-                  <dd className="break-all">{agent.card.email}</dd>
+                  {agent.card.email && (
+                    <>
+                      <dt>{t("email")}</dt>
+                      <dd className="break-all">{agent.card.email}</dd>
+                    </>
+                  )}
                 </dl>
               </div>
             </CardContent>

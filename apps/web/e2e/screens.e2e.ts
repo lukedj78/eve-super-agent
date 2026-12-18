@@ -12,7 +12,7 @@ const E1 = work.E1
 const E2 = work.E2
 const { F1, F2, F3, F4, F5, F7, F8, F11 } = memory
 const { H2, H3, H4, H5 } = admin
-const { G2, G3, G5 } = settings
+const { G2, G3, G5, G6 } = settings
 const { N1, N2, N3, N5, N6, N7, N8, N9, N10, N11 } = knowledge
 
 /**
@@ -278,6 +278,33 @@ for (const colorScheme of ["light", "dark"] as const) {
       await check(page, "the setup page")
       await page.getByRole("button", { name: G5.help }).first().click()
       await expect(page.getByRole("heading", { name: G2.title })).toBeVisible()
+    })
+
+    test("the agent number page", async ({ page }) => {
+      await signUp(page)
+      await page.goto("/en/settings/channels/number")
+      await expect(page.getByRole("heading", { name: G6.title })).toBeVisible()
+      // The test server owns a few numbers (e2e/stack.ts): a new person gets the next free one.
+      await expect(
+        page.getByText(/^\+1 \(202\) 555-01\d\d$/).first()
+      ).toBeVisible()
+      await expect(page.getByText(G6.numberHintNoPhone)).toBeVisible()
+      await check(page, "the agent number page")
+      const calls = page.getByRole("switch", { name: G6.calls })
+      await expect(calls).not.toBeChecked()
+      await calls.click()
+      await expect(calls).toBeChecked()
+      await page.waitForLoadState("networkidle")
+      await page.reload()
+      await expect(page.getByRole("switch", { name: G6.calls })).toBeChecked()
+      const card = await page.request.get("/api/agent-number/card")
+      expect(card.status()).toBe(200)
+      expect(card.headers()["content-type"]).toContain("text/vcard")
+      expect(await card.text()).toMatch(/TEL;TYPE=CELL:\+1202555\d{4}/)
+      await page
+        .getByRole("button", { name: `${G6.addPhone}: ${G6.yourPhone}` })
+        .click()
+      await expect(page.getByRole("heading", { name: G3.title })).toBeVisible()
     })
 
     test("the agent context page", async ({ page }) => {

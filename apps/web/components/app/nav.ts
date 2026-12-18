@@ -48,6 +48,11 @@ export const NAV: NavGroup[] = [
       { id: "profile", href: "/settings/profile", icon: "user" },
       { id: "context", href: "/settings/context", icon: "sparkle" },
       { id: "integrations", href: "/settings/integrations", icon: "plug-zap" },
+      {
+        id: "agentNumber",
+        href: "/settings/channels/number",
+        icon: "phone",
+      },
       { id: "appearance", href: "/settings/appearance", icon: "palette" },
       { id: "security", href: "/settings/security", icon: "shield-check" },
       { id: "memory", href: "/settings/memory", icon: "bookmark" },

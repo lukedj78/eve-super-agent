@@ -153,7 +153,7 @@ L'item `agent` fornisce bridge, conferma azioni (confirm-store/confirm) e dipend
 - **Stato vuoto in una card**: `Empty size="sm"` con le sue quattro parti; l'azione dello stato vuoto prende il posto di quella della `CardAction`.
 - **Caricamento**: la stessa colonna, la testata vera e le card con i loro campi o righe come `Skeleton` della stessa misura. **Errore**: la testata vera e un `Alert destructive` con "Try again".
 
-## Pagine di amministrazione (H1, H2, H5)
+## Pagine di amministrazione (H1, H2, H4, H5)
 - **Larghezza piena** del contenitore (1280px): testata di pagina con l'azione primaria ("Invite member", solo per proprietari e amministratori), poi `Tabs` con `TabsList variant="line"` sottolineata (testo sans, non mono).
 - **Elenco di record**: da 768px una `Table density="snug" cellAlign="middle"` (righe di 52px, tutto centrato sulla riga), la prima colonna in `foreground`, le altre in `muted-foreground`, lo stato come `Badge` (`success` attivo, `warning` invitato, `destructive` scaduto), il menu della riga `ghost icon-sm` in fondo. Sotto 768px ogni record è una `Card size="sm"`: titolo, menu nella `CardAction`, le altre colonne come etichetta e valore in una `Table appearance="inset"`.
 - **Chi non può agire** (un membro) vede gli stessi elenchi senza azioni e un `Alert outline` che dice chi può.
@@ -166,11 +166,18 @@ L'item `agent` fornisce bridge, conferma azioni (confirm-store/confirm) e dipend
 - **"See eval results"** `outline` in testata arriva con la pagina H11; fino ad allora la testata non ha azioni. Uno switch che non tiene torna indietro e lo dice un `Alert destructive soft-tone` sopra gli elenchi.
 - **H6**: la conferma con il nome del workspace serve solo quando spegnere cancella qualcosa (gli accessi salvati dell'agente browser): arriva con G8, che li crea.
 
+## Regole di approvazione (H4)
+- **Due `SettingsList` `compact`**: le impostazioni di base (un nuovo strumento: `SegmentedControl` Ask, Run, Block; quanto aspetta una richiesta e chi può rispondere: `Select`), poi una riga per tipo di azione con la regola come `Select` a toni (`info` Ask first, `success` Automatic, `violet` Owner only, `danger` Blocked). Ogni scelta vale subito; quante volte è stata chiesta la settimana si mostra solo quando si conta.
+- **Di base prudenti**: mandare fuori, pubblicare, aprire una pull request e il browser chiedono; unire e spendere solo un proprietario; cancellare mai da una chat; leggere ciò che Eve vede già da solo. Il collegamento con l'agente, che le legge prima di agire, è un passo a parte.
+- **Salvato**: un `Alert success` sopra gli elenchi dice la regola nuova e che le richieste già in attesa tengono la loro. "Add rule" (regole per un singolo strumento) arriva con l'elenco degli strumenti; fino ad allora la testata non ha azioni.
+- **Membri**: leggono le regole come `fixed` con lo stesso tono, senza controlli, con la frase "Only owners and admins can change the approval policy."
+- **Nel registro**: ogni regola e impostazione cambiata entra in H5 e si annulla da lì.
+
 ## Registro delle modifiche (H5)
 - **Solo proprietari e amministratori**: per un membro la pagina non esiste (non trovata), come nella barra laterale.
-- **Cosa entra**: i moduli accesi e spenti, il modello del workspace, inviti, ruoli, persone tolte, inviti annullati, gli annullamenti e gli accessi (in ogni workspace della persona). Ogni riga tiene l'azione e i suoi nomi, non la frase: la pagina la scrive nella lingua di chi legge. Le modifiche di Eve ("Eve for Maya Rossi", con `sparkles`) arrivano con il collegamento all'agente.
+- **Cosa entra**: i moduli accesi e spenti, le regole di approvazione, il modello del workspace, inviti, ruoli, persone tolte, inviti annullati, gli annullamenti e gli accessi (in ogni workspace della persona). Ogni riga tiene l'azione e i suoi nomi, non la frase: la pagina la scrive nella lingua di chi legge. Le modifiche di Eve ("Eve for Maya Rossi", con `sparkles`) arrivano con il collegamento all'agente.
 - **Pagina**: filtro `SegmentedControl` All, Eve's changes, People, Sign-ins, ricerca e periodo (`Select` da 160px: oggi, 7 giorni, 30 giorni, sempre; nell'indirizzo, 7 giorni di base); sotto 768px ciascuno a tutta riga. Da 768px una `Table appearance="card"` Quando, Chi, Modifica, Dove e l'annullamento; sotto, una `Card` di `Item`. Quando: l'ora oggi, "Yesterday", poi il giorno, nel fuso della persona.
-- **Annulla** `outline sm` con `rotate-ccw` dove la modifica si può rimettere (un modulo, il modello, un ruolo): una volta sola, l'annullamento entra nel registro e un `Alert success` lo dice sopra l'elenco. "Undone" `Badge success` sulla riga annullata, "Can't be undone" `solid` dove non si può (un invito, una persona tolta); un accesso non ha niente.
+- **Annulla** `outline sm` con `rotate-ccw` dove la modifica si può rimettere (un modulo, una regola, il modello, un ruolo): una volta sola, l'annullamento entra nel registro e un `Alert success` lo dice sopra l'elenco. "Undone" `Badge success` sulla riga annullata, "Can't be undone" `solid` dove non si può (un invito, una persona tolta); un accesso non ha niente.
 - **Export** `outline` in testata scarica in CSV le righe mostrate (ora in UTC, chi, modifica, dove); senza righe è disabilitato.
 - **Vuoto**: il titolo dice il periodo e l'azione allarga il periodo ("Show the last 30 days"); su "sempre" niente azione. Filtro o ricerca senza risultati: "No changes match" con "Show every change" `outline`.
 

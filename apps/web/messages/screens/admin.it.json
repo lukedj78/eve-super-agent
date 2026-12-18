@@ -138,7 +138,12 @@
     "ruleConfirm": "Cambia la regola di approvazione per «{action}»",
     "footer": "Una modifica vale per le nuove richieste. Quelle già in attesa restano con la regola con cui sono nate.",
     "savedTitle": "Regola salvata per «{action}»",
-    "savedDescription": "D’ora in poi la approva un proprietario. Le 2 richieste già in attesa restano con la regola di prima.",
+    "savedDescription": {
+      "ask": "D’ora in poi Eve chiede prima di farlo. Le richieste già in attesa tengono la regola con cui sono nate.",
+      "auto": "D’ora in poi Eve lo fa da sola. Le richieste già in attesa tengono la regola con cui sono nate.",
+      "owner": "D’ora in poi solo un proprietario può approvarlo. Le richieste già in attesa tengono la regola con cui sono nate.",
+      "block": "D’ora in poi Eve non lo fa mai da una chat. Le richieste già in attesa tengono la regola con cui sono nate."
+    },
     "errorTitle": "Non è stato possibile caricare le regole di approvazione",
     "action": {
       "send": {
@@ -173,6 +178,11 @@
         "name": "Leggere e cercare",
         "description": "File, canali e documenti che Eve vede già"
       }
+    },
+    "readOnlyDescription": "Solo i proprietari e gli amministratori possono cambiare le regole di approvazione.",
+    "errors": {
+      "generic": "La modifica non ha tenuto. Riprova tra poco.",
+      "notAllowed": "Solo i proprietari e gli amministratori possono cambiare le regole di approvazione."
     }
   },
   "H5": {
@@ -232,13 +242,16 @@
       "memberRemoved": "Ha tolto {name} dall’area di lavoro",
       "invitationCancelled": "Ha annullato l’invito per {email}",
       "undone": "Ha annullato: {change}",
-      "signin": "Ha effettuato l’accesso"
+      "signin": "Ha effettuato l’accesso",
+      "approvalRule": "Ha impostato «{action}» su {rule}",
+      "approvalDefault": "Ha impostato «{setting}» su {value}"
     },
     "areas": {
       "capabilities": "Funzioni",
       "members": "Membri",
       "settings": "Modello dell’area di lavoro",
-      "signin": "Accesso"
+      "signin": "Accesso",
+      "approvals": "Regole di approvazione"
     },
     "errors": {
       "generic": "La modifica non è stata annullata. Riprova tra poco.",

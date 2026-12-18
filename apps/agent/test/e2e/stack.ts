@@ -85,6 +85,7 @@ export async function startDatabase() {
 export async function startAgent({
   name,
   fixture,
+  tools,
   databaseUrl,
   secret,
   appUrl,
@@ -92,6 +93,8 @@ export async function startAgent({
 }: {
   name: string
   fixture: URL
+  /** A folder of tools for this suite only, added to the agent's own (agent/tools). */
+  tools?: URL
   databaseUrl: string
   secret: string
   appUrl: string
@@ -102,6 +105,8 @@ export async function startAgent({
   mkdirSync(workDir, { recursive: true })
   cpSync(`${agentDir}agent`, `${workDir}agent`, { recursive: true })
   cpSync(fileURLToPath(fixture), `${workDir}agent/agent.ts`)
+  if (tools)
+    cpSync(fileURLToPath(tools), `${workDir}agent/tools`, { recursive: true })
   const eve = JSON.parse(readFileSync(`${agentDir}package.json`, "utf8"))
     .dependencies.eve as string
   writeFileSync(

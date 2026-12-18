@@ -1,15 +1,16 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react"
 import { useLocale, useTranslations } from "next-intl"
 import { activeTurn } from "eve/events"
 import { useEveAgent } from "eve/react"
 import { Marker, MarkerContent } from "@eve-super-agent/ui/components/marker"
-import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
-} from "@eve-super-agent/ui/components/alert"
 import { Button } from "@eve-super-agent/ui/components/button"
 import {
   DropdownMenu,
@@ -37,6 +38,7 @@ import {
 } from "@eve-super-agent/ui/components/message-scroller"
 
 import { AppTopBar } from "@/components/app/app-top-bar"
+import { TurnToast } from "@/components/screens/chat/b13-error-toast"
 import { Link } from "@/i18n/navigation"
 import {
   saveChat,
@@ -59,6 +61,15 @@ const suggestions = ["summary", "reply", "plan"] as const
 
 /** The conversation's column: 768px at most, centred in the panel, with the page gutter (DESIGN.md, Top bar). */
 const COLUMN = "mx-auto box-border w-full max-w-[768px] px-6 max-md:px-4"
+
+const subscribeOnline = (change: () => void) => {
+  window.addEventListener("online", change)
+  window.addEventListener("offline", change)
+  return () => {
+    window.removeEventListener("online", change)
+    window.removeEventListener("offline", change)
+  }
+}
 
 /** Morning until noon, afternoon until six, then evening: the greeting of a new chat, in the person's own time. */
 function partOfDay() {
@@ -191,6 +202,20 @@ export function ChatScreen({
     ])
   }
   const answer = (value: Answer) => void agent.respond([value])
+  // A reply that broke off, or a browser with no network, is a toast (B13): the conversation itself is fine.
+  const online = useSyncExternalStore(
+    subscribeOnline,
+    () => navigator.onLine,
+    () => true
+  )
+  const lastText = [...agent.messages]
+    .reverse()
+    .find((message) => message.role === "user")
+    ?.parts.flatMap((part) => (part.type === "text" ? [part.text] : []))
+    .join("\n\n")
+  const retry = useCallback(() => {
+    if (lastText) void agent.send(lastText)
+  }, [agent, lastText])
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -299,13 +324,11 @@ export function ChatScreen({
           </MessageScroller>
         </MessageScrollerProvider>
       )}
+      <TurnToast
+        kind={!online ? "offline" : agent.error ? "failed" : null}
+        onRetry={retry}
+      />
       <div className={`${COLUMN} grid flex-none gap-3 pb-6 max-md:pb-4`}>
-        {agent.error && (
-          <Alert variant="destructive">
-            <AlertTitle>{t("error.title")}</AlertTitle>
-            <AlertDescription>{t("error.description")}</AlertDescription>
-          </Alert>
-        )}
         <Composer
           busy={busy || turn !== undefined}
           disabled={resuming || missing}

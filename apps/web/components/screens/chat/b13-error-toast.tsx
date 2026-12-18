@@ -41,23 +41,6 @@ export function ErrorToastView({
   onRetry?: () => void
 }) {
   const t = useTranslations("Screens.B13")
-  const [toaster] = useState(() =>
-    createToaster<ReactNode>({ duration: Infinity })
-  )
-  useEffect(() => {
-    const id =
-      kind === "offline"
-        ? toaster.warning({
-            title: t("offlineTitle"),
-            description: t("offlineDescription"),
-          })
-        : toaster.error({
-            title: t("title"),
-            description: t("description"),
-            action: { label: t("tryAgain"), onAction: () => onRetry?.() },
-          })
-    return () => toaster.dismiss(id)
-  }, [toaster, kind, t, onRetry])
   return (
     <>
       <ConversationColumn
@@ -78,35 +61,70 @@ export function ErrorToastView({
           }
         />
       </ConversationColumn>
-      <ToastRegion
-        toaster={toaster}
-        side="top"
-        align="end"
-        aria-label={t("region")}
-      >
-        {(item) => (
-          <Toast>
-            <span className="col-start-1 me-3 mt-0.5 flex">
-              <Icon
-                name={item.type === "warning" ? "wifi-off" : "circle-alert"}
-              />
-            </span>
-            <div className="col-start-2 grid min-w-0 gap-1">
-              <ToastTitle />
-              <ToastDescription />
-              {item.action && (
-                <div className="mt-2 flex">
-                  <ToastAction />
-                </div>
-              )}
-            </div>
-            <ToastClose
-              aria-label={t("close")}
-              className="col-start-3 ms-3 -me-1 -mt-1"
-            />
-          </Toast>
-        )}
-      </ToastRegion>
+      <TurnToast kind={kind} onRetry={onRetry} />
     </>
+  )
+}
+
+/**
+ * The toast itself, as the chat shows it at the top end while a reply has failed or the browser is offline: it stays
+ * until it is answered or closed, and goes by itself once the cause is gone (`kind` null).
+ */
+export function TurnToast({
+  kind,
+  onRetry,
+}: {
+  kind: "failed" | "offline" | null
+  onRetry?: () => void
+}) {
+  const t = useTranslations("Screens.B13")
+  const [toaster] = useState(() =>
+    createToaster<ReactNode>({ duration: Infinity })
+  )
+  useEffect(() => {
+    if (!kind) return
+    const id =
+      kind === "offline"
+        ? toaster.warning({
+            title: t("offlineTitle"),
+            description: t("offlineDescription"),
+          })
+        : toaster.error({
+            title: t("title"),
+            description: t("description"),
+            action: { label: t("tryAgain"), onAction: () => onRetry?.() },
+          })
+    return () => toaster.dismiss(id)
+  }, [toaster, kind, t, onRetry])
+  return (
+    <ToastRegion
+      toaster={toaster}
+      side="top"
+      align="end"
+      aria-label={t("region")}
+    >
+      {(item) => (
+        <Toast>
+          <span className="col-start-1 me-3 mt-0.5 flex">
+            <Icon
+              name={item.type === "warning" ? "wifi-off" : "circle-alert"}
+            />
+          </span>
+          <div className="col-start-2 grid min-w-0 gap-1">
+            <ToastTitle />
+            <ToastDescription />
+            {item.action && (
+              <div className="mt-2 flex">
+                <ToastAction />
+              </div>
+            )}
+          </div>
+          <ToastClose
+            aria-label={t("close")}
+            className="col-start-3 ms-3 -me-1 -mt-1"
+          />
+        </Toast>
+      )}
+    </ToastRegion>
   )
 }

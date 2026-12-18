@@ -52,6 +52,8 @@ export type ConnectRequest = {
 
 export type ConnectStage = "waiting" | "connecting" | "connected"
 
+const noop = () => {}
+
 export function ConnectPromptView({
   prompt,
   stage = "waiting",
@@ -82,86 +84,114 @@ export function ConnectPromptView({
           </Trace>
         }
       >
-        <Card size="sm">
-          <CardHeader>
-            <CardTitle render={<h3 />}>
-              {t("title", { app: prompt.app })}
-            </CardTitle>
-            <CardDescription>{prompt.reason}</CardDescription>
-            <CardAction>
-              {error ? (
-                <Badge variant="destructive">{t("failed")}</Badge>
-              ) : stage === "connected" ? (
-                <Badge variant="success">{t("connected")}</Badge>
-              ) : (
-                <Badge variant="warning">{t("waiting")}</Badge>
-              )}
-            </CardAction>
-          </CardHeader>
-          <CardContent>
-            {stage === "connected" ? (
-              <Alert variant="success" appearance="soft" inset>
-                <Icon name="circle-check" />
-                <AlertTitle>
-                  {t("connectedTitle", { app: prompt.app })}
-                </AlertTitle>
-                <AlertDescription>{t("connectedDescription")}</AlertDescription>
-              </Alert>
-            ) : (
-              <div className="grid gap-3">
-                {error && (
-                  <Alert variant="destructive" inset live>
-                    <Icon name="circle-alert" />
-                    <AlertTitle>{t("errorTitle")}</AlertTitle>
-                    <AlertDescription>
-                      {error.message ?? t("errorDescription")}
-                    </AlertDescription>
-                  </Alert>
-                )}
-                <ItemGroup aria-label={t("access")}>
-                  {prompt.can.map((line) => (
-                    <Item key={line} size="2xs" variant="bare">
-                      <ItemMedia tone="success">
-                        <Icon name="check" />
-                      </ItemMedia>
-                      <ItemContent>
-                        <ItemTitle size="sm">{line}</ItemTitle>
-                      </ItemContent>
-                    </Item>
-                  ))}
-                  {prompt.cannot.map((line) => (
-                    <Item key={line} size="2xs" variant="bare">
-                      <ItemMedia>
-                        <Icon name="ban" />
-                      </ItemMedia>
-                      <ItemContent>
-                        <ItemTitle size="sm">{line}</ItemTitle>
-                      </ItemContent>
-                    </Item>
-                  ))}
-                </ItemGroup>
-              </div>
-            )}
-          </CardContent>
-          {open && (
-            <CardFooter>
-              <div className="flex w-full flex-wrap items-center justify-end gap-2">
-                <Button
-                  variant="ghost"
-                  onClick={onSkip}
-                  disabled={stage === "connecting"}
-                >
-                  {t("skip")}
-                </Button>
-                <Button pending={stage === "connecting"} onClick={onConnect}>
-                  <Icon name={error ? "refresh-cw" : "plug-zap"} />
-                  {error ? t("tryAgain") : t("connect", { app: prompt.app })}
-                </Button>
-              </div>
-            </CardFooter>
-          )}
-        </Card>
+        <ConnectCard
+          prompt={prompt}
+          stage={stage}
+          error={error}
+          onConnect={onConnect}
+          onSkip={onSkip ?? noop}
+        />
       </AssistantMessage>
     </ConversationColumn>
+  )
+}
+
+/**
+ * The card itself, as the chat draws it under the turn: what Eve will and will not be able to do with the app, Skip
+ * and Connect while it waits, then connected. Skip shows only where the turn can go on without the app.
+ */
+export function ConnectCard({
+  prompt,
+  stage = "waiting",
+  error,
+  onConnect,
+  onSkip,
+}: {
+  prompt: Pick<ConnectRequest, "app" | "reason" | "can" | "cannot">
+  stage?: ConnectStage
+  error?: ScreenError
+  onConnect?: () => void
+  onSkip?: () => void
+}) {
+  const t = useTranslations("Screens.B7")
+  const open = stage !== "connected"
+  return (
+    <Card size="sm">
+      <CardHeader>
+        <CardTitle render={<h3 />}>{t("title", { app: prompt.app })}</CardTitle>
+        <CardDescription>{prompt.reason}</CardDescription>
+        <CardAction>
+          {error ? (
+            <Badge variant="destructive">{t("failed")}</Badge>
+          ) : stage === "connected" ? (
+            <Badge variant="success">{t("connected")}</Badge>
+          ) : (
+            <Badge variant="warning">{t("waiting")}</Badge>
+          )}
+        </CardAction>
+      </CardHeader>
+      <CardContent>
+        {stage === "connected" ? (
+          <Alert variant="success" appearance="soft" inset>
+            <Icon name="circle-check" />
+            <AlertTitle>{t("connectedTitle", { app: prompt.app })}</AlertTitle>
+            <AlertDescription>{t("connectedDescription")}</AlertDescription>
+          </Alert>
+        ) : (
+          <div className="grid gap-3">
+            {error && (
+              <Alert variant="destructive" inset live>
+                <Icon name="circle-alert" />
+                <AlertTitle>{t("errorTitle")}</AlertTitle>
+                <AlertDescription>
+                  {error.message ?? t("errorDescription")}
+                </AlertDescription>
+              </Alert>
+            )}
+            <ItemGroup aria-label={t("access")}>
+              {prompt.can.map((line) => (
+                <Item key={line} size="2xs" variant="bare">
+                  <ItemMedia tone="success">
+                    <Icon name="check" />
+                  </ItemMedia>
+                  <ItemContent>
+                    <ItemTitle size="sm">{line}</ItemTitle>
+                  </ItemContent>
+                </Item>
+              ))}
+              {prompt.cannot.map((line) => (
+                <Item key={line} size="2xs" variant="bare">
+                  <ItemMedia>
+                    <Icon name="ban" />
+                  </ItemMedia>
+                  <ItemContent>
+                    <ItemTitle size="sm">{line}</ItemTitle>
+                  </ItemContent>
+                </Item>
+              ))}
+            </ItemGroup>
+          </div>
+        )}
+      </CardContent>
+      {open && (
+        <CardFooter>
+          <div className="flex w-full flex-wrap items-center justify-end gap-2">
+            {onSkip && (
+              <Button
+                variant="ghost"
+                onClick={onSkip}
+                disabled={stage === "connecting"}
+              >
+                {t("skip")}
+              </Button>
+            )}
+            <Button pending={stage === "connecting"} onClick={onConnect}>
+              <Icon name={error ? "refresh-cw" : "plug-zap"} />
+              {error ? t("tryAgain") : t("connect", { app: prompt.app })}
+            </Button>
+          </div>
+        </CardFooter>
+      )}
+    </Card>
   )
 }

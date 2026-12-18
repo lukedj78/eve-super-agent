@@ -112,21 +112,15 @@
       "drop": "Drop files to attach them"
     },
     "error": {
-      "title": "Eve could not answer",
-      "description": "The agent did not respond. Check that it is running, then send your message again.",
       "openTitle": "This chat could not be opened",
       "openDescription": "The agent has no session with this address, or it did not respond. Start a new chat or check that the agent is running."
     },
     "interaction": {
       "approval": {
-        "title": "Approval needed",
-        "waiting": "Waiting for approval",
-        "settled": "Decided"
+        "title": "Approval needed"
       },
       "question": {
-        "title": "Eve has a question",
-        "waiting": "Waiting for your answer",
-        "settled": "Answered"
+        "answeredWith": "Answered: {answer}"
       },
       "outcome": {
         "accepted": "Accepted.",
@@ -137,6 +131,9 @@
         "interrupted": "Interrupted.",
         "abandoned": "Abandoned.",
         "expired": "Expired."
+      },
+      "signIn": {
+        "ended": "{app}: {outcome}"
       }
     },
     "list": {

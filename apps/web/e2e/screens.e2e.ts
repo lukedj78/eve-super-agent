@@ -12,7 +12,7 @@ import work from "../messages/screens/work.en.json" with { type: "json" }
 import { codeFor, en, expect, newEmail, send, signUp, test } from "./people.ts"
 
 const C1 = voice.C1
-const { B4, B14, B17 } = chat
+const { B4, B6, B8, B12, B13, B14, B17 } = chat
 const { K1, K2, K3 } = support
 const E1 = work.E1
 const E2 = work.E2
@@ -904,6 +904,75 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expect(page.getByText(C1.missing.engine)).toBeVisible()
       await expect(page.getByRole("button", { name: C1.start })).toHaveCount(0)
       await check(page, "voice without an engine")
+    })
+
+    test("the chat's questions, approvals, memory and failures", async ({
+      page,
+      context,
+    }) => {
+      await signUp(page)
+      // A question (B8): one choice, sent back, and the card folds into a line.
+      await page.goto("/en/chat")
+      await send(page, "ASK When should the launch go out?")
+      await expect(page.getByRole("heading", { name: B8.title })).toBeVisible()
+      await check(page, "a question in the chat")
+      await page.getByRole("radio", { name: /This week/ }).check()
+      await page.getByRole("button", { name: B8.send }).click()
+      await expect(page.getByText("Answered: This week")).toBeVisible()
+      await expect(page.getByText(/^Done:/)).toBeVisible()
+      // A step that cannot be undone (B6): what and to whom, then approved.
+      await send(page, "SEND Launch update")
+      const approval = page.getByRole("heading", { name: "Approval needed" })
+      await expect(approval).toBeVisible()
+      await expect(page.getByText("team@example.com").first()).toBeVisible()
+      await check(page, "an approval in the chat")
+      await page.getByRole("button", { name: /^Approve/ }).click()
+      await expect(page.getByText(B6.approved).first()).toBeVisible()
+      // Rejected with one sentence: the card keeps the reason.
+      await send(page, "SEND Second update")
+      await page.getByRole("button", { name: B6.reject }).click()
+      await page
+        .getByRole("textbox", { name: B6.reasonLabel })
+        .fill("Wait until the pricing review")
+      await check(page, "rejecting an approval")
+      await page.getByRole("button", { name: B6.sendRejection }).click()
+      await expect(
+        page.getByText("Wait until the pricing review", { exact: true })
+      ).toBeVisible()
+      await expect(page.getByText(B6.rejected).first()).toBeVisible()
+      // A call that fails says what failed.
+      await send(page, "CHECK linen sets")
+      await expect(
+        page.getByText("· The stock service did not answer")
+      ).toBeVisible()
+      // Offline (B13): a toast, gone once the network is back.
+      await context.setOffline(true)
+      await expect(
+        page.getByText(B13.offlineTitle, { exact: true })
+      ).toBeVisible()
+      await check(page, "the chat offline")
+      await context.setOffline(false)
+      await expect(
+        page.getByText(B13.offlineTitle, { exact: true })
+      ).toBeHidden()
+      // A fact to remember (B12), with "Ask before saving" on.
+      await page.goto("/en/settings/memory")
+      await page.getByRole("switch", { name: F1.askLabel }).click()
+      await expect(
+        page.getByRole("switch", { name: F1.askLabel })
+      ).toBeChecked()
+      await page.goto("/en/chat")
+      await send(page, "REMEMBER Prefers updates on Monday mornings")
+      await expect(page.getByRole("heading", { name: B12.title })).toBeVisible()
+      await check(page, "a fact to remember in the chat")
+      await page.getByRole("button", { name: B12.save }).click()
+      await expect(
+        page.getByRole("heading", { name: B12.savedTitle })
+      ).toBeVisible()
+      await page.goto("/en/settings/memory")
+      await expect(
+        page.getByText("Prefers updates on Monday mornings").first()
+      ).toBeVisible()
     })
 
     test("all conversations, a shared copy and a session link", async ({

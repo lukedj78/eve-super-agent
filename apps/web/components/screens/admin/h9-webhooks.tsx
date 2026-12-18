@@ -1,5 +1,6 @@
 "use client"
 
+import { useState, useTransition } from "react"
 import { useTranslations } from "next-intl"
 import {
   Alert,
@@ -15,6 +16,14 @@ import {
   CardTitle,
 } from "@eve-super-agent/ui/components/card"
 import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@eve-super-agent/ui/components/dialog"
+import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -22,7 +31,15 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@eve-super-agent/ui/components/dropdown-menu"
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@eve-super-agent/ui/components/field"
 import { Icon } from "@eve-super-agent/ui/components/icon"
+import { Input } from "@eve-super-agent/ui/components/input"
 import {
   InputGroup,
   InputGroupAddon,
@@ -45,6 +62,7 @@ import {
   TableHeader,
   TableRow,
 } from "@eve-super-agent/ui/components/table"
+import { Textarea } from "@eve-super-agent/ui/components/textarea"
 
 import {
   ScreenEmpty,
@@ -83,6 +101,8 @@ export function WebhooksView({
   webhooks,
   deliveries,
   newToken,
+  copied,
+  failure,
   error,
   onCreate,
   onCopy,
@@ -93,11 +113,15 @@ export function WebhooksView({
 }: {
   webhooks: readonly Webhook[]
   deliveries: readonly Delivery[]
-  /** A token just made: shown this once, whole, to copy. */
-  newToken?: { endpoint: string; token: string }
+  /** A token just made: shown this once, whole, to copy, with the address it goes with. */
+  newToken?: { endpoint: string; token: string; url: string }
+  /** The value just copied, to say so on its button. */
+  copied?: string
+  /** A write that did not go through: a key of Screens.H9.errors. */
+  failure?: string | null
   error?: ScreenError
   onCreate?: () => void
-  onCopy?: (token: string) => void
+  onCopy?: (value: string) => void
   onRotate?: (id: string) => void
   onPause?: (id: string) => void
   onDelete?: (id: string) => void
@@ -153,22 +177,30 @@ export function WebhooksView({
               <AlertDescription>
                 <span className="grid gap-3">
                   {t("tokenDescription")}
-                  <InputGroup className="max-w-xl">
-                    <InputGroupInput
-                      aria-label={t("token")}
-                      readOnly
-                      value={newToken.token}
-                    />
-                    <InputGroupAddon align="inline-end">
-                      <InputGroupButton
-                        onClick={() => onCopy?.(newToken.token)}
-                      >
-                        <Icon name="copy" />
-                        {t("copy")}
-                      </InputGroupButton>
-                    </InputGroupAddon>
-                  </InputGroup>
+                  <CopyField
+                    label={t("address")}
+                    value={newToken.url}
+                    copied={copied === newToken.url}
+                    onCopy={onCopy}
+                  />
+                  <CopyField
+                    label={t("token")}
+                    value={newToken.token}
+                    copied={copied === newToken.token}
+                    onCopy={onCopy}
+                  />
+                  {t("tokenHow")}
                 </span>
+              </AlertDescription>
+            </Alert>
+          )}
+          {failure && (
+            <Alert variant="destructive" appearance="soft-tone" live>
+              <Icon name="circle-alert" />
+              <AlertDescription>
+                {t.has(`errors.${failure}`)
+                  ? t(`errors.${failure}`)
+                  : t("errors.generic")}
               </AlertDescription>
             </Alert>
           )}
@@ -232,36 +264,70 @@ export function WebhooksView({
               <CardTitle>{t("deliveries")}</CardTitle>
             </CardHeader>
             <CardContent>
-              <ItemGroup bleed>
-                {deliveries.map((delivery) => (
-                  <Item key={delivery.id} size="row">
-                    <ItemContent>
-                      <ItemTitle>{delivery.note}</ItemTitle>
-                      <ItemDescription>
-                        {delivery.when} · {delivery.endpoint}
-                      </ItemDescription>
-                    </ItemContent>
-                    <ItemActions>
-                      <Badge
-                        variant={
-                          delivery.result === "delivered"
-                            ? "success"
-                            : delivery.result === "rejected"
-                              ? "destructive"
-                              : "solid"
-                        }
-                      >
-                        {t(`result.${delivery.result}`)}
-                      </Badge>
-                    </ItemActions>
-                  </Item>
-                ))}
-              </ItemGroup>
+              {deliveries.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  {t("noDeliveries")}
+                </p>
+              ) : (
+                <ItemGroup bleed>
+                  {deliveries.map((delivery) => (
+                    <Item key={delivery.id} size="row">
+                      <ItemContent>
+                        <ItemTitle>{delivery.note}</ItemTitle>
+                        <ItemDescription>
+                          {delivery.when} · {delivery.endpoint}
+                        </ItemDescription>
+                      </ItemContent>
+                      <ItemActions>
+                        <Badge
+                          variant={
+                            delivery.result === "delivered"
+                              ? "success"
+                              : delivery.result === "rejected"
+                                ? "destructive"
+                                : "solid"
+                          }
+                        >
+                          {t(`result.${delivery.result}`)}
+                        </Badge>
+                      </ItemActions>
+                    </Item>
+                  ))}
+                </ItemGroup>
+              )}
             </CardContent>
           </Card>
         </div>
       )}
     </ScreenPage>
+  )
+}
+
+function CopyField({
+  label,
+  value,
+  copied,
+  onCopy,
+}: {
+  label: string
+  value: string
+  copied?: boolean
+  onCopy?: (value: string) => void
+}) {
+  const t = useTranslations("Screens.H9")
+  return (
+    <InputGroup className="max-w-xl">
+      <InputGroupInput aria-label={label} readOnly value={value} />
+      <InputGroupAddon align="inline-end">
+        <InputGroupButton
+          aria-label={t("copyLabel", { label })}
+          onClick={() => onCopy?.(value)}
+        >
+          <Icon name={copied ? "check" : "copy"} />
+          {copied ? t("copied") : t("copy")}
+        </InputGroupButton>
+      </InputGroupAddon>
+    </InputGroup>
   )
 }
 
@@ -334,5 +400,126 @@ export function WebhooksSkeleton() {
         <ListCardSkeleton rows={5} cells={1} />
       </div>
     </ScreenPageSkeleton>
+  )
+}
+
+const FIELD_ERRORS = new Set(["name", "starts"])
+
+/** New endpoint: its name and what it starts. The token comes after, on the page, once. */
+export function WebhookDialog({
+  open,
+  onClose,
+  onSave,
+}: {
+  open: boolean
+  onClose: () => void
+  onSave: (
+    name: string,
+    starts: string
+  ) => Promise<{ ok: true } | { ok: false; error: string }>
+}) {
+  const t = useTranslations("Screens.H9")
+  return (
+    <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
+      <DialogContent closeLabel={t("close")} className="sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>{t("createTitle")}</DialogTitle>
+          <DialogDescription>{t("createDescription")}</DialogDescription>
+        </DialogHeader>
+        {open && <WebhookForm onClose={onClose} onSave={onSave} />}
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+function WebhookForm({
+  onClose,
+  onSave,
+}: {
+  onClose: () => void
+  onSave: (
+    name: string,
+    starts: string
+  ) => Promise<{ ok: true } | { ok: false; error: string }>
+}) {
+  const t = useTranslations("Screens.H9")
+  const [name, setName] = useState("")
+  const [starts, setStarts] = useState("")
+  const [failure, setFailure] = useState<string | null>(null)
+  const [pending, startTransition] = useTransition()
+  return (
+    <form
+      noValidate
+      className="grid gap-6"
+      onSubmit={(event) => {
+        event.preventDefault()
+        if (pending) return
+        if (!name.trim()) return setFailure("name")
+        if (!starts.trim()) return setFailure("starts")
+        setFailure(null)
+        startTransition(async () => {
+          const result = await onSave(name, starts)
+          if (!result.ok) return setFailure(result.error)
+          onClose()
+        })
+      }}
+    >
+      <FieldGroup>
+        {failure && !FIELD_ERRORS.has(failure) && (
+          <Alert variant="destructive" appearance="soft-tone" live>
+            <Icon name="circle-alert" />
+            <AlertDescription>
+              {t.has(`errors.${failure}`)
+                ? t(`errors.${failure}`)
+                : t("errors.generic")}
+            </AlertDescription>
+          </Alert>
+        )}
+        <Field invalid={failure === "name"}>
+          <FieldLabel htmlFor="webhook-name">{t("nameLabel")}</FieldLabel>
+          <Input
+            id="webhook-name"
+            autoComplete="off"
+            maxLength={80}
+            value={name}
+            onValueChange={(value) => {
+              setName(value)
+              setFailure(null)
+            }}
+          />
+          {failure === "name" ? (
+            <FieldError>{t("errors.name")}</FieldError>
+          ) : (
+            <FieldDescription>{t("nameHint")}</FieldDescription>
+          )}
+        </Field>
+        <Field invalid={failure === "starts"}>
+          <FieldLabel htmlFor="webhook-starts">{t("startsLabel")}</FieldLabel>
+          <Textarea
+            id="webhook-starts"
+            rows={3}
+            maxLength={500}
+            value={starts}
+            onValueChange={(value) => {
+              setStarts(value)
+              setFailure(null)
+            }}
+          />
+          {failure === "starts" ? (
+            <FieldError>{t("errors.starts")}</FieldError>
+          ) : (
+            <FieldDescription>{t("startsHint")}</FieldDescription>
+          )}
+        </Field>
+      </FieldGroup>
+      <DialogFooter>
+        <Button variant="cancel" type="button" onClick={onClose}>
+          {t("cancel")}
+        </Button>
+        <Button type="submit" pending={pending}>
+          {t("createConfirm")}
+        </Button>
+      </DialogFooter>
+    </form>
   )
 }

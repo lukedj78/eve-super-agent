@@ -44,7 +44,9 @@
       "browser": "Browser",
       "vault": "Vault",
       "providers": "Fornitori di modelli",
-      "setup": "Configurazione"
+      "setup": "Configurazione",
+      "webhooks": "Webhook",
+      "channels": "Canali"
     },
     "toggleSidebar": "Mostra o nascondi la barra laterale",
     "breadcrumb": "Percorso"

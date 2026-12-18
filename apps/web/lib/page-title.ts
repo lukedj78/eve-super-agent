@@ -28,6 +28,8 @@ export function pageTitle(
     | "Screens.H3"
     | "Screens.H4"
     | "Screens.H5"
+    | "Screens.H7"
+    | "Screens.H9"
     | `Screens.N${number}`
     | "Settings"
     | "Showcase",

@@ -1,1 +1,443 @@
-{}
+{
+  "H2": {
+    "title": "Funzioni",
+    "description": "Scegli cosa può fare Eve in Acme Studio. Un modulo spento sparisce dalla barra laterale per tutti ed Eve smette di usarne gli strumenti.",
+    "evals": "Vedi i risultati dei test",
+    "listTitle": "Moduli",
+    "listDescription": "Le modifiche valgono per tutta l’area di lavoro appena sposti un interruttore.",
+    "core": "Sempre attivi",
+    "optional": "Moduli che puoi spegnere",
+    "alwaysOn": "Sempre attivo",
+    "uses": "{count, plural, =0 {Non usato questa settimana} one {Usato una volta questa settimana} other {Usato # volte questa settimana}}",
+    "offNote": "Spento: Eve non usa i suoi strumenti",
+    "needs": {
+      "github": "Serve il canale GitHub",
+      "slack": "Serve il canale Slack"
+    },
+    "confirm": "Accendi o spegni {name} per tutta l’area di lavoro",
+    "footer": "Spegnere un modulo ne conserva lo storico. Solo l’agente browser cancella qualcosa quando si spegne, gli accessi salvati: per questo Eve ti chiede prima di confermare.",
+    "errorTitle": "Non è stato possibile caricare i moduli",
+    "modules": {
+      "chat": {
+        "name": "Chat e memoria",
+        "description": "Conversazioni e ciò che Eve ricorda di persone e progetti"
+      },
+      "knowledge": {
+        "name": "Base di conoscenza",
+        "description": "Documenti, wiki e risposte con le fonti"
+      },
+      "browser": {
+        "name": "Agente browser",
+        "description": "Apre pagine, accede ai siti e compila moduli, con approvazione"
+      },
+      "code": {
+        "name": "Codice e pull request",
+        "description": "Legge i repository, apre e revisiona pull request"
+      },
+      "watches": {
+        "name": "Sorveglianza e incidenti",
+        "description": "Legge i canali degli avvisi e avvia la procedura"
+      },
+      "analyst": {
+        "name": "Analista dati",
+        "description": "Interroga i tuoi dati con una stima del costo prima di partire"
+      },
+      "support": {
+        "name": "Assistenza clienti",
+        "description": "Risponde ai clienti, inoltra i casi, passa la parola a una persona"
+      },
+      "voice": {
+        "name": "Voce",
+        "description": "Parla con Eve in tempo reale dal browser o dal telefono"
+      }
+    },
+    "coreDescription": "Il cuore di Eve. Ogni altro modulo si appoggia a questi due."
+  },
+  "H3": {
+    "title": "Fornitori di modelli",
+    "description": "Le aziende da cui arrivano i modelli di Eve, se ogni chiave funziona e quale fornitore svolge ogni lavoro. Una chiave salvata non viene più mostrata.",
+    "add": "Aggiungi fornitore",
+    "provider": "Fornitore",
+    "key": "Chiave",
+    "usedFor": "Usato per",
+    "lastCheck": "Ultima verifica",
+    "status": "Stato",
+    "actions": "Azioni",
+    "keySaved": "Salvata da {who}, {date}",
+    "keyMissing": "Nessuna chiave",
+    "unused": "Non usato",
+    "never": "Mai",
+    "menu": "Altro per {name}",
+    "replaceKey": "Sostituisci la chiave",
+    "addKey": "Aggiungi la chiave",
+    "checkNow": "Verifica ora",
+    "remove": "Rimuovi il fornitore",
+    "state": {
+      "working": "Funziona",
+      "rejected": "Chiave rifiutata",
+      "missing": "Non impostato",
+      "checking": "Verifica in corso…"
+    },
+    "rejectedTitle": "{name} ha rifiutato la chiave",
+    "rejectedDescription": "I lavori che lo usano passano a {fallback}: niente si ferma, ma le risposte possono arrivare più lente. Sostituisci la chiave per ripristinarlo.",
+    "savedTitle": "Chiave salvata per {name}",
+    "savedDescription": "Eve l’ha verificata e funziona. La chiave è conservata cifrata e non verrà più mostrata.",
+    "routingTitle": "Quale fornitore per ogni lavoro",
+    "routingDescription": "Si possono scegliere solo i fornitori con una chiave che funziona.",
+    "fallback": "Se un fornitore non risponde",
+    "fallbackDescription": "Eve riprova il lavoro con questo fornitore",
+    "routeConfirm": "Cambia il fornitore usato per {job}",
+    "emptyTitle": "Nessun fornitore di modelli",
+    "emptyDescription": "Aggiungi un fornitore e incolla la sua chiave, così Eve ha un modello con cui ragionare.",
+    "errorTitle": "Non è stato possibile caricare i fornitori"
+  },
+  "H4": {
+    "title": "Regole di approvazione",
+    "description": "Quali azioni Eve esegue da sola e quali aspettano una persona. Una regola vale per tutti, in ogni canale.",
+    "add": "Aggiungi regola",
+    "defaultsTitle": "Impostazioni generali",
+    "newTools": "Uno strumento o una competenza nuovi",
+    "newToolsDescription": "Finché non hanno una regola propria",
+    "short": {
+      "ask": "Chiedi",
+      "auto": "Esegui",
+      "block": "Blocca"
+    },
+    "expiry": "Una richiesta resta aperta",
+    "expiryDescription": "Poi si chiude ed Eve lo dice a chi l’ha fatta",
+    "expiryOption": {
+      "1h": "1 ora",
+      "24h": "24 ore",
+      "7d": "7 giorni"
+    },
+    "answeredBy": "Chi può rispondere",
+    "answeredByDescription": "I proprietari possono sempre rispondere, qualunque sia la scelta",
+    "answeredByOption": {
+      "requester": "Chi ha fatto la richiesta",
+      "owner": "Solo i proprietari",
+      "anyone": "Qualsiasi membro"
+    },
+    "answeredByConfirm": "Cambia chi può rispondere alle richieste di approvazione di Eve",
+    "rulesTitle": "Regole per azione",
+    "rulesDescription": "Ogni tipo di azione che Eve può compiere, e cosa succede prima che parta.",
+    "rule": {
+      "ask": "Chiedi prima",
+      "auto": "Automatica",
+      "owner": "Proprietario",
+      "block": "Bloccata"
+    },
+    "asked": "{count, plural, =0 {Nessuna richiesta questa settimana} one {Una richiesta questa settimana} other {# richieste questa settimana}}",
+    "ruleConfirm": "Cambia la regola di approvazione per «{action}»",
+    "footer": "Una modifica vale per le nuove richieste. Quelle già in attesa restano con la regola con cui sono nate.",
+    "savedTitle": "Regola salvata per «{action}»",
+    "savedDescription": "D’ora in poi la approva un proprietario. Le 2 richieste già in attesa restano con la regola di prima.",
+    "errorTitle": "Non è stato possibile caricare le regole di approvazione",
+    "action": {
+      "send": {
+        "name": "Inviare un’email o un messaggio",
+        "description": "A persone fuori dall’area di lavoro"
+      },
+      "post": {
+        "name": "Scrivere in un canale del team",
+        "description": "Slack, Discord e conversazioni email interne"
+      },
+      "pr": {
+        "name": "Aprire una pull request",
+        "description": "Sui repository collegati tramite GitHub"
+      },
+      "merge": {
+        "name": "Unire una pull request",
+        "description": "Le modifiche arrivano al ramo principale"
+      },
+      "spend": {
+        "name": "Spendere denaro",
+        "description": "Acquisti, prenotazioni e interrogazioni a pagamento oltre 50 $"
+      },
+      "browser": {
+        "name": "Compilare un modulo nel browser",
+        "description": "Accessi, ordini e iscrizioni su altri siti"
+      },
+      "delete": {
+        "name": "Cancellare dati",
+        "description": "File, record, ricordi e messaggi"
+      },
+      "read": {
+        "name": "Leggere e cercare",
+        "description": "File, canali e documenti che Eve vede già"
+      }
+    }
+  },
+  "H5": {
+    "title": "Registro delle modifiche",
+    "description": "Ogni modifica nell’area di lavoro, fatta da una persona o da Eve per conto di qualcuno. Annulla rimette le cose com’erano, dove è ancora possibile.",
+    "export": "Esporta",
+    "filter": "Mostra",
+    "all": "Tutte",
+    "agent": "Di Eve",
+    "people": "Persone",
+    "signins": "Accessi",
+    "search": "Cerca nelle modifiche",
+    "rangeLabel": "Periodo",
+    "range": {
+      "today": "Oggi",
+      "7d": "Ultimi 7 giorni",
+      "30d": "Ultimi 30 giorni",
+      "all": "Sempre"
+    },
+    "when": "Quando",
+    "who": "Chi",
+    "change": "Modifica",
+    "where": "Dove",
+    "undo": "Annulla",
+    "undoName": "Annulla: {change}",
+    "eveFor": "Eve per {name}",
+    "wasUndone": "Annullata",
+    "cannotUndo": "Non annullabile",
+    "undoneTitle": "Modifica annullata",
+    "undoneDescription": "{change}: ripristinato. Anche l’annullamento è nel registro.",
+    "emptyTitle": "Nessuna modifica negli ultimi 7 giorni",
+    "emptyDescription": "Le modifiche delle persone e di Eve compaiono qui man mano. Guarda più indietro per vedere quelle passate.",
+    "emptyAction": "Mostra gli ultimi 30 giorni",
+    "errorTitle": "Non è stato possibile caricare il registro"
+  },
+  "H6": {
+    "title": "Spegnere {name}?",
+    "cannotUndo": "Non si può annullare: riaccendendolo si riparte senza accessi.",
+    "loses": {
+      "browser": "Eve uscirà {count, plural, one {dall’identità del browser salvata} other {dalle # identità del browser salvate}} e cancellerà cookie e sessioni."
+    },
+    "typeLabel": "Scrivi {workspace} per confermare",
+    "typeHint": "Così nessuno, Eve compresa, può farlo con un solo clic.",
+    "cancel": "Annulla",
+    "confirm": "Spegni e cancella",
+    "error": "La modifica non è andata a buon fine e non è stato cancellato nulla. Riprova tra poco.",
+    "doneTitle": "{name}: spento",
+    "doneDescription": "Gli accessi salvati sono stati cancellati. La modifica è nel registro."
+  },
+  "H7": {
+    "title": "Canali",
+    "description": "Dove le persone raggiungono Eve e dove Eve scrive. Ogni canale risponde solo a chi è autorizzato nella pagina degli accessi.",
+    "count": "{count} collegati su {total}",
+    "notSet": "Non ancora configurato",
+    "actionName": "{action} {name}",
+    "action": {
+      "connected": "Gestisci",
+      "setup": "Configura",
+      "expired": "Ricollega",
+      "connecting": "Collegamento"
+    },
+    "state": {
+      "connected": "Collegato",
+      "setup": "Da configurare",
+      "expired": "Accesso scaduto",
+      "connecting": "Collegamento…"
+    },
+    "expiredTitle": "{name} ha smesso di funzionare",
+    "expiredDescription": "L’accesso è scaduto il {date}. Eve non può leggere né aggiornare le issue finché qualcuno non lo ricollega.",
+    "connectedTitle": "{name} collegato",
+    "errorTitle": "Non è stato possibile caricare i canali",
+    "kind": {
+      "slack": {
+        "name": "Slack",
+        "does": "Risponde alle menzioni e ai messaggi diretti"
+      },
+      "discord": {
+        "name": "Discord",
+        "does": "Riassume e risponde quando viene chiamata"
+      },
+      "email": {
+        "name": "Email",
+        "does": "Legge e risponde da un indirizzo suo"
+      },
+      "imessage": {
+        "name": "iMessage",
+        "does": "Scrive al proprietario da un numero di telefono"
+      },
+      "github": {
+        "name": "GitHub",
+        "does": "Revisiona le pull request e risponde ai commenti"
+      },
+      "linear": {
+        "name": "Linear",
+        "does": "Crea e aggiorna le issue"
+      },
+      "webhook": {
+        "name": "Webhook",
+        "does": "Parte quando un altro sistema la chiama"
+      }
+    }
+  },
+  "H8": {
+    "title": "Chi può usare Eve",
+    "description": "Chi può chiedere qualcosa a Eve e chi può approvare ciò che fa: per ruolo, per canale e per le persone indicate per nome.",
+    "add": "Aggiungi persona",
+    "rolesTitle": "Per ruolo",
+    "rolesDescription": "Cosa può fare con Eve ogni ruolo dell’area di lavoro.",
+    "role": {
+      "owner": "Proprietari",
+      "member": "Membri",
+      "collaborator": "Collaboratori",
+      "guest": "Ospiti"
+    },
+    "people": "{count, plural, one {# persona} other {# persone}}",
+    "level": {
+      "approve": "Approva",
+      "ask": "Solo chiede",
+      "none": "Escluso"
+    },
+    "roleConfirm": "Cambia cosa può fare con Eve il ruolo {role}",
+    "rolesFooter": "I proprietari possono sempre chiedere e approvare. Su GitHub Eve risponde solo a proprietari, membri e collaboratori del repository.",
+    "placesTitle": "Per canale",
+    "placesDescription": "A chi risponde Eve in ogni canale in cui si trova.",
+    "placeLine": "{channel} · {count, plural, one {# membro} other {# membri}}",
+    "who": {
+      "everyone": "Tutti",
+      "members": "Membri",
+      "nobody": "Nessuno"
+    },
+    "listedTitle": "Persone indicate per nome",
+    "listedDescription": "Una regola propria, che prevale su quella del ruolo.",
+    "personConfirm": "Cambia cosa può fare {name} con Eve",
+    "savedTitle": "Accessi aggiornati",
+    "errorTitle": "Non è stato possibile caricare gli accessi"
+  },
+  "H9": {
+    "title": "Webhook",
+    "description": "Indirizzi che altri sistemi chiamano per far partire il lavoro di Eve: un rilascio, un pagamento, un modulo. Ognuno ha il suo token.",
+    "create": "Nuovo indirizzo",
+    "endpoint": "Indirizzo",
+    "starts": "Cosa avvia",
+    "token": "Token",
+    "last": "Ultima consegna",
+    "status": "Stato",
+    "actions": "Azioni",
+    "tokenEnd": "…{end}",
+    "never": "Mai",
+    "menu": "Altro per {name}",
+    "rotate": "Crea un nuovo token",
+    "pause": "Metti in pausa",
+    "resume": "Riprendi",
+    "delete": "Elimina indirizzo",
+    "state": {
+      "active": "Attivo",
+      "paused": "In pausa",
+      "failing": "Con errori"
+    },
+    "deliveries": "Consegne recenti",
+    "result": {
+      "delivered": "Avviato",
+      "rejected": "Rifiutato",
+      "ignored": "Niente da fare"
+    },
+    "tokenTitle": "Nuovo token per {endpoint}",
+    "tokenDescription": "Copialo ora e incollalo nell’altro sistema. Non lo vedrai più: da qui in poi solo gli ultimi quattro caratteri.",
+    "copy": "Copia",
+    "emptyTitle": "Nessun webhook",
+    "emptyDescription": "Crea un indirizzo così un rilascio, un pagamento o un modulo possono far partire da soli il lavoro di Eve.",
+    "errorTitle": "Non è stato possibile caricare i webhook"
+  },
+  "H10": {
+    "title": "Canali sorvegliati",
+    "description": "I canali Slack in cui Eve legge gli avvisi, e cosa fa di solito quando ne arriva uno.",
+    "watch": "Sorveglia un canale",
+    "channelsTitle": "Canali che Eve sorveglia",
+    "channelsDescription": "Fin dove può spingersi Eve in ogni canale.",
+    "channelLine": "{purpose} · {count, plural, =0 {nessun avviso questa settimana} one {# avviso questa settimana} other {# avvisi questa settimana}}",
+    "mode": {
+      "off": "Spento",
+      "watch": "Solo lettura",
+      "draft": "Bozze",
+      "reply": "Risponde"
+    },
+    "modeConfirm": "Cambia fin dove può spingersi Eve in {name}",
+    "channelsFooter": "Le bozze di risposta aspettano una persona nel thread prima di essere pubblicate.",
+    "runbookTitle": "Procedura predefinita",
+    "runbookDescription": "Cosa fa Eve quando arriva un avviso, se la procedura del canale non dice altro.",
+    "onAlert": "Quando arriva un avviso",
+    "onAlertDescription": "Nel thread dell’avviso",
+    "onAlertConfirm": "Cambia cosa fa Eve quando arriva un avviso",
+    "alert": {
+      "summarise": "Riassume l’avviso",
+      "investigate": "Indaga e pubblica le prove",
+      "page": "Indaga e chiama chi è di turno"
+    },
+    "collect": "Prove da raccogliere",
+    "collectDescription": "Elencate nel thread, ognuna con la sua fonte",
+    "evidence": {
+      "logs": "Log",
+      "deploys": "Rilasci recenti",
+      "metrics": "Metriche",
+      "incidents": "Incidenti simili"
+    },
+    "quiet": "Ore di silenzio",
+    "quietDescription": "Eve indaga ma non chiama nessuno",
+    "quietFrom": "Silenzio dalle",
+    "quietTo": "Silenzio fino alle",
+    "close": "Chiudi il thread quando l’avviso rientra",
+    "closeDescription": "Con un riassunto di cosa è successo",
+    "emptyTitle": "Nessun canale sorvegliato",
+    "emptyDescription": "Scegli un canale Slack in cui arrivano gli avvisi: Eve li leggerà e avvierà la procedura.",
+    "errorTitle": "Non è stato possibile caricare i canali sorvegliati"
+  },
+  "H11": {
+    "title": "Test di qualità",
+    "description": "Come va ogni modulo sui suoi casi di prova, rispetto all’obiettivo. Lanciali dopo aver cambiato un modello, un prompt o uno strumento.",
+    "run": "Lancia i test",
+    "latest": "Ultima esecuzione",
+    "overall": "Casi superati in totale",
+    "points": "{change} punti",
+    "runOn": "Esecuzione del {when}",
+    "cases": "Casi eseguiti",
+    "modulesCount": "{count, plural, one {# modulo} other {# moduli}}",
+    "failing": "Casi non superati",
+    "failingNote": "Apri un modulo per vederli",
+    "below": "Moduli sotto l’obiettivo",
+    "belowNote": "Da sistemare prima del prossimo rilascio",
+    "tableName": "Risultati per modulo",
+    "module": "Modulo",
+    "passRate": "Superati",
+    "target": "Obiettivo",
+    "casesColumn": "Casi",
+    "change": "Dall’ultima volta",
+    "status": "Stato",
+    "passRateOf": "Casi superati da {name}",
+    "mobileLine": "{rate}% di {cases} casi · obiettivo {target}%",
+    "state": {
+      "passing": "In linea",
+      "below": "Sotto l’obiettivo",
+      "failing": "Non superato"
+    },
+    "history": "Vedi le esecuzioni precedenti",
+    "runningTitle": "Test in corso",
+    "runningLine": "{done} casi su {total} completati. I risultati qui sotto sono dell’ultima esecuzione finita.",
+    "emptyTitle": "Nessun test ancora eseguito",
+    "emptyDescription": "Lancia i test una volta per vedere come va ogni modulo sui suoi casi di prova.",
+    "errorTitle": "Non è stato possibile caricare i risultati"
+  },
+  "H12": {
+    "title": "Ruoli sui dati",
+    "description": "Quali dati Eve può leggere per ogni persona e in ogni canale. Eve controlla il ruolo prima di ogni interrogazione.",
+    "add": "Aggiungi ruolo",
+    "filter": "Mostra",
+    "people": "Persone",
+    "channels": "Canali",
+    "person": "Persona",
+    "channel": "Canale",
+    "role": "Ruolo",
+    "edit": "Modifica",
+    "editName": "Modifica il ruolo sui dati di {name}",
+    "access": {
+      "read": "Può leggere",
+      "own": "Solo i propri",
+      "none": "Nessun accesso"
+    },
+    "reads": "legge {list}",
+    "ownOf": "{name} (solo i propri)",
+    "nothing": "niente",
+    "footer": "Ogni modifica a un ruolo viene registrata nel registro delle modifiche.",
+    "emptyTitle": "Nessun ruolo sui dati",
+    "emptyDescription": "Assegna un ruolo a una persona o a un canale, così Eve sa quali dati può leggere per loro.",
+    "errorTitle": "Non è stato possibile caricare i ruoli sui dati",
+    "count": "{count, plural, one {# ruolo} other {# ruoli}}"
+  }
+}

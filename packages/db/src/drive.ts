@@ -364,3 +364,50 @@ export async function holdDrive(
     .set({ savingSince: since })
     .where(eq(driveState.organizationId, organizationId))
 }
+
+/**
+ * A file as Eve's copy holds it, by name: Eve's own unsaved change when there is one, the drive's file otherwise. Null
+ * when the workspace has no file of that name. For the agent's tools; the page never reads bytes this way.
+ */
+export async function readDriveCopy(
+  db: Db,
+  organizationId: string,
+  name: string
+): Promise<{ name: string; mimeType: string; bytes: Uint8Array } | null> {
+  const wanted = String(name ?? "").trim()
+  if (!wanted) return null
+  const [change] = await db
+    .select({ mimeType: driveChange.mimeType, bytes: driveChange.bytes })
+    .from(driveChange)
+    .where(
+      and(
+        eq(driveChange.organizationId, organizationId),
+        eq(driveChange.name, wanted)
+      )
+    )
+    .limit(1)
+  if (change)
+    return {
+      name: wanted,
+      mimeType: change.mimeType,
+      bytes: new Uint8Array(change.bytes),
+    }
+  const [file] = await db
+    .select({ mimeType: driveFile.mimeType, bytes: driveBlob.bytes })
+    .from(driveFile)
+    .innerJoin(driveBlob, eq(driveBlob.fileId, driveFile.id))
+    .where(
+      and(
+        eq(driveFile.organizationId, organizationId),
+        eq(driveFile.name, wanted)
+      )
+    )
+    .limit(1)
+  return file
+    ? {
+        name: wanted,
+        mimeType: file.mimeType,
+        bytes: new Uint8Array(file.bytes),
+      }
+    : null
+}

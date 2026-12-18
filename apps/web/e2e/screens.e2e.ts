@@ -308,7 +308,9 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expect(
         page.getByText(/^\+1 \(202\) 555-01\d\d$/).first()
       ).toBeVisible()
-      await expect(page.getByText(G6.numberHintNoPhone)).toBeVisible()
+      await expect(
+        page.getByText(G6.numberHintNoPhone).filter({ visible: true })
+      ).toBeVisible()
       await check(page, "the agent number page")
       const calls = page.getByRole("switch", { name: G6.calls })
       await expect(calls).not.toBeChecked()
@@ -512,7 +514,9 @@ for (const colorScheme of ["light", "dark"] as const) {
       await signUp(page)
       await page.goto("/en/admin/providers")
       await expect(page.getByRole("heading", { name: H3.title })).toBeVisible()
-      await expect(page.getByText(H3.emptyTitle)).toBeVisible()
+      await expect(
+        page.getByText(H3.emptyTitle).filter({ visible: true })
+      ).toBeVisible()
       await check(page, "the model providers page, empty")
       await page.getByRole("button", { name: H3.add }).first().click()
       const dialog = page.getByRole("dialog", { name: H3.addTitle })
@@ -544,7 +548,9 @@ for (const colorScheme of ["light", "dark"] as const) {
         .getByRole("alertdialog")
         .getByRole("button", { name: H3.removeConfirm })
         .click()
-      await expect(page.getByText(H3.emptyTitle)).toBeVisible()
+      await expect(
+        page.getByText(H3.emptyTitle).filter({ visible: true })
+      ).toBeVisible()
       await page.goto("/en/admin/audit")
       for (const event of [
         H5.events.providerKeySaved,

@@ -2,6 +2,7 @@ import { getDb } from "@eve-super-agent/db"
 import { defineDynamic, defineTool } from "eve/tools"
 import { z } from "zod"
 
+import { askFor } from "../lib/approval-policy"
 import {
   dataAccess,
   fenceKnowledge,
@@ -22,6 +23,8 @@ export default defineDynamic(async (ctx) => {
   return defineTool({
     description:
       "Read a page of this workspace's wiki by its title, address or id: its text, the pages it links to and from, and the documents it was written from. Cite the page by its title when you use it.",
+    // Reading: on its own by default, or as the workspace's rule for reading says (H4).
+    approval: askFor("read"),
     inputSchema: z.object({
       page: z.string().min(1).max(200).describe("Title, address or id."),
     }),

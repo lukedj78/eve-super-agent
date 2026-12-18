@@ -371,3 +371,47 @@ export async function deleteSkill(db: Db, organizationId: string, id: string) {
     .returning({ id: skill.id })
   return deleted.length > 0
 }
+
+export type FollowedSkill = {
+  id: string
+  name: string
+  version: number
+  summary: string
+  trigger: string
+  steps: string[]
+  note: string
+}
+
+/**
+ * The skills the agent follows in a workspace: the active ones, each at its current published version (a draft, or the
+ * agent's own proposal, is never followed). Read before each turn.
+ */
+export async function followedSkills(
+  db: Db,
+  organizationId: string
+): Promise<FollowedSkill[]> {
+  return db
+    .select({
+      id: skill.id,
+      name: skill.name,
+      version: skillVersion.version,
+      summary: skillVersion.summary,
+      trigger: skillVersion.trigger,
+      steps: skillVersion.steps,
+      note: skillVersion.note,
+    })
+    .from(skill)
+    .innerJoin(
+      skillVersion,
+      and(
+        eq(skillVersion.skillId, skill.id),
+        eq(skillVersion.organizationId, organizationId),
+        eq(skillVersion.version, skill.currentVersion),
+        eq(skillVersion.state, "published")
+      )
+    )
+    .where(
+      and(eq(skill.organizationId, organizationId), eq(skill.status, "active"))
+    )
+    .orderBy(sql`lower(${skill.name})`, asc(skill.id))
+}

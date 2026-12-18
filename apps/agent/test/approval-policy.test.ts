@@ -347,8 +347,14 @@ describe("the agent-wide policy", () => {
 })
 
 describe("every tool says which kind of action it is", () => {
-  // Tools eve never gates (`no_reply` ends a turn quietly), each with why.
-  const UNGATED = new Set(["no_reply.ts"])
+  // Tools eve never gates (`no_reply` ends a turn quietly), each with why. The proposal tools ask the person
+  // themselves, whatever the policy says, and change nothing until a reviewer decides on the Knowledge or Skills page.
+  const UNGATED = new Set([
+    "no_reply.ts",
+    "propose_wiki_page.ts",
+    "propose_skill_update.ts",
+    "suggest_wiki_links.ts",
+  ])
   const dir = join(import.meta.dirname, "../agent/tools")
   const files = readdirSync(dir).filter((f) => f.endsWith(".ts"))
 

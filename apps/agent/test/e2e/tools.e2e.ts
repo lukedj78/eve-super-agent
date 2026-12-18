@@ -3,6 +3,8 @@ import {
   addDocument,
   createPage,
   createSchedule,
+  createSkill,
+  getSkill,
   latestScheduleRun,
   indexDocument,
   type KnowledgeReader,
@@ -13,6 +15,8 @@ import {
 } from "@eve-super-agent/db"
 import { Client } from "eve/client"
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
+
+import { skillKey } from "../../agent/lib/skills.ts"
 
 import { APP_URL, createPeople, type Person, SECRET } from "./harness.ts"
 import { startAgent, startDatabase } from "./stack.ts"
@@ -448,5 +452,84 @@ describe("scheduled runs", () => {
       await listPersonalMemories(database.db, alpha, alice.userId)
     ).map((m) => m.text)
     expect(texts).not.toContain("Alice reviews metrics on Mondays")
+  }, 60_000)
+})
+
+describe("skills", () => {
+  let key: string
+  let skillId: string
+
+  beforeAll(async () => {
+    const created = await createSkill(
+      database.db,
+      alpha,
+      { userId: alice.userId },
+      {
+        name: "Weekly report",
+        summary: "How Alpha writes the weekly report.",
+        trigger: "Someone asks for the weekly report.",
+        steps: ["ALPHA-STEP pull the metrics", "Write three lines"],
+      }
+    )
+    skillId = created.id
+    key = skillKey({ id: created.id, name: created.name })
+    await createSkill(
+      database.db,
+      alpha,
+      { userId: alice.userId },
+      {
+        name: "Draft only",
+        summary: "Not ready.",
+        trigger: "Never.",
+        steps: ["DRAFT-STEP"],
+        status: "draft",
+      }
+    )
+  })
+
+  it("load the workspace's own active skill, and no other workspace's", async () => {
+    const mine = await chat(alice, call("eve__skill", { name: key }))
+    expect(mine.text).toContain("ALPHA-STEP pull the metrics")
+    const theirs = await chat(bob, call("eve__skill", { name: key }))
+    expect(theirs.text).not.toContain("ALPHA-STEP")
+  }, 60_000)
+
+  it("leave drafts out", async () => {
+    const turn = await chat(alice, call("eve__skill", { name: "draft-only-x" }))
+    expect(turn.text).not.toContain("DRAFT-STEP")
+  }, 60_000)
+
+  it("propose a new version only after a yes, and change nothing until an admin keeps it", async () => {
+    const turn = await chat(
+      alice,
+      call("propose_skill_update", {
+        skill: "Weekly report",
+        summary: "How Alpha writes the weekly report.",
+        trigger: "Someone asks for the weekly report.",
+        steps: ["Pull the metrics", "Write three lines", "Post to #team"],
+        note: "Adds where it goes.",
+      })
+    )
+    expect(turn.text).toContain("Propose a new version of “Weekly report”")
+    await answer(turn, "approve")
+    const record = await getSkill(database.db, alpha, skillId)
+    expect(record?.currentVersion).toBe(1)
+    expect(record?.proposal?.steps).toContain("Post to #team")
+    expect(record?.proposal?.author).toEqual({ kind: "agent" })
+  }, 60_000)
+
+  it("cannot propose to another workspace's skill", async () => {
+    const turn = await chat(
+      bob,
+      call("propose_skill_update", {
+        skill: "Weekly report",
+        summary: "x",
+        trigger: "x",
+        steps: ["x"],
+        note: "x",
+      })
+    )
+    const after = await answer(turn, "approve")
+    expect(after).toContain("This workspace has no such skill.")
   }, 60_000)
 })

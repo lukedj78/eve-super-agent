@@ -50,6 +50,8 @@ const badge = (page: Page, words: string) =>
     .filter({ visible: true })
 
 async function check(page: Page, name: string) {
+  // Next streams a page's metadata after its body: the title can land a moment after the page shows.
+  await page.waitForFunction(() => document.title.trim().length > 0)
   // A fade in progress is measured half transparent, and fails on contrast for no reason. A dialog's sheet on a phone
   // follows its scroll (a ScrollTimeline), which runs as long as the sheet is open: only the clock's animations end.
   await page.waitForFunction(() =>
@@ -334,7 +336,9 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expect(
         page.getByRole("main").getByText(G9.privateTitle)
       ).toBeVisible()
-      await expect(page.getByText(G9.emptyTitle)).toBeVisible()
+      await expect(
+        page.getByText(G9.emptyTitle).filter({ visible: true })
+      ).toBeVisible()
       await check(page, "the vault page, empty")
       await page.getByRole("button", { name: G9.importAction }).click()
       await page.locator('input[type="file"]').setInputFiles({
@@ -1577,7 +1581,9 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expect(page).toHaveURL(/thread=/)
       const main = page.getByRole("main")
       await expect(
-        main.getByText("A customer paid twice for the annual plan. Can we refund one?")
+        main.getByText(
+          "A customer paid twice for the annual plan. Can we refund one?"
+        )
       ).toBeVisible()
       await page.getByRole("button", { name: E16.send }).click()
       await expect(page.getByText(E16.errors.reply)).toBeVisible()
@@ -1610,14 +1616,18 @@ for (const colorScheme of ["light", "dark"] as const) {
       await check(page, "an answered factory run")
 
       await page.goto(`/en/factory/${runs.failed}`)
-      await expect(page.getByText(E5.failedTitle, { exact: true })).toBeVisible()
+      await expect(
+        page.getByText(E5.failedTitle, { exact: true })
+      ).toBeVisible()
       await check(page, "a stopped factory run")
       await page
         .getByRole("button", {
           name: E5.restartStation.replace("{station}", "implementer"),
         })
         .click()
-      await expect(page.getByText(E5.failedTitle, { exact: true })).toHaveCount(0)
+      await expect(page.getByText(E5.failedTitle, { exact: true })).toHaveCount(
+        0
+      )
       await page.getByRole("button", { name: E5.stop }).click()
       await expect(badge(page, E5.run.failed)).toBeVisible()
       await expect(page.getByRole("button", { name: E5.stop })).toHaveCount(0)
@@ -1745,7 +1755,9 @@ for (const colorScheme of ["light", "dark"] as const) {
       ).toBeVisible()
       await check(page, "a purchase waiting for approval")
       await page
-        .getByRole("button", { name: E11.approve.replace("{total}", "€412.00") })
+        .getByRole("button", {
+          name: E11.approve.replace("{total}", "€412.00"),
+        })
         .click()
       await expect(badge(page, E11.status.bought)).toBeVisible()
       await expect(page.getByText(/OG-55821/)).toBeVisible()

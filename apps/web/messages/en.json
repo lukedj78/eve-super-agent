@@ -171,7 +171,8 @@
       "files": "Files in this message",
       "inspect": "Show the stream",
       "hideInspect": "Hide the stream",
-      "none": "Not reported"
+      "none": "Not reported",
+      "leaveOut": "Leave out source {n}, {title}, and check your answer again."
     },
     "catchingUp": "Catching up with the reply",
     "crumb": "Chat",
@@ -200,6 +201,37 @@
       "queryReads": "It reads more data than the workspace runs without asking.",
       "publicationNote": "What went out stays live. Only what did not go out is published again.",
       "purchaseFrom": "From {seller}."
+    },
+    "connect": {
+      "connectedSay": "I connected {app}. Go on with my request.",
+      "skipSay": "Go on without {app}.",
+      "can": {
+        "gmail": [
+          "Search and read your email",
+          "Send an email you approve first"
+        ],
+        "calendar": ["Read your events", "Add an event you approve first"],
+        "contacts": ["Find people in your contacts"],
+        "github": [
+          "See the pull requests waiting for your review",
+          "See the issues and pull requests assigned to you, opened by you or mentioning you"
+        ],
+        "slack": [
+          "Read the public channels you are in",
+          "Post a message you approve first"
+        ],
+        "linear": ["Read the issues assigned to you"],
+        "notion": ["Search the pages you shared with Eve"]
+      },
+      "cannot": {
+        "gmail": ["Delete, archive or label your email"],
+        "calendar": ["Change or delete your events"],
+        "contacts": ["Add, change or delete contacts"],
+        "github": ["Push code, comment or merge as you"],
+        "slack": ["Read your direct messages or private channels"],
+        "linear": ["Create, change or close issues"],
+        "notion": ["Edit or delete your pages"]
+      }
     }
   },
   "Auth": {

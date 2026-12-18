@@ -1,26 +1,7 @@
 "use client"
 
 import { useTranslations } from "next-intl"
-import { Badge } from "@eve-super-agent/ui/components/badge"
-import { Button } from "@eve-super-agent/ui/components/button"
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@eve-super-agent/ui/components/card"
 import { Icon, type IconName } from "@eve-super-agent/ui/components/icon"
-import {
-  Item,
-  ItemActions,
-  ItemContent,
-  ItemDescription,
-  ItemGroup,
-  ItemMedia,
-  ItemTitle,
-} from "@eve-super-agent/ui/components/item"
 import {
   Trace,
   TraceCollapsible,
@@ -31,6 +12,8 @@ import {
   TraceLine,
   TraceTitle,
 } from "@eve-super-agent/ui/components/trace"
+
+import { EvidenceCard } from "@/components/chat/evidence-card"
 
 import {
   AssistantMessage,
@@ -151,49 +134,15 @@ export function MessagePartsView({
         }
       >
         {!streaming && (
-          <Card size="sm" aria-labelledby="b5-evidence">
-            <CardHeader>
-              <CardTitle id="b5-evidence" render={<h3 />}>
-                {t("evidence")}
-              </CardTitle>
-              <CardDescription>{t("evidenceDescription")}</CardDescription>
-              <CardAction>
-                <Badge variant="secondary">
-                  {t("sources", { count: parts.evidence.length })}
-                </Badge>
-              </CardAction>
-            </CardHeader>
-            <CardContent>
-              <ItemGroup bleed aria-label={t("evidence")}>
-                {parts.evidence.map((item, index) => (
-                  <Item key={item.id} size="xs">
-                    <ItemMedia variant="icon">
-                      <Icon name={kindIcon[item.kind]} />
-                    </ItemMedia>
-                    <ItemContent>
-                      <ItemTitle>
-                        <span className="text-muted-foreground tabular-nums">
-                          {index + 1}
-                        </span>
-                        <span className="min-w-0 truncate">{item.title}</span>
-                      </ItemTitle>
-                      <ItemDescription>{item.detail}</ItemDescription>
-                    </ItemContent>
-                    <ItemActions>
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        aria-label={t("remove", { title: item.title })}
-                        onClick={() => onRemoveEvidence?.(item.id)}
-                      >
-                        <Icon name="x" />
-                      </Button>
-                    </ItemActions>
-                  </Item>
-                ))}
-              </ItemGroup>
-            </CardContent>
-          </Card>
+          <EvidenceCard
+            items={parts.evidence.map((item) => ({
+              id: item.id,
+              title: item.title,
+              detail: item.detail,
+              icon: kindIcon[item.kind],
+            }))}
+            onRemove={(item) => onRemoveEvidence?.(item.id)}
+          />
         )}
       </AssistantMessage>
     </ConversationColumn>

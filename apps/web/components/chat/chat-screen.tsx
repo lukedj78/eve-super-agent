@@ -370,7 +370,7 @@ export function ChatScreen({
             <MessageScrollerViewport aria-label={t("conversation")}>
               <div className={`${COLUMN} py-6`}>
                 <MessageScrollerContent>
-                  {agent.messages.map((message) => (
+                  {agent.messages.map((message, index) => (
                     <MessageScrollerItem
                       key={message.id}
                       messageId={message.id}
@@ -381,6 +381,7 @@ export function ChatScreen({
                         onAnswer={answer}
                         onSay={(text) => void send(text)}
                         answering={resuming}
+                        latest={index === agent.messages.length - 1}
                         inspection={
                           message.metadata?.turnId &&
                           lastOfTurn.get(message.metadata.turnId) === message.id

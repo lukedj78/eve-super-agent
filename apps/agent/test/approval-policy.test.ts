@@ -374,6 +374,8 @@ describe("every tool says which kind of action it is", () => {
     "propose_skill_update.ts",
     "suggest_wiki_links.ts",
     "hand_to_specialist.ts",
+    // `ask_question` waits for the person's answer: nothing happens until they give it.
+    "ask_question.ts",
   ])
   const dir = join(import.meta.dirname, "../agent/tools")
   const files = readdirSync(dir).filter((f) => f.endsWith(".ts"))

@@ -13,7 +13,8 @@ import { startAgent, startDatabase } from "./stack.ts"
 
 // The apps a person connected (G2), end to end: the real agent with a scripted mock model and one stand-in for Google,
 // GitHub and Notion. Eve uses only the caller's own tokens, only in their own chat, only for the apps they connected and
-// did not turn off in this chat (B10); a send waits for the person's yes, and a refused token asks to reconnect.
+// did not turn off in this chat (B10); a send waits for the person's yes, and a refused token asks to reconnect. An app
+// not connected yet is offered on a card (B7).
 
 type Seen = { method: string; path: string; auth: string; body: string }
 
@@ -226,6 +227,27 @@ describe("the person's own apps (G2, B10)", () => {
     const email = Buffer.from(raw, "base64url").toString("utf8")
     expect(email).toContain("To: dana@client.test")
     expect(email).toContain("Thanks, paid today.")
+  })
+
+  it("offers to connect only the apps the person has not connected, and asks back (B7, B8)", async () => {
+    const tools = await chat(alice, "TOOLS")
+    expect(tools.text).toContain("offer_connection")
+    expect(tools.text).toContain("ask_question")
+    const offer = await chat(
+      alice,
+      call("offer_connection", {
+        service: "notion",
+        reason: "Your notes are in Notion.",
+      })
+    )
+    expect(offer.text).toContain('"ui":"connect"')
+    expect(offer.text).toContain("Your notes are in Notion.")
+    // An app already connected is not on offer.
+    const connected = await chat(
+      alice,
+      call("offer_connection", { service: "gmail", reason: "Mail." })
+    )
+    expect(connected.text).not.toContain('"ui":"connect"')
   })
 
   it("asks to reconnect when the service refuses the token, and marks the connection", async () => {

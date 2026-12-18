@@ -278,7 +278,11 @@
       "webhookResumed": "Ha riattivato il webhook {name}",
       "webhookDeleted": "Ha eliminato il webhook {name}",
       "channelAdded": "Ha aggiunto il canale {channel} ({account})",
-      "channelRemoved": "Ha rimosso il canale {channel}"
+      "channelRemoved": "Ha rimosso il canale {channel}",
+      "accessRole": "Ha impostato {role} su {level}",
+      "accessChannel": "Ha impostato a chi risponde Eve su {channel}: {who}",
+      "accessPerson": "Ha impostato {name} su {level}",
+      "accessPersonRemoved": "Ha tolto {name} dall’elenco delle persone con una regola sua"
     },
     "areas": {
       "capabilities": "Funzioni",
@@ -288,7 +292,8 @@
       "approvals": "Regole di approvazione",
       "providers": "Fornitori di modelli",
       "webhooks": "Webhook",
-      "channels": "Canali"
+      "channels": "Canali",
+      "access": "Accessi"
     },
     "errors": {
       "generic": "La modifica non è stata annullata. Riprova tra poco.",
@@ -413,9 +418,9 @@
     "rolesDescription": "Cosa può fare con Eve ogni ruolo dell’area di lavoro.",
     "role": {
       "owner": "Proprietari",
+      "admin": "Amministratori",
       "member": "Membri",
-      "collaborator": "Collaboratori",
-      "guest": "Ospiti"
+      "guest": "Tutti gli altri"
     },
     "people": "{count, plural, one {# persona} other {# persone}}",
     "level": {
@@ -424,10 +429,9 @@
       "none": "Escluso"
     },
     "roleConfirm": "Cambia cosa può fare con Eve il ruolo {role}",
-    "rolesFooter": "I proprietari possono sempre chiedere e approvare. Su GitHub Eve risponde solo a proprietari, membri e collaboratori del repository.",
+    "rolesFooter": "I proprietari possono sempre chiedere e approvare. Chi è nell’elenco per nome qui sotto segue la sua regola.",
     "placesTitle": "Per canale",
-    "placesDescription": "A chi risponde Eve in ogni canale in cui si trova.",
-    "placeLine": "{channel} · {count, plural, one {# membro} other {# membri}}",
+    "placesDescription": "A chi risponde Eve in ogni canale. Membri vuol dire le persone con un account in questo workspace.",
     "who": {
       "everyone": "Tutti",
       "members": "Membri",
@@ -437,7 +441,35 @@
     "listedDescription": "Una regola propria, che prevale su quella del ruolo.",
     "personConfirm": "Cambia cosa può fare {name} con Eve",
     "savedTitle": "Accessi aggiornati",
-    "errorTitle": "Non è stato possibile caricare gli accessi"
+    "errorTitle": "Non è stato possibile caricare gli accessi",
+    "roleOne": {
+      "owner": "Proprietario",
+      "admin": "Amministratore",
+      "member": "Membro",
+      "guest": "Ospite"
+    },
+    "guestLine": "Le persone che Eve incontra in un canale senza un account qui",
+    "placeNotSet": "Non ancora configurato: la regola vale appena lo è",
+    "levelRole": "Come il suo ruolo",
+    "listedEmpty": "Nessuno è nell’elenco. Aggiungi qualcuno per dargli una regola tutta sua.",
+    "addTitle": "Aggiungi una persona",
+    "addDescription": "Dai a un membro o a un amministratore di questo workspace una regola sua, sopra quella del ruolo.",
+    "personLabel": "Persona",
+    "personHint": "I proprietari chiedono e approvano sempre, per questo non ci sono.",
+    "levelLabel": "Cosa può fare",
+    "addConfirm": "Aggiungi persona",
+    "noOneToAdd": "Chi può essere nell’elenco c’è già. Invita prima le persone da Membri.",
+    "close": "Chiudi",
+    "cancel": "Annulla",
+    "savedRole": "{role}: {level}.",
+    "savedChannel": "{channel}: {who}.",
+    "savedPerson": "{name}: {level}.",
+    "errors": {
+      "notAllowed": "Solo proprietari e amministratori possono cambiare chi usa Eve.",
+      "notMember": "Questa persona non è più nel workspace.",
+      "generic": "Non è andata a buon fine. Riprova."
+    },
+    "numbers": "{count, plural, one {# numero} other {# numeri}}"
   },
   "H9": {
     "title": "Webhook",

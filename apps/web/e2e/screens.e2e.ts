@@ -11,7 +11,7 @@ import { codeFor, en, expect, newEmail, send, signUp, test } from "./people.ts"
 const E1 = work.E1
 const E2 = work.E2
 const { F1, F2, F3, F4, F5, F7, F8, F11 } = memory
-const { H2, H3, H4, H5, H6, H7, H9 } = admin
+const { H2, H3, H4, H5, H6, H7, H8, H9 } = admin
 const { G2, G3, G5, G6, G8, G9 } = settings
 const { N1, N2, N3, N5, N6, N7, N8, N9, N10, N11 } = knowledge
 
@@ -511,6 +511,51 @@ for (const colorScheme of ["light", "dark"] as const) {
             .getByText(event.replace("{provider}", anthropic))
             .filter({ visible: true })
         ).toBeVisible()
+    })
+
+    test("who can use Eve", async ({ page }) => {
+      await signUp(page)
+      await page.goto("/en/admin/access")
+      await expect(
+        page.getByRole("heading", { name: H8.title, exact: true })
+      ).toBeVisible()
+      await check(page, "who can use Eve")
+      await page.getByRole("combobox", { name: H8.role.member }).click()
+      await page.getByRole("option", { name: H8.level.ask }).click()
+      await expect(page.getByText(H8.savedTitle)).toBeVisible()
+      await page
+        .getByRole("radiogroup", { name: H7.kind.slack.name })
+        .getByRole("radio", { name: H8.who.nobody })
+        .click()
+      await expect(
+        page.getByText(
+          H8.savedChannel
+            .replace("{channel}", H7.kind.slack.name)
+            .replace("{who}", H8.who.nobody)
+        )
+      ).toBeVisible()
+      await check(page, "who can use Eve after a change")
+      // Saved: still there after a reload, and in the trail.
+      await page.reload()
+      await expect(
+        page.getByRole("combobox", { name: H8.role.member })
+      ).toContainText(H8.level.ask)
+      // A new workspace has only its owner: no one to list by name yet.
+      await page.getByRole("button", { name: H8.add }).first().click()
+      await expect(
+        page.getByRole("dialog").getByText(H8.noOneToAdd)
+      ).toBeVisible()
+      await check(page, "the add person dialog with no one to add")
+      await page.goto("/en/admin/audit")
+      await expect(
+        page
+          .getByText(
+            H5.events.accessRole
+              .replace("{role}", H8.role.member)
+              .replace("{level}", H8.level.ask)
+          )
+          .filter({ visible: true })
+      ).toBeVisible()
     })
 
     test("the channels page", async ({ page }) => {

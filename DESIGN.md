@@ -247,6 +247,14 @@ L'item `agent` fornisce bridge, conferma azioni (confirm-store/confirm) e dipend
 - **Scaduto**: un avviso `destructive` sopra le carte con Reconnect, e Reconnect sulla carta.
 - **Nel registro**: aggiungere e togliere un canale entrano in H5 senza annullamento. Ricevere e rispondere sui canali è il collegamento con l'agente, un passo a parte.
 
+## Chi può usare Eve (H8)
+- **Solo proprietari e amministratori**: per un membro la pagina non esiste (non trovata), come nella barra laterale.
+- **Tre `SettingsList` `compact`**: per ruolo (Owners `fixed` Can approve con `lock`; Admins, Members e Everyone else con un `Select` a toni: `success` Can approve, `info` Ask only, `neutral` No access), per canale (Slack, Discord, Email, Texts and calls, GitHub, Linear con un `SegmentedControl` Everyone, Members, Nobody; sotto il nome dove è installato, o che la regola vale appena lo è) e le persone per nome (`Select` con anche "Same as their role", che le toglie dall'elenco). Ogni scelta vale subito e un avviso `success` "Access updated" dice cosa è cambiato; una che non tiene torna indietro con un `Alert destructive soft-tone`.
+- **Ruoli reali** (cambiato dalla tavola): il workspace ha proprietari, amministratori e membri; Collaborators e Guests diventano "Everyone else", chi Eve incontra in un canale senza account qui. I canali sono quelli di H7, non i singoli canali Slack (arriveranno con il collegamento all'agente), e non mostrano un numero di membri che non contiamo.
+- **Di base prudenti**: amministratori e membri chiedono e approvano, gli altri niente, ogni canale risponde solo ai membri.
+- **Add person** giallo in testata: un `Dialog` con la persona (membri e amministratori non ancora in elenco; i proprietari no) e cosa può fare. Senza nessuno da aggiungere il dialog lo dice e rimanda a Members. Elenco vuoto: una frase in fondo alla carta.
+- **Nel registro**: ogni regola cambiata entra in H5 senza annullamento. L'agente la legge prima di rispondere in un passo a parte.
+
 ## Webhook (H9)
 - **Solo proprietari e amministratori**: un indirizzo fa partire lavoro per tutto il workspace, quindi per un membro la pagina non esiste (non trovata), come nella barra laterale.
 - **Un indirizzo per sistema**: nome, cosa avvia (una frase per Eve), l'indirizzo `/api/hooks/{id}` (id corto e casuale), le ultime quattro lettere del token, l'ultima chiamata e lo stato (`Badge success` Active, `solid` Paused, `destructive` Failing quando le ultime tre chiamate sono state rifiutate). Da 768px una `Table appearance="card"`; sotto, una `Card` di `Item size="row"` con stato e menu. Menu della riga: Make a new token, Pause o Resume, Delete endpoint (`destructive`).

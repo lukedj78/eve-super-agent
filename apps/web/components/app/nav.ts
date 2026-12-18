@@ -70,6 +70,7 @@ export const NAV: NavGroup[] = [
       { id: "capabilities", href: "/admin/capabilities", icon: "shapes" },
       { id: "providers", href: "/admin/providers", icon: "key" },
       { id: "channels", href: "/admin/channels", icon: "message-square" },
+      { id: "access", href: "/admin/access", icon: "user-check" },
       { id: "approvals", href: "/admin/approvals", icon: "shield-check" },
       { id: "webhooks", href: "/admin/webhooks", icon: "link" },
       { id: "audit", href: "/admin/audit", icon: "timeline" },

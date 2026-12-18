@@ -46,7 +46,8 @@
       "providers": "Fornitori di modelli",
       "setup": "Configurazione",
       "webhooks": "Webhook",
-      "channels": "Canali"
+      "channels": "Canali",
+      "access": "Chi usa Eve"
     },
     "toggleSidebar": "Mostra o nascondi la barra laterale",
     "breadcrumb": "Percorso"

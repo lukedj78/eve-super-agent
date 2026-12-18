@@ -278,7 +278,11 @@
       "webhookResumed": "Resumed the webhook {name}",
       "webhookDeleted": "Deleted the webhook {name}",
       "channelAdded": "Added the {channel} channel ({account})",
-      "channelRemoved": "Removed the {channel} channel"
+      "channelRemoved": "Removed the {channel} channel",
+      "accessRole": "Set {role} to {level}",
+      "accessChannel": "Set whom Eve answers on {channel} to {who}",
+      "accessPerson": "Set {name} to {level}",
+      "accessPersonRemoved": "Took {name} off the list of people with their own rule"
     },
     "areas": {
       "capabilities": "Capabilities",
@@ -288,7 +292,8 @@
       "approvals": "Approval policy",
       "providers": "Model providers",
       "webhooks": "Webhooks",
-      "channels": "Channels"
+      "channels": "Channels",
+      "access": "Access"
     },
     "errors": {
       "generic": "The change wasn't undone. Try again in a moment.",
@@ -413,9 +418,9 @@
     "rolesDescription": "What each role in the workspace may do with Eve.",
     "role": {
       "owner": "Owners",
+      "admin": "Admins",
       "member": "Members",
-      "collaborator": "Collaborators",
-      "guest": "Guests"
+      "guest": "Everyone else"
     },
     "people": "{count, plural, one {# person} other {# people}}",
     "level": {
@@ -424,10 +429,9 @@
       "none": "No access"
     },
     "roleConfirm": "Change what {role} may do with Eve",
-    "rolesFooter": "Owners can always ask and approve. On GitHub Eve answers only owners, members and collaborators of the repository.",
+    "rolesFooter": "Owners can always ask and approve. Someone listed by name below follows their own rule.",
     "placesTitle": "By channel",
-    "placesDescription": "Who Eve answers in each channel it is in.",
-    "placeLine": "{channel} · {count, plural, one {# member} other {# members}}",
+    "placesDescription": "Whom Eve answers in each channel. Members means people with an account in this workspace.",
     "who": {
       "everyone": "Everyone",
       "members": "Members",
@@ -437,7 +441,35 @@
     "listedDescription": "Their own rule, over the one of their role.",
     "personConfirm": "Change what {name} may do with Eve",
     "savedTitle": "Access updated",
-    "errorTitle": "Access rules could not load"
+    "errorTitle": "Access rules could not load",
+    "roleOne": {
+      "owner": "Owner",
+      "admin": "Admin",
+      "member": "Member",
+      "guest": "Guest"
+    },
+    "guestLine": "People Eve meets in a channel without an account here",
+    "placeNotSet": "Not set up yet: the rule holds once it is",
+    "levelRole": "Same as their role",
+    "listedEmpty": "No one is listed yet. Add someone to give them a rule of their own.",
+    "addTitle": "Add a person",
+    "addDescription": "Give a member or an admin of this workspace their own rule, over the one of their role.",
+    "personLabel": "Person",
+    "personHint": "Owners always ask and approve, so they are not here.",
+    "levelLabel": "What they may do",
+    "addConfirm": "Add person",
+    "noOneToAdd": "Everyone who can be listed already is. Invite people from Members first.",
+    "close": "Close",
+    "cancel": "Cancel",
+    "savedRole": "{role}: {level}.",
+    "savedChannel": "{channel}: {who}.",
+    "savedPerson": "{name}: {level}.",
+    "errors": {
+      "notAllowed": "Only owners and admins can change who uses Eve.",
+      "notMember": "That person is no longer in this workspace.",
+      "generic": "That didn't go through. Try again."
+    },
+    "numbers": "{count, plural, one {# number} other {# numbers}}"
   },
   "H9": {
     "title": "Webhooks",

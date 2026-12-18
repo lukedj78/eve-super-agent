@@ -276,9 +276,7 @@ export const ADMIN: BoardArea = {
             places={PLACE_ACCESS}
             people={LISTED_PEOPLE}
             saved={
-              state === "extra-saved"
-                ? "Tomás Ortega can now ask and approve on acme/web pull requests."
-                : undefined
+              state === "extra-saved" ? "Priya Nair: Ask only." : undefined
             }
             error={error(state)}
             onRetry={noop}

@@ -221,50 +221,21 @@ export const CHANNELS_CONNECTING: readonly Channel[] = CHANNELS.map((c) =>
 // H8
 export const ROLE_ACCESS: readonly RoleAccess[] = [
   { role: "owner", people: 2, level: "approve" },
+  { role: "admin", people: 3, level: "approve" },
   { role: "member", people: 9, level: "approve" },
-  { role: "collaborator", people: 4, level: "ask" },
-  { role: "guest", people: 6, level: "none" },
+  { role: "guest", level: "none" },
 ]
 export const PLACE_ACCESS: readonly PlaceAccess[] = [
-  { id: "p1", name: "#acme-ops", kind: "slack", members: 18, who: "members" },
-  {
-    id: "p2",
-    name: "#support-escalations",
-    kind: "slack",
-    members: 7,
-    who: "everyone",
-  },
-  {
-    id: "p3",
-    name: "Acme community",
-    kind: "discord",
-    members: 412,
-    who: "nobody",
-  },
-  { id: "p4", name: "acme/web", kind: "github", members: 11, who: "members" },
+  { id: "slack", kind: "slack", detail: "Acme Studio", who: "members" },
+  { id: "discord", kind: "discord", detail: "Acme community", who: "nobody" },
+  { id: "email", kind: "email", detail: "eve@acme.example", who: "everyone" },
+  { id: "texts", kind: "texts", detail: "20 numbers", who: "members" },
+  { id: "github", kind: "github", detail: "acme", who: "members" },
+  { id: "linear", kind: "linear", who: "members" },
 ]
 export const LISTED_PEOPLE: readonly ListedPerson[] = [
-  {
-    id: "l1",
-    name: "Priya Nair",
-    role: "collaborator",
-    where: "#acme-ops only",
-    level: "ask",
-  },
-  {
-    id: "l2",
-    name: "Tomás Ortega",
-    role: "collaborator",
-    where: "acme/web pull requests",
-    level: "approve",
-  },
-  {
-    id: "l3",
-    name: "Helen Okafor",
-    role: "guest",
-    where: "#support-escalations",
-    level: "ask",
-  },
+  { id: "l1", name: "Priya Nair", role: "member", level: "ask" },
+  { id: "l2", name: "Tomás Ortega", role: "admin", level: "none" },
 ]
 
 // H9

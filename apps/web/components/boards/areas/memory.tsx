@@ -311,6 +311,8 @@ export const MEMORY: BoardArea = {
           <BrandContextView
             brand={state === "empty" ? undefined : BRAND}
             proposal={state === "extra-approval" ? BRAND_PROPOSAL : undefined}
+            onWrite={noop}
+            onDraft={noop}
             error={state === "error" ? LOAD_ERROR : undefined}
             onRetry={noop}
           />

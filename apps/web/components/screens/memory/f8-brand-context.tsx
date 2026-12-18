@@ -1,7 +1,8 @@
 "use client"
 
-import { Fragment } from "react"
+import { Fragment, useState, useTransition } from "react"
 import { useTranslations } from "next-intl"
+import { Alert, AlertDescription } from "@eve-super-agent/ui/components/alert"
 import { Badge } from "@eve-super-agent/ui/components/badge"
 import { Button } from "@eve-super-agent/ui/components/button"
 import {
@@ -20,7 +21,23 @@ import {
   CodeBlockLine,
   CodeBlockTitle,
 } from "@eve-super-agent/ui/components/code-block"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@eve-super-agent/ui/components/dialog"
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@eve-super-agent/ui/components/field"
 import { Icon } from "@eve-super-agent/ui/components/icon"
+import { Input } from "@eve-super-agent/ui/components/input"
 import {
   Item,
   ItemActions,
@@ -32,6 +49,7 @@ import {
 } from "@eve-super-agent/ui/components/item"
 import { Separator } from "@eve-super-agent/ui/components/separator"
 import { Skeleton } from "@eve-super-agent/ui/components/skeleton"
+import { Textarea } from "@eve-super-agent/ui/components/textarea"
 
 import {
   ScreenEmpty,
@@ -46,6 +64,7 @@ import { RowsCardSkeleton, type Author } from "./memory-parts"
 // company's name (voice, words to use and avoid, audience, visual rules), with its versions. Follows T18 (marketing
 // team), which keeps the brand context and lets the agent overwrite it with no approval and no undo. Ours: a change
 // Eve proposes is shown line by line and saved only when an admin approves it, and every version can be restored.
+// Owners and admins write it; members read it, since they write in the company's name too.
 
 export type BrandSection = { id: string; title: string; body: string }
 
@@ -67,14 +86,18 @@ export type BrandContext = {
 /** A change Eve proposes: why, and each changed line of a section. */
 export type BrandProposal = {
   reason: string
-  changes: readonly { section: string; removed?: string; added: string }[]
+  /** A section the change takes out has no `added`. */
+  changes: readonly { section: string; removed?: string; added?: string }[]
 }
 
 export function BrandContextView({
   brand,
   proposal,
   error,
+  failure,
+  readOnly,
   onEdit,
+  onWrite,
   onDraft,
   onApprove,
   onDiscard,
@@ -85,7 +108,14 @@ export function BrandContextView({
   brand?: BrandContext
   proposal?: BrandProposal
   error?: ScreenError
+  /** A write that did not go through: the key of its message (Screens.F8.errors). */
+  failure?: string | null
+  /** Members read it: no edit, no proposal, no restore. */
+  readOnly?: boolean
   onEdit?: () => void
+  /** The empty page's action: write the first version by hand. */
+  onWrite?: () => void
+  /** Left out until the agent can draft it: the empty page then offers only writing it. */
   onDraft?: () => void
   onApprove?: () => void
   onDiscard?: () => void
@@ -99,7 +129,7 @@ export function BrandContextView({
       title={t("title")}
       description={t("description")}
       actions={
-        brand ? (
+        brand && !readOnly && !error ? (
           <Button variant="outline" onClick={onEdit}>
             <Icon name="pencil" />
             {t("edit")}
@@ -117,18 +147,34 @@ export function BrandContextView({
         <ScreenEmpty
           icon="palette"
           title={t("emptyTitle")}
-          description={t("emptyDescription")}
+          description={t(readOnly ? "emptyReadOnly" : "emptyDescription")}
           action={
-            <Button onClick={onDraft}>
-              <Icon name="sparkles" />
-              {t("draft")}
-            </Button>
+            readOnly ? undefined : (
+              <div className="flex flex-wrap justify-center gap-2">
+                {onDraft && (
+                  <Button variant="outline" onClick={onDraft}>
+                    <Icon name="sparkles" />
+                    {t("draft")}
+                  </Button>
+                )}
+                <Button onClick={onWrite}>
+                  <Icon name="pencil" />
+                  {t("write")}
+                </Button>
+              </div>
+            )
           }
         />
       ) : (
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">
           <div className="grid gap-4">
-            {proposal && (
+            {failure && (
+              <Alert variant="destructive" appearance="soft-tone" live>
+                <Icon name="circle-alert" />
+                <AlertDescription>{t(`errors.${failure}`)}</AlertDescription>
+              </Alert>
+            )}
+            {proposal && !readOnly && (
               <Card size="sm">
                 <CardHeader>
                   <CardTitle>
@@ -152,9 +198,11 @@ export function BrandContextView({
                               {change.removed}
                             </CodeBlockLine>
                           )}
-                          <CodeBlockLine variant="added">
-                            {change.added}
-                          </CodeBlockLine>
+                          {change.added && (
+                            <CodeBlockLine variant="added">
+                              {change.added}
+                            </CodeBlockLine>
+                          )}
                         </CodeBlockContent>
                       </CodeBlock>
                     ))}
@@ -206,7 +254,9 @@ export function BrandContextView({
           <Card size="sm">
             <CardHeader>
               <CardTitle>{t("versions")}</CardTitle>
-              <CardDescription>{t("versionsDescription")}</CardDescription>
+              {!readOnly && (
+                <CardDescription>{t("versionsDescription")}</CardDescription>
+              )}
             </CardHeader>
             <ItemGroup bleed>
               {brand.versions.map((version, index) => (
@@ -226,7 +276,7 @@ export function BrandContextView({
                         {version.date} · {version.author.name} · {version.note}
                       </ItemDescription>
                     </ItemContent>
-                    {version.version !== brand.version && (
+                    {version.version !== brand.version && !readOnly && (
                       <ItemActions>
                         <Button
                           variant="outline"
@@ -246,6 +296,148 @@ export function BrandContextView({
         </div>
       )}
     </ScreenPage>
+  )
+}
+
+type Result = { ok: true } | { ok: false; error: string }
+
+/** What the editor writes: each section's text, and what changed. */
+export type BrandDraft = { sections: Record<string, string>; note: string }
+
+const SECTION_IDS = ["voice", "words", "audience", "visual"] as const
+
+/** The errors shown under their own field; the rest go in an alert above the form. */
+const FIELD_ERRORS = new Set(["empty", "body", "note"])
+
+/**
+ * Writes the brand context: the four sections and what changed. Saving makes a new version; the earlier ones stay.
+ * `draft` null: closed.
+ */
+export function BrandDialog({
+  draft,
+  first,
+  onClose,
+  onSave,
+}: {
+  draft: BrandDraft | null
+  /** Nothing written yet: the title says so and there is no "what changed". */
+  first?: boolean
+  onClose: () => void
+  onSave: (draft: BrandDraft) => Promise<Result>
+}) {
+  const t = useTranslations("Screens.F8")
+  return (
+    <Dialog open={draft !== null} onOpenChange={(next) => !next && onClose()}>
+      <DialogContent
+        closeLabel={t("close")}
+        className="sm:max-w-xl"
+        initialFocus="textarea"
+      >
+        <DialogHeader>
+          <DialogTitle>{first ? t("writeTitle") : t("editTitle")}</DialogTitle>
+          <DialogDescription>{t("formDescription")}</DialogDescription>
+        </DialogHeader>
+        {draft && (
+          <BrandForm
+            initial={draft}
+            first={first}
+            onClose={onClose}
+            onSave={onSave}
+          />
+        )}
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+function BrandForm({
+  initial,
+  first,
+  onClose,
+  onSave,
+}: {
+  initial: BrandDraft
+  first?: boolean
+  onClose: () => void
+  onSave: (draft: BrandDraft) => Promise<Result>
+}) {
+  const t = useTranslations("Screens.F8")
+  const [draft, setDraft] = useState(initial)
+  const [failure, setFailure] = useState<string | null>(null)
+  const [pending, startTransition] = useTransition()
+  return (
+    <form
+      noValidate
+      className="grid gap-6"
+      onSubmit={(event) => {
+        event.preventDefault()
+        if (pending) return
+        setFailure(null)
+        if (!SECTION_IDS.some((id) => draft.sections[id]?.trim()))
+          return setFailure("empty")
+        startTransition(async () => {
+          const result = await onSave(draft)
+          if (!result.ok) return setFailure(result.error)
+          onClose()
+        })
+      }}
+    >
+      <FieldGroup>
+        {failure && !FIELD_ERRORS.has(failure) && (
+          <Alert variant="destructive" appearance="soft-tone" live>
+            <Icon name="circle-alert" />
+            <AlertDescription>{t(`errors.${failure}`)}</AlertDescription>
+          </Alert>
+        )}
+        {SECTION_IDS.map((id, index) => (
+          <Field key={id} invalid={failure === "empty" || failure === "body"}>
+            <FieldLabel>{t(`section.${id}`)}</FieldLabel>
+            <Textarea
+              name={id}
+              rows={3}
+              maxLength={2000}
+              value={draft.sections[id] ?? ""}
+              placeholder={t(`placeholder.${id}`)}
+              onValueChange={(body) => {
+                setDraft((current) => ({
+                  ...current,
+                  sections: { ...current.sections, [id]: body },
+                }))
+                setFailure(null)
+              }}
+            />
+            {index === SECTION_IDS.length - 1 &&
+              (failure === "empty" || failure === "body") && (
+                <FieldError>{t(`errors.${failure}`)}</FieldError>
+              )}
+          </Field>
+        ))}
+        {!first && (
+          <Field invalid={failure === "note"}>
+            <FieldLabel>{t("noteLabel")}</FieldLabel>
+            <Input
+              name="note"
+              maxLength={200}
+              value={draft.note}
+              placeholder={t("notePlaceholder")}
+              onValueChange={(note) =>
+                setDraft((current) => ({ ...current, note }))
+              }
+            />
+            <FieldDescription>{t("noteHint")}</FieldDescription>
+            {failure === "note" && <FieldError>{t("errors.note")}</FieldError>}
+          </Field>
+        )}
+      </FieldGroup>
+      <DialogFooter>
+        <Button variant="cancel" type="button" onClick={onClose}>
+          {t("cancel")}
+        </Button>
+        <Button type="submit" pending={pending}>
+          {first ? t("saveFirst") : t("save")}
+        </Button>
+      </DialogFooter>
+    </form>
   )
 }
 

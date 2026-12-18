@@ -1,6 +1,7 @@
 "use client"
 
 import { useTranslations } from "next-intl"
+import { Alert, AlertDescription } from "@eve-super-agent/ui/components/alert"
 import { Badge } from "@eve-super-agent/ui/components/badge"
 import { Button } from "@eve-super-agent/ui/components/button"
 import {
@@ -27,11 +28,13 @@ import {
   ScreenPageSkeleton,
   type ScreenError,
 } from "../parts"
+import { ConfirmDialog } from "./memory-parts"
 
 // F11 · Ongoing work (/knowledge/work): the pieces of work that span many chats (a launch, an offsite, a
 // reconciliation) and what Eve remembers of each: where it stands, the next step, who is waiting. Ours: T21 and T28
 // keep this memory for the agent only, with no page. We add the cards, the state of each (in progress, waiting on
 // you, paused, done), the way back to its chats, and Forget, which drops what Eve remembers without deleting the chats.
+// It is the person's own: their chats, their work.
 
 export type WorkstreamStatus = "active" | "waiting" | "paused" | "done"
 
@@ -50,25 +53,39 @@ export type WorkstreamFilter = "open" | "all"
 
 export function WorkstreamsView({
   workstreams,
+  total = workstreams.length,
   filter = "open",
   error,
+  failure,
+  forgetting,
   onFilterChange,
   onOpen,
   onForget,
+  onConfirmForget,
+  onCancelForget,
   onStart,
   onRetry,
 }: {
+  /** The pieces of work the filter keeps. */
   workstreams: readonly Workstream[]
+  /** All of them, whatever the filter: none at all is the empty page. */
+  total?: number
   filter?: WorkstreamFilter
   error?: ScreenError
+  /** A write that did not go through: the key of its message (Screens.F11.errors). */
+  failure?: string | null
+  /** The piece of work Eve is about to forget, waiting for a yes. */
+  forgetting?: Workstream
   onFilterChange?: (filter: WorkstreamFilter) => void
   onOpen?: (id: string) => void
   onForget?: (id: string) => void
+  onConfirmForget?: (id: string) => void
+  onCancelForget?: () => void
   onStart?: () => void
   onRetry?: () => void
 }) {
   const t = useTranslations("Screens.F11")
-  const empty = workstreams.length === 0 && !error
+  const empty = total === 0 && !error
   return (
     <ScreenPage title={t("title")} description={t("description")}>
       {error ? (
@@ -91,6 +108,12 @@ export function WorkstreamsView({
         />
       ) : (
         <div className="grid gap-4">
+          {failure && (
+            <Alert variant="destructive" appearance="soft-tone" live>
+              <Icon name="circle-alert" />
+              <AlertDescription>{t(`errors.${failure}`)}</AlertDescription>
+            </Alert>
+          )}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <SegmentedControl
               aria-label={t("filter")}
@@ -111,6 +134,21 @@ export function WorkstreamsView({
               {t("count", { count: workstreams.length })}
             </span>
           </div>
+          {workstreams.length === 0 && (
+            <ScreenEmpty
+              icon="layers"
+              title={t("noOpenTitle")}
+              description={t("noOpenDescription")}
+              action={
+                <Button
+                  variant="outline"
+                  onClick={() => onFilterChange?.("all")}
+                >
+                  {t("showAll")}
+                </Button>
+              }
+            />
+          )}
           <div className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
             {workstreams.map((work) => (
               <Card key={work.id} size="sm">
@@ -146,14 +184,16 @@ export function WorkstreamsView({
                     >
                       {t("forget")}
                     </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => onOpen?.(work.id)}
-                    >
-                      {t("openChats")}
-                      <Icon name="arrow-right" />
-                    </Button>
+                    {work.chats > 0 && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => onOpen?.(work.id)}
+                      >
+                        {t("openChats")}
+                        <Icon name="arrow-right" />
+                      </Button>
+                    )}
                   </div>
                 </CardFooter>
               </Card>
@@ -161,6 +201,16 @@ export function WorkstreamsView({
           </div>
         </div>
       )}
+      <ConfirmDialog
+        open={Boolean(forgetting)}
+        destructive
+        title={t("forgetTitle")}
+        description={t("forgetDescription", { name: forgetting?.name ?? "" })}
+        confirmLabel={t("forgetConfirm")}
+        cancelLabel={t("cancel")}
+        onConfirm={() => forgetting && onConfirmForget?.(forgetting.id)}
+        onOpenChange={(open) => !open && onCancelForget?.()}
+      />
     </ScreenPage>
   )
 }

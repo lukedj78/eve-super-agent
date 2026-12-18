@@ -394,7 +394,19 @@
     "start": "Inizia in una chat",
     "emptyTitle": "Nessun lavoro in corso",
     "emptyDescription": "Quando una cosa richiede più di una chat, come un lancio o un’offsite, Eve ne tiene traccia qui.",
-    "errorTitle": "Non è stato possibile caricare i lavori in corso"
+    "errorTitle": "Non è stato possibile caricare i lavori in corso",
+    "noOpenTitle": "Niente in corso",
+    "noOpenDescription": "Tutto quello che Eve segue è concluso. Mostra tutto per vederlo.",
+    "showAll": "Mostra tutto",
+    "forgetTitle": "Dimenticare questo lavoro?",
+    "forgetDescription": "Eve dimentica a che punto è “{name}” e cosa viene dopo. Le chat restano come sono.",
+    "forgetConfirm": "Dimentica",
+    "cancel": "Annulla",
+    "errors": {
+      "missing": "Era già stato dimenticato. Ricarica la pagina.",
+      "signedOut": "La sessione è scaduta. Accedi di nuovo.",
+      "generic": "Non è andata a buon fine. Riprova."
+    }
   },
   "F7": {
     "title": "Libreria",
@@ -437,8 +449,48 @@
     "current": "In uso",
     "restore": "Ripristina",
     "emptyTitle": "Nessun contesto del marchio",
-    "emptyDescription": "Scrivi come parla e come appare il marchio, oppure lascia che Eve lo scriva partendo dal tuo sito. Nulla si salva finché non approvi.",
-    "errorTitle": "Non è stato possibile caricare il contesto del marchio"
+    "emptyDescription": "Scrivi come parla e come appare il marchio. Eve lo legge prima di scrivere qualsiasi cosa a nome dell’azienda.",
+    "errorTitle": "Non è stato possibile caricare il contesto del marchio",
+    "write": "Scrivilo",
+    "emptyReadOnly": "Nessuno l’ha ancora scritto. Può farlo un proprietario o un amministratore del workspace.",
+    "close": "Chiudi",
+    "writeTitle": "Scrivi il contesto del marchio",
+    "editTitle": "Modifica il contesto del marchio",
+    "formDescription": "Funzionano meglio frasi semplici. Lascia vuota una sezione se non serve.",
+    "section": {
+      "voice": "Tono di voce",
+      "words": "Parole da usare ed evitare",
+      "audience": "Pubblico",
+      "visual": "Regole visive"
+    },
+    "placeholder": {
+      "voice": "Come parla il marchio: cordiale, preciso, senza punti esclamativi…",
+      "words": "Di’ “persone”, non “utenti”. Mai promettere una data che non possiamo rispettare…",
+      "audience": "Per chi scriviamo e cosa sa già…",
+      "visual": "Sfondi, colore d’accento, foto, dove va il logo…"
+    },
+    "noteLabel": "Cosa è cambiato",
+    "notePlaceholder": "Aggiunge il pubblico",
+    "noteHint": "Compare nelle versioni, così gli altri sanno perché.",
+    "cancel": "Annulla",
+    "save": "Salva la versione",
+    "saveFirst": "Salva",
+    "restoredFrom": "Ripristinata la versione {version}",
+    "eve": "Eve",
+    "former": "Un ex membro",
+    "approvedBy": "Approvata da {name}",
+    "noNote": "Nessuna nota",
+    "errors": {
+      "empty": "Scrivi almeno una sezione.",
+      "body": "Ogni sezione può avere al massimo 2.000 caratteri.",
+      "note": "Tieni la nota sotto i 200 caratteri.",
+      "version": "Quella versione non c’è più. Ricarica la pagina.",
+      "missing": "Questa proposta è già stata decisa. Ricarica la pagina.",
+      "signedOut": "La sessione è scaduta. Accedi di nuovo.",
+      "notAllowed": "Solo proprietari e amministratori cambiano il contesto del marchio.",
+      "generic": "Non è andata a buon fine. Riprova."
+    },
+    "firstVersion": "Prima versione"
   },
   "F9": {
     "title": "Memoria dei repository",

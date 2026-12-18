@@ -31,7 +31,9 @@
       "documents": "Documents",
       "wiki": "Wiki",
       "skills": "Skills",
-      "schedules": "Schedules"
+      "schedules": "Schedules",
+      "brand": "Brand",
+      "ongoingWork": "Ongoing work"
     },
     "toggleSidebar": "Toggle sidebar",
     "breadcrumb": "Breadcrumb"

@@ -8,7 +8,7 @@ import { codeFor, en, expect, newEmail, send, signUp, test } from "./people.ts"
 
 const E1 = work.E1
 const E2 = work.E2
-const { F1, F2, F3, F4, F5 } = memory
+const { F1, F2, F3, F4, F5, F8, F11 } = memory
 const { N1, N2, N3, N5, N6, N7, N8, N9, N10, N11 } = knowledge
 
 /**
@@ -670,6 +670,58 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expect(
         page.getByRole("heading", { name: F5.emptyTitle })
       ).toBeVisible()
+    })
+
+    test("the brand context page", async ({ page }) => {
+      await signUp(page)
+      await page.goto("/en/knowledge/brand")
+      await expect(
+        page.getByRole("heading", { name: F8.emptyTitle })
+      ).toBeVisible()
+      await check(page, "the brand context page, empty")
+      await page.getByRole("button", { name: F8.write }).click()
+      const dialog = page.getByRole("dialog")
+      await expect(dialog.getByLabel(F8.section.voice)).toBeFocused()
+      // Nothing written: the form says so.
+      await dialog.getByRole("button", { name: F8.saveFirst }).click()
+      await expect(dialog.getByText(F8.errors.empty)).toBeVisible()
+      await dialog
+        .getByLabel(F8.section.voice)
+        .fill("Friendly and precise. Short sentences, plain words.")
+      await dialog
+        .getByLabel(F8.section.audience)
+        .fill("Design and product teams of 10 to 200 people in Europe.")
+      await check(page, "the brand context editor")
+      await dialog.getByRole("button", { name: F8.saveFirst }).click()
+      await expect(dialog).toBeHidden()
+      await expect(
+        page.getByText("Short sentences, plain words.")
+      ).toBeVisible()
+      // A second version, then the first brought back as a third: nothing is lost.
+      await page.getByRole("button", { name: F8.edit }).click()
+      await dialog.getByLabel(F8.section.voice).fill("Warm and direct.")
+      await dialog.getByLabel(F8.noteLabel).fill("A warmer voice")
+      await dialog.getByRole("button", { name: F8.save }).click()
+      await expect(dialog).toBeHidden()
+      await expect(page.getByText("Warm and direct.")).toBeVisible()
+      await check(page, "the brand context page")
+      await page.getByRole("button", { name: F8.restore }).click()
+      await expect(
+        page.getByText("Short sentences, plain words.")
+      ).toBeVisible()
+      await expect(page.getByText("Restored version 1")).toBeVisible()
+    })
+
+    test("the ongoing work page", async ({ page }) => {
+      await signUp(page)
+      await page.goto("/en/knowledge/work")
+      // Eve writes ongoing work as it works across chats: a new person has none, and starts in a chat.
+      await expect(
+        page.getByRole("heading", { name: F11.emptyTitle })
+      ).toBeVisible()
+      await check(page, "the ongoing work page, empty")
+      await page.getByRole("button", { name: F11.start }).click()
+      await expect(page).toHaveURL(/\/chat$/)
     })
 
     test("the invitation page", async ({ page, browser }) => {

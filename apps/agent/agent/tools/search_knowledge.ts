@@ -2,6 +2,7 @@ import { embeddingsFromEnv, getDb, searchKnowledge } from "@eve-super-agent/db"
 import { defineDynamic, defineTool } from "eve/tools"
 import { z } from "zod"
 
+import { askFor } from "../lib/approval-policy"
 import {
   citedPassages,
   dataAccess,
@@ -29,6 +30,7 @@ export default defineDynamic(async (ctx) => {
         .max(500)
         .describe("The question, in the words a document would use."),
     }),
+    approval: askFor("read"),
     async execute({ question }) {
       const passages = await searchKnowledge(
         getDb(),

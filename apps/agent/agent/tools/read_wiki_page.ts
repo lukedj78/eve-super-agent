@@ -2,6 +2,7 @@ import { getDb } from "@eve-super-agent/db"
 import { defineDynamic, defineTool } from "eve/tools"
 import { z } from "zod"
 
+import { askFor } from "../lib/approval-policy"
 import {
   dataAccess,
   fenceKnowledge,
@@ -25,6 +26,7 @@ export default defineDynamic(async (ctx) => {
     inputSchema: z.object({
       page: z.string().min(1).max(200).describe("Title, address or id."),
     }),
+    approval: askFor("read"),
     async execute({ page }) {
       const found = await findReadablePage(getDb(), reader, page)
       if (!found.page)

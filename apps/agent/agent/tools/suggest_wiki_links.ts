@@ -2,6 +2,7 @@ import { getDb, suggestLinks } from "@eve-super-agent/db"
 import { defineDynamic, defineTool } from "eve/tools"
 import { z } from "zod"
 
+import { askFor } from "../lib/approval-policy"
 import {
   dataAccess,
   findReadablePage,
@@ -25,6 +26,8 @@ export default defineDynamic(async (ctx) => {
     inputSchema: z.object({
       page: z.string().min(1).max(200).describe("Title, address or id."),
     }),
+    // Suggestions only wait on the page: nothing changes until a person accepts one, so it runs like a read.
+    approval: askFor("read"),
     async execute({ page }) {
       const db = getDb()
       const found = await findReadablePage(db, reader, page)

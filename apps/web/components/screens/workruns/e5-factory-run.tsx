@@ -343,7 +343,7 @@ export function FactoryRunView({
 /** The shape of the loaded page: the head, five stations, what the current one does, the pull request. */
 export function FactoryRunSkeleton() {
   return (
-    <ScreenPageSkeleton>
+    <ScreenPageSkeleton badges>
       <div className="grid gap-6">
         <div className="grid gap-3 md:grid-cols-5">
           {Array.from({ length: 5 }, (_, i) => (

@@ -163,7 +163,11 @@ export function WikiPageView({
   }
 
   const back = (
-    <Button variant="ghost" size="sm" render={<Link href={WIKI_PATH} />}>
+    <Button
+      variant="link-plain"
+      size="inline"
+      render={<Link href={WIKI_PATH} />}
+    >
       <Icon name="arrow-left" />
       {t("back")}
     </Button>
@@ -588,7 +592,7 @@ export function WikiPageView({
 /** The shape of the loaded page: the note and the cards beside it. */
 export function WikiPageSkeleton() {
   return (
-    <ScreenPageSkeleton actions={2}>
+    <ScreenPageSkeleton actions={2} back badges>
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_368px]">
         <Card>
           <CardContent>

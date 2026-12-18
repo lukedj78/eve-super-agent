@@ -397,7 +397,7 @@ function FiguresSkeleton() {
 /** The shape of the loaded page: the health badge, four figures, the form beside the recent checks. */
 export function ServiceStatusSkeleton() {
   return (
-    <ScreenPageSkeleton>
+    <ScreenPageSkeleton badges>
       <div className="grid gap-6">
         <Skeleton shape="pill" className="h-6 w-56" />
         <FiguresSkeleton />

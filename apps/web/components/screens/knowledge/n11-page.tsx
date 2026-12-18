@@ -76,6 +76,7 @@ import {
   type WikiPageItem,
   type WikiProposalItem,
 } from "./wiki-parts"
+import { confirmText } from "@/components/agent/confirm-text"
 
 // N11 · A wiki page (/knowledge/wiki/[slug]): the note with its [[links]], the documents it was written from (marked
 // when one has changed since), and beside it the pages that link here, the pages that name it without a link (link them
@@ -572,6 +573,9 @@ export function WikiPageView({
           <AlertDialogFooter>
             <AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
             <AlertDialogAction
+              data-agent-confirm={confirmText(
+                t("deleteTitle", { title: page.title })
+              )}
               variant="destructive"
               onClick={() =>
                 run(

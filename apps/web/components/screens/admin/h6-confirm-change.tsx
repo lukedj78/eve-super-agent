@@ -24,6 +24,7 @@ import { Input } from "@eve-super-agent/ui/components/input"
 import type { ScreenError } from "../parts"
 import { CapabilitiesView, type Module } from "./h2-capabilities"
 import { Notice } from "./admin-parts"
+import { confirmText } from "@/components/agent/confirm-text"
 
 // H6 · Confirm irreversible change (a dialog, here on H2): before a change that deletes something for good, the
 // person reads what will be lost and types the workspace's name. The same dialog answers an agent's request marked
@@ -95,6 +96,7 @@ export function ConfirmChangeDialog({
           <AlertDialogCancel variant="cancel">{t("cancel")}</AlertDialogCancel>
           {/* A Promise from onConfirm keeps the dialog open, the action waiting, until the change is done. */}
           <AlertDialogAction
+            data-agent-confirm={confirmText(t("title", { name: change.name }))}
             variant="destructive"
             disabled={!matches}
             onClick={() => (matches ? onConfirm?.() : undefined)}

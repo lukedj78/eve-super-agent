@@ -19,8 +19,8 @@ import { personTimeZone } from "./data"
 
 // The schedules page's writes (F5). A schedule is its maker's own: every call reads the tenant and the person again
 // from the session, and the database finds the schedule only for them in that workspace. The answer names a message
-// key (Screens.F5.errors), never a technical message. The run itself is the runner's: it is wired to the agent in its
-// own step, so there is no "run now" here yet.
+// key (Screens.F5.errors), never a technical message. The run itself is the agent's: Run now calls its route from the
+// page (POST /eve/v1/schedules/:id/run), and the agent records the run.
 
 const fail = (error: string) => ({ ok: false as const, error })
 

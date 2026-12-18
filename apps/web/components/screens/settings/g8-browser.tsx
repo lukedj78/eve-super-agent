@@ -87,6 +87,7 @@ import {
   SkeletonRows,
   SkeletonTableRows,
 } from "./skeleton-rows"
+import { confirmText } from "@/components/agent/confirm-text"
 
 // G8 · Browser (/settings/browser): what Eve's browser keeps between tasks: the identities it is signed in with on
 // each site, where its logins come from, the wallet it pays with, and the rules it follows. Follows T22's agent tools
@@ -844,7 +845,13 @@ export function DisconnectManagerDialog({
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel variant="cancel">{t("cancel")}</AlertDialogCancel>
-          <AlertDialogAction variant="destructive" onClick={onConfirm}>
+          <AlertDialogAction
+            data-agent-confirm={confirmText(
+              t("disconnectTitle", { vault: manager })
+            )}
+            variant="destructive"
+            onClick={onConfirm}
+          >
             {t("disconnect")}
           </AlertDialogAction>
         </AlertDialogFooter>

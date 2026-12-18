@@ -124,6 +124,13 @@ export const supportCase = pgTable(
       .notNull(),
     escalatedAt: timestamp("escalated_at", { withTimezone: true }),
     resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+    /** When a person last took it over: the customer's chat says they joined then (I9). */
+    takeoverAt: timestamp("takeover_at", { withTimezone: true }),
+    /**
+     * The hash of the secret the customer's browser keeps for a conversation started on the web chat (I9): only that
+     * browser reads and writes it. Null for conversations of other channels.
+     */
+    accessHash: text("access_hash"),
     resolvedBy: text("resolved_by").references(() => user.id, {
       onDelete: "set null",
     }),
@@ -136,6 +143,14 @@ export const supportCase = pgTable(
     ),
   ]
 )
+
+export type SupportMessageCard = {
+  order: string
+  status: "processing" | "shipped" | "delivered" | "returned" | "cancelled"
+  items: string
+  /** When it shipped or arrived, as an instant: the page writes it in the reader's language. */
+  at: string | null
+}
 
 /** One message of a customer conversation: the customer's, Eve's or a person's, word for word. */
 export const supportMessage = pgTable(
@@ -155,6 +170,8 @@ export const supportMessage = pgTable(
       onDelete: "set null",
     }),
     text: text("text").notNull(),
+    /** An order shown as a card under the text (I9's order update): its number, status and a few facts. */
+    card: jsonb("card").$type<SupportMessageCard>(),
     createdAt: timestamp("created_at", { withTimezone: true })
       .defaultNow()
       .notNull(),

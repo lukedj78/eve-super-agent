@@ -9,6 +9,12 @@
     "intro": "I componenti che l’app usa davvero, nei due temi: colori, tipografia, controlli, stati, overlay, navigazione e le parti della chat."
   },
   "App": {
+    "agentConfirm": {
+      "title": "Un agente chiede",
+      "allowIt": "Lo permetti?",
+      "deny": "Non permettere",
+      "allow": "Permetti"
+    },
     "brand": "Eve",
     "sidebar": "Navigazione principale",
     "groups": {
@@ -510,7 +516,8 @@
       "actionsFor": "Azioni per {email}",
       "resend": "Invia di nuovo",
       "resent": "Invito inviato di nuovo a {email}.",
-      "cancel": "Annulla invito"
+      "cancel": "Annulla invito",
+      "cancelConfirm": "Annullare l’invito per {email}"
     },
     "invite": {
       "title": "Invita un membro",

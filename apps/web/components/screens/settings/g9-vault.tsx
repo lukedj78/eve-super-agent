@@ -76,6 +76,7 @@ import {
   type ScreenError,
 } from "../parts"
 import { SkeletonTableRows } from "./skeleton-rows"
+import { confirmText } from "@/components/agent/confirm-text"
 
 // G9 · Vault (/settings/vault): the logins, cards, addresses and contacts Eve fills in for the person, and the import
 // of saved passwords. It opens only from a private link Eve sends, never in the chat. Follows T28's vault page
@@ -764,6 +765,7 @@ function ItemForm({
             variant="destructive"
             type="button"
             pending={pending}
+            data-agent-confirm={confirmText(t("deleteConfirm"))}
             onClick={() => run(() => onDelete(item.id))}
           >
             {t("delete")}

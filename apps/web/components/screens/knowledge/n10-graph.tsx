@@ -309,8 +309,8 @@ export function GraphSkeleton() {
   return (
     <ScreenPageSkeleton actions={0}>
       <div className="grid gap-4">
-        <div className="flex gap-3">
-          <Skeleton shape="field" className="w-64" />
+        <div className="flex flex-wrap gap-3">
+          <Skeleton shape="field" className="w-64 max-sm:w-full" />
           <Skeleton shape="pill" className="w-56" />
         </div>
         <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">

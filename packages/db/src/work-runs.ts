@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto"
 
-import { and, eq } from "drizzle-orm"
+import { and, eq, sql } from "drizzle-orm"
 
 import type { Db } from "./client.ts"
 import { user } from "./schema/auth.ts"
@@ -207,6 +207,41 @@ export async function recordInvestigation(
   return id
 }
 
+/**
+ * Eve's later word on an investigation it is running (E6): the status, conclusion, evidence and steps so far, in the
+ * workspace that asked. False when there is no such investigation there.
+ */
+export async function updateInvestigation(
+  db: Db,
+  organizationId: string,
+  id: string,
+  input: {
+    status: InvestigationRecord["status"]
+    conclusion?: InvestigationRecord["conclusion"]
+    evidence: EvidenceRecord[]
+    steps: WorkStepRecord[]
+    planned?: number | null
+  }
+): Promise<boolean> {
+  const rows = await db
+    .update(investigation)
+    .set({
+      status: input.status,
+      conclusion: input.conclusion ?? null,
+      evidence: input.evidence,
+      steps: input.steps,
+      ...(input.planned === undefined ? {} : { planned: input.planned }),
+    })
+    .where(
+      and(
+        eq(investigation.organizationId, organizationId),
+        eq(investigation.id, String(id))
+      )
+    )
+    .returning({ id: investigation.id })
+  return rows.length > 0
+}
+
 export type ContentDraftRecord = typeof contentDraft.$inferSelect
 
 export async function getContentDraft(
@@ -256,6 +291,41 @@ export async function recordContentDraft(
     editedAt: input.editedAt ?? new Date(),
   })
   return id
+}
+
+/**
+ * A new version of a draft (E8): its text and the reviewer's verdict on it replace the last version's, and the version
+ * goes up by one. Null when there is no such draft in the workspace.
+ */
+export async function reviseContentDraft(
+  db: Db,
+  organizationId: string,
+  id: string,
+  input: {
+    title: string
+    body: ContentBlockRecord[]
+    verdict?: ContentVerdictRecord | null
+    reviewFailed?: boolean
+  }
+): Promise<number | null> {
+  const [row] = await db
+    .update(contentDraft)
+    .set({
+      title: input.title.slice(0, 300),
+      body: input.body,
+      verdict: input.verdict ?? null,
+      reviewFailed: input.reviewFailed ?? false,
+      version: sql`${contentDraft.version} + 1`,
+      editedAt: new Date(),
+    })
+    .where(
+      and(
+        eq(contentDraft.organizationId, organizationId),
+        eq(contentDraft.id, String(id))
+      )
+    )
+    .returning({ version: contentDraft.version })
+  return row?.version ?? null
 }
 
 /** The words of a piece, counted as a reader would: every run of letters or digits. */

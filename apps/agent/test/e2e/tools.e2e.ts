@@ -4,6 +4,8 @@ import {
   createPage,
   createSchedule,
   createSkill,
+  getContentDraft,
+  getInvestigation,
   getSkill,
   latestScheduleRun,
   indexDocument,
@@ -564,4 +566,137 @@ describe("cards in the reply (B9)", () => {
     )
     expect(turn.text).not.toContain("The card is shown in the chat.")
   }, 60_000)
+})
+
+describe("investigations and drafts kept on their pages (E6, E8)", () => {
+  it("keep an investigation as it runs, with when each source first answered, in the asker's workspace", async () => {
+    const started = await chat(
+      alice,
+      call("save_investigation", {
+        question: "Why did signups drop on December 9?",
+        status: "running",
+        planned: 2,
+        steps: [{ title: "Read the sign-up logs", status: "running" }],
+        evidence: [
+          {
+            source: "Sign-up service logs",
+            kind: "logs",
+            finding: "312 bounced verification emails",
+            state: "supports",
+          },
+        ],
+      })
+    )
+    expect(started.result.interactions).toHaveLength(0)
+    const id = started.text.match(/\/investigate\/([0-9a-f-]{36})/)?.[1]
+    expect(id).toBeTruthy()
+    const first = await getInvestigation(database.db, alpha, id!)
+    expect(first).toMatchObject({ status: "running", place: "web", planned: 2 })
+    expect(first!.askedBy).toBe(alice.userId)
+    const firstAt = first!.evidence[0]!.at
+
+    await chat(
+      alice,
+      call("save_investigation", {
+        id,
+        question: "Why did signups drop on December 9?",
+        status: "done",
+        steps: [{ title: "Read the sign-up logs", status: "done" }],
+        evidence: [
+          {
+            source: "Sign-up service logs",
+            kind: "logs",
+            finding: "312 bounced verification emails",
+            state: "supports",
+          },
+          {
+            source: "Product analytics",
+            kind: "analytics",
+            finding: "Did not answer within 60 s",
+            state: "no-answer",
+          },
+        ],
+        conclusion: {
+          text: "The mail provider bounced verification emails.",
+          confidence: "high",
+          next: "Resend the bounced emails.",
+        },
+      })
+    )
+    const done = await getInvestigation(database.db, alpha, id!)
+    expect(done).toMatchObject({
+      status: "done",
+      conclusion: { confidence: "high" },
+    })
+    expect(done!.evidence.map((item) => item.state)).toEqual([
+      "supports",
+      "no-answer",
+    ])
+    expect(done!.evidence[0]!.at).toBe(firstAt)
+
+    // Another workspace cannot reach it by its id.
+    const other = await chat(
+      bob,
+      call("save_investigation", {
+        id,
+        question: "Taken over",
+        status: "done",
+      })
+    )
+    expect(other.text).toContain("No investigation has that id.")
+    expect(await getInvestigation(database.db, beta, id!)).toBeNull()
+  }, 120_000)
+
+  it("keep a draft with its review, and a revision as the next version", async () => {
+    const first = await chat(
+      alice,
+      call("save_draft", {
+        title: "Introducing Studio 2.0",
+        kind: "Blog post",
+        style: "Announcement",
+        body: [
+          { kind: "paragraph", text: "The best editor in the industry." },
+        ],
+        review: {
+          outcome: "revise",
+          summary: "One claim needs a source.",
+          findings: [
+            {
+              rule: "Claims need a source",
+              quote: "the best editor in the industry",
+              fix: "Name the benchmark.",
+              severity: "high",
+            },
+          ],
+          passed: ["No jargon"],
+        },
+      })
+    )
+    expect(first.result.interactions).toHaveLength(0)
+    const id = first.text.match(/\/content\/([0-9a-f-]{36})/)?.[1]
+    expect(id).toBeTruthy()
+    expect(await getContentDraft(database.db, alpha, id!)).toMatchObject({
+      version: 1,
+      createdBy: alice.userId,
+      verdict: { outcome: "revise" },
+    })
+
+    await chat(
+      alice,
+      call("save_draft", {
+        id,
+        title: "Introducing Studio 2.0",
+        kind: "Blog post",
+        style: "Announcement",
+        body: [{ kind: "paragraph", text: "Opens large files in a second." }],
+        review: null,
+      })
+    )
+    expect(await getContentDraft(database.db, alpha, id!)).toMatchObject({
+      version: 2,
+      verdict: null,
+      reviewFailed: true,
+      body: [{ kind: "paragraph", text: "Opens large files in a second." }],
+    })
+  }, 120_000)
 })

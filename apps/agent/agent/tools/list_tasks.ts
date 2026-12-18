@@ -5,6 +5,7 @@ import { z } from "zod"
 import { createFence } from "../lib/guards"
 import { dataAccess, workspaceToolCaller } from "../lib/knowledge"
 import { taskBrief, visibleTasks } from "../lib/tasks"
+import { askFor } from "../lib/approval-policy"
 
 const fenceTasks = createFence({ label: "tasks", maxChars: 12_000 })
 
@@ -15,6 +16,8 @@ export default defineDynamic(async (ctx) => {
   const access = await dataAccess(ctx, caller)
   if (access.tasks === "none") return null
   return defineTool({
+    // It only reads: the workspace's rule for reading decides (on its own by default).
+    approval: askFor("read"),
     description:
       "List tasks from the workspace's shared task list, with their ids, who each is for, and when it is due.",
     inputSchema: z.object({

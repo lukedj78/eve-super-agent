@@ -9,6 +9,7 @@ import { z } from "zod"
 
 import { workspaceToolCaller } from "../lib/knowledge"
 import { findRepository, repositoryNames } from "../lib/repositories"
+import { askFor } from "../lib/approval-policy"
 
 // Eve adds what it learns about a repository as it works on it (F9): one thing per note, with where it came from. The
 // note shows on the repository's page as written by Eve, and owners and admins edit or remove it there.
@@ -16,6 +17,8 @@ export default defineDynamic(async (ctx) => {
   const caller = await workspaceToolCaller(ctx, "add_repo_note")
   if (!caller) return null
   return defineTool({
+    // It changes notes the whole team reads: a post, which the approval policy (H4) asks about by default.
+    approval: askFor("post"),
     description:
       "Write down one thing you learned about a repository while working on it, so the team and you know it next time: a build or test command, a style rule, a release step, a trap. Only what will stay true; never a secret.",
     inputSchema: z.object({

@@ -12,6 +12,7 @@ import { z } from "zod"
 
 import { createFence } from "../lib/guards"
 import { isSharedSpace, workspaceToolCaller } from "../lib/knowledge"
+import { askFor } from "../lib/approval-policy"
 
 const fenceFile = createFence({ label: "drive-file", maxChars: 60_000 })
 
@@ -25,6 +26,8 @@ export default defineDynamic(async (ctx) => {
   const caller = await workspaceToolCaller(ctx, "drive_files")
   if (!caller) return null
   return defineTool({
+    // It reads, and writes only Eve's working copy, which a person saves: the rule for reading decides.
+    approval: askFor("read"),
     description:
       "Work with the workspace's shared drive through your working copy. `list` shows the files and which you changed; `read` opens a text file by name; `write` puts a new text file or a new version of one in your copy. Your changes go into the drive only when a person saves them on the Files page: tell them so.",
     inputSchema: z.discriminatedUnion("action", [

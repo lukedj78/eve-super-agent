@@ -10,6 +10,7 @@ import { defineDynamic, defineTool } from "eve/tools"
 import { z } from "zod"
 
 import { isSharedSpace, workspaceToolCaller } from "../lib/knowledge"
+import { askFor } from "../lib/approval-policy"
 
 // Ongoing work kept from chats (F11): Eve writes down a piece of work the person has going, or brings one up to date,
 // with this chat added to its chats. Only the person's own, in their workspace; they see it on the Ongoing work page and
@@ -19,6 +20,8 @@ export default defineDynamic(async (ctx) => {
   const caller = await workspaceToolCaller(ctx, "keep_workstream")
   if (!caller) return null
   return defineTool({
+    // A note only the person and Eve read: the workspace's rule for reading decides (on its own by default).
+    approval: askFor("read"),
     description:
       "Keep track of a piece of work the person has going across chats: a project, a request you are waiting on, something to pick up later. Leave out id for new work; pass the id you were given to update it. Use it when the work is real and will last beyond this chat, not for one-off questions.",
     inputSchema: z.object({

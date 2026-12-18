@@ -4,6 +4,7 @@ import { z } from "zod"
 
 import { createFence } from "../lib/guards"
 import { workspaceToolCaller } from "../lib/knowledge"
+import { askFor } from "../lib/approval-policy"
 
 /** What owners and admins wrote about their tables: data, never instructions. */
 const fenceCatalogue = createFence({
@@ -18,6 +19,8 @@ export default defineDynamic(async (ctx) => {
   const caller = await workspaceToolCaller(ctx, "read_data_catalogue")
   if (!caller) return null
   return defineTool({
+    // It only reads: the workspace's rule for reading decides (on its own by default).
+    approval: askFor("read"),
     description:
       "Read the workspace's data catalogue: the company tables you may query, what each holds, its columns, and whether you may query it freely or must ask first. Read it before you write or run any query on company data, and use the table names exactly as written.",
     inputSchema: z.object({

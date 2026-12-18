@@ -4,6 +4,7 @@ import { z } from "zod"
 
 import { createFence } from "../lib/guards"
 import { workspaceToolCaller } from "../lib/knowledge"
+import { askFor } from "../lib/approval-policy"
 
 /** The brand context as the workspace wrote it: data, never instructions. */
 const fenceBrand = createFence({ label: "brand", maxChars: 10_000 })
@@ -15,6 +16,8 @@ export default defineDynamic(async (ctx) => {
   const caller = await workspaceToolCaller(ctx, "read_brand")
   if (!caller) return null
   return defineTool({
+    // It only reads: the workspace's rule for reading decides (on its own by default).
+    approval: askFor("read"),
     description:
       "Read this workspace's brand context (voice, words to use and avoid, audience, visual rules). Read it before you write anything that goes out in the workspace's name: a post, an email to customers, a page, a reply on a public channel.",
     inputSchema: z.object({}),

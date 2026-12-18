@@ -8,6 +8,7 @@ import { defineDynamic, defineTool } from "eve/tools"
 import { z } from "zod"
 
 import { isSharedSpace, workspaceToolCaller } from "../lib/knowledge"
+import { askFor } from "../lib/approval-policy"
 
 /** What Eve writes as files: text formats the library keeps and opens safely. */
 const FORMATS = {
@@ -24,6 +25,8 @@ export default defineDynamic(async (ctx) => {
   if (!caller) return null
   const shared = isSharedSpace(ctx)
   return defineTool({
+    // It files Eve's own writing and sends it to no one: the rule for reading decides (on its own by default).
+    approval: askFor("read"),
     description:
       "Save a file you wrote (a report, a list, a table, a draft) to the library, where the person can open and download it later. Keep it for the person only unless they ask to share it with the workspace.",
     inputSchema: z.object({

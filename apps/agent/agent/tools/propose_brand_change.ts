@@ -8,10 +8,10 @@ import {
   proposeBrand,
 } from "@eve-super-agent/db"
 import { defineDynamic, defineTool } from "eve/tools"
-import { always } from "eve/tools/approval"
 import { z } from "zod"
 
 import { workspaceToolCaller } from "../lib/knowledge"
+import { askFor } from "../lib/approval-policy"
 
 // Eve's change to the brand context (F8): it never edits the brand, it proposes. The proposal waits on the Brand page,
 // section by section, until an owner or admin approves or discards it; a newer proposal replaces the last one. The
@@ -43,11 +43,12 @@ export default defineDynamic(async (ctx) => {
         .optional()
         .describe("A short title for the change."),
     }),
-    approval: {
-      request: always(),
-      prompt: ({ input }) =>
-        `Propose a change to the brand context (${input.sections.map((s) => s.id).join(", ")}) to the workspace admins?`,
-    },
+    // It goes to the admins: a post, which the approval policy (H4) asks about by default.
+    approval: askFor(
+      "post",
+      ({ input }) =>
+        `Propose a change to the brand context (${(input.sections as { id: string }[]).map((s) => s.id).join(", ")}) to the workspace admins?`
+    ),
     async execute({ sections, reason, note }) {
       const db = getDb()
       const current = await getBrand(db, caller.tenantId)

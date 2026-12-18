@@ -40,6 +40,20 @@ async function chat(person: Person, message: string) {
   return { session, result, text }
 }
 
+/** A turn whose tool waits for a yes (the approval policy asks before a post): approved by the same person. */
+async function approved(person: Person, message: string) {
+  const turn = await chat(person, message)
+  if (turn.result.interactions.length === 0) return turn
+  const resumed = await turn.session.respond(
+    turn.result.interactions.map((request) => ({
+      interactionId: request.interactionId,
+      optionId: "approve",
+    }))
+  )
+  await resumed.result()
+  return { ...turn, text: JSON.stringify(await turn.session.snapshot()) }
+}
+
 async function answer(
   turn: Awaited<ReturnType<typeof chat>>,
   optionId: "approve" | "deny"
@@ -192,7 +206,7 @@ describe("repository notes (F9)", () => {
       alice.userId,
       "acme/web"
     )
-    const added = await chat(
+    const added = await approved(
       alice,
       call("add_repo_note", {
         repository: "Acme/Web",
@@ -218,7 +232,7 @@ describe("repository notes (F9)", () => {
       call("read_repo_notes", { repository: "acme/web" })
     )
     expect(other.text).not.toContain("Run pnpm test:e2e")
-    const write = await chat(
+    const write = await approved(
       bob,
       call("add_repo_note", {
         repository: "acme/web",

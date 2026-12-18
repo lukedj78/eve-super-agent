@@ -10,6 +10,7 @@ import { z } from "zod"
 
 import { dataAccess, workspaceToolCaller } from "../lib/knowledge"
 import { assigneeFrom, taskBrief } from "../lib/tasks"
+import { askFor } from "../lib/approval-policy"
 
 // Eve adds a task to the workspace's shared list (T-16, E1), as Eve, for the person unless they name someone else. It
 // shows on the Tasks page at once and anyone can change it there.
@@ -19,6 +20,8 @@ export default defineDynamic(async (ctx) => {
   const access = await dataAccess(ctx, caller)
   if (access.tasks === "none") return null
   return defineTool({
+    // It changes the list the whole team shares: a post, which the approval policy (H4) asks about by default.
+    approval: askFor("post"),
     description:
       "Add a task to the workspace's shared task list. It is for the person you are talking to unless they say otherwise.",
     inputSchema: z.object({

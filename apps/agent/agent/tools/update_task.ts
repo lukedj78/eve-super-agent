@@ -11,6 +11,7 @@ import { z } from "zod"
 
 import { dataAccess, workspaceToolCaller } from "../lib/knowledge"
 import { assigneeFrom, isOwnTask, taskBrief } from "../lib/tasks"
+import { askFor } from "../lib/approval-policy"
 
 // Eve changes a task on the shared list (T-16, E1): marks it done or open again, renames it, moves its day, hands it
 // to someone. Only a task the person's data role lets Eve see (H12). Deleting stays on the Tasks page: never from a chat.
@@ -20,6 +21,8 @@ export default defineDynamic(async (ctx) => {
   const access = await dataAccess(ctx, caller)
   if (access.tasks === "none") return null
   return defineTool({
+    // It changes the list the whole team shares: a post, which the approval policy (H4) asks about by default.
+    approval: askFor("post"),
     description:
       "Change a task on the shared list by its id: mark it done or open, rename it, change its notes, its day or who it is for. List tasks first to get the id.",
     inputSchema: z.object({

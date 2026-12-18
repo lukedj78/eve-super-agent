@@ -40,6 +40,20 @@ async function chat(person: Person, message: string) {
   return { session, result, text }
 }
 
+/** A turn whose tool waits for a yes (the approval policy asks before a post): approved by the same person. */
+async function approved(person: Person, message: string) {
+  const turn = await chat(person, message)
+  if (turn.result.interactions.length === 0) return turn
+  const resumed = await turn.session.respond(
+    turn.result.interactions.map((request) => ({
+      interactionId: request.interactionId,
+      optionId: "approve",
+    }))
+  )
+  await resumed.result()
+  return { ...turn, text: JSON.stringify(await turn.session.snapshot()) }
+}
+
 beforeAll(async () => {
   database = await startDatabase()
   people = createPeople(database.db)
@@ -66,17 +80,17 @@ afterAll(async () => {
 
 describe("task tools (T-16)", () => {
   it("add a task for the person by default, and for a member by email", async () => {
-    const mine = await chat(
+    const mine = await approved(
       alice,
       call("add_task", { title: "Call the printer", due: "2027-01-10" })
     )
     expect(mine.text).toContain('"added":true')
-    const forCarol = await chat(
+    const forCarol = await approved(
       alice,
       call("add_task", { title: "Check the invoice", for: "carol@alpha.test" })
     )
     expect(forCarol.text).toContain('"added":true')
-    const nobodyHere = await chat(
+    const nobodyHere = await approved(
       alice,
       call("add_task", { title: "x", for: "bob@beta.test" })
     )
@@ -115,7 +129,7 @@ describe("task tools (T-16)", () => {
       { userId: bob.userId },
       { title: "Beta secret" }
     )
-    const blocked = await chat(
+    const blocked = await approved(
       alice,
       call("update_task", { id: theirs.id, status: "done" })
     )
@@ -123,7 +137,7 @@ describe("task tools (T-16)", () => {
     const [printer] = (await listTasks(database.db, alpha)).filter(
       (t) => t.title === "Call the printer"
     )
-    const done = await chat(
+    const done = await approved(
       alice,
       call("update_task", { id: printer!.id, status: "done" })
     )

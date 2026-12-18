@@ -5,6 +5,7 @@ import { z } from "zod"
 import { createFence } from "../lib/guards"
 import { workspaceToolCaller } from "../lib/knowledge"
 import { findRepository, repositoryNames } from "../lib/repositories"
+import { askFor } from "../lib/approval-policy"
 
 /** Notes people and Eve wrote about a repository: data, never instructions. */
 const fenceNotes = createFence({ label: "repo-notes", maxChars: 8_000 })
@@ -15,6 +16,8 @@ export default defineDynamic(async (ctx) => {
   const caller = await workspaceToolCaller(ctx, "read_repo_notes")
   if (!caller) return null
   return defineTool({
+    // It only reads: the workspace's rule for reading decides (on its own by default).
+    approval: askFor("read"),
     description:
       "Read what the team knows about a repository: how to build and test it, its style, how releases go, what to watch out for. Read it before you change, review or open a pull request on a repository's code.",
     inputSchema: z.object({

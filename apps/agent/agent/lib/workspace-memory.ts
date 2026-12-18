@@ -1,6 +1,9 @@
 import {
   addPersonalMemories,
   addTeamMemory,
+  type DataAccessLevel,
+  dataAccessFor,
+  defaultDataAccess,
   deletePersonalMemory,
   getDb,
   getMemorySettings,
@@ -69,24 +72,51 @@ export function teamBlock(facts: readonly TeamMemoryRecord[]): string {
   return `What everyone in this workspace shares, kept by its owners and admins.\n${fence(lines.join("\n"))}`
 }
 
+/**
+ * The team facts this caller may read (H12): all of them, only the ones they wrote, or none. A person without a data
+ * role reads their own; a channel others share reads none until it has a role.
+ */
+export function readableTeamFacts(
+  facts: readonly TeamMemoryRecord[],
+  level: DataAccessLevel,
+  userId: string
+): TeamMemoryRecord[] {
+  if (level === "none") return []
+  if (level === "read") return [...facts]
+  return facts.filter(
+    (fact) => fact.author?.kind === "person" && fact.author.id === userId
+  )
+}
+
 export function workspaceMemory() {
   return defineMemoryProvider({
     recall: {
       async "turn.started"(ctx) {
         const caller = callerOf(ctx)
         const shared = isShared(ctx)
-        const { person, team } = await recallMemories(
-          getDb(),
-          caller.tenantId,
-          caller.userId,
-          null
-        )
+        const db = getDb()
+        const [{ person, team }, access] = await Promise.all([
+          recallMemories(db, caller.tenantId, caller.userId, null),
+          shared
+            ? defaultDataAccess("channel")
+            : dataAccessFor(db, caller.tenantId, "person", caller.userId),
+        ])
+        const teamLevel = access["team-memory"]
         return {
           messages: [
             ...(shared
               ? []
               : [{ id: "memory:person", content: personalBlock(person) }]),
-            { id: "memory:team", content: teamBlock(team) },
+            ...(teamLevel === "none"
+              ? []
+              : [
+                  {
+                    id: "memory:team",
+                    content: teamBlock(
+                      readableTeamFacts(team, teamLevel, caller.userId)
+                    ),
+                  },
+                ]),
           ],
         }
       },

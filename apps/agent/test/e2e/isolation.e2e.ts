@@ -1,4 +1,5 @@
 import {
+  addDataRole,
   addPersonalMemories,
   addTeamMemory,
   saveTenantSettings,
@@ -206,6 +207,17 @@ describe("what Eve remembers", () => {
   const BETA_TEAM = "BETA-TEAM-FACT release on Fridays"
 
   beforeAll(async () => {
+    // Carol reads her workspaces' team facts through a data role (H12); without one a person reads only their own.
+    for (const [org, owner] of [
+      [alpha, alice],
+      [beta, bob],
+    ] as const)
+      await addDataRole(database.db, org, owner.userId, {
+        kind: "person",
+        subject: carol.userId,
+        role: "Team reader",
+        access: { "team-memory": "read" },
+      })
     await addPersonalMemories(database.db, alpha, carol.userId, [
       { text: CAROL_ALPHA_FACT, category: "preferences", source: "you" },
     ])
@@ -257,6 +269,21 @@ describe("what Eve remembers", () => {
     } finally {
       await people.setActive(carol, alpha)
     }
+  }, 60_000)
+
+  it("recalls only the team facts a person wrote when they have no data role", async () => {
+    let erin = await people.signIn("erin@alpha.test")
+    await people.addMember(alpha, erin)
+    erin = await people.signIn("erin@alpha.test")
+    await addTeamMemory(
+      database.db,
+      alpha,
+      { userId: erin.userId },
+      { text: "ERIN-TEAM-FACT owns billing" }
+    )
+    const { stream } = await chat(erin, "what does my team know?")
+    expect(stream).toContain("ERIN-TEAM-FACT")
+    expect(stream).not.toContain(ALPHA_TEAM)
   }, 60_000)
 
   it("never shows one workspace's team facts to another", async () => {

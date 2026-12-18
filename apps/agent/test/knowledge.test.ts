@@ -9,10 +9,17 @@ vi.mock("@eve-super-agent/db", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@eve-super-agent/db")>()),
   getDb: () => ({}),
   getTenantSettings,
+  dataAccessFor: (...args: unknown[]) =>
+    (dataAccessFor as (...a: unknown[]) => unknown)(...args),
 }))
 
-const { citedPassages, fenceKnowledge, knowledgeReader, workspaceToolCaller } =
-  await import("../agent/lib/knowledge")
+const {
+  citedPassages,
+  dataAccess,
+  fenceKnowledge,
+  knowledgeReader,
+  workspaceToolCaller,
+} = await import("../agent/lib/knowledge")
 
 const caller = { tenantId: "org-a", userId: "u1", role: "admin" }
 const ctxFor = (tenantId?: string) =>
@@ -34,20 +41,43 @@ afterEach(() => {
   delete process.env.DATABASE_URL
 })
 
+const dataAccessFor = vi.fn(async () => ({
+  documents: "read",
+  wiki: "own",
+  library: "none",
+  tasks: "none",
+  "team-memory": "read",
+}))
+
 describe("who reads knowledge", () => {
-  it("is the person, with their role, in a chat only they read", () => {
-    expect(knowledgeReader(caller, false)).toEqual({
-      organizationId: "org-a",
-      userId: "u1",
-      role: "admin",
-    })
+  it("is the person, with their role and data role", () => {
+    expect(knowledgeReader(caller, { documents: "read", wiki: "own" })).toEqual(
+      {
+        organizationId: "org-a",
+        userId: "u1",
+        role: "admin",
+        dataRole: { documents: "read", wiki: "own" },
+      }
+    )
+  })
+})
+
+describe("what Eve may read (data roles)", () => {
+  it("is the person's role, looked up in their workspace", async () => {
+    const access = await dataAccess(ctxFor("org-a"), caller)
+    expect(access).toMatchObject({ documents: "read", wiki: "own" })
+    expect(dataAccessFor).toHaveBeenCalledWith({}, "org-a", "person", "u1")
   })
 
-  it("is a plain member with no grants in a channel others share, so nothing restricted reaches them", () => {
-    const reader = knowledgeReader(caller, true)
-    expect(reader.organizationId).toBe("org-a")
-    expect(reader.role).toBe("member")
-    expect(reader.userId).not.toBe("u1")
+  it("is nothing in a channel others share until the channel has a role", async () => {
+    dataAccessFor.mockClear()
+    const shared = {
+      ...(ctxFor("org-a") as object),
+      conversation: { space: { type: "shared" } },
+    } as never
+    const access = await dataAccess(shared, caller)
+    expect(Object.values(access).every((level) => level === "none")).toBe(true)
+    expect(dataAccessFor).not.toHaveBeenCalled()
   })
 })
 

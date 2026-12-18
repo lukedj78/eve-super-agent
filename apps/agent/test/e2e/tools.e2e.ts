@@ -1,4 +1,5 @@
 import {
+  addDataRole,
   addDocument,
   createPage,
   indexDocument,
@@ -180,6 +181,7 @@ describe("memory tools", () => {
 describe("knowledge tools", () => {
   let carol: Person // member of Alpha, with a grant to one restricted document
   let dave: Person // member of Alpha, no grants
+  // Both read the workspace's documents and wiki through a data role (H12); without one a person reads only their own.
   const OPEN = "ZEBRA-OPEN handbook: deploys happen on Tuesdays"
   const SECRET_PLAN = "ZEBRA-RESTRICTED salary bands for next year"
   const BETA_DOC = "ZEBRA-BETA roadmap of the other workspace"
@@ -191,6 +193,13 @@ describe("knowledge tools", () => {
     await people.addMember(alpha, dave)
     carol = await people.signIn("carol@alpha.test")
     dave = await people.signIn("dave@alpha.test")
+    for (const person of [carol, dave])
+      await addDataRole(database.db, alpha, alice.userId, {
+        kind: "person",
+        subject: person.userId,
+        role: "Knowledge reader",
+        access: { documents: "read", wiki: "read" },
+      })
     const owner: KnowledgeReader = {
       organizationId: alpha,
       userId: alice.userId,
@@ -260,6 +269,43 @@ describe("knowledge tools", () => {
     expect(asBob.text).toContain("ZEBRA-BETA")
     expect(asBob.text).not.toContain("ZEBRA-OPEN")
   }, 60_000)
+
+  it("follow the person's data role: their own documents without one, none where it says so", async () => {
+    let erin = await people.signIn("erin@alpha.test")
+    let frank = await people.signIn("frank@alpha.test")
+    await people.addMember(alpha, erin)
+    await people.addMember(alpha, frank)
+    erin = await people.signIn("erin@alpha.test")
+    frank = await people.signIn("frank@alpha.test")
+    const mine = await addDocument(
+      database.db,
+      { organizationId: alpha, userId: erin.userId, role: "member" },
+      { title: "Erin notes", kind: "text", content: "ZEBRA-ERIN my notes" }
+    )
+    await indexDocument(database.db, alpha, mine.id, null)
+    await addDataRole(database.db, alpha, alice.userId, {
+      kind: "person",
+      subject: frank.userId,
+      role: "No knowledge",
+      access: { documents: "none", wiki: "none" },
+    })
+    const asErin = await chat(
+      erin,
+      call("search_knowledge", { question: "zebra" })
+    )
+    expect(asErin.text).toContain("ZEBRA-ERIN")
+    expect(asErin.text).not.toContain("ZEBRA-OPEN")
+    const wiki = await chat(erin, call("read_wiki_page", { page: "Deploys" }))
+    expect(wiki.text).not.toContain("We ship on Tuesdays")
+    for (const message of [
+      call("search_knowledge", { question: "zebra" }),
+      call("read_wiki_page", { page: "Deploys" }),
+    ]) {
+      const asFrank = await chat(frank, message)
+      expect(asFrank.text).not.toContain("ZEBRA-")
+      expect(asFrank.text).not.toContain("We ship on Tuesdays")
+    }
+  }, 90_000)
 
   it("read a wiki page of the workspace by its title, and not another workspace's", async () => {
     const read = await chat(dave, call("read_wiki_page", { page: "Deploys" }))

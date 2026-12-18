@@ -746,3 +746,66 @@ describe("the wiki", () => {
     ).rejects.toThrow(KnowledgeInputError)
   })
 })
+
+describe("what Eve reads under a data role (H12)", () => {
+  it("reads everything, only what the person added, or nothing, for documents and wiki alike", async () => {
+    const aliceDoc = await addReady(alice, {
+      title: "Team rota.md",
+      kind: "text",
+      content: "The quokka rota changes every Monday.",
+    })
+    const miaDoc = await addReady(miaInAlpha, {
+      title: "Mia notes.md",
+      kind: "text",
+      content: "My quokka notes for the launch.",
+    })
+    const alicePage = await createPage(ctx.db, alice, {
+      title: "Quokka rota",
+      body: "Mondays.",
+    })
+    const miaPage = await createPage(ctx.db, miaInAlpha, {
+      title: "Quokka notes",
+      body: "Launch.",
+    })
+    const as = (
+      reader: TenantCaller,
+      level: "read" | "own" | "none"
+    ): TenantCaller & {
+      dataRole: { documents: typeof level; wiki: typeof level }
+    } => ({ ...reader, dataRole: { documents: level, wiki: level } })
+    const found = async (reader: TenantCaller) =>
+      new Set(
+        (await searchKnowledge(ctx.db, reader, "quokka", null)).map(
+          (passage) => passage.documentId
+        )
+      )
+    const pages = async (reader: TenantCaller) =>
+      new Set((await listPages(ctx.db, reader)).map((page) => page.id))
+
+    expect(await found(as(miaInAlpha, "read"))).toEqual(
+      new Set([aliceDoc.id, miaDoc.id])
+    )
+    expect(await found(as(miaInAlpha, "own"))).toEqual(new Set([miaDoc.id]))
+    expect(await found(as(miaInAlpha, "none"))).toEqual(new Set())
+    expect(await getDocument(ctx.db, as(miaInAlpha, "own"), aliceDoc.id)).toBe(
+      null
+    )
+
+    expect((await pages(as(miaInAlpha, "read"))).has(alicePage.id)).toBe(true)
+    expect([...(await pages(as(miaInAlpha, "own")))]).toEqual([miaPage.id])
+    expect((await pages(as(miaInAlpha, "none"))).size).toBe(0)
+    expect(await getPage(ctx.db, as(miaInAlpha, "own"), alicePage.id)).toBe(
+      null
+    )
+
+    // The role narrows owners and admins too, and never widens what a member could open without it.
+    expect(await found(as(alice, "own"))).toEqual(new Set([aliceDoc.id]))
+    await setAccess(
+      ctx.db,
+      alice,
+      { documentId: aliceDoc.id },
+      { visibility: "restricted", userIds: [] }
+    )
+    expect((await found(as(miaInAlpha, "read"))).has(aliceDoc.id)).toBe(false)
+  })
+})

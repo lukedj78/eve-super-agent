@@ -3,9 +3,9 @@ import { defineDynamic, defineTool } from "eve/tools"
 import { z } from "zod"
 
 import {
+  dataAccess,
   fenceKnowledge,
   findReadablePage,
-  isSharedSpace,
   knowledgeReader,
   wikiHref,
   workspaceToolCaller,
@@ -15,7 +15,10 @@ import {
 export default defineDynamic(async (ctx) => {
   const caller = await workspaceToolCaller(ctx, "read_wiki_page")
   if (!caller) return null
-  const reader = knowledgeReader(caller, isSharedSpace(ctx))
+  const access = await dataAccess(ctx, caller)
+  // Nothing to read for this caller (H12): the tool is not offered.
+  if (access.wiki === "none") return null
+  const reader = knowledgeReader(caller, access)
   return defineTool({
     description:
       "Read a page of this workspace's wiki by its title, address or id: its text, the pages it links to and from, and the documents it was written from. Cite the page by its title when you use it.",

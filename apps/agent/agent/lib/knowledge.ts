@@ -1,6 +1,11 @@
 import {
+  type DataAccessLevel,
+  dataAccessFor,
+  type DataSourceId,
   type Db,
+  defaultDataAccess,
   findPages,
+  getDb,
   getPage,
   type KnowledgeReader,
   type PageDetail,
@@ -22,25 +27,35 @@ export const fenceKnowledge = createFence({
   maxChars: 12_000,
 })
 
-/** No person has this id: a reader with it opens only what the whole workspace may open. */
-const NOBODY = "shared-space-reader"
+export type DataAccess = Record<DataSourceId, DataAccessLevel>
 
 /**
- * Who reads. In the web chat or a direct message, the person, with their role and grants. In a channel other people share,
- * a plain member with no grants: the reply is read by everyone there, so it may draw only on what the whole workspace
- * may open, never on a document restricted to the person who asked.
+ * What Eve may read for this caller (H12, checked before every query): the person's data role, or their own records
+ * without one. Where other people read the reply (a channel), nothing until the channel has a role; channels get their
+ * roles when Eve answers on the workspace's channels (H7).
  */
+export async function dataAccess(
+  ctx: DynamicCtx,
+  caller: TenantCaller
+): Promise<DataAccess> {
+  if (isSharedSpace(ctx)) return defaultDataAccess("channel")
+  return ctx.memo(
+    ["data-access", caller.tenantId, caller.userId, ctx.turn?.id ?? null],
+    () => dataAccessFor(getDb(), caller.tenantId, "person", caller.userId)
+  )
+}
+
+/** The person reading, with their role and grants, narrowed by their data role. */
 export function knowledgeReader(
   caller: TenantCaller,
-  shared: boolean
+  access: Pick<DataAccess, "documents" | "wiki">
 ): KnowledgeReader {
-  return shared
-    ? { organizationId: caller.tenantId, userId: NOBODY, role: "member" }
-    : {
-        organizationId: caller.tenantId,
-        userId: caller.userId,
-        role: caller.role,
-      }
+  return {
+    organizationId: caller.tenantId,
+    userId: caller.userId,
+    role: caller.role,
+    dataRole: { documents: access.documents, wiki: access.wiki },
+  }
 }
 
 export type Citation = {

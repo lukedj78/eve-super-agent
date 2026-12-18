@@ -235,7 +235,8 @@
     "run": {
       "done": "Done",
       "failed": "Failed",
-      "waiting": "Needs you"
+      "waiting": "Needs you",
+      "answered": "Answered"
     },
     "runTitle": "Last run · {name}",
     "sentTo": "sent to {to}",
@@ -253,7 +254,7 @@
       "daily": "Every day",
       "weekdays": "On weekdays",
       "weekly": "Every week",
-      "monthly": "Every month"
+      "monthly": "Last day of the month"
     },
     "dayLabel": "On",
     "day": {
@@ -278,7 +279,38 @@
     "create": "Create schedule",
     "emptyTitle": "No schedules yet",
     "emptyDescription": "Tell Eve what to do and when, like a report every Monday at 8, and it will run on its own.",
-    "errorTitle": "Schedules could not load"
+    "errorTitle": "Schedules could not load",
+    "editTitle": "Edit schedule",
+    "save": "Save changes",
+    "deleteTitle": "Delete this schedule?",
+    "deleteDescription": "“{name}” stops running and its past runs are deleted. To stop it for a while, turn it off instead.",
+    "deleteConfirm": "Delete schedule",
+    "answeredTitle": "Answer sent",
+    "answeredDescription": "You answered “{answer}”. Eve carries on from there.",
+    "cadence": {
+      "daily": "Every day at {time}",
+      "weekdays": "Weekdays at {time}",
+      "weekly": "{day, select, mon {Every Monday} tue {Every Tuesday} wed {Every Wednesday} thu {Every Thursday} fri {Every Friday} sat {Every Saturday} other {Every Sunday}} at {time}",
+      "monthly": "Last day of the month at {time}"
+    },
+    "todayAt": "Today, {time}",
+    "tomorrowAt": "Tomorrow, {time}",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "duration": "{minutes, plural, =0 {Under a minute} one {# min} other {# min}}",
+    "errors": {
+      "task": "Say what Eve should do, in up to 500 characters.",
+      "day": "Choose the day of the week.",
+      "time": "Choose a time, like 08:30.",
+      "zone": "Your time zone is not one we know. Set it again in your profile.",
+      "repeat": "Choose how often it repeats.",
+      "deliver": "Choose where the result goes.",
+      "answer": "Write an answer of up to 500 characters.",
+      "missing": "This schedule or run is gone. Reload the page.",
+      "signedOut": "Your session has ended. Sign in again.",
+      "notAllowed": "You cannot change this schedule.",
+      "generic": "That did not go through. Try again."
+    }
   },
   "F6": {
     "title": "Sources",

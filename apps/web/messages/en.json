@@ -16,8 +16,7 @@
       "work": "Work",
       "knowledge": "Knowledge",
       "settings": "Settings",
-      "admin": "Admin",
-      "knowledge": "Knowledge"
+      "admin": "Admin"
     },
     "nav": {
       "chat": "Chat",
@@ -31,7 +30,8 @@
       "teamMemory": "Team memory",
       "documents": "Documents",
       "wiki": "Wiki",
-      "skills": "Skills"
+      "skills": "Skills",
+      "schedules": "Schedules"
     },
     "toggleSidebar": "Toggle sidebar",
     "breadcrumb": "Breadcrumb"

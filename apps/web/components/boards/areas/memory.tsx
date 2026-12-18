@@ -15,6 +15,7 @@ import {
 } from "@/components/screens/memory/f4-skills"
 import {
   SchedulesSkeleton,
+  ScheduleDialog,
   SchedulesView,
 } from "@/components/screens/memory/f5-schedules"
 import {
@@ -72,6 +73,7 @@ import {
 import type { BoardArea } from "../registry"
 
 const noop = () => {}
+const saved = async () => ({ ok: true as const })
 const STATES = ["ready", "loading", "empty", "error"] as const
 
 export const MEMORY: BoardArea = {
@@ -188,15 +190,23 @@ export const MEMORY: BoardArea = {
         state === "loading" ? (
           <SchedulesSkeleton />
         ) : (
-          <SchedulesView
-            schedules={state === "empty" ? [] : SCHEDULES}
-            run={
-              state === "extra-waiting" ? SCHEDULE_RUN_WAITING : SCHEDULE_RUN
-            }
-            draft={state === "extra-create" ? SCHEDULE_DRAFT : undefined}
-            error={state === "error" ? LOAD_ERROR : undefined}
-            onRetry={noop}
-          />
+          <>
+            <SchedulesView
+              schedules={state === "empty" ? [] : SCHEDULES}
+              run={
+                state === "extra-waiting" ? SCHEDULE_RUN_WAITING : SCHEDULE_RUN
+              }
+              error={state === "error" ? LOAD_ERROR : undefined}
+              onRunNow={noop}
+              onRetry={noop}
+            />
+            <ScheduleDialog
+              schedule={state === "extra-create" ? SCHEDULE_DRAFT : null}
+              mode="new"
+              onClose={noop}
+              onSave={saved}
+            />
+          </>
         ),
     },
     {

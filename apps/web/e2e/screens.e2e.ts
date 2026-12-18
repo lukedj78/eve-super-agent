@@ -8,7 +8,7 @@ import { codeFor, en, expect, newEmail, send, signUp, test } from "./people.ts"
 
 const E1 = work.E1
 const E2 = work.E2
-const { F1, F2, F3, F4 } = memory
+const { F1, F2, F3, F4, F5 } = memory
 const { N1, N2, N3, N5, N6, N7, N8, N9, N10, N11 } = knowledge
 
 /**
@@ -390,9 +390,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expect(page.getByText(N11.noBacklinks)).toBeVisible()
       await check(page, "a wiki page")
       await page.getByRole("button", { name: N11.publish }).click()
-      await expect(
-        page.getByRole("button", { name: N11.publish })
-      ).toBeHidden()
+      await expect(page.getByRole("button", { name: N11.publish })).toBeHidden()
       // N8, editing
       await page.getByRole("link", { name: N11.edit }).click()
       await expect(page.getByLabel(N8.pageTitle)).toHaveValue("Refunds")
@@ -600,6 +598,77 @@ for (const colorScheme of ["light", "dark"] as const) {
         .click()
       await expect(
         page.getByRole("heading", { name: F4.emptyTitle })
+      ).toBeVisible()
+    })
+
+    test("the schedules page", async ({ page }) => {
+      await signUp(page)
+      await page.goto("/en/schedules")
+      await expect(
+        page.getByRole("heading", { name: F5.emptyTitle })
+      ).toBeVisible()
+      await check(page, "the schedules page, empty")
+      await page.getByRole("button", { name: F5.new }).click()
+      const dialog = page.getByRole("dialog")
+      await expect(dialog.getByLabel(F5.taskLabel)).toBeFocused()
+      // Nothing to do yet: the form says so under the field.
+      await dialog.getByRole("button", { name: F5.create }).click()
+      await expect(dialog.getByText(F5.errors.task)).toBeVisible()
+      await dialog
+        .getByLabel(F5.taskLabel)
+        .fill("Send me the signups and revenue of the week, with what changed")
+      await dialog.getByLabel(F5.timeLabel, { exact: true }).fill("08:30")
+      await check(page, "the new schedule dialog")
+      await dialog.getByRole("button", { name: F5.create }).click()
+      await expect(dialog).toBeHidden()
+      const row = page
+        .getByText("Every Monday at 08:30")
+        .filter({ visible: true })
+      await expect(row).toBeVisible()
+      await check(page, "the schedules page")
+      // Paused with its switch: no next run until it is on again.
+      const name =
+        "Send me the signups and revenue of the week, with what changed"
+      const toggle = page
+        .getByRole("switch", { name: F5.activeLabel.replace("{name}", name) })
+        .filter({ visible: true })
+      await toggle.click()
+      await expect(toggle).not.toBeChecked()
+      await expect(
+        page.getByText(F5.paused, { exact: false }).filter({ visible: true })
+      ).toBeVisible()
+      await page.reload()
+      await expect(
+        page
+          .getByRole("switch", { name: F5.activeLabel.replace("{name}", name) })
+          .filter({ visible: true })
+      ).not.toBeChecked()
+      // Changed to every day: the row says so.
+      const menu = page
+        .getByRole("button", { name: F5.menu.replace("{name}", name) })
+        .filter({ visible: true })
+      await menu.click()
+      await page.getByRole("menuitem", { name: F5.edit }).click()
+      await expect(
+        dialog.getByRole("heading", { name: F5.editTitle })
+      ).toBeVisible()
+      await dialog.getByRole("combobox", { name: F5.repeatLabel }).click()
+      await page.getByRole("option", { name: F5.repeat.daily }).click()
+      await dialog.getByRole("button", { name: F5.save }).click()
+      await expect(dialog).toBeHidden()
+      await expect(
+        page.getByText("Every day at 08:30").filter({ visible: true })
+      ).toBeVisible()
+      // Deleted after the question: the page is empty again.
+      await menu.click()
+      await page.getByRole("menuitem", { name: F5.delete }).click()
+      await check(page, "the delete schedule confirmation")
+      await page
+        .getByRole("alertdialog")
+        .getByRole("button", { name: F5.deleteConfirm })
+        .click()
+      await expect(
+        page.getByRole("heading", { name: F5.emptyTitle })
       ).toBeVisible()
     })
 

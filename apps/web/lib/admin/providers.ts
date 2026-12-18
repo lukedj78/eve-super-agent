@@ -15,22 +15,14 @@ import {
 } from "@eve-super-agent/db"
 import { getFormatter } from "next-intl/server"
 
-import type {
-  Provider,
-  Routing,
-} from "@/components/screens/admin/h3-providers"
+import type { Provider, Routing } from "@/components/screens/admin/h3-providers"
 import { isManager } from "@/lib/admin/audit"
 import { personTimeZone } from "@/lib/schedules/data"
+import { serverSecret } from "@/lib/server-secret"
 import { getSessionTenant } from "@/lib/session"
 
 // Model providers (H3): the workspace's keys as the page shows them (never the key itself), the routing, and the check
 // that asks a provider for its list of models with the key, which is free and runs no model.
-
-/** The server's secret that seals the keys: its own if set, else Better Auth's. Null when neither is set. */
-export function keysSecret(): string | null {
-  const secret = process.env.EVE_SECRETS_KEY || process.env.BETTER_AUTH_SECRET
-  return secret && secret.length >= 32 ? secret : null
-}
 
 export type ProvidersPage = {
   providers: Provider[]
@@ -60,27 +52,26 @@ export async function getProvidersPage(
       day: "numeric",
       ...(date.getFullYear() === now.getFullYear() ? {} : { year: "numeric" }),
     })
-  const providers = keys.map(
-    (key): Provider => ({
-      id: key.provider,
-      name: MODEL_PROVIDER_NAMES[key.provider],
-      key: "saved",
-      savedBy: key.savedByName,
-      savedOn: day(key.savedAt),
-      status: key.status,
-      usedFor: (["chat", "browser", "code"] as const).filter(
-        (job) => routing[job] === key.provider && key.status === "working"
-      ),
-      lastCheck: key.checkedAt
-        ? format.relativeTime(key.checkedAt, now)
-        : undefined,
-    })
-  )
+  const providers = keys.map((key): Provider => ({
+    id: key.provider,
+    name: MODEL_PROVIDER_NAMES[key.provider],
+    key: "saved",
+    savedBy: key.savedByName,
+    savedOn: day(key.savedAt),
+    status: key.status,
+    usedFor: (["chat", "browser", "code"] as const).filter(
+      (job) => routing[job] === key.provider && key.status === "working"
+    ),
+    lastCheck: key.checkedAt
+      ? format.relativeTime(key.checkedAt, now)
+      : undefined,
+  }))
   return {
     providers,
-    routing: MODEL_JOBS.map(
-      (job): Routing => ({ job, provider: routing[job] ?? "default" })
-    ),
+    routing: MODEL_JOBS.map((job): Routing => ({
+      job,
+      provider: routing[job] ?? "default",
+    })),
     addable: MODEL_PROVIDERS.filter(
       (id) => !keys.some((key) => key.provider === id)
     ).map((id) => ({ id, name: MODEL_PROVIDER_NAMES[id] })),
@@ -95,7 +86,7 @@ export async function checkProviderKey(
   organizationId: string,
   provider: ModelProvider
 ): Promise<"working" | "rejected" | "unreachable"> {
-  const secret = keysSecret()
+  const secret = serverSecret()
   if (!secret) return "unreachable"
   const db = getDb()
   const key = await readProviderKey(db, secret, organizationId, provider)

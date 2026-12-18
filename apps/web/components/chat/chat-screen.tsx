@@ -87,10 +87,13 @@ export function ChatScreen({
   sessionId,
   name,
   workspace,
+  draft,
 }: {
   sessionId?: string
   name?: string | undefined
   workspace?: string | undefined
+  /** A first message to start from, not sent until the person sends it. */
+  draft?: string | undefined
 }) {
   const t = useTranslations("Chat")
   const locale = useLocale()
@@ -215,9 +218,7 @@ export function ChatScreen({
                 className="m-0 text-(length:--text-heading) leading-(--leading-heading) font-(--font-weight-heading) md:text-(length:--text-heading-lg) md:leading-(--leading-heading-lg)"
                 suppressHydrationWarning
               >
-                {name
-                  ? t(`greetings.${partOfDay()}`, { name })
-                  : t("greeting")}
+                {name ? t(`greetings.${partOfDay()}`, { name }) : t("greeting")}
               </h1>
               <p className="m-0 text-muted-foreground">
                 {workspace ? t("workOn", { workspace }) : t("hint")}
@@ -285,6 +286,7 @@ export function ChatScreen({
           disabled={resuming || missing}
           onSend={send}
           onStop={() => void agent.cancel()}
+          draft={draft}
         />
       </div>
     </div>

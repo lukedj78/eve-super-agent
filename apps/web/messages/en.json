@@ -39,7 +39,9 @@
       "audit": "Audit trail",
       "approvals": "Approval policy",
       "context": "Agent context",
-      "providers": "Model providers"
+      "integrations": "Integrations",
+      "providers": "Model providers",
+      "setup": "Setup"
     },
     "toggleSidebar": "Toggle sidebar",
     "breadcrumb": "Breadcrumb"

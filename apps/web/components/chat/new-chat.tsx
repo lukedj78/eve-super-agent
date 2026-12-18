@@ -8,9 +8,18 @@ import { ChatScreen } from "./chat-screen"
 export function NewChat({
   name,
   workspace,
+  draft,
 }: {
   name?: string | undefined
   workspace?: string | undefined
+  draft?: string | undefined
 }) {
-  return <ChatScreen key={useFreshKey()} name={name} workspace={workspace} />
+  return (
+    <ChatScreen
+      key={useFreshKey()}
+      name={name}
+      workspace={workspace}
+      draft={draft}
+    />
+  )
 }

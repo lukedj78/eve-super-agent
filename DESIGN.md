@@ -153,6 +153,20 @@ L'item `agent` fornisce bridge, conferma azioni (confirm-store/confirm) e dipend
 - **Stato vuoto in una card**: `Empty size="sm"` con le sue quattro parti; l'azione dello stato vuoto prende il posto di quella della `CardAction`.
 - **Caricamento**: la stessa colonna, la testata vera e le card con i loro campi o righe come `Skeleton` della stessa misura. **Errore**: la testata vera e un `Alert destructive` con "Try again".
 
+## Integrazioni (G2)
+- **Della persona**: ogni collegamento è suo nel workspace; nessun altro lo vede. Due `Card size="sm"` (Google Workspace, poi strumenti di lavoro) di `Item size="sm"` con l'icona del servizio, il nome con lo stato (`Badge success` Connected, `destructive` Needs attention, `secondary` Read only per Contacts), sotto l'account e quando ha risposto l'ultima volta ("Checked today at 9:12", "Last worked Dec 15"), a destra Test connection `outline sm` (o Reconnect con `refresh-cw` se va sistemato) e Disconnect `ghost sm`.
+- **Collegare**: Connect `outline sm` porta alla pagina del servizio dove si dà il permesso (OAuth); al ritorno un `Alert soft-tone` sopra le carte dice com'è andata (collegato `success`; permesso negato o errore `destructive`) e l'indirizzo se lo dimentica. Un servizio senza app OAuth sul server dice "Not set up on this server yet" e non ha Connect.
+- **Test**: chiede al servizio chi è con i token salvati (gratis, solo lettura; prima li rinnova se scaduti). L'esito va sotto la riga in un `Alert inset`: passato con l'account, rifiutato (la riga passa a Needs attention) o non raggiunto (non cambia niente).
+- **Scollegare** chiede in un `AlertDialog destructive` che cosa smette e quante attività pianificate si mettono in pausa (quelle che pubblicano in un canale, con Slack); poi i token si cancellano e si chiede al servizio di revocarli.
+- **Vuoto**: "Nothing connected yet" con "Connect Google" giallo sopra le due carte, se Google è attivo sul server.
+
+## Configurazione (G5)
+- **Solo proprietari e amministratori**, in Amministrazione (`/admin/setup`, icona `wrench`); per un membro la pagina non esiste.
+- **Controlli veri, sul server a ogni apertura**, di nuovo da soli ogni minuto e con "Check again" `outline` in testata: accesso solo su invito (`SIGNUP_MODE=invite`), l'indirizzo dell'app impostato (`BETTER_AUTH_URL` o quello di Vercel), GitHub e Slack collegati in Integrazioni (G2) da chi guarda. Cambiato dalla tavola: niente app GitHub da installare (arriva con il modulo di codice) e niente progetto Vercel da cercare, che chiederebbe una chiave di Vercel.
+- **Passo fallito**: l'`Alert inset destructive` sotto la riga dice che cosa cambiare; per accesso e indirizzo il rimedio è una variabile dove gira Eve, quindi la riga non ha bottoni. GitHub e Slack portano a Integrazioni ("Open integrations" se rifiutato, "Show me how" se mancante).
+- **Primo compito**: quando i quattro controlli passano, il campo con un primo compito scritto per chi lo legge e "Run first task" giallo aprono una chat nuova con il testo nel campo; parte solo quando la persona lo manda, così niente gira (e niente costa) da solo.
+- **Questo workspace**: nome, regione (quella di Vercel, "Not on Vercel" in locale), proprietari e amministratori, ora dell'ultimo controllo nel fuso di chi guarda.
+
 ## Contesto dell'agente (G3)
 - **Della persona**, in un workspace: nessun altro lo legge, nemmeno proprietari e amministratori. La prima visita parte dal profilo (nome e indirizzo di accesso) con la frase che dice perché compilarlo.
 - **Due colonne da 1024px**: a sinistra la `Card size="sm"` con il modulo (nome dell'agente e il tuo, "About you" `Textarea`, email e telefono, indirizzo, data di nascita come GG/MM/AAAA), Salva giallo nel piede con a sinistra "Changes not saved yet" o "Only you and Eve see this."; a destra "What Eve may use" (`SettingsList` con tre switch che valgono subito).

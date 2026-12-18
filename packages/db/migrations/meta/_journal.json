@@ -99,6 +99,13 @@
       "when": 1797564517751,
       "tag": "0013_model_providers",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797565800451,
+      "tag": "0014_integrations",
+      "breakpoints": true
     }
   ]
 }

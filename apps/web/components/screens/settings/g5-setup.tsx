@@ -58,6 +58,8 @@ export type SetupStep = {
   status: "passed" | "checking" | "failed" | "waiting"
   /** What the check found (a project, an app, a workspace), put into the step's sentence. */
   target?: string
+  /** True when the fix is a change where Eve runs, said under the row: no button leads anywhere. */
+  fixedElsewhere?: boolean
 }
 
 export type SetupFacts = {
@@ -233,7 +235,7 @@ function Step({
         </ItemTitle>
         <ItemDescription>{said}</ItemDescription>
       </ItemContent>
-      {!last && step.status !== "passed" && (
+      {!last && step.status !== "passed" && !step.fixedElsewhere && (
         <ItemActions>
           {step.status === "failed" ? (
             <Button

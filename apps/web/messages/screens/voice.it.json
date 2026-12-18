@@ -61,10 +61,10 @@
     "rejected": "Rifiutato",
     "listening": "Di' «approva» o «rifiuta», oppure tocca un pulsante.",
     "unclear": "Eve ha sentito «{heard}». Di' «approva» o «rifiuta», oppure tocca un pulsante.",
-    "approvedByVoice": "Hai detto «approva». Eve ha inviato il messaggio.",
-    "approvedByTap": "Hai toccato Approva. Eve ha inviato il messaggio.",
-    "rejectedByVoice": "Hai detto «rifiuta». Non è stato inviato nulla.",
-    "rejectedByTap": "Hai toccato Rifiuta. Non è stato inviato nulla.",
+    "approvedByVoice": "Hai detto «approva». Eve va avanti.",
+    "approvedByTap": "Hai toccato Approva. Eve va avanti.",
+    "rejectedByVoice": "Hai detto «rifiuta». Eve non lo farà.",
+    "rejectedByTap": "Hai toccato Rifiuta. Eve non lo farà.",
     "approve": "Approva",
     "reject": "Rifiuta"
   }

@@ -16,6 +16,7 @@ import { baseURL } from "./env.ts"
 import { codeFor, en, expect, newEmail, send, signUp, test } from "./people.ts"
 
 const C1 = voice.C1
+const C2 = voice.C2
 const { D1, D2 } = browserScreens
 const { B4, B5, B6, B7, B8, B9, B10, B11, B12, B13, B14, B15, B16, B17 } = chat
 const { K1, K2, K3 } = support
@@ -956,11 +957,41 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expect(
         page.getByRole("switch", { name: H2.modules.voice.name })
       ).toBeChecked()
-      // With the module on, what is missing is the deployment's voice engine.
+      // With the module on and this deployment's engine (the browser's, EVE_VOICE=browser), a call can start.
       await page.goto("/en/voice")
-      await expect(page.getByText(C1.missing.engine)).toBeVisible()
-      await expect(page.getByRole("button", { name: C1.start })).toHaveCount(0)
-      await check(page, "voice without an engine")
+      await expect(page.getByText(C1.startTitle)).toBeVisible()
+      await check(page, "voice ready to call")
+      await page.getByRole("button", { name: C1.start }).click()
+      await expect(
+        page.getByText(C1.status.live, { exact: true })
+      ).toBeVisible()
+      // What the person says reaches Eve as a chat message; typed here, as a test has no voice.
+      await page.getByRole("button", { name: C1.bar.keyboard }).click()
+      const say = async (text: string) => {
+        await page.getByRole("textbox", { name: C1.bar.message }).fill(text)
+        await page.getByRole("button", { name: C1.bar.send }).click()
+      }
+      await say("What is on today?")
+      await expect(
+        page.getByText("You asked: What is on today?").filter({ visible: true })
+      ).toBeVisible()
+      // A step that waits on an approval (C2): only "approve" or "reject" answers it.
+      await say("SEND Launch update")
+      await expect(page.getByText(C2.waiting)).toBeVisible()
+      await say("maybe")
+      await expect(
+        page.getByText(C2.unclear.replace("{heard}", "maybe"))
+      ).toBeVisible()
+      await check(page, "a call waiting on an approval")
+      await page.getByRole("button", { name: C2.approve, exact: true }).click()
+      await expect(page.getByText(C2.approvedByTap)).toBeVisible()
+      await expect(
+        page.getByText(/^Done:/).filter({ visible: true })
+      ).toBeVisible()
+      await page.getByRole("button", { name: C1.bar.end, exact: true }).click()
+      await expect(
+        page.getByText(C1.status.ended, { exact: true })
+      ).toBeVisible()
     })
 
     test("the chat's questions, approvals, memory and failures", async ({

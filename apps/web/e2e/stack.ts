@@ -77,6 +77,8 @@ const app = spawn(
         (_, i) => `+120255501${String(i + 50)}`
       ).join(","),
       EVE_AGENT_EMAIL: "",
+      // Calls (C1, C2) hear through the browser, which costs nothing; the tests type instead of speaking.
+      EVE_VOICE: "browser",
       // The agent is already up: any value keeps `next start` from starting apps/agent itself.
       EVE_NEXT_PRODUCTION_ORIGIN: `http://127.0.0.1:${agentPort}`,
     },

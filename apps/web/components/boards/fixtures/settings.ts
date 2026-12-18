@@ -106,6 +106,7 @@ export const SETUP_DONE: readonly SetupStep[] = SETUP_FAILED.map((step) =>
 export const AGENT_NUMBER: AgentNumber = {
   number: "+1 (202) 555-0188",
   yourPhone: "+1 (202) 555-0147",
+  phoneVerified: true,
   card: { name: "Eve", email: "eve@acme.example", organisation: "Acme Studio" },
   texts: true,
   calls: false,

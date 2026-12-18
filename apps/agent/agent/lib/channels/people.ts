@@ -1,5 +1,7 @@
 import {
   type ChannelKindInstalled,
+  confirmPhoneByText,
+  type PhoneConfirmation,
   type ChannelMember,
   findChannelMember,
   findChannelWorkspace,
@@ -97,7 +99,7 @@ export function personAuth(
 
 /**
  * The auth of a person texting their own agent number (I4), or null: the number must be theirs with texts on (G6), and
- * the text must come from the phone they saved in their context (G3). Their time zone rides along for the times Eve
+ * the text must come from the phone they saved in their context (G3) and proved with a code. Their time zone rides along for the times Eve
  * writes back.
  */
 export async function textsAuth(
@@ -110,6 +112,19 @@ export async function textsAuth(
   return personAuth("texts", person.organizationId, person, {
     ...(person.timezone ? { timezone: person.timezone } : {}),
   })
+}
+
+/**
+ * A text that may prove the sender's phone (T6 defect, M-14): the code the person got on the agent number page (G6),
+ * sent from the phone saved in their context to their own number. Null for anyone else.
+ */
+export async function phoneProof(
+  to: string | undefined,
+  from: string,
+  body: string
+): Promise<PhoneConfirmation | null> {
+  if (!to || !ready()) return null
+  return confirmPhoneByText(getDb(), to, from, body)
 }
 
 /**

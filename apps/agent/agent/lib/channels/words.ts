@@ -19,6 +19,10 @@ export type ChannelWords = {
   webLink: string
   webLinkNote: string
   approvedOnWeb: (time: string) => string
+  /** A phone proved by texting its code (T6 defect, M-14). */
+  phoneProved: string
+  /** A text from the phone being proved that is not its code, or a code that ran out. */
+  phoneCodeWrong: string
   declinedOnWeb: (time: string) => string
 }
 
@@ -45,6 +49,10 @@ const WORDS: Record<ChannelLocale, ChannelWords> = {
     webLink: "Answer on the web",
     webLinkNote: "Opens in Eve on the web, signed in as you",
     approvedOnWeb: (time: string) => `Approved on the web at ${time}`,
+    phoneProved:
+      "Your phone is proved. From now on Eve answers your texts to this number.",
+    phoneCodeWrong:
+      "That is not the code, or it ran out. Get a new code on the Agent number page and text it again.",
     declinedOnWeb: (time: string) => `Declined on the web at ${time}`,
   },
   it: {
@@ -71,6 +79,10 @@ const WORDS: Record<ChannelLocale, ChannelWords> = {
     webLink: "Rispondi sul web",
     webLinkNote: "Si apre in Eve sul web, con il tuo accesso",
     approvedOnWeb: (time: string) => `Approvato sul web alle ${time}`,
+    phoneProved:
+      "Il tuo telefono è provato. Da ora Eve risponde ai tuoi messaggi a questo numero.",
+    phoneCodeWrong:
+      "Non è il codice, oppure è scaduto. Chiedi un nuovo codice nella pagina Numero dell'agente e mandalo di nuovo.",
     declinedOnWeb: (time: string) => `Rifiutato sul web alle ${time}`,
   },
 }

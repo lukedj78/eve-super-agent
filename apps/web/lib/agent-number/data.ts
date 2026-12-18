@@ -76,7 +76,8 @@ export async function getAgentNumberPage(): Promise<AgentNumberPage> {
       .where(eq(schema.organization.id, organizationId))
       .limit(1),
   ])
-  const { number, texts, calls } = claim.record
+  const { number, texts, calls, verifiedPhone } = claim.record
+  const yourPhone = context?.details.phone.trim() ?? ""
   return {
     state: "ready",
     dial: number,
@@ -84,7 +85,10 @@ export async function getAgentNumberPage(): Promise<AgentNumberPage> {
     admins: [],
     agent: {
       number: formatPhoneNumber(number),
-      yourPhone: context?.details.phone.trim() ?? "",
+      yourPhone,
+      phoneVerified:
+        verifiedPhone !== null &&
+        parseNumberPool(yourPhone)[0] === verifiedPhone,
       card: {
         name: context?.details.agentName.trim() || "Eve",
         email: agentEmail(),

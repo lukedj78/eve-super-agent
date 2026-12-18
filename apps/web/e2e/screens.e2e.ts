@@ -323,6 +323,27 @@ for (const colorScheme of ["light", "dark"] as const) {
         .getByRole("button", { name: `${G6.addPhone}: ${G6.yourPhone}` })
         .click()
       await expect(page.getByRole("heading", { name: G3.title })).toBeVisible()
+      // A phone saved in Agent context is not enough (T6 defect, M-14): the page asks to prove it with a code texted
+      // from it, and shows the code once asked for.
+      await page
+        .getByRole("textbox", { name: G3.phone })
+        .fill("+44 7700 900123")
+      await page.getByRole("button", { name: G3.save }).click()
+      await expect(page.getByText(G3.savedTitle)).toBeVisible()
+      await page.goto("/en/settings/channels/number")
+      const title = G6.verifyTitle.replace("{phone}", "+44 7700 900123")
+      // In the page itself: a phone can still hold the page it came from for a moment while it leaves.
+      const main = page.getByRole("main")
+      await expect(main.getByText(title)).toBeVisible()
+      await expect(
+        main.getByText(G6.phoneUnverified.replace("{phone}", "+44 7700 900123"))
+      ).toBeVisible()
+      await main.getByRole("button", { name: G6.getCode }).click()
+      await expect(main.getByText(/^\d{6}$/)).toBeVisible()
+      await expect(
+        main.getByRole("button", { name: G6.textCode })
+      ).toBeVisible()
+      await check(page, "the agent number page, proving the phone")
     })
 
     test("the vault page", async ({ page }) => {

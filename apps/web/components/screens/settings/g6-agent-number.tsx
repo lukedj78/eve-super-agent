@@ -1,6 +1,12 @@
 "use client"
 
 import { useTranslations } from "next-intl"
+import {
+  Alert,
+  AlertAction,
+  AlertDescription,
+  AlertTitle,
+} from "@eve-super-agent/ui/components/alert"
 import { Avatar, AvatarFallback } from "@eve-super-agent/ui/components/avatar"
 import { Badge } from "@eve-super-agent/ui/components/badge"
 import { Button } from "@eve-super-agent/ui/components/button"
@@ -13,6 +19,7 @@ import {
   CardTitle,
 } from "@eve-super-agent/ui/components/card"
 import { Icon } from "@eve-super-agent/ui/components/icon"
+import { Kbd } from "@eve-super-agent/ui/components/kbd"
 import { Skeleton } from "@eve-super-agent/ui/components/skeleton"
 import { Stat, StatLabel, StatValue } from "@eve-super-agent/ui/components/stat"
 import { SettingsList } from "@/components/blocks/settings-list-01/settings-list"
@@ -30,11 +37,15 @@ import { SkeletonCardHead, SkeletonRows } from "./skeleton-rows"
 // card to save it under a name. Follows T21's "Your agent's number" page (ready, unavailable, setup required, open
 // iMessage). Ours: the contact card is shown as it will appear on the phone, the number's channels are switches
 // (settings-list-01), and the two states without a number each say who acts next: try again later, or an admin.
+// T6 recognised a person by the phone typed on their profile, with no code (M-14): here Eve answers texts only from a
+// phone the person proved is theirs, by texting a code from it to this number. Until then the page asks for that.
 
 export type AgentNumber = {
   number: string
   /** The person's own phone, recognised as them; empty until they add it in Agent context (G3). */
   yourPhone: string
+  /** They texted a code from `yourPhone` to this number: Eve answers texts from it. */
+  phoneVerified: boolean
   /** `email` is shown only when the deployment gives Eve an address. */
   card: { name: string; email?: string; organisation: string }
   texts: boolean
@@ -42,6 +53,9 @@ export type AgentNumber = {
 }
 
 export type AgentNumberState = "ready" | "unavailable" | "setup-required"
+
+/** A code to text from the phone, while it works. */
+export type PhoneCheckCode = { code: string; minutes: number }
 
 export function AgentNumberView({
   state = "ready",
@@ -54,6 +68,10 @@ export function AgentNumberView({
   onDownloadCard,
   onChannelsChange,
   onChangePhone,
+  check,
+  checkFailed,
+  onGetCode,
+  onTextCode,
   onTryAgain,
   onAskAdmin,
   onRetry,
@@ -70,6 +88,13 @@ export function AgentNumberView({
   onDownloadCard?: () => void
   onChannelsChange?: (channels: { texts: boolean; calls: boolean }) => void
   onChangePhone?: () => void
+  /** The code to text, once asked for. */
+  check?: PhoneCheckCode
+  /** Asking for a code failed. */
+  checkFailed?: boolean
+  onGetCode?: () => void
+  /** Opens Messages with the code written, to this number. */
+  onTextCode?: () => void
   /** Try again, or check again once the numbers are set up. */
   onTryAgain?: () => void
   onAskAdmin?: () => void
@@ -120,6 +145,45 @@ export function AgentNumberView({
       ) : agent ? (
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
           <div className="grid gap-6">
+            {agent.yourPhone && !agent.phoneVerified ? (
+              <Alert variant={checkFailed ? "destructive" : "primary"} live>
+                <Icon name={checkFailed ? "circle-alert" : "key"} />
+                <AlertTitle>
+                  {t("verifyTitle", { phone: agent.yourPhone })}
+                </AlertTitle>
+                <AlertDescription>
+                  {checkFailed
+                    ? t("verifyFailed")
+                    : check
+                      ? t.rich("verifyCode", {
+                          code: () => <Kbd>{check.code}</Kbd>,
+                          number: agent.number,
+                          phone: agent.yourPhone,
+                          minutes: check.minutes,
+                        })
+                      : t("verifyDescription", { number: agent.number })}
+                </AlertDescription>
+                <AlertAction placement="below">
+                  {check ? (
+                    <>
+                      <Button onClick={onTextCode}>
+                        <Icon name="message-square" />
+                        {t("textCode")}
+                      </Button>
+                      <Button variant="outline" onClick={onGetCode}>
+                        <Icon name="refresh-cw" />
+                        {t("newCode")}
+                      </Button>
+                    </>
+                  ) : (
+                    <Button onClick={onGetCode}>
+                      <Icon name="key" />
+                      {t("getCode")}
+                    </Button>
+                  )}
+                </AlertAction>
+              </Alert>
+            ) : null}
             <Card size="sm">
               <CardContent>
                 <div className="grid gap-3">
@@ -133,15 +197,26 @@ export function AgentNumberView({
                       {t("ready")}
                     </Badge>
                     <span className="text-sm text-muted-foreground">
-                      {agent.yourPhone
-                        ? t("numberHint", { phone: agent.yourPhone })
-                        : t("numberHintNoPhone")}
+                      {!agent.yourPhone
+                        ? t("numberHintNoPhone")
+                        : agent.phoneVerified
+                          ? t("numberHint", { phone: agent.yourPhone })
+                          : t("numberHintUnverified", {
+                              phone: agent.yourPhone,
+                            })}
                     </span>
                   </div>
                 </div>
               </CardContent>
               <CardFooter>
-                <Button onClick={onOpenMessages}>
+                <Button
+                  variant={
+                    agent.yourPhone && !agent.phoneVerified
+                      ? "outline"
+                      : "default"
+                  }
+                  onClick={onOpenMessages}
+                >
                   <Icon name="message-square" />
                   {t("openMessages")}
                 </Button>
@@ -180,7 +255,11 @@ export function AgentNumberView({
                 {
                   id: "phone",
                   label: t("yourPhone"),
-                  description: agent.yourPhone || t("noPhone"),
+                  description: !agent.yourPhone
+                    ? t("noPhone")
+                    : agent.phoneVerified
+                      ? t("phoneVerified", { phone: agent.yourPhone })
+                      : t("phoneUnverified", { phone: agent.yourPhone }),
                   control: {
                     type: "link",
                     label: agent.yourPhone ? t("changePhone") : t("addPhone"),

@@ -240,7 +240,17 @@
     "addPhone": "Add in Agent context",
     "checkAgain": "Check again",
     "askAdminSubject": "Set up Eve's agent numbers",
-    "askAdminBody": "Hi, could you set up messaging for Eve so we each get an agent number? It is EVE_MESSAGING_NUMBERS where Eve runs."
+    "askAdminBody": "Hi, could you set up messaging for Eve so we each get an agent number? It is EVE_MESSAGING_NUMBERS where Eve runs.",
+    "numberHintUnverified": "Eve answers texts from {phone} once you prove it is yours.",
+    "verifyTitle": "Prove that {phone} is yours",
+    "verifyDescription": "Eve answers texts only from a phone you have proved, so nobody else's messages reach your conversations. Get a code, then text it to {number} from that phone.",
+    "verifyCode": "From {phone}, text <code></code> to {number}. The code works for {minutes} minutes, and Eve texts back once your phone is proved.",
+    "verifyFailed": "A code could not be made. Try again in a moment.",
+    "getCode": "Get a code",
+    "textCode": "Text the code",
+    "newCode": "New code",
+    "phoneVerified": "{phone} · proved",
+    "phoneUnverified": "{phone} · not proved yet"
   },
   "G7": {
     "eyebrow": "Sign-in request",

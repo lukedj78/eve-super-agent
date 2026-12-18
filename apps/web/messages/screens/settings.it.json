@@ -240,7 +240,17 @@
     "addPhone": "Aggiungi nel Contesto dell'agente",
     "checkAgain": "Controlla di nuovo",
     "askAdminSubject": "Configurare i numeri dell'agente di Eve",
-    "askAdminBody": "Ciao, puoi configurare la messaggistica di Eve, così ognuno di noi ha un numero dell'agente? Si imposta con EVE_MESSAGING_NUMBERS dove gira Eve."
+    "askAdminBody": "Ciao, puoi configurare la messaggistica di Eve, così ognuno di noi ha un numero dell'agente? Si imposta con EVE_MESSAGING_NUMBERS dove gira Eve.",
+    "numberHintUnverified": "Eve risponde ai messaggi da {phone} quando avrai provato che è tuo.",
+    "verifyTitle": "Prova che {phone} è tuo",
+    "verifyDescription": "Eve risponde ai messaggi solo da un telefono che hai provato, così i messaggi di altri non entrano nelle tue conversazioni. Chiedi un codice e mandalo a {number} da quel telefono.",
+    "verifyCode": "Da {phone}, manda <code></code> a {number}. Il codice vale {minutes} minuti, ed Eve ti risponde quando il telefono è provato.",
+    "verifyFailed": "Non è stato possibile creare il codice. Riprova tra poco.",
+    "getCode": "Chiedi un codice",
+    "textCode": "Manda il codice",
+    "newCode": "Nuovo codice",
+    "phoneVerified": "{phone} · provato",
+    "phoneUnverified": "{phone} · non ancora provato"
   },
   "G7": {
     "eyebrow": "Richiesta di accesso",

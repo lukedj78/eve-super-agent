@@ -1,5 +1,6 @@
 import {
   boolean,
+  integer,
   pgTable,
   primaryKey,
   text,
@@ -32,6 +33,16 @@ export const agentNumber = pgTable(
       .defaultNow()
       .notNull(),
     assignedAt: timestamp("assigned_at", { withTimezone: true }),
+    /**
+     * The phone (E.164) the person proved is theirs by texting a code from it to this number (T6 defect, M-14): texts
+     * are answered only from this phone, and only while it is still the phone saved in Agent context (G3).
+     */
+    verifiedPhone: text("verified_phone"),
+    /** The open check: the phone it is for, the code's SHA-256, when it stops working, wrong tries so far. */
+    checkPhone: text("check_phone"),
+    checkCodeHash: text("check_code_hash"),
+    checkExpiresAt: timestamp("check_expires_at", { withTimezone: true }),
+    checkTries: integer("check_tries").notNull().default(0),
   },
   (table) => [
     primaryKey({ columns: [table.organizationId, table.userId] }),

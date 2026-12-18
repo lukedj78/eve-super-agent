@@ -11,7 +11,7 @@ import { codeFor, en, expect, newEmail, send, signUp, test } from "./people.ts"
 const E1 = work.E1
 const E2 = work.E2
 const { F1, F2, F3, F4, F5, F7, F8, F11 } = memory
-const { H2, H3, H4, H5, H6, H7, H8, H9, H10, H12 } = admin
+const { H2, H3, H4, H5, H6, H7, H8, H9, H10, H11, H12 } = admin
 const { G2, G3, G5, G6, G8, G9 } = settings
 const { N1, N2, N3, N5, N6, N7, N8, N9, N10, N11 } = knowledge
 
@@ -511,6 +511,25 @@ for (const colorScheme of ["light", "dark"] as const) {
             .getByText(event.replace("{provider}", anthropic))
             .filter({ visible: true })
         ).toBeVisible()
+    })
+
+    test("evals", async ({ page }) => {
+      await signUp(page)
+      await page.goto("/en/admin/evals")
+      await expect(
+        page.getByRole("heading", { name: H11.title, exact: true })
+      ).toBeVisible()
+      await check(page, "evals")
+      // Runs start from the command line: the page shows how, and starts nothing.
+      await page.getByRole("button", { name: H11.run }).first().click()
+      const dialog = page.getByRole("dialog")
+      await expect(
+        dialog.getByText("pnpm --filter @eve-super-agent/agent eval")
+      ).toBeVisible()
+      await expect(dialog.getByText(H11.runCost)).toBeVisible()
+      await check(page, "how to run the evals")
+      await dialog.getByRole("button", { name: H11.close }).last().click()
+      await expect(dialog).toBeHidden()
     })
 
     test("data roles", async ({ page }) => {

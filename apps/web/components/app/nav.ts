@@ -75,6 +75,7 @@ export const NAV: NavGroup[] = [
       { id: "approvals", href: "/admin/approvals", icon: "shield-check" },
       { id: "watch", href: "/admin/watch", icon: "bell" },
       { id: "webhooks", href: "/admin/webhooks", icon: "link" },
+      { id: "evals", href: "/admin/evals", icon: "chart-column" },
       { id: "audit", href: "/admin/audit", icon: "timeline" },
     ],
   },

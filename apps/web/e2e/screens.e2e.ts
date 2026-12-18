@@ -16,7 +16,7 @@ const C1 = voice.C1
 const { B4, B6, B8, B9, B10, B11, B12, B13, B14, B15, B16, B17 } = chat
 const { K1, K2, K3 } = support
 const { E1, E2, E3, E10, E12, E13, E15, E16 } = work
-const { E5 } = workruns
+const { E4, E5, E6, E7, E8, E9, E11 } = workruns
 const { F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11 } = memory
 const { H2, H3, H4, H5, H6, H7, H8, H9, H10, H11, H12, H13 } = admin
 const { G2, G3, G5, G6, G8, G9 } = settings
@@ -1621,6 +1621,135 @@ for (const colorScheme of ["light", "dark"] as const) {
       await page.getByRole("button", { name: E5.stop }).click()
       await expect(badge(page, E5.run.failed)).toBeVisible()
       await expect(page.getByRole("button", { name: E5.stop })).toHaveCount(0)
+    })
+
+    test("a coding task, an investigation and a draft", async ({
+      page,
+      context,
+    }) => {
+      await context.grantPermissions(["clipboard-read", "clipboard-write"])
+      await signUp(page)
+      for (const path of ["/en/code/x", "/en/investigate/x", "/en/content/x"]) {
+        await page.goto(path)
+        await expect(
+          page.getByRole("heading", { name: en.System.notFound.title })
+        ).toBeVisible()
+      }
+      // Eve records the work it does from a chat (here the test agent's WORK); the pages read it.
+      await page.goto("/en/chat")
+      await send(page, "WORK")
+      const done = page.getByText(/Done: /)
+      await expect(done).toBeVisible()
+      const ids = JSON.parse(
+        ((await done.textContent()) ?? "").replace(/^.*?Done: /, "")
+      ) as { code: string; investigation: string; draft: string }
+
+      await page.goto(`/en/code/${ids.code}`)
+      await expect(
+        page.getByRole("heading", {
+          name: "Round prices in cents at checkout",
+          level: 1,
+        })
+      ).toBeVisible()
+      await expect(
+        page.getByText("src/pricing/round.ts", { exact: true })
+      ).toBeVisible()
+      await check(page, "a coding task")
+      await page.getByRole("button", { name: E4.markReady }).click()
+      await expect(badge(page, E4.prState.open)).toBeVisible()
+      await page.getByRole("button", { name: E4.stop }).click()
+      await expect(page.getByText(E4.stopped)).toBeVisible()
+      await check(page, "a stopped coding task")
+      await page.getByRole("button", { name: E4.restart }).click()
+      await expect(page.getByRole("button", { name: E4.stop })).toBeVisible()
+      await expect(page.getByText(E4.emptyTitle)).toHaveCount(0)
+
+      await page.goto(`/en/investigate/${ids.investigation}`)
+      await expect(
+        page.getByRole("heading", {
+          name: "Why did signups drop on December 9?",
+          level: 1,
+        })
+      ).toBeVisible()
+      await expect(
+        page
+          .getByRole("main")
+          .getByText("One source did not answer", { exact: true })
+          .first()
+      ).toBeVisible()
+      await check(page, "an investigation")
+      await page.getByRole("button", { name: E6.share }).click()
+      await expect(page.getByRole("button", { name: E6.copied })).toBeVisible()
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+        page.url()
+      )
+
+      await page.goto(`/en/content/${ids.draft}`)
+      await expect(
+        page.getByRole("heading", {
+          name: "Introducing Acme Studio 2.0",
+          level: 1,
+        })
+      ).toBeVisible()
+      await expect(page.getByText("“the best in the industry”")).toBeVisible()
+      await check(page, "a draft to revise")
+      await page.getByRole("button", { name: E8.revise }).click()
+      await expect(page).toHaveURL(/\/chat\?draft=/)
+      await expect(page.getByRole("textbox").first()).toHaveValue(
+        E8.reviseDraft.replace("{title}", "Introducing Acme Studio 2.0")
+      )
+    })
+
+    test("the chat's work cards: a query, a publication, a purchase", async ({
+      page,
+    }) => {
+      await signUp(page)
+      await page.goto("/en/chat")
+      // A query that costs more than usual (E7): its cost first, then the answer.
+      await send(page, "QUERY")
+      await expect(page.getByText(E7.approvalTitle)).toBeVisible()
+      await expect(
+        page.getByText("It reads every signup of the last six weeks.")
+      ).toBeVisible()
+      await check(page, "a query waiting for its cost approval")
+      await page.getByRole("button", { name: E7.run }).click()
+      await expect(page.getByText("Signups per week")).toBeVisible()
+      await expect(
+        page.getByText(
+          E7.charged
+            .replace("{cost}", "$3.90")
+            .replace("{rows}", "1.2 billion rows")
+        )
+      ).toBeVisible()
+      await check(page, "a query's answer in the chat")
+      // A publication (E9): every item, approved once; one failed, so it stopped.
+      await send(page, "PUBLISH")
+      await expect(page.getByText("December newsletter")).toBeVisible()
+      await check(page, "a publication waiting for approval")
+      await page.getByRole("button", { name: E9.approve }).click()
+      await expect(
+        page.getByText(/The newsletter did not publish/)
+      ).toBeVisible()
+      await expect(badge(page, E9.status.stopped)).toBeVisible()
+      await check(page, "a publication that stopped")
+      await page
+        .getByRole("button", { name: E9.publishRest.replace("{count}", "1") })
+        .click()
+      await expect(
+        page.getByText(/^You asked: Publish the items that are left/)
+      ).toBeVisible()
+      // A purchase (E11): the exact total, paid once.
+      await send(page, "BUY")
+      await expect(
+        page.getByText(E11.title.replace("{item}", "Ergonomic chair, graphite"))
+      ).toBeVisible()
+      await check(page, "a purchase waiting for approval")
+      await page
+        .getByRole("button", { name: E11.approve.replace("{total}", "€412.00") })
+        .click()
+      await expect(badge(page, E11.status.bought)).toBeVisible()
+      await expect(page.getByText(/OG-55821/)).toBeVisible()
+      await check(page, "a purchase in the chat")
     })
 
     test("the watches page", async ({ page }) => {

@@ -56,7 +56,6 @@ export function PurchaseApprovalView({
   onAskAgain?: () => void
 }) {
   const t = useTranslations("Screens.E11")
-  const title = t("title", { item: purchase.item })
   return (
     <ChatColumn busy={state === "loading"}>
       <PersonMessage>{purchase.request}</PersonMessage>
@@ -67,22 +66,11 @@ export function PurchaseApprovalView({
             { title: t("checkout"), detail: purchase.seller, status: "error" },
           ]}
         >
-          <Alert variant="destructive" live>
-            <Icon name="circle-alert" />
-            <AlertTitle>{t("changedTitle")}</AlertTitle>
-            <AlertDescription>
-              {t("changedDescription", {
-                total: purchase.changed.total,
-                approved: purchase.total,
-                limit: purchase.changed.limit,
-              })}
-            </AlertDescription>
-            <AlertAction>
-              <Button variant="outline" size="sm" onClick={onAskAgain}>
-                {t("askAgain")}
-              </Button>
-            </AlertAction>
-          </Alert>
+          <PurchaseCard
+            purchase={purchase}
+            state={state}
+            onAskAgain={onAskAgain}
+          />
         </EveMessage>
       ) : (
         <EveMessage
@@ -106,49 +94,101 @@ export function PurchaseApprovalView({
                 : t("waitingText")
           }
         >
-          <ApprovalCard
-            title={title}
-            description={t("description", { seller: purchase.seller })}
-            status={
-              state === "bought"
-                ? { label: t("status.bought"), tone: "success" }
-                : { label: t("status.waiting"), tone: "warning" }
-            }
-            loading={state === "loading"}
-            faithful
-            figures={[{ label: t("finalTotal"), value: purchase.total }]}
-            details={[
-              ...purchase.lines.map((line) => ({
-                label: line.label,
-                value: line.value,
-              })),
-              { label: t("payWith"), value: purchase.card },
-            ]}
-            checks={purchase.checks.map((check) => ({
-              label: check,
-              tone: "success" as const,
-            }))}
-            primary={{
-              label: t("approve", { total: purchase.total }),
-              confirm: title,
-              icon: "credit-card",
-              onClick: () => onApprove?.(),
-              irreversible: t("irreversible"),
-            }}
-            secondary={[{ label: t("reject"), onClick: () => onReject?.() }]}
-            decided={
-              state === "bought" && purchase.decided
-                ? t("decided", {
-                    person: purchase.decided.by,
-                    when: purchase.decided.at,
-                    order: purchase.decided.order,
-                  })
-                : undefined
-            }
+          <PurchaseCard
+            purchase={purchase}
+            state={state}
+            onApprove={onApprove}
+            onReject={onReject}
           />
         </EveMessage>
       )}
     </ChatColumn>
+  )
+}
+
+/**
+ * The approval card itself, under Eve's steps and words: the price line by line and the total the seller fixed, the
+ * card and the checks; once bought, who approved it and the order; a total that changed cancels it. The chat draws it
+ * from the buying tool's call (P-8).
+ */
+export function PurchaseCard({
+  purchase,
+  state = "waiting",
+  description,
+  onApprove,
+  onReject,
+  onAskAgain,
+}: {
+  purchase: Omit<Purchase, "request" | "steps">
+  state?: PurchaseState
+  /** Who sells it and where it goes, in a sentence; the board's own words without one. */
+  description?: string
+  onApprove?: () => void
+  onReject?: () => void
+  onAskAgain?: () => void
+}) {
+  const t = useTranslations("Screens.E11")
+  const title = t("title", { item: purchase.item })
+  if (state === "changed" && purchase.changed)
+    return (
+      <Alert variant="destructive" live>
+        <Icon name="circle-alert" />
+        <AlertTitle>{t("changedTitle")}</AlertTitle>
+        <AlertDescription>
+          {t("changedDescription", {
+            total: purchase.changed.total,
+            approved: purchase.total,
+            limit: purchase.changed.limit,
+          })}
+        </AlertDescription>
+        <AlertAction>
+          <Button variant="outline" size="sm" onClick={onAskAgain}>
+            {t("askAgain")}
+          </Button>
+        </AlertAction>
+      </Alert>
+    )
+  return (
+    <ApprovalCard
+      title={title}
+      description={description ?? t("description", { seller: purchase.seller })}
+      status={
+        state === "bought"
+          ? { label: t("status.bought"), tone: "success" }
+          : { label: t("status.waiting"), tone: "warning" }
+      }
+      loading={state === "loading"}
+      faithful
+      figures={[{ label: t("finalTotal"), value: purchase.total }]}
+      details={[
+        ...purchase.lines.map((line) => ({
+          label: line.label,
+          value: line.value,
+        })),
+        { label: t("payWith"), value: purchase.card },
+      ]}
+      checks={purchase.checks.map((check) => ({
+        label: check,
+        tone: "success" as const,
+      }))}
+      primary={{
+        label: t("approve", { total: purchase.total }),
+        confirm: title,
+        icon: "credit-card",
+        onClick: () => onApprove?.(),
+        irreversible: t("irreversible"),
+      }}
+      secondary={[{ label: t("reject"), onClick: () => onReject?.() }]}
+      decided={
+        state === "bought" && purchase.decided
+          ? t("decided", {
+              person: purchase.decided.by,
+              when: purchase.decided.at,
+              order: purchase.decided.order,
+            })
+          : undefined
+      }
+    />
   )
 }
 

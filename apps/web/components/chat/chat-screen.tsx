@@ -370,6 +370,7 @@ export function ChatScreen({
                       <MessageView
                         message={message}
                         onAnswer={answer}
+                        onSay={(text) => void send(text)}
                         answering={resuming}
                         inspection={
                           message.metadata?.turnId &&

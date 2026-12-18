@@ -184,6 +184,16 @@
       "copied": "Link copied",
       "stopped": "No longer shared",
       "failed": "Could not share"
+    },
+    "work": {
+      "queryAgain": "Run the query again",
+      "publicationStopped": "Publishing stopped before every item went out.",
+      "publishRest": "Publish the items that are left",
+      "leaveRest": "Leave the rest unpublished",
+      "askAgain": "Ask me again to approve the new total of {total}",
+      "queryReads": "It reads more data than the workspace runs without asking.",
+      "publicationNote": "What went out stays live. Only what did not go out is published again.",
+      "purchaseFrom": "From {seller}."
     }
   },
   "Auth": {

@@ -1,0 +1,267 @@
+import { randomUUID } from "node:crypto"
+
+import { and, eq } from "drizzle-orm"
+
+import type { Db } from "./client.ts"
+import { user } from "./schema/auth.ts"
+import {
+  codeRun,
+  contentDraft,
+  investigation,
+  type CodeCheckRecord,
+  type ContentBlockRecord,
+  type ContentVerdictRecord,
+  type DiffFileRecord,
+  type EvidenceRecord,
+  type WorkStepRecord,
+} from "./schema/work-runs.ts"
+
+// The work Eve does from a chat (E4, E6, E8). Every function takes the tenant that route auth verified and narrows every
+// query to it. The agent (a separate step) writes with the `record*` functions; the pages read, and the person who
+// started a coding task, or an admin, stops it, restarts it or marks its pull request ready.
+
+export type CodeRunRecord = typeof codeRun.$inferSelect & {
+  startedByName: string | null
+}
+
+export async function getCodeRun(
+  db: Db,
+  organizationId: string,
+  id: string
+): Promise<CodeRunRecord | null> {
+  const [row] = await db
+    .select({ run: codeRun, startedByName: user.name })
+    .from(codeRun)
+    .leftJoin(user, eq(user.id, codeRun.startedBy))
+    .where(
+      and(eq(codeRun.organizationId, organizationId), eq(codeRun.id, String(id)))
+    )
+  return row ? { ...row.run, startedByName: row.startedByName } : null
+}
+
+export async function recordCodeRun(
+  db: Db,
+  organizationId: string,
+  input: {
+    startedBy?: string | null
+    sessionId?: string | null
+    title: string
+    repo: string
+    branch: string
+    model: string
+    status: CodeRunRecord["status"]
+    steps?: WorkStepRecord[]
+    files?: DiffFileRecord[]
+    pullRequest?: CodeRunRecord["pullRequest"]
+    checks?: CodeCheckRecord[]
+    failure?: string | null
+    startedAt?: Date
+  }
+): Promise<string> {
+  const id = randomUUID()
+  await db.insert(codeRun).values({
+    id,
+    organizationId,
+    startedBy: input.startedBy ?? null,
+    sessionId: input.sessionId ?? null,
+    title: input.title.slice(0, 300),
+    repo: input.repo.slice(0, 140),
+    branch: input.branch.slice(0, 200),
+    model: input.model.slice(0, 80),
+    status: input.status,
+    steps: input.steps ?? [],
+    files: input.files ?? [],
+    pullRequest: input.pullRequest ?? null,
+    checks: input.checks ?? [],
+    failure: input.failure ?? null,
+    startedAt: input.startedAt ?? new Date(),
+  })
+  return id
+}
+
+/** Who may change a coding task: the person who started it, or an admin of the workspace. */
+const mayChange = (
+  run: CodeRunRecord,
+  caller: { userId: string; manager: boolean }
+) => caller.manager || run.startedBy === caller.userId
+
+/** Stops a coding task that runs: it ends as failed, stopped by a person. */
+export async function stopCodeRun(
+  db: Db,
+  organizationId: string,
+  caller: { userId: string; manager: boolean },
+  id: string
+): Promise<boolean> {
+  const run = await getCodeRun(db, organizationId, id)
+  if (!run || run.status !== "running" || !mayChange(run, caller)) return false
+  await db
+    .update(codeRun)
+    .set({
+      status: "failed",
+      failure: null,
+      failureCode: "stopped",
+      steps: run.steps.map((step) =>
+        step.status === "running" ? { ...step, status: "error" as const } : step
+      ),
+    })
+    .where(eq(codeRun.id, run.id))
+  return true
+}
+
+/** Runs a failed coding task again, from the start, on the same branch. */
+export async function restartCodeRun(
+  db: Db,
+  organizationId: string,
+  caller: { userId: string; manager: boolean },
+  id: string
+): Promise<boolean> {
+  const run = await getCodeRun(db, organizationId, id)
+  if (!run || run.status !== "failed" || !mayChange(run, caller)) return false
+  await db
+    .update(codeRun)
+    .set({
+      status: "running",
+      failure: null,
+      failureCode: null,
+      steps: [],
+      checks: [],
+      startedAt: new Date(),
+    })
+    .where(eq(codeRun.id, run.id))
+  return true
+}
+
+/** Marks the task's draft pull request ready for review; the agent does it on GitHub (a separate step). */
+export async function markCodeRunReady(
+  db: Db,
+  organizationId: string,
+  caller: { userId: string; manager: boolean },
+  id: string
+): Promise<boolean> {
+  const run = await getCodeRun(db, organizationId, id)
+  if (
+    !run ||
+    run.status === "failed" ||
+    run.pullRequest?.state !== "draft" ||
+    !mayChange(run, caller)
+  )
+    return false
+  await db
+    .update(codeRun)
+    .set({ pullRequest: { ...run.pullRequest, state: "open" } })
+    .where(eq(codeRun.id, run.id))
+  return true
+}
+
+export type InvestigationRecord = typeof investigation.$inferSelect & {
+  askedByName: string | null
+}
+
+export async function getInvestigation(
+  db: Db,
+  organizationId: string,
+  id: string
+): Promise<InvestigationRecord | null> {
+  const [row] = await db
+    .select({ found: investigation, askedByName: user.name })
+    .from(investigation)
+    .leftJoin(user, eq(user.id, investigation.askedBy))
+    .where(
+      and(
+        eq(investigation.organizationId, organizationId),
+        eq(investigation.id, String(id))
+      )
+    )
+  return row ? { ...row.found, askedByName: row.askedByName } : null
+}
+
+export async function recordInvestigation(
+  db: Db,
+  organizationId: string,
+  input: {
+    askedBy?: string | null
+    question: string
+    place: string
+    status: InvestigationRecord["status"]
+    conclusion?: InvestigationRecord["conclusion"]
+    evidence?: EvidenceRecord[]
+    steps?: WorkStepRecord[]
+    planned?: number | null
+    askedAt?: Date
+  }
+): Promise<string> {
+  const id = randomUUID()
+  await db.insert(investigation).values({
+    id,
+    organizationId,
+    askedBy: input.askedBy ?? null,
+    question: input.question.slice(0, 500),
+    place: input.place.slice(0, 120),
+    status: input.status,
+    conclusion: input.conclusion ?? null,
+    evidence: input.evidence ?? [],
+    steps: input.steps ?? [],
+    planned: input.planned ?? null,
+    askedAt: input.askedAt ?? new Date(),
+  })
+  return id
+}
+
+export type ContentDraftRecord = typeof contentDraft.$inferSelect
+
+export async function getContentDraft(
+  db: Db,
+  organizationId: string,
+  id: string
+): Promise<ContentDraftRecord | null> {
+  const [row] = await db
+    .select()
+    .from(contentDraft)
+    .where(
+      and(
+        eq(contentDraft.organizationId, organizationId),
+        eq(contentDraft.id, String(id))
+      )
+    )
+  return row ?? null
+}
+
+export async function recordContentDraft(
+  db: Db,
+  organizationId: string,
+  input: {
+    createdBy?: string | null
+    title: string
+    kind: string
+    style: string
+    version?: number
+    body: ContentBlockRecord[]
+    verdict?: ContentVerdictRecord | null
+    reviewFailed?: boolean
+    editedAt?: Date
+  }
+): Promise<string> {
+  const id = randomUUID()
+  await db.insert(contentDraft).values({
+    id,
+    organizationId,
+    createdBy: input.createdBy ?? null,
+    title: input.title.slice(0, 300),
+    kind: input.kind.slice(0, 60),
+    style: input.style.slice(0, 60),
+    version: input.version ?? 1,
+    body: input.body,
+    verdict: input.verdict ?? null,
+    reviewFailed: input.reviewFailed ?? false,
+    editedAt: input.editedAt ?? new Date(),
+  })
+  return id
+}
+
+/** The words of a piece, counted as a reader would: every run of letters or digits. */
+export function wordCount(body: readonly ContentBlockRecord[]): number {
+  return body.reduce(
+    (sum, block) => sum + (block.text.match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu)?.length ?? 0),
+    0
+  )
+}

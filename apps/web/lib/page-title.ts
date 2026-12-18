@@ -12,6 +12,7 @@ export function pageTitle(
     | "Screens.F1"
     | "Screens.F2"
     | "Screens.F3"
+    | "Screens.F4"
     | "Settings"
     | "Showcase",
   key: string

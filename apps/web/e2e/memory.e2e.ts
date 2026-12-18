@@ -3,10 +3,10 @@ import type { Page } from "@playwright/test"
 import memory from "../messages/screens/memory.en.json" with { type: "json" }
 import { expect, newEmail, signUp, test } from "./people.ts"
 
-// Memory (F1, F2) keeps to its owner: a person's facts are theirs alone, in their workspace; team facts reach every
+// Memory (F1, F2) and skills (F4) keep to their owner: a person's facts are theirs alone, in their workspace; team facts reach every
 // member of that workspace, and only owners and admins change them. Another workspace sees none of it.
 
-const { F1, F2, F3 } = memory
+const { F1, F2, F3, F4 } = memory
 
 async function importFacts(page: Page, facts: string[]) {
   await page.goto("/en/settings/memory/import")
@@ -27,7 +27,19 @@ async function addTeamFact(page: Page, text: string) {
   await expect(dialog).toBeHidden()
 }
 
-test("memory stays with its person and workspace, and members only read team memory", async ({
+async function addSkill(page: Page, name: string) {
+  await page.goto("/en/knowledge/skills")
+  await page.getByRole("button", { name: F4.new }).click()
+  const dialog = page.getByRole("dialog")
+  await dialog.getByLabel(F4.nameLabel).fill(name)
+  await dialog.getByLabel(F4.summaryLabel).fill("What to check first.")
+  await dialog.getByLabel(F4.trigger).fill("A release is ready.")
+  await dialog.getByLabel(F4.stepsLabel).fill("Run the smoke tests")
+  await dialog.getByRole("button", { name: F4.create }).click()
+  await expect(dialog).toBeHidden()
+}
+
+test("memory and skills stay with their person and workspace, and members only read team memory and skills", async ({
   page,
   browser,
 }) => {
@@ -37,6 +49,8 @@ test("memory stays with its person and workspace, and members only read team mem
   await importFacts(page, [mine])
   await expect(page.getByText(mine, { exact: true })).toBeVisible()
   await addTeamFact(page, team)
+  const skill = "Release checklist"
+  await addSkill(page, skill)
 
   // A member of the same workspace: none of the owner's own facts, the team's to read only.
   const email = newEmail()
@@ -72,6 +86,12 @@ test("memory stays with its person and workspace, and members only read team mem
   await expect(
     member.getByRole("button", { name: F2.menu.replace("{text}", team) })
   ).toHaveCount(0)
+  await member.goto("/en/knowledge/skills")
+  await expect(member.getByText("Run the smoke tests")).toBeVisible()
+  await expect(member.getByRole("button", { name: F4.new })).toHaveCount(0)
+  await expect(
+    member.getByRole("button", { name: F4.edit, exact: true })
+  ).toHaveCount(0)
   await memberContext.close()
 
   // Another workspace: nothing of either.
@@ -87,5 +107,10 @@ test("memory stays with its person and workspace, and members only read team mem
     other.getByRole("heading", { name: F2.emptyTitle })
   ).toBeVisible()
   await expect(other.getByText(team)).toHaveCount(0)
+  await other.goto("/en/knowledge/skills")
+  await expect(
+    other.getByRole("heading", { name: F4.emptyTitle })
+  ).toBeVisible()
+  await expect(other.getByText(skill)).toHaveCount(0)
   await otherContext.close()
 })

@@ -180,3 +180,10 @@ L'item `agent` fornisce bridge, conferma azioni (confirm-store/confirm) e dipend
 - **Aggiungere e modificare** in un `Dialog`: il fatto (`Textarea`, 500 caratteri), dove vale (`SegmentedControl` Tutta l'area di lavoro, Un canale) e il nome del canale con `#` come addon, salvato in minuscolo. Gli errori di un campo sotto il campo, gli altri in un `Alert soft-tone`.
 - **Errore di caricamento**: la testata senza azioni e l'`Alert destructive` con "Try again".
 
+## Skill e procedure (F4)
+- **Due colonne da 1024px**: a sinistra la `Card size="sm"` di tutte le skill (righe-bottone che scelgono, nome, versione e usi, stato come `Badge`: `success` attiva, `secondary` bozza, `warning` da rivedere), a destra quella aperta; sotto 1024px quella aperta va sotto l'elenco e la pagina ci scorre. Quella aperta è nell'indirizzo (`?skill=`), la prima per nome se non c'è.
+- **Skill aperta**: nome e a cosa serve nella testata della carta con "Edit" `outline sm`, poi la proposta di Eve in un `Alert inset warning` con "Review", quando Eve la usa, i passi numerati della versione corrente, la cronologia con "Current" e "Roll back" `outline sm` sulle altre.
+- **Una versione non si riscrive mai**: Modifica salva una versione nuova (con "What changed" obbligatorio) che diventa corrente; Roll back chiede conferma e punta a una versione precedente, le successive restano. La proposta di Eve si rivede in un `Dialog` largo con le due versioni affiancate (una sotto l'altra sul telefono), "Decline" `outline` e "Keep version N" giallo; il fuoco parte dal dialogo, nessuna risposta è scelta per chi guarda.
+- **Nuova e modifica** nello stesso `Dialog`: nome, a cosa serve, quando Eve la usa, i passi uno per riga, cosa è cambiato (solo in modifica), l'interruttore "Eve follows this skill" (bozza se spento), e in modifica "Delete skill" `ghost` a sinistra con `AlertDialog destructive`.
+- **Ruoli**: proprietari e amministratori scrivono; i membri leggono, senza "New skill", "Edit", proposte né "Roll back", e vedono la skill com'è.
+

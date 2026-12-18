@@ -15,7 +15,8 @@
       "chat": "Chat",
       "work": "Lavoro",
       "settings": "Impostazioni",
-      "admin": "Amministrazione"
+      "admin": "Amministrazione",
+      "knowledge": "Conoscenza"
     },
     "nav": {
       "chat": "Chat",
@@ -26,7 +27,8 @@
       "tasks": "Attività",
       "apiDocs": "Documentazione API",
       "memory": "Memoria",
-      "teamMemory": "Memoria del team"
+      "teamMemory": "Memoria del team",
+      "skills": "Competenze"
     },
     "toggleSidebar": "Mostra o nascondi la barra laterale",
     "breadcrumb": "Percorso"

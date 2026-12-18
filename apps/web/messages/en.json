@@ -15,7 +15,8 @@
       "chat": "Chat",
       "work": "Work",
       "settings": "Settings",
-      "admin": "Admin"
+      "admin": "Admin",
+      "knowledge": "Knowledge"
     },
     "nav": {
       "chat": "Chat",
@@ -26,7 +27,8 @@
       "tasks": "Tasks",
       "apiDocs": "API docs",
       "memory": "Memory",
-      "teamMemory": "Team memory"
+      "teamMemory": "Team memory",
+      "skills": "Skills"
     },
     "toggleSidebar": "Toggle sidebar",
     "breadcrumb": "Breadcrumb"

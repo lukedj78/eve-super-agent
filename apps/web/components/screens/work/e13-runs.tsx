@@ -308,10 +308,19 @@ export function RunDetailView({
   onSignIn,
   onStop,
   onRetry,
+  canSignIn = true,
+  canStop = true,
+  pending = false,
 }: {
   run: AgentRun
   events: readonly RunEvent[]
   error?: ScreenError
+  /** The reader may sign in where the run waits: they asked for it, and it runs in a browser of theirs. */
+  canSignIn?: boolean
+  /** The reader may stop the run: they asked for it. */
+  canStop?: boolean
+  /** A stop or a sign-in is on its way. */
+  pending?: boolean
   onBack?: () => void
   onSignIn?: () => void
   onStop?: () => void
@@ -322,17 +331,23 @@ export function RunDetailView({
   return (
     <ScreenPage
       title={run.title}
-      description={t("askedBy", { name: run.askedBy, channel: run.channel })}
+      description={
+        error
+          ? undefined
+          : t("askedBy", { name: run.askedBy, channel: run.channel })
+      }
       back={
         <Button variant="link-plain" size="inline" onClick={onBack}>
           <Icon name="arrow-left" />
           {t("allRuns")}
         </Button>
       }
-      badges={<Outcome outcome={run.outcome} />}
+      badges={error ? undefined : <Outcome outcome={run.outcome} />}
       actions={
-        run.outcome === "needs-you" || run.outcome === "running" ? (
-          <Button variant="outline" onClick={onStop}>
+        !error &&
+        canStop &&
+        (run.outcome === "needs-you" || run.outcome === "running") ? (
+          <Button variant="outline" onClick={onStop} disabled={pending}>
             <Icon name="circle-x" />
             {t("stop")}
           </Button>
@@ -356,12 +371,14 @@ export function RunDetailView({
                 })}
               </AlertTitle>
               <AlertDescription>{t("signInDescription")}</AlertDescription>
-              <AlertAction>
-                <Button onClick={onSignIn}>
-                  <Icon name="key" />
-                  {t("signIn")}
-                </Button>
-              </AlertAction>
+              {canSignIn && (
+                <AlertAction>
+                  <Button onClick={onSignIn} disabled={pending}>
+                    <Icon name="key" />
+                    {t("signIn")}
+                  </Button>
+                </AlertAction>
+              )}
             </Alert>
           )}
           <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,320px)]">

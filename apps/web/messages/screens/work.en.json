@@ -186,7 +186,19 @@
     "retryNow": "Try again now",
     "emptyTitle": "No files yet",
     "emptyDescription": "Upload files, or ask Eve in the chat to write one. They are saved to your drive.",
-    "errorTitle": "Files could not load"
+    "errorTitle": "Files could not load",
+    "area": "Work",
+    "eve": "Eve",
+    "someone": "Someone",
+    "uploadFailedTitle": "The file was not uploaded",
+    "errors": {
+      "file": "Pick a file to upload.",
+      "name": "The file name is empty or longer than 200 characters.",
+      "size": "Files up to 4 MB fit in the drive.",
+      "limit": "The drive holds 500 files, the most there can be.",
+      "signedOut": "Your session has ended. Sign in again.",
+      "generic": "Something went wrong. Try again."
+    }
   },
   "E13": {
     "title": "Agent runs",
@@ -237,7 +249,14 @@
     "emptyTitle": "No runs yet",
     "emptyDescription": "Ask Eve to do something on a website, like download an invoice, and the run shows here step by step.",
     "errorTitle": "Runs could not load",
-    "detailErrorTitle": "This run could not load"
+    "detailErrorTitle": "This run could not load",
+    "area": "Work",
+    "someone": "Someone",
+    "stoppedEvent": "Stopped by the person who asked",
+    "signInStepTake": "Take over the browser",
+    "signInStepDo": "Sign in on the page that is open",
+    "signInStepBack": "Hand the browser back to Eve",
+    "runTitle": "Run"
   },
   "E10": {
     "title": "Watches",
@@ -279,7 +298,20 @@
     "noAlerts": "No alerts yet",
     "emptyTitle": "No watches yet",
     "emptyDescription": "Tell Eve what to watch, a price, a stock level or any change on a page, and you get a message when it happens.",
-    "errorTitle": "Watches could not load"
+    "errorTitle": "Watches could not load",
+    "area": "Work",
+    "web": "On the web",
+    "notChecked": "Not checked yet",
+    "anyChange": "Any change",
+    "watchDraft": "Watch ",
+    "errors": {
+      "what": "Write what to watch, up to 300 characters.",
+      "condition": "Keep the condition under 200 characters.",
+      "every": "Pick how often to check.",
+      "limit": "You have 50 watches, the most there can be. Ask Eve to stop one first.",
+      "signedOut": "Your session has ended. Sign in again.",
+      "generic": "The watch could not be saved. Try again."
+    }
   },
   "E15": {
     "title": "Factory",

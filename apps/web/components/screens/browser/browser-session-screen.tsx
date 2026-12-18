@@ -1,5 +1,6 @@
 "use client"
 
+import { useTranslations } from "next-intl"
 import { useState, useTransition } from "react"
 
 import { useRouter } from "@/i18n/navigation"
@@ -26,6 +27,7 @@ export function BrowserSessionScreen({
   prompt,
   answer,
 }: BrowserPage) {
+  const handoff = useTranslations("Screens.D2")
   const router = useRouter()
   const [viewing, setViewing] = useState<string>()
   const [layout, setLayout] = useState<"docked" | "floating">("docked")
@@ -59,7 +61,14 @@ export function BrowserSessionScreen({
       onLayoutChange={setLayout}
       onTakeOver={() =>
         run(async () => {
-          const link = await takeOver(id)
+          const link = await takeOver(id, {
+            need: handoff("askedNeed"),
+            steps: [
+              handoff("stepTake"),
+              handoff("stepDo"),
+              handoff("stepBack"),
+            ],
+          })
           if (link.ok) router.push(`/handoff/${link.token}`)
         })
       }

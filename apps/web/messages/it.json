@@ -58,7 +58,10 @@
       "evals": "Test di qualità",
       "support": "Assistenza",
       "supportSettings": "Impostazioni assistenza",
-      "templates": "Template Eve"
+      "templates": "Template Eve",
+      "runs": "Esecuzioni",
+      "watches": "Avvisi",
+      "files": "File"
     },
     "toggleSidebar": "Mostra o nascondi la barra laterale",
     "breadcrumb": "Percorso"

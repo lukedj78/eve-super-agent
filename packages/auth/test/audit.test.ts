@@ -1,5 +1,9 @@
 import {
   getApprovalPolicy,
+  getApprovalRequest,
+  markApprovalApproved,
+  recordAgentAction,
+  recordApprovalRequest,
   getAuditEvent,
   getEnabledModules,
   listAudit,
@@ -174,5 +178,67 @@ describe("approval policy", () => {
     await expect(
       setApprovalSetting(ctx.db, alpha, aliceId, "expiry", "1y" as never)
     ).rejects.toThrow()
+  })
+})
+
+describe("Eve's actions under the approval policy (T-15, T-16)", () => {
+  const request = (callId: string, organizationId: string) => ({
+    callId,
+    organizationId,
+    requestedBy: miaId,
+    sessionId: "s1",
+    toolName: "send_email",
+    action: "send" as const,
+    rule: "ask" as const,
+    answeredBy: "requester" as const,
+    prompt: "Send the email to the board?",
+    expiresAt: new Date(Date.now() + 3_600_000),
+  })
+
+  it("keeps the first decision of a call, read only in its workspace", async () => {
+    await recordApprovalRequest(ctx.db, request("call-1", alpha))
+    // The policy runs again before an approved call starts: the rule it was asked under stays.
+    await recordApprovalRequest(ctx.db, {
+      ...request("call-1", alpha),
+      rule: "owner",
+    })
+    const kept = await getApprovalRequest(ctx.db, alpha, "call-1")
+    expect(kept?.rule).toBe("ask")
+    expect(kept?.approvedBy).toBeNull()
+    expect(await getApprovalRequest(ctx.db, beta, "call-1")).toBeNull()
+    // Another workspace cannot take over a call id.
+    await recordApprovalRequest(ctx.db, request("call-1", beta))
+    expect(await getApprovalRequest(ctx.db, beta, "call-1")).toBeNull()
+  })
+
+  it("notes the approver once and puts the action in the trail as Eve for the person", async () => {
+    await markApprovalApproved(ctx.db, beta, "call-1", aliceId)
+    expect(
+      (await getApprovalRequest(ctx.db, alpha, "call-1"))?.approvedBy
+    ).toBeNull()
+    await markApprovalApproved(ctx.db, alpha, "call-1", aliceId)
+    await markApprovalApproved(ctx.db, alpha, "call-1", miaId)
+    expect(
+      (await getApprovalRequest(ctx.db, alpha, "call-1"))?.approvedBy
+    ).toBe(aliceId)
+
+    expect(await recordAgentAction(ctx.db, beta, "call-1")).toBeNull()
+    expect(await recordAgentAction(ctx.db, alpha, "no-such-call")).toBeNull()
+    const id = await recordAgentAction(ctx.db, alpha, "call-1")
+    const event = await getAuditEvent(ctx.db, alpha, id!)
+    expect(event).toMatchObject({
+      actorId: miaId,
+      actorName: "Mia Ross",
+      byAgent: true,
+      action: "agent.action",
+      area: "agent",
+      params: {
+        action: "send",
+        what: "Send the email to the board?",
+        approvedBy: "Alice Park",
+      },
+      undo: null,
+    })
+    expect(await getAuditEvent(ctx.db, beta, id!)).toBeNull()
   })
 })

@@ -255,22 +255,38 @@ export async function receiveWebhook(
     receivedAt: now,
     size: Math.max(0, Math.round(body.size)),
   }
-  if (!token || !sameToken(endpoint.tokenHash, token)) {
-    await db.insert(webhookDelivery).values({ ...base, result: "rejected" })
-    return { status: 401, result: "rejected" }
+  try {
+    if (!token || !sameToken(endpoint.tokenHash, token)) {
+      await db.insert(webhookDelivery).values({ ...base, result: "rejected" })
+      return { status: 401, result: "rejected" }
+    }
+    const paused = endpoint.state === "paused"
+    await db.insert(webhookDelivery).values({
+      ...base,
+      result: paused ? "ignored" : "delivered",
+      note: deliveryNote(body.payload),
+      payload: paused ? null : (body.payload ?? null),
+    })
+    await db
+      .update(webhookEndpoint)
+      .set({ lastDeliveryAt: now })
+      .where(eq(webhookEndpoint.id, endpoint.id))
+    return paused
+      ? { status: 200, result: "ignored" }
+      : { status: 202, result: "delivered" }
+  } catch (error) {
+    // Deleted between the read and the write: the endpoint no longer exists.
+    if (isForeignKeyViolation(error)) return { status: 404 }
+    throw error
   }
-  const paused = endpoint.state === "paused"
-  await db.insert(webhookDelivery).values({
-    ...base,
-    result: paused ? "ignored" : "delivered",
-    note: deliveryNote(body.payload),
-    payload: paused ? null : (body.payload ?? null),
-  })
-  await db
-    .update(webhookEndpoint)
-    .set({ lastDeliveryAt: now })
-    .where(eq(webhookEndpoint.id, endpoint.id))
-  return paused
-    ? { status: 200, result: "ignored" }
-    : { status: 202, result: "delivered" }
+}
+
+function isForeignKeyViolation(error: unknown): boolean {
+  for (
+    let e: unknown = error;
+    e && typeof e === "object";
+    e = (e as { cause?: unknown }).cause
+  )
+    if ((e as { code?: unknown }).code === "23503") return true
+  return false
 }

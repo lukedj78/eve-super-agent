@@ -237,11 +237,12 @@ export async function auditView(
 
 /** A change in words, from its action and parameters. An undo words the change it reverted. */
 export async function changeWords() {
-  const [t, h2, h3, h4, admin, settings] = await Promise.all([
+  const [t, h2, h3, h4, h7, admin, settings] = await Promise.all([
     getTranslations("Screens.H5.events"),
     getTranslations("Screens.H2.modules"),
     getTranslations("Screens.H3"),
     getTranslations("Screens.H4"),
+    getTranslations("Screens.H7.kind"),
     getTranslations("Admin.roles"),
     getTranslations("Settings.appearance.models"),
   ])
@@ -316,6 +317,15 @@ export async function changeWords() {
           }[action],
           { provider: providerName(params.provider) }
         )
+      case "channel.added":
+      case "channel.removed": {
+        const channel = h7.has(`${params.channel}.name`)
+          ? h7(`${params.channel}.name`)
+          : (params.channel ?? "")
+        return action === "channel.added"
+          ? t("channelAdded", { channel, account: params.account ?? "" })
+          : t("channelRemoved", { channel })
+      }
       case "webhook.created":
       case "webhook.rotated":
       case "webhook.paused":

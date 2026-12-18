@@ -203,33 +203,19 @@ export const WORKSPACE = "Acme Studio"
 
 // H7
 export const CHANNELS: readonly Channel[] = [
-  {
-    kind: "slack",
-    status: "connected",
-    detail: "#acme-ops, #support-escalations and 6 more",
-  },
-  {
-    kind: "discord",
-    status: "connected",
-    detail: "Acme community · 3 channels",
-  },
+  { kind: "slack", status: "connected", detail: "Acme Studio" },
+  { kind: "discord", status: "connected", detail: "Acme community" },
   { kind: "email", status: "connected", detail: "eve@acme.example" },
-  { kind: "imessage", status: "setup" },
-  {
-    kind: "github",
-    status: "connected",
-    detail: "acme/web, acme/api, acme/infrastructure-and-deploy-scripts",
-  },
-  { kind: "linear", status: "connected", detail: "Acme Studio · 4 teams" },
+  { kind: "texts", status: "connected", detail: "20 numbers, 4 given out" },
+  { kind: "github", status: "connected", detail: "acme" },
+  { kind: "linear", status: "setup" },
   { kind: "webhook", status: "connected", detail: "3 endpoints" },
 ]
 export const CHANNELS_EXPIRED: readonly Channel[] = CHANNELS.map((c) =>
-  c.kind === "linear" ? { ...c, status: "expired" } : c
+  c.kind === "github" ? { ...c, status: "expired" } : c
 )
 export const CHANNELS_CONNECTING: readonly Channel[] = CHANNELS.map((c) =>
-  c.kind === "imessage"
-    ? { ...c, status: "connecting", detail: "+1 555 0142" }
-    : c
+  c.kind === "linear" ? { ...c, status: "connecting" } : c
 )
 
 // H8

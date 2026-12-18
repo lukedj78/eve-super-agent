@@ -276,7 +276,9 @@
       "webhookRotated": "Ha creato un nuovo token per il webhook {name}",
       "webhookPaused": "Ha messo in pausa il webhook {name}",
       "webhookResumed": "Ha riattivato il webhook {name}",
-      "webhookDeleted": "Ha eliminato il webhook {name}"
+      "webhookDeleted": "Ha eliminato il webhook {name}",
+      "channelAdded": "Ha aggiunto il canale {channel} ({account})",
+      "channelRemoved": "Ha rimosso il canale {channel}"
     },
     "areas": {
       "capabilities": "Funzioni",
@@ -285,7 +287,8 @@
       "signin": "Accesso",
       "approvals": "Regole di approvazione",
       "providers": "Fornitori di modelli",
-      "webhooks": "Webhook"
+      "webhooks": "Webhook",
+      "channels": "Canali"
     },
     "errors": {
       "generic": "La modifica non è stata annullata. Riprova tra poco.",
@@ -329,7 +332,7 @@
       "connecting": "Collegamento…"
     },
     "expiredTitle": "{name} ha smesso di funzionare",
-    "expiredDescription": "L’accesso è scaduto il {date}. Eve non può leggere né aggiornare le issue finché qualcuno non lo ricollega.",
+    "expiredDescription": "Ha smesso di rispondere il {date}. Eve non può usarlo finché qualcuno non lo ricollega.",
     "connectedTitle": "{name} collegato",
     "errorTitle": "Non è stato possibile caricare i canali",
     "kind": {
@@ -345,9 +348,9 @@
         "name": "Email",
         "does": "Legge e risponde da un indirizzo suo"
       },
-      "imessage": {
-        "name": "iMessage",
-        "does": "Scrive al proprietario da un numero di telefono"
+      "texts": {
+        "name": "SMS e chiamate",
+        "does": "Ogni persona scrive e chiama Eve sul suo numero"
       },
       "github": {
         "name": "GitHub",
@@ -361,6 +364,45 @@
         "name": "Webhook",
         "does": "Parte quando un altro sistema la chiama"
       }
+    },
+    "close": "Chiudi",
+    "cancel": "Annulla",
+    "setupTitle": "Configura {name}",
+    "setupDescription": "Chi gestisce il server di Eve aggiunge queste impostazioni, con i valori presi dalla pagina sviluppatori del servizio. Poi Configura lo aggiunge da qui.",
+    "setupSettings": "Impostazioni sul server",
+    "manageTitle": "{name}",
+    "installedIn": "Installato in",
+    "addedBy": "Aggiunto da",
+    "addedOn": "{name} il {date}",
+    "addedOnNobody": "Il {date}",
+    "lastCheck": "Ultimo controllo",
+    "neverChecked": "Non ancora controllato",
+    "setOnServer": "Impostato sul server come {setting}.",
+    "check": "Controlla ora",
+    "checking": "Controllo…",
+    "reconnect": "Ricollega",
+    "remove": "Rimuovi",
+    "removeTitle": "Rimuovere {name}?",
+    "removeDescription": "Eve smette di rispondere lì e il servizio viene avvisato di dimenticare l’accesso di Eve. Potrai aggiungerlo di nuovo più tardi.",
+    "removeConfirm": "Rimuovi",
+    "openNumber": "Apri numero dell’agente",
+    "address": "Indirizzo",
+    "numbers": "Numeri",
+    "detail": {
+      "texts": "{numbers, plural, one {# numero} other {# numeri}}, {given} assegnati",
+      "webhook": "{count, plural, one {# indirizzo} other {# indirizzi}}"
+    },
+    "checkPassed": "{name} funziona",
+    "checkPassedDescription": "Ha risposto da {account}.",
+    "checkUnreachable": "{name} non ha risposto",
+    "checkUnreachableDescription": "Può essere un disservizio momentaneo. Non è cambiato niente; riprova più tardi.",
+    "removedTitle": "{name} rimosso",
+    "errors": {
+      "denied": "Il servizio ha detto di no, quindi non è stato aggiunto niente.",
+      "failed": "Non è andata a buon fine. Riprova, o controlla le impostazioni sul server.",
+      "notConfigured": "Le impostazioni di questo canale non sono ancora sul server.",
+      "notAllowed": "Solo proprietari e amministratori possono cambiare i canali.",
+      "generic": "Non è andata a buon fine. Riprova."
     }
   },
   "H8": {

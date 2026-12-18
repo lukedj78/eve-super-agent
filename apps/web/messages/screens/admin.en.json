@@ -276,7 +276,9 @@
       "webhookRotated": "Made a new token for the webhook {name}",
       "webhookPaused": "Paused the webhook {name}",
       "webhookResumed": "Resumed the webhook {name}",
-      "webhookDeleted": "Deleted the webhook {name}"
+      "webhookDeleted": "Deleted the webhook {name}",
+      "channelAdded": "Added the {channel} channel ({account})",
+      "channelRemoved": "Removed the {channel} channel"
     },
     "areas": {
       "capabilities": "Capabilities",
@@ -285,7 +287,8 @@
       "signin": "Sign-in",
       "approvals": "Approval policy",
       "providers": "Model providers",
-      "webhooks": "Webhooks"
+      "webhooks": "Webhooks",
+      "channels": "Channels"
     },
     "errors": {
       "generic": "The change wasn't undone. Try again in a moment.",
@@ -329,7 +332,7 @@
       "connecting": "Connecting…"
     },
     "expiredTitle": "{name} stopped working",
-    "expiredDescription": "Its access expired on {date}. Eve can't read or update issues until someone reconnects it.",
+    "expiredDescription": "It stopped answering on {date}. Eve can't use it until someone reconnects it.",
     "connectedTitle": "{name} connected",
     "errorTitle": "Channels could not load",
     "kind": {
@@ -345,9 +348,9 @@
         "name": "Email",
         "does": "Reads and replies from its own address"
       },
-      "imessage": {
-        "name": "iMessage",
-        "does": "Texts with the owner from a phone number"
+      "texts": {
+        "name": "Texts and calls",
+        "does": "Each person texts and calls Eve on their own number"
       },
       "github": {
         "name": "GitHub",
@@ -361,6 +364,45 @@
         "name": "Webhooks",
         "does": "Starts work when another system calls"
       }
+    },
+    "close": "Close",
+    "cancel": "Cancel",
+    "setupTitle": "Set up {name}",
+    "setupDescription": "Whoever runs Eve's server adds these settings, with the values from the service's developer page. Then Set up adds it from here.",
+    "setupSettings": "Settings on the server",
+    "manageTitle": "{name}",
+    "installedIn": "Installed in",
+    "addedBy": "Added by",
+    "addedOn": "{name} on {date}",
+    "addedOnNobody": "On {date}",
+    "lastCheck": "Last check",
+    "neverChecked": "Not checked yet",
+    "setOnServer": "Set on the server as {setting}.",
+    "check": "Check now",
+    "checking": "Checking…",
+    "reconnect": "Reconnect",
+    "remove": "Remove",
+    "removeTitle": "Remove {name}?",
+    "removeDescription": "Eve stops answering there, and the service is told to forget Eve's access. You can add it again later.",
+    "removeConfirm": "Remove",
+    "openNumber": "Open agent number",
+    "address": "Address",
+    "numbers": "Numbers",
+    "detail": {
+      "texts": "{numbers, plural, one {# number} other {# numbers}}, {given} given out",
+      "webhook": "{count, plural, one {# endpoint} other {# endpoints}}"
+    },
+    "checkPassed": "{name} works",
+    "checkPassedDescription": "It answered from {account}.",
+    "checkUnreachable": "{name} didn't answer",
+    "checkUnreachableDescription": "It may be a moment's outage. Nothing changed; check again later.",
+    "removedTitle": "{name} removed",
+    "errors": {
+      "denied": "The service said no, so nothing was added.",
+      "failed": "That didn't go through. Try again, or check the settings on the server.",
+      "notConfigured": "This channel's settings aren't on the server yet.",
+      "notAllowed": "Only owners and admins can change channels.",
+      "generic": "That didn't go through. Try again."
     }
   },
   "H8": {

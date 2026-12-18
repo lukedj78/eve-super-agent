@@ -45,6 +45,17 @@ const app = spawn(
           [`${app}_CLIENT_SECRET`, ""],
         ])
       ),
+      // No channel app either (H7): Discord's bot and the GitHub App.
+      ...Object.fromEntries(
+        [
+          "DISCORD_CLIENT_ID",
+          "DISCORD_CLIENT_SECRET",
+          "DISCORD_BOT_TOKEN",
+          "GITHUB_APP_SLUG",
+          "GITHUB_APP_ID",
+          "GITHUB_APP_PRIVATE_KEY",
+        ].map((name) => [name, ""])
+      ),
       // A few made-up numbers (555-01xx is reserved for fiction): each person who opens the agent number page takes one.
       EVE_MESSAGING_NUMBERS: Array.from(
         { length: 20 },

@@ -1,8 +1,18 @@
 "use client"
 
+import type { ReactNode } from "react"
 import { useTranslations } from "next-intl"
+import { Alert, AlertDescription } from "@eve-super-agent/ui/components/alert"
 import { Badge } from "@eve-super-agent/ui/components/badge"
 import { Button } from "@eve-super-agent/ui/components/button"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@eve-super-agent/ui/components/dialog"
 import { Icon, type IconName } from "@eve-super-agent/ui/components/icon"
 import {
   Item,
@@ -31,7 +41,7 @@ import { Notice } from "./admin-parts"
 // has a plain icon.
 
 export type ChannelKind =
-  "slack" | "discord" | "email" | "imessage" | "github" | "linear" | "webhook"
+  "slack" | "discord" | "email" | "texts" | "github" | "linear" | "webhook"
 
 export type Channel = {
   kind: ChannelKind
@@ -41,7 +51,7 @@ export type Channel = {
 }
 
 export type ChannelsNotice = {
-  kind: "expired" | "connected"
+  kind: "expired" | "connected" | "checked" | "unreachable" | "removed"
   channel: ChannelKind
   detail?: string
 }
@@ -50,7 +60,7 @@ const ICONS: Record<ChannelKind, IconName> = {
   slack: "message-square-text",
   discord: "message-square",
   email: "mail",
-  imessage: "smartphone",
+  texts: "smartphone",
   github: "code-xml",
   linear: "square-check",
   webhook: "link",
@@ -59,12 +69,15 @@ const ICONS: Record<ChannelKind, IconName> = {
 export function ChannelsView({
   channels,
   notice,
+  failure,
   error,
   onAction,
   onRetry,
 }: {
   channels: readonly Channel[]
   notice?: ChannelsNotice
+  /** A change that did not go through: a key of Screens.H7.errors. */
+  failure?: string | null
   error?: ScreenError
   /** Set up, manage or reconnect, by the channel's state. */
   onAction?: (kind: ChannelKind) => void
@@ -122,6 +135,45 @@ export function ChannelsView({
             >
               {notice.detail}
             </Notice>
+          )}
+          {notice?.kind === "checked" && (
+            <Notice
+              tone="success"
+              icon="circle-check"
+              title={t("checkPassed", {
+                name: t(`kind.${notice.channel}.name`),
+              })}
+            >
+              {t("checkPassedDescription", { account: notice.detail ?? "" })}
+            </Notice>
+          )}
+          {notice?.kind === "unreachable" && (
+            <Notice
+              icon="circle-help"
+              title={t("checkUnreachable", {
+                name: t(`kind.${notice.channel}.name`),
+              })}
+            >
+              {t("checkUnreachableDescription")}
+            </Notice>
+          )}
+          {notice?.kind === "removed" && (
+            <Notice
+              icon="circle-check"
+              title={t("removedTitle", {
+                name: t(`kind.${notice.channel}.name`),
+              })}
+            />
+          )}
+          {failure && (
+            <Alert variant="destructive" appearance="soft-tone" live>
+              <Icon name="circle-alert" />
+              <AlertDescription>
+                {t.has(`errors.${failure}`)
+                  ? t(`errors.${failure}`)
+                  : t("errors.generic")}
+              </AlertDescription>
+            </Alert>
           )}
           <ItemGroup className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3">
             {channels.map((channel) => (
@@ -207,5 +259,157 @@ export function ChannelsSkeleton() {
         ))}
       </ItemGroup>
     </ScreenPageSkeleton>
+  )
+}
+
+/** What the channel dialog shows: the settings still missing, or where the channel is and how it was last checked. */
+export type ChannelDetails =
+  | { mode: "missing"; settings: readonly string[] }
+  | {
+      mode: "installed"
+      account: string
+      addedBy?: string
+      addedOn: string
+      lastCheck?: string
+      status: "connected" | "expired"
+    }
+  | {
+      mode: "server"
+      label: "address" | "numbers"
+      value: string
+      setting: string
+    }
+
+/**
+ * One channel's dialog: Set up when its settings are not on the server (which ones, by name), Manage for one installed
+ * (where, by whom, the last check, Check now, Reconnect, Remove), and the value the server sets for email and texts.
+ */
+export function ChannelDialog({
+  kind,
+  details,
+  checking,
+  onClose,
+  onCheck,
+  onReconnect,
+  onRemove,
+  onOpenNumber,
+}: {
+  kind?: ChannelKind
+  details?: ChannelDetails
+  checking?: boolean
+  onClose: () => void
+  onCheck?: () => void
+  onReconnect?: () => void
+  onRemove?: () => void
+  onOpenNumber?: () => void
+}) {
+  const t = useTranslations("Screens.H7")
+  const name = kind ? t(`kind.${kind}.name`) : ""
+  return (
+    <Dialog
+      open={Boolean(kind && details)}
+      onOpenChange={(next) => !next && onClose()}
+    >
+      <DialogContent closeLabel={t("close")} className="sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>
+            {details?.mode === "missing"
+              ? t("setupTitle", { name })
+              : t("manageTitle", { name })}
+          </DialogTitle>
+          <DialogDescription>
+            {details?.mode === "missing"
+              ? t("setupDescription")
+              : kind
+                ? t(`kind.${kind}.does`)
+                : ""}
+          </DialogDescription>
+        </DialogHeader>
+        {details?.mode === "missing" && (
+          <ItemGroup bleed aria-label={t("setupSettings")}>
+            {details.settings.map((setting) => (
+              <Item key={setting} size="row">
+                <ItemMedia variant="icon">
+                  <Icon name="key" />
+                </ItemMedia>
+                <ItemContent>
+                  <ItemTitle>
+                    <span className="font-mono">{setting}</span>
+                  </ItemTitle>
+                </ItemContent>
+              </Item>
+            ))}
+          </ItemGroup>
+        )}
+        {details?.mode === "installed" && (
+          <ItemGroup bleed>
+            <Fact label={t("installedIn")}>
+              {details.account}
+              <Status status={details.status} />
+            </Fact>
+            <Fact label={t("addedBy")}>
+              {details.addedBy
+                ? t("addedOn", { name: details.addedBy, date: details.addedOn })
+                : t("addedOnNobody", { date: details.addedOn })}
+            </Fact>
+            <Fact label={t("lastCheck")}>
+              {details.lastCheck ?? t("neverChecked")}
+            </Fact>
+          </ItemGroup>
+        )}
+        {details?.mode === "server" && (
+          <ItemGroup bleed>
+            <Fact label={t(details.label)}>{details.value}</Fact>
+            <Item size="row">
+              <ItemContent>
+                <ItemDescription>
+                  {t("setOnServer", { setting: details.setting })}
+                </ItemDescription>
+              </ItemContent>
+            </Item>
+          </ItemGroup>
+        )}
+        <DialogFooter>
+          {details?.mode === "installed" ? (
+            <>
+              <Button variant="destructive-outline" onClick={onRemove}>
+                {t("remove")}
+              </Button>
+              {details.status === "expired" ? (
+                <Button onClick={onReconnect}>{t("reconnect")}</Button>
+              ) : (
+                <Button variant="outline" pending={checking} onClick={onCheck}>
+                  {checking ? t("checking") : t("check")}
+                </Button>
+              )}
+            </>
+          ) : details?.mode === "server" && details.label === "numbers" ? (
+            <>
+              <Button variant="cancel" onClick={onClose}>
+                {t("close")}
+              </Button>
+              <Button variant="outline" onClick={onOpenNumber}>
+                {t("openNumber")}
+              </Button>
+            </>
+          ) : (
+            <Button variant="outline" onClick={onClose}>
+              {t("close")}
+            </Button>
+          )}
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+function Fact({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <Item size="row">
+      <ItemContent>
+        <ItemDescription>{label}</ItemDescription>
+        <ItemTitle>{children}</ItemTitle>
+      </ItemContent>
+    </Item>
   )
 }

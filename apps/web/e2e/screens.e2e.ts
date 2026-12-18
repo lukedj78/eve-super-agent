@@ -11,7 +11,7 @@ import { codeFor, en, expect, newEmail, send, signUp, test } from "./people.ts"
 const E1 = work.E1
 const E2 = work.E2
 const { F1, F2, F3, F4, F5, F7, F8, F11 } = memory
-const { H2, H3, H4, H5, H6, H9 } = admin
+const { H2, H3, H4, H5, H6, H7, H9 } = admin
 const { G2, G3, G5, G6, G8, G9 } = settings
 const { N1, N2, N3, N5, N6, N7, N8, N9, N10, N11 } = knowledge
 
@@ -511,6 +511,50 @@ for (const colorScheme of ["light", "dark"] as const) {
             .getByText(event.replace("{provider}", anthropic))
             .filter({ visible: true })
         ).toBeVisible()
+    })
+
+    test("the channels page", async ({ page }) => {
+      await signUp(page)
+      await page.goto("/en/admin/channels")
+      await expect(
+        page.getByRole("heading", { name: H7.title, exact: true })
+      ).toBeVisible()
+      await check(page, "the channels page")
+      // No Slack app on this server: Set up says which settings it needs.
+      await page
+        .getByRole("button", {
+          name: H7.actionName
+            .replace("{action}", H7.action.setup)
+            .replace("{name}", H7.kind.slack.name),
+        })
+        .click()
+      const dialog = page.getByRole("dialog", {
+        name: H7.setupTitle.replace("{name}", H7.kind.slack.name),
+      })
+      await expect(dialog.getByText("SLACK_CLIENT_ID")).toBeVisible()
+      await check(page, "the set up dialog of a channel")
+      await dialog.getByRole("button", { name: H7.close }).last().click()
+      await expect(dialog).toBeHidden()
+      // The deployment's numbers: Manage shows how many, and opens the agent number page.
+      await page
+        .getByRole("button", {
+          name: H7.actionName
+            .replace("{action}", H7.action.connected)
+            .replace("{name}", H7.kind.texts.name),
+        })
+        .click()
+      await expect(
+        page.getByRole("dialog").getByText("EVE_MESSAGING_NUMBERS", {
+          exact: false,
+        })
+      ).toBeVisible()
+      await check(page, "the texts channel dialog")
+      await page.getByRole("button", { name: H7.openNumber }).click()
+      await expect(page).toHaveURL(/\/settings\/channels\/number$/)
+      // Starting an install with no app on the server comes back with the reason.
+      await page.goto("/api/channels/slack/start?locale=en")
+      await expect(page).toHaveURL(/\/admin\/channels\?failed=slack/)
+      await expect(page.getByText(H7.errors.notConfigured)).toBeVisible()
     })
 
     test("the webhooks page and its intake", async ({ page }) => {

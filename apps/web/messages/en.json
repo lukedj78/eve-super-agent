@@ -45,7 +45,8 @@
       "vault": "Vault",
       "providers": "Model providers",
       "setup": "Setup",
-      "webhooks": "Webhooks"
+      "webhooks": "Webhooks",
+      "channels": "Channels"
     },
     "toggleSidebar": "Toggle sidebar",
     "breadcrumb": "Breadcrumb"

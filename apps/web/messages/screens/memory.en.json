@@ -394,7 +394,19 @@
     "start": "Start in a chat",
     "emptyTitle": "No ongoing work",
     "emptyDescription": "When something takes more than one chat, like a launch or an offsite, Eve keeps track of it here.",
-    "errorTitle": "Ongoing work could not load"
+    "errorTitle": "Ongoing work could not load",
+    "noOpenTitle": "Nothing in progress",
+    "noOpenDescription": "Everything Eve keeps track of is done. Show all to see it.",
+    "showAll": "Show all",
+    "forgetTitle": "Forget this work?",
+    "forgetDescription": "Eve forgets where “{name}” stands and what comes next. The chats stay as they are.",
+    "forgetConfirm": "Forget",
+    "cancel": "Cancel",
+    "errors": {
+      "missing": "This was already forgotten. Reload the page.",
+      "signedOut": "Your session has ended. Sign in again.",
+      "generic": "That did not go through. Try again."
+    }
   },
   "F7": {
     "title": "Library",
@@ -437,8 +449,48 @@
     "current": "Current",
     "restore": "Restore",
     "emptyTitle": "No brand context yet",
-    "emptyDescription": "Write how the brand sounds and looks, or let Eve draft it from your website. Nothing is saved until you approve it.",
-    "errorTitle": "The brand context could not load"
+    "emptyDescription": "Write how the brand sounds and looks. Eve reads it before it writes anything in the company’s name.",
+    "errorTitle": "The brand context could not load",
+    "write": "Write it",
+    "emptyReadOnly": "Nobody has written it yet. An owner or admin of the workspace can.",
+    "close": "Close",
+    "writeTitle": "Write the brand context",
+    "editTitle": "Edit the brand context",
+    "formDescription": "Plain sentences work best. Leave a section empty if it does not apply.",
+    "section": {
+      "voice": "Voice",
+      "words": "Words we use and avoid",
+      "audience": "Audience",
+      "visual": "Visual rules"
+    },
+    "placeholder": {
+      "voice": "How the brand sounds: friendly, precise, no exclamation marks…",
+      "words": "Say “people”, not “users”. Never promise a date we cannot keep…",
+      "audience": "Who we write for, and what they already know…",
+      "visual": "Backgrounds, accent colour, photos, where the logo goes…"
+    },
+    "noteLabel": "What changed",
+    "notePlaceholder": "Adds the audience",
+    "noteHint": "Shown in the versions, so others know why.",
+    "cancel": "Cancel",
+    "save": "Save version",
+    "saveFirst": "Save",
+    "restoredFrom": "Restored version {version}",
+    "eve": "Eve",
+    "former": "A former member",
+    "approvedBy": "Approved by {name}",
+    "noNote": "No note",
+    "errors": {
+      "empty": "Write at least one section.",
+      "body": "Each section can be up to 2,000 characters.",
+      "note": "Keep what changed under 200 characters.",
+      "version": "That version is gone. Reload the page.",
+      "missing": "This proposal was already decided. Reload the page.",
+      "signedOut": "Your session has ended. Sign in again.",
+      "notAllowed": "Only owners and admins change the brand context.",
+      "generic": "That did not go through. Try again."
+    },
+    "firstVersion": "First version"
   },
   "F9": {
     "title": "Repository memory",

@@ -31,7 +31,9 @@
       "documents": "Documenti",
       "wiki": "Wiki",
       "skills": "Competenze",
-      "schedules": "Pianificazioni"
+      "schedules": "Pianificazioni",
+      "brand": "Marchio",
+      "ongoingWork": "Lavori in corso"
     },
     "toggleSidebar": "Mostra o nascondi la barra laterale",
     "breadcrumb": "Percorso"

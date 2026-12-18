@@ -3,11 +3,11 @@ import type { Page } from "@playwright/test"
 import memory from "../messages/screens/memory.en.json" with { type: "json" }
 import { expect, newEmail, signUp, test } from "./people.ts"
 
-// Memory (F1, F2), skills (F4) and schedules (F5) keep to their owner: a person's facts and schedules are theirs alone,
-// in their workspace; team facts and skills reach every member of that workspace, and only owners and admins change
-// them. Another workspace sees none of it.
+// Memory (F1, F2), skills (F4), schedules (F5) and the brand context (F8) keep to their owner: a person's facts and
+// schedules are theirs alone, in their workspace; team facts, skills and the brand context reach every member of that
+// workspace, and only owners and admins change them. Another workspace sees none of it.
 
-const { F1, F2, F3, F4, F5 } = memory
+const { F1, F2, F3, F4, F5, F8 } = memory
 
 async function importFacts(page: Page, facts: string[]) {
   await page.goto("/en/settings/memory/import")
@@ -40,6 +40,15 @@ async function addSkill(page: Page, name: string) {
   await expect(dialog).toBeHidden()
 }
 
+async function writeBrand(page: Page, voice: string) {
+  await page.goto("/en/knowledge/brand")
+  await page.getByRole("button", { name: F8.write }).click()
+  const dialog = page.getByRole("dialog")
+  await dialog.getByLabel(F8.section.voice).fill(voice)
+  await dialog.getByRole("button", { name: F8.saveFirst }).click()
+  await expect(dialog).toBeHidden()
+}
+
 async function addSchedule(page: Page, task: string) {
   await page.goto("/en/schedules")
   await page.getByRole("button", { name: F5.new }).first().click()
@@ -49,7 +58,7 @@ async function addSchedule(page: Page, task: string) {
   await expect(dialog).toBeHidden()
 }
 
-test("memory, skills and schedules stay with their person and workspace, and members only read team memory and skills", async ({
+test("memory, skills, schedules and the brand stay with their person and workspace, and members only read the shared ones", async ({
   page,
   browser,
 }) => {
@@ -63,6 +72,8 @@ test("memory, skills and schedules stay with their person and workspace, and mem
   await addSkill(page, skill)
   const schedule = "Send me the weekly metrics"
   await addSchedule(page, schedule)
+  const voice = "Friendly, precise, never pushy"
+  await writeBrand(page, voice)
 
   // A member of the same workspace: none of the owner's own facts, the team's to read only.
   const email = newEmail()
@@ -104,6 +115,9 @@ test("memory, skills and schedules stay with their person and workspace, and mem
   await expect(
     member.getByRole("button", { name: F4.edit, exact: true })
   ).toHaveCount(0)
+  await member.goto("/en/knowledge/brand")
+  await expect(member.getByText(voice)).toBeVisible()
+  await expect(member.getByRole("button", { name: F8.edit })).toHaveCount(0)
   // Schedules are the owner's own: the member has none, and none of the owner's.
   await member.goto("/en/schedules")
   await expect(
@@ -130,6 +144,11 @@ test("memory, skills and schedules stay with their person and workspace, and mem
     other.getByRole("heading", { name: F4.emptyTitle })
   ).toBeVisible()
   await expect(other.getByText(skill)).toHaveCount(0)
+  await other.goto("/en/knowledge/brand")
+  await expect(
+    other.getByRole("heading", { name: F8.emptyTitle })
+  ).toBeVisible()
+  await expect(other.getByText(voice)).toHaveCount(0)
   await other.goto("/en/schedules")
   await expect(
     other.getByRole("heading", { name: F5.emptyTitle })

@@ -13,6 +13,7 @@ export function pageTitle(
     | "Screens.F2"
     | "Screens.F3"
     | "Screens.F4"
+    | "Screens.F5"
     | `Screens.N${number}`
     | "Settings"
     | "Showcase",

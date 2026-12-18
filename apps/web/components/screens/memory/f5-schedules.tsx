@@ -1,6 +1,6 @@
 "use client"
 
-import { Fragment } from "react"
+import { Fragment, useState, useTransition } from "react"
 import { useTranslations } from "next-intl"
 import {
   Alert,
@@ -35,6 +35,7 @@ import {
 import {
   Field,
   FieldDescription,
+  FieldError,
   FieldGroup,
   FieldLabel,
 } from "@eve-super-agent/ui/components/field"
@@ -75,13 +76,13 @@ import {
   ScreenPageSkeleton,
   type ScreenError,
 } from "../parts"
-import { RowsCardSkeleton } from "./memory-parts"
+import { ConfirmDialog, RowsCardSkeleton } from "./memory-parts"
 
 // F5 · Scheduled tasks (/schedules): what Eve does on its own at set times, with a switch to pause each one, the
 // output of a run, and a run that stopped to ask something. Ours: no template has the page. T9 creates schedules in
 // the chat, T13 fixes them in code, T21 runs them behind its watches; T28 has the run that waits for an answer, which
 // we draw here with its question. The create form asks what, how often, where the result goes, and whether Eve must
-// ask before acting.
+// ask before acting. A schedule is the person's own: the result goes to them.
 
 export type RunStatus = "done" | "failed" | "waiting"
 
@@ -91,11 +92,14 @@ export type Schedule = {
   /** How often, as it reads ("Every Monday at 08:00"). */
   cadence: string
   next: string
-  last?: { status: RunStatus; when: string }
+  /** `answered`: the run stopped to ask and the person has answered. */
+  last?: { status: RunStatus; when: string; answered?: boolean }
   active: boolean
 }
 
 export type ScheduleRun = {
+  /** The run's own id, for the answer; the boards leave it out. */
+  id?: string
   scheduleId: string
   name: string
   when: string
@@ -106,6 +110,8 @@ export type ScheduleRun = {
   output: readonly string[]
   /** The run stopped to ask this: the choices Eve offers, and the person may write their own. */
   question?: { text: string; options: readonly string[] }
+  /** What the person answered; Eve carries on from it. */
+  answer?: string
 }
 
 export type ScheduleDraft = {
@@ -117,45 +123,52 @@ export type ScheduleDraft = {
   askFirst: boolean
 }
 
+type Result = { ok: true } | { ok: false; error: string }
+
 export function SchedulesView({
   schedules,
   run,
-  draft,
   error,
+  failure,
+  answering,
+  deleting,
   onNew,
   onToggle,
   onOpen,
   onRunNow,
   onDelete,
+  onConfirmDelete,
+  onCancelDelete,
   onAnswer,
-  onDraftChange,
-  onCreate,
-  onCancelCreate,
   onRetry,
 }: {
   schedules: readonly Schedule[]
-  /** The run shown under the list: the last one of the chosen schedule. */
+  /** The run shown under the list: one waiting for an answer first, otherwise the latest. */
   run?: ScheduleRun
-  /** The create form, open in a dialog. */
-  draft?: ScheduleDraft
   error?: ScreenError
+  /** A write that did not go through: the key of its message (Screens.F5.errors). */
+  failure?: string | null
+  /** The answer is being sent. */
+  answering?: boolean
+  /** The schedule whose deletion waits for a yes. */
+  deleting?: Schedule
   onNew?: () => void
   onToggle?: (id: string, active: boolean) => void
   onOpen?: (id: string) => void
+  /** Left out until a runner can start a run on demand: the menu then has no Run now. */
   onRunNow?: (id: string) => void
   onDelete?: (id: string) => void
+  onConfirmDelete?: (id: string) => void
+  onCancelDelete?: () => void
   onAnswer?: (answer: string) => void
-  onDraftChange?: (draft: ScheduleDraft) => void
-  onCreate?: () => void
-  onCancelCreate?: () => void
   onRetry?: () => void
 }) {
   const t = useTranslations("Screens.F5")
   const empty = schedules.length === 0 && !error
-  // One yellow a view: the answer Eve waits for, or the form, takes it from New schedule.
-  const waiting = run?.status === "waiting" && run.question
+  // One yellow a view: the answer Eve waits for takes it from New schedule.
+  const waiting = run?.status === "waiting" && run.question && !run.answer
   const add = (
-    <Button variant={waiting || draft ? "outline" : "default"} onClick={onNew}>
+    <Button variant={waiting ? "outline" : "default"} onClick={onNew}>
       <Icon name="plus" />
       {t("new")}
     </Button>
@@ -164,7 +177,7 @@ export function SchedulesView({
     <ScreenPage
       title={t("title")}
       description={t("description")}
-      actions={empty ? undefined : add}
+      actions={empty || error ? undefined : add}
     >
       {error ? (
         <ScreenErrorAlert
@@ -181,6 +194,12 @@ export function SchedulesView({
         />
       ) : (
         <div className="grid gap-6">
+          {failure && (
+            <Alert variant="destructive" appearance="soft-tone" live>
+              <Icon name="circle-alert" />
+              <AlertDescription>{t(`errors.${failure}`)}</AlertDescription>
+            </Alert>
+          )}
           <Card size="sm" className="max-md:hidden">
             <Table aria-label={t("title")} appearance="card">
               <TableHeader>
@@ -254,23 +273,33 @@ export function SchedulesView({
                           onToggle?.(schedule.id, checked)
                         }
                       />
+                      <RowMenu
+                        schedule={schedule}
+                        onOpen={onOpen}
+                        onRunNow={onRunNow}
+                        onDelete={onDelete}
+                      />
                     </ItemActions>
                   </Item>
                 </Fragment>
               ))}
             </ItemGroup>
           </Card>
-          {run && <RunCard run={run} onAnswer={onAnswer} />}
+          {run && (
+            <RunCard run={run} answering={answering} onAnswer={onAnswer} />
+          )}
         </div>
       )}
-      {draft && (
-        <CreateDialog
-          draft={draft}
-          onChange={onDraftChange}
-          onCreate={onCreate}
-          onCancel={onCancelCreate}
-        />
-      )}
+      <ConfirmDialog
+        open={Boolean(deleting)}
+        destructive
+        title={t("deleteTitle")}
+        description={t("deleteDescription", { name: deleting?.name ?? "" })}
+        confirmLabel={t("deleteConfirm")}
+        cancelLabel={t("cancel")}
+        onConfirm={() => deleting && onConfirmDelete?.(deleting.id)}
+        onOpenChange={(open) => !open && onCancelDelete?.()}
+      />
     </ScreenPage>
   )
 }
@@ -279,15 +308,17 @@ function LastRun({ last }: { last?: Schedule["last"] }) {
   const t = useTranslations("Screens.F5")
   if (!last)
     return <span className="text-sm text-muted-foreground">{t("never")}</span>
-  const variant =
-    last.status === "done"
+  const variant = last.answered
+    ? "info"
+    : last.status === "done"
       ? "success"
       : last.status === "failed"
         ? "destructive"
         : "warning"
   return (
     <Badge variant={variant}>
-      {t(`run.${last.status}`)} · {last.when}
+      {last.answered ? t("run.answered") : t(`run.${last.status}`)} ·{" "}
+      {last.when}
     </Badge>
   )
 }
@@ -322,10 +353,12 @@ function RowMenu({
           <Icon name="pencil" />
           {t("edit")}
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => onRunNow?.(schedule.id)}>
-          <Icon name="play" />
-          {t("runNow")}
-        </DropdownMenuItem>
+        {onRunNow && (
+          <DropdownMenuItem onClick={() => onRunNow(schedule.id)}>
+            <Icon name="play" />
+            {t("runNow")}
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem destructive onClick={() => onDelete?.(schedule.id)}>
           <Icon name="trash" />
           {t("delete")}
@@ -337,14 +370,18 @@ function RowMenu({
 
 function RunCard({
   run,
+  answering,
   onAnswer,
 }: {
   run: ScheduleRun
+  answering?: boolean
   onAnswer?: (answer: string) => void
 }) {
   const t = useTranslations("Screens.F5")
-  const variant =
-    run.status === "done"
+  const answered = run.status === "waiting" && Boolean(run.answer)
+  const variant = answered
+    ? "info"
+    : run.status === "done"
       ? "success"
       : run.status === "failed"
         ? "destructive"
@@ -358,7 +395,9 @@ function RunCard({
           {run.sentTo ? ` · ${t("sentTo", { to: run.sentTo })}` : ""}
         </CardDescription>
         <CardAction>
-          <Badge variant={variant}>{t(`run.${run.status}`)}</Badge>
+          <Badge variant={variant}>
+            {answered ? t("run.answered") : t(`run.${run.status}`)}
+          </Badge>
         </CardAction>
       </CardHeader>
       <CardContent>
@@ -370,12 +409,26 @@ function RunCard({
           ))}
         </div>
       </CardContent>
-      {run.status === "waiting" && run.question && (
+      {answered && run.question ? (
+        <CardFooter>
+          <Alert variant="success" inset>
+            <Icon name="circle-check" />
+            <AlertTitle>{t("answeredTitle")}</AlertTitle>
+            <AlertDescription>
+              {t("answeredDescription", {
+                question: run.question.text,
+                answer: run.answer ?? "",
+              })}
+            </AlertDescription>
+          </Alert>
+        </CardFooter>
+      ) : run.status === "waiting" && run.question ? (
         <CardFooter>
           <form
             className="grid w-full gap-3"
             onSubmit={(event) => {
               event.preventDefault()
+              if (answering) return
               const answer = new FormData(event.currentTarget).get("answer")
               if (typeof answer === "string" && answer.trim())
                 onAnswer?.(answer.trim())
@@ -393,6 +446,7 @@ function RunCard({
                   type="button"
                   variant="outline"
                   size="sm"
+                  disabled={answering}
                   onClick={() => onAnswer?.(option)}
                 >
                   {option}
@@ -404,16 +458,17 @@ function RunCard({
                 name="answer"
                 aria-label={t("answerLabel")}
                 placeholder={t("answerPlaceholder")}
+                maxLength={500}
                 className="min-w-0 flex-1"
               />
-              <Button type="submit">
+              <Button type="submit" pending={answering}>
                 <Icon name="send" />
                 {t("send")}
               </Button>
             </div>
           </form>
         </CardFooter>
-      )}
+      ) : null}
     </Card>
   )
 }
@@ -422,18 +477,83 @@ const REPEATS = ["daily", "weekdays", "weekly", "monthly"] as const
 const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const
 const DELIVERIES = ["chat", "email", "channel"] as const
 
-function CreateDialog({
-  draft,
-  onChange,
-  onCreate,
-  onCancel,
+/** What a new schedule starts from. */
+export const NEW_SCHEDULE: ScheduleDraft = {
+  task: "",
+  repeat: "weekly",
+  day: "mon",
+  time: "08:00",
+  deliver: "chat",
+  askFirst: true,
+}
+
+/** The errors shown under their own field; the rest go in an alert above the form. */
+const FIELD_ERRORS = new Set(["task", "day", "time"])
+
+/**
+ * Creates a schedule or changes one: what, how often, when, where the result goes, and whether Eve asks first.
+ * `schedule` null: closed.
+ */
+export function ScheduleDialog({
+  schedule,
+  mode,
+  onClose,
+  onSave,
 }: {
-  draft: ScheduleDraft
-  onChange?: (draft: ScheduleDraft) => void
-  onCreate?: () => void
-  onCancel?: () => void
+  schedule: ScheduleDraft | null
+  mode: "new" | "edit"
+  onClose: () => void
+  onSave: (draft: ScheduleDraft) => Promise<Result>
 }) {
   const t = useTranslations("Screens.F5")
+  return (
+    <Dialog
+      open={schedule !== null}
+      onOpenChange={(next) => !next && onClose()}
+    >
+      <DialogContent closeLabel={t("close")} initialFocus="textarea">
+        <DialogHeader>
+          <DialogTitle>
+            {mode === "new" ? t("createTitle") : t("editTitle")}
+          </DialogTitle>
+          <DialogDescription>{t("createDescription")}</DialogDescription>
+        </DialogHeader>
+        {/* Mounted only while open, so each time starts from the schedule as it is. */}
+        {schedule && (
+          <ScheduleForm
+            initial={schedule}
+            mode={mode}
+            onClose={onClose}
+            onSave={onSave}
+          />
+        )}
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+function ScheduleForm({
+  initial,
+  mode,
+  onClose,
+  onSave,
+}: {
+  initial: ScheduleDraft
+  mode: "new" | "edit"
+  onClose: () => void
+  onSave: (draft: ScheduleDraft) => Promise<Result>
+}) {
+  const t = useTranslations("Screens.F5")
+  const [draft, setDraft] = useState(initial)
+  const [failure, setFailure] = useState<string | null>(null)
+  const [pending, startTransition] = useTransition()
+  const change = (next: Partial<ScheduleDraft>) => {
+    setDraft((current) => ({ ...current, ...next }))
+    // A field's error goes once the field changes.
+    if (failure && failure in next) setFailure(null)
+  }
+  const fieldError = (field: string) =>
+    failure === field ? <FieldError>{t(`errors.${field}`)}</FieldError> : null
   const repeats = REPEATS.map((value) => ({
     value,
     label: t(`repeat.${value}`),
@@ -444,132 +564,146 @@ function CreateDialog({
     label: t(`deliver.${value}`),
   }))
   return (
-    <Dialog open onOpenChange={(open) => !open && onCancel?.()}>
-      <DialogContent closeLabel={t("close")}>
-        <DialogHeader>
-          <DialogTitle>{t("createTitle")}</DialogTitle>
-          <DialogDescription>{t("createDescription")}</DialogDescription>
-        </DialogHeader>
-        <FieldGroup>
+    <form
+      noValidate
+      className="grid gap-6"
+      onSubmit={(event) => {
+        event.preventDefault()
+        if (pending) return
+        setFailure(null)
+        if (!draft.task.trim()) return setFailure("task")
+        if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(draft.time))
+          return setFailure("time")
+        startTransition(async () => {
+          const result = await onSave(draft)
+          if (!result.ok) return setFailure(result.error)
+          onClose()
+        })
+      }}
+    >
+      <FieldGroup>
+        {failure && !FIELD_ERRORS.has(failure) && (
+          <Alert variant="destructive" appearance="soft-tone" live>
+            <Icon name="circle-alert" />
+            <AlertDescription>{t(`errors.${failure}`)}</AlertDescription>
+          </Alert>
+        )}
+        <Field invalid={failure === "task"}>
+          <FieldLabel>{t("taskLabel")}</FieldLabel>
+          <Textarea
+            name="task"
+            rows={3}
+            maxLength={500}
+            value={draft.task}
+            placeholder={t("taskPlaceholder")}
+            onValueChange={(task) => change({ task })}
+          />
+          {fieldError("task")}
+        </Field>
+        <div className="grid gap-4 sm:grid-cols-2">
           <Field>
-            <FieldLabel>{t("taskLabel")}</FieldLabel>
-            <Textarea
-              rows={3}
-              value={draft.task}
-              placeholder={t("taskPlaceholder")}
-              onValueChange={(task) => onChange?.({ ...draft, task })}
-            />
+            <FieldLabel>{t("repeatLabel")}</FieldLabel>
+            <Select
+              items={repeats}
+              value={draft.repeat}
+              onValueChange={(next) =>
+                next && change({ repeat: next as ScheduleDraft["repeat"] })
+              }
+            >
+              <SelectTrigger
+                aria-label={t("repeatLabel")}
+                className="w-full min-w-0"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {repeats.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </Field>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field>
-              <FieldLabel>{t("repeatLabel")}</FieldLabel>
-              <Select
-                items={repeats}
-                value={draft.repeat}
-                onValueChange={(next) =>
-                  next &&
-                  onChange?.({
-                    ...draft,
-                    repeat: next as ScheduleDraft["repeat"],
-                  })
-                }
+          <Field invalid={failure === "day"}>
+            <FieldLabel>{t("dayLabel")}</FieldLabel>
+            <Select
+              items={days}
+              value={draft.day}
+              disabled={draft.repeat !== "weekly"}
+              onValueChange={(next) => next && change({ day: String(next) })}
+            >
+              <SelectTrigger
+                aria-label={t("dayLabel")}
+                className="w-full min-w-0"
               >
-                <SelectTrigger
-                  aria-label={t("repeatLabel")}
-                  className="w-full min-w-0"
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {repeats.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </Field>
-            <Field>
-              <FieldLabel>{t("dayLabel")}</FieldLabel>
-              <Select
-                items={days}
-                value={draft.day}
-                disabled={draft.repeat !== "weekly"}
-                onValueChange={(next) =>
-                  next && onChange?.({ ...draft, day: String(next) })
-                }
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {days.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {fieldError("day")}
+          </Field>
+          <Field invalid={failure === "time"}>
+            <FieldLabel>{t("timeLabel")}</FieldLabel>
+            <Input
+              type="time"
+              name="time"
+              value={draft.time}
+              onValueChange={(time) => change({ time })}
+            />
+            {fieldError("time")}
+          </Field>
+          <Field>
+            <FieldLabel>{t("deliverLabel")}</FieldLabel>
+            <Select
+              items={deliveries}
+              value={draft.deliver}
+              onValueChange={(next) =>
+                next && change({ deliver: next as ScheduleDraft["deliver"] })
+              }
+            >
+              <SelectTrigger
+                aria-label={t("deliverLabel")}
+                className="w-full min-w-0"
               >
-                <SelectTrigger
-                  aria-label={t("dayLabel")}
-                  className="w-full min-w-0"
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {days.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </Field>
-            <Field>
-              <FieldLabel>{t("timeLabel")}</FieldLabel>
-              <Input
-                type="time"
-                value={draft.time}
-                onValueChange={(time) => onChange?.({ ...draft, time })}
-              />
-            </Field>
-            <Field>
-              <FieldLabel>{t("deliverLabel")}</FieldLabel>
-              <Select
-                items={deliveries}
-                value={draft.deliver}
-                onValueChange={(next) =>
-                  next &&
-                  onChange?.({
-                    ...draft,
-                    deliver: next as ScheduleDraft["deliver"],
-                  })
-                }
-              >
-                <SelectTrigger
-                  aria-label={t("deliverLabel")}
-                  className="w-full min-w-0"
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {deliveries.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </Field>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {deliveries.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Field>
+        </div>
+        <Field orientation="horizontal">
+          <Switch
+            checked={draft.askFirst}
+            onCheckedChange={(askFirst) => change({ askFirst })}
+          />
+          <div className="grid gap-1">
+            <FieldLabel>{t("askLabel")}</FieldLabel>
+            <FieldDescription>{t("askDescription")}</FieldDescription>
           </div>
-          <Field orientation="horizontal">
-            <Switch
-              checked={draft.askFirst}
-              onCheckedChange={(askFirst) => onChange?.({ ...draft, askFirst })}
-            />
-            <div className="grid gap-1">
-              <FieldLabel>{t("askLabel")}</FieldLabel>
-              <FieldDescription>{t("askDescription")}</FieldDescription>
-            </div>
-          </Field>
-        </FieldGroup>
-        <DialogFooter>
-          <Button variant="cancel" onClick={onCancel}>
-            {t("cancel")}
-          </Button>
-          <Button onClick={onCreate}>{t("create")}</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </Field>
+      </FieldGroup>
+      <DialogFooter>
+        <Button variant="cancel" type="button" onClick={onClose}>
+          {t("cancel")}
+        </Button>
+        <Button type="submit" pending={pending}>
+          {mode === "new" ? t("create") : t("save")}
+        </Button>
+      </DialogFooter>
+    </form>
   )
 }
 

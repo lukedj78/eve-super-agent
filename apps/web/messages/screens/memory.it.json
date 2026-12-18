@@ -235,7 +235,8 @@
     "run": {
       "done": "Fatta",
       "failed": "Non riuscita",
-      "waiting": "Serve te"
+      "waiting": "Serve te",
+      "answered": "Risposta data"
     },
     "runTitle": "Ultima esecuzione · {name}",
     "sentTo": "inviata a {to}",
@@ -253,7 +254,7 @@
       "daily": "Ogni giorno",
       "weekdays": "Nei giorni feriali",
       "weekly": "Ogni settimana",
-      "monthly": "Ogni mese"
+      "monthly": "L’ultimo giorno del mese"
     },
     "dayLabel": "Il",
     "day": {
@@ -278,7 +279,38 @@
     "create": "Crea pianificazione",
     "emptyTitle": "Nessuna pianificazione",
     "emptyDescription": "Di’ a Eve cosa fare e quando, come un report ogni lunedì alle 8, e partirà da sola.",
-    "errorTitle": "Non è stato possibile caricare le pianificazioni"
+    "errorTitle": "Non è stato possibile caricare le pianificazioni",
+    "editTitle": "Modifica pianificazione",
+    "save": "Salva le modifiche",
+    "deleteTitle": "Eliminare questa pianificazione?",
+    "deleteDescription": "“{name}” smette di partire e le sue esecuzioni passate vengono eliminate. Per fermarla per un po’, spegnila invece.",
+    "deleteConfirm": "Elimina pianificazione",
+    "answeredTitle": "Risposta inviata",
+    "answeredDescription": "Hai risposto “{answer}”. Eve riparte da lì.",
+    "cadence": {
+      "daily": "Ogni giorno alle {time}",
+      "weekdays": "Nei giorni feriali alle {time}",
+      "weekly": "{day, select, mon {Ogni lunedì} tue {Ogni martedì} wed {Ogni mercoledì} thu {Ogni giovedì} fri {Ogni venerdì} sat {Ogni sabato} other {Ogni domenica}} alle {time}",
+      "monthly": "L’ultimo giorno del mese alle {time}"
+    },
+    "todayAt": "Oggi, {time}",
+    "tomorrowAt": "Domani, {time}",
+    "today": "Oggi",
+    "yesterday": "Ieri",
+    "duration": "{minutes, plural, =0 {Meno di un minuto} one {# min} other {# min}}",
+    "errors": {
+      "task": "Scrivi cosa deve fare Eve, in massimo 500 caratteri.",
+      "day": "Scegli il giorno della settimana.",
+      "time": "Scegli un orario, come 08:30.",
+      "zone": "Il tuo fuso orario non è tra quelli che conosciamo. Impostalo di nuovo nel profilo.",
+      "repeat": "Scegli ogni quanto si ripete.",
+      "deliver": "Scegli dove inviare il risultato.",
+      "answer": "Scrivi una risposta di massimo 500 caratteri.",
+      "missing": "Questa pianificazione o esecuzione non c’è più. Ricarica la pagina.",
+      "signedOut": "La sessione è scaduta. Accedi di nuovo.",
+      "notAllowed": "Non puoi modificare questa pianificazione.",
+      "generic": "Non è andata a buon fine. Riprova."
+    }
   },
   "F6": {
     "title": "Fonti",

@@ -7,6 +7,7 @@ import {
   saveWorkspaceChannel,
   schema,
   setSupportTakeover,
+  startPhoneCheck,
 } from "@eve-super-agent/db"
 import { Client } from "eve/client"
 import { eq } from "drizzle-orm"
@@ -432,7 +433,8 @@ beforeAll(async () => {
     "discord",
     { account: "Acme", externalId: GUILD, secret: { guild: GUILD } }
   )
-  // G6 and G3: Alice has her own agent number with texts on, and saved her phone.
+  // G6 and G3: Alice has her own agent number with texts on, and saved her phone (not proved yet: the texts tests
+  // prove it first).
   await database.db.insert(schema.agentNumber).values({
     organizationId: alpha,
     userId: alice.userId,
@@ -996,6 +998,33 @@ async function texted(to: string, needle: string | RegExp, timeout = 30_000) {
 }
 
 describe("Text messages", () => {
+  // T6 recognised a person by the phone typed on their profile, with no code (M-14). Here a saved phone is not enough:
+  // Eve answers it only once the person has texted the code from the agent number page (G6) from that phone.
+  it("answers nothing from a saved phone until it is proved with the page's code (T6, M-14)", async () => {
+    await text(ALICE_PHONE, AGENT_NUMBER, "hello before proving")
+    await new Promise((resolve) => setTimeout(resolve, 4_000))
+    expect(texts(ALICE_PHONE)).toEqual([])
+    const check = await startPhoneCheck(database.db, alpha, alice.userId)
+    if (check.status !== "started") throw new Error(check.status)
+    expect(check.phone).toBe(ALICE_PHONE)
+    // A wrong code says so to that phone only, and still answers nothing else.
+    const wrong = check.code === "000000" ? "111111" : "000000"
+    await text(ALICE_PHONE, AGENT_NUMBER, wrong)
+    await texted(ALICE_PHONE, /^That is not the code/)
+    // The same code from any other phone proves nothing, and that phone hears nothing.
+    await text("+15550999", AGENT_NUMBER, check.code)
+    await new Promise((resolve) => setTimeout(resolve, 2_000))
+    expect(texts("+15550999")).toEqual([])
+    // The code from the saved phone proves it.
+    await text(ALICE_PHONE, AGENT_NUMBER, `Code ${check.code}`)
+    await texted(ALICE_PHONE, /^Your phone is proved/)
+    const [row] = await database.db
+      .select({ verifiedPhone: schema.agentNumber.verifiedPhone })
+      .from(schema.agentNumber)
+      .where(eq(schema.agentNumber.userId, alice.userId))
+    expect(row?.verifiedPhone).toBe(ALICE_PHONE)
+  }, 60_000)
+
   it("answers Alice from her saved phone, sends the approval to the web and confirms it there (I4)", async () => {
     await text(ALICE_PHONE, AGENT_NUMBER, "REFUND the order of Marta")
     const link = await texted(ALICE_PHONE, `${APP_URL}/s/`)

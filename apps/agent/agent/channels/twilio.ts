@@ -3,11 +3,11 @@ import { type TwilioChannelEvents, twilioChannel } from "eve/channels/twilio"
 import { call } from "eve/events"
 
 import { approvalOf } from "../lib/channels/contract"
-import { textsAuth } from "../lib/channels/people"
+import { phoneProof, textsAuth } from "../lib/channels/people"
 import { wordsFor } from "../lib/channels/words"
 
 // Text messages (I4). Each person has their own agent number (G6), from the numbers the deployment's Twilio account
-// owns; they text it from the phone they saved in their context (G3), and Eve answers as them, with the same identity
+// owns; they text it from the phone they saved in their context (G3) and proved with a code, and Eve answers as them, with the same identity
 // as on the web. A text from any other phone, or to a number with texts off, gets nothing back: the number alone does
 // not say who wrote. Whatever Eve needs the person to decide (an approval, a question, a sign-in) is never answered in
 // the thread: Eve texts a link to the same conversation on the web, where the person is signed in, and confirms in the
@@ -72,9 +72,19 @@ export default twilioChannel({
   ...(process.env.TWILIO_API_BASE_URL
     ? { api: { apiBaseUrl: process.env.TWILIO_API_BASE_URL } }
     : {}),
-  async onText(_ctx, message) {
+  async onText(ctx, message) {
     const auth = await textsAuth(message.to, message.from)
-    return auth ? { auth } : null
+    if (auth) return { auth }
+    // Not proved yet: the text may be the code from the agent number page (T6 defect). Only the phone being proved
+    // hears back; anyone else gets nothing, as before.
+    const proof = await phoneProof(message.to, message.from, message.body)
+    if (proof)
+      await ctx.twilio.sendMessage(
+        proof.status === "verified"
+          ? wordsFor("en").phoneProved
+          : wordsFor("en").phoneCodeWrong
+      )
+    return null
   },
   onVoice: () => null,
   events,

@@ -106,7 +106,9 @@ function ThemeCard() {
           aria-labelledby="theme-title"
           cards
           value={mounted ? (theme ?? "system") : null}
-          onValueChange={(next) => next && chooseTheme(String(next), group.current)}
+          onValueChange={(next) =>
+            next && chooseTheme(String(next), group.current)
+          }
           className="sm:grid sm:grid-cols-3"
         >
           {THEMES.map(({ value, icon }) => (

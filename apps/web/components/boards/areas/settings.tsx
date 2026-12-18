@@ -174,6 +174,8 @@ export const SETTINGS: BoardArea = {
         "error",
         "extra-unavailable",
         "extra-setup-required",
+        "extra-verify-phone",
+        "extra-verify-code",
       ],
       render: (state) =>
         state === "loading" ? (
@@ -187,7 +189,16 @@ export const SETTINGS: BoardArea = {
                   ? "setup-required"
                   : "ready"
             }
-            agent={AGENT_NUMBER}
+            agent={
+              state.startsWith("extra-verify")
+                ? { ...AGENT_NUMBER, phoneVerified: false }
+                : AGENT_NUMBER
+            }
+            check={
+              state === "extra-verify-code"
+                ? { code: "482913", minutes: 10 }
+                : undefined
+            }
             error={state === "error" ? LOAD_ERROR : undefined}
             onRetry={noop}
           />

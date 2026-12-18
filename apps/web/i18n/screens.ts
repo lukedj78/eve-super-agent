@@ -8,6 +8,7 @@ export const SCREEN_AREAS = [
   "voice",
   "browser",
   "memory",
+  "knowledge",
   "settings",
   "admin",
   "channels",

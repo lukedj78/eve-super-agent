@@ -7,3 +7,8 @@ export * from "./search.ts"
 export * from "./settings.ts"
 export * from "./text.ts"
 export * from "./wiki.ts"
+export {
+  EMBEDDING_DIMENSIONS,
+  type DocumentStatus,
+  type KnowledgeVisibility,
+} from "../schema/knowledge.ts"

@@ -14,6 +14,7 @@
     "groups": {
       "chat": "Chat",
       "work": "Work",
+      "knowledge": "Knowledge",
       "settings": "Settings",
       "admin": "Admin"
     },
@@ -26,7 +27,8 @@
       "tasks": "Tasks",
       "apiDocs": "API docs",
       "memory": "Memory",
-      "teamMemory": "Team memory"
+      "teamMemory": "Team memory",
+      "documents": "Documents"
     },
     "toggleSidebar": "Toggle sidebar",
     "breadcrumb": "Breadcrumb"

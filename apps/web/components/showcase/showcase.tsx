@@ -10,6 +10,7 @@ import { ModeProvider, type ThemeMode } from "./demo"
 import { Chat } from "./sections/chat"
 import { Components } from "./sections/components"
 import { Foundations } from "./sections/foundations"
+import { Knowledge } from "./sections/knowledge"
 import { Navigation } from "./sections/navigation"
 import { Admin } from "./sections/admin"
 import { Pages } from "./sections/pages"
@@ -23,6 +24,7 @@ const sections = [
   { id: "settings", label: "Settings parts" },
   { id: "pages", label: "Page parts" },
   { id: "admin", label: "Admin parts" },
+  { id: "knowledge", label: "Knowledge parts" },
   { id: "chat", label: "Chat and agent" },
 ] as const
 
@@ -58,6 +60,7 @@ export function Showcase({ title, intro }: { title: string; intro: string }) {
         <Settings />
         <Pages />
         <Admin />
+        <Knowledge />
         <Chat />
       </main>
     </ModeProvider>

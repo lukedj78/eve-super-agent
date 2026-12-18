@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright"
 import type { Page } from "@playwright/test"
 
+import knowledge from "../messages/screens/knowledge.en.json" with { type: "json" }
 import memory from "../messages/screens/memory.en.json" with { type: "json" }
 import work from "../messages/screens/work.en.json" with { type: "json" }
 import { codeFor, en, expect, newEmail, send, signUp, test } from "./people.ts"
@@ -8,6 +9,7 @@ import { codeFor, en, expect, newEmail, send, signUp, test } from "./people.ts"
 const E1 = work.E1
 const E2 = work.E2
 const { F1, F2, F3 } = memory
+const { N1, N2, N3, N5, N6, N9 } = knowledge
 
 /**
  * Every screen, in both themes and at both widths (the two projects of playwright.config.ts): axe finds no WCAG 2.1 AA
@@ -300,6 +302,65 @@ for (const colorScheme of ["light", "dark"] as const) {
         page.getByText(E2.operations.create.summary).filter({ visible: true })
       ).toBeVisible()
       await check(page, "the API docs page, an endpoint with a body")
+    })
+
+    test("the knowledge pages", async ({ page }) => {
+      await signUp(page)
+      await page.goto("/en/knowledge/documents")
+      await expect(
+        page.getByRole("heading", { name: N1.emptyTitle })
+      ).toBeVisible()
+      await check(page, "the documents page, empty")
+      // N2: pasted text, indexed after the answer.
+      await page.getByRole("button", { name: N1.upload }).click()
+      const dialog = page.getByRole("dialog")
+      await check(page, "the upload dialog")
+      await dialog.getByRole("tab", { name: N2.text }).click()
+      await dialog.getByLabel(N2.textTitle).fill("Refund policy")
+      await dialog
+        .getByLabel(N2.textBody, { exact: true })
+        .fill("Customers may ask for a refund within 30 days of payment.")
+      await dialog.getByRole("button", { name: N2.addText }).click()
+      await expect(dialog).toBeHidden()
+      const link = page
+        .getByRole("link", { name: "Refund policy" })
+        .filter({ visible: true })
+      await expect(link).toBeVisible()
+      await check(page, "the documents page")
+      // N3
+      await link.click()
+      await expect(
+        page.getByRole("heading", { name: "Refund policy", level: 1 })
+      ).toBeVisible()
+      await expect(page.getByText(N3.versions)).toBeVisible()
+      await check(page, "a document")
+      // N5 and N9: the person who made the workspace owns it.
+      await page.goto("/en/knowledge/indexing")
+      await expect(page.getByRole("heading", { name: N5.title })).toBeVisible()
+      await check(page, "the indexing queue")
+      await page.goto("/en/knowledge/settings")
+      await expect(
+        page.getByRole("heading", { name: N9.sources })
+      ).toBeVisible()
+      await check(page, "the knowledge settings")
+      // N6: a question with an answer, and one without.
+      await page.goto("/en/knowledge/ask")
+      await expect(
+        page.getByRole("heading", { name: N6.startTitle })
+      ).toBeVisible()
+      await check(page, "ask, before a question")
+      await page.getByRole("textbox", { name: N6.question }).fill("refund")
+      await page.getByRole("button", { name: N6.ask, exact: true }).click()
+      await expect(page).toHaveURL(/q=refund/)
+      await expect(
+        page.getByText("Customers may ask for a refund", { exact: false })
+      ).toBeVisible()
+      await check(page, "ask, with passages")
+      await page.goto("/en/knowledge/ask?q=zebra")
+      await expect(
+        page.getByRole("heading", { name: N6.nothingTitle })
+      ).toBeVisible()
+      await check(page, "ask, nothing found")
     })
 
     test("the memory page and its import", async ({ page }) => {

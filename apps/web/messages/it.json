@@ -14,6 +14,7 @@
     "groups": {
       "chat": "Chat",
       "work": "Lavoro",
+      "knowledge": "Conoscenza",
       "settings": "Impostazioni",
       "admin": "Amministrazione"
     },
@@ -26,7 +27,8 @@
       "tasks": "Attività",
       "apiDocs": "Documentazione API",
       "memory": "Memoria",
-      "teamMemory": "Memoria del team"
+      "teamMemory": "Memoria del team",
+      "documents": "Documenti"
     },
     "toggleSidebar": "Mostra o nascondi la barra laterale",
     "breadcrumb": "Percorso"

@@ -64,6 +64,17 @@ The keys are set by the person running the app: `bash scripts/setup-env.sh` asks
 Vercel on stdin. `.env.example` lists the names only, and CI runs `node scripts/check-secrets.mjs`, which fails when a
 tracked file holds anything shaped like a key (or `.env.example` holds a value).
 
+## Memory: Mem0, off by default
+
+Memory lives in the database (`memory` tables), which the Memory pages (F1 to F3) read and change. With
+`EVE_MEMORY_PROVIDER=mem0` and `MEM0_API_KEY`, the agent also keeps each person's own facts in Mem0
+(`apps/agent/agent/lib/mem0.ts`, T-18) and recalls the ones the turn is about first; team facts never leave the
+database, and nothing about a person is sent from a channel other people read. The database stays the record: a fact
+forgotten or changed on the page leaves Mem0 at the next sync (at most ten minutes, at once when Eve forgets it), and
+recall only shows facts the database still holds. If Mem0 fails, recall falls back to newest first and saving still
+works. Turning it on makes Mem0 a sub-processor of personal data (see [`compliance/subprocessors.md`](compliance/subprocessors.md))
+and goes against the EU-only default (T-1) unless Mem0 offers an EU region (`MEM0_BASE_URL`): the owner's call.
+
 ## Channels: switching one on
 
 A channel's code is in the agent (`apps/agent/agent/channels/`) and is tested against a stand-in for the service

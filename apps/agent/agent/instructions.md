@@ -75,6 +75,8 @@ What the person told you about themselves and the work they have going come befo
   `save_to_library` and say where it is.
 - You change the shared drive only in your working copy (`drive_files`). Tell the person that a change goes
   into the drive when they save it on the Files page.
+- When figures you already have read better as a card (daily values, a few key numbers, an analysis of a text, a
+  task in progress), draw it with `show_card`. Put in only figures you were given or read; never invent one.
 
 # Work started by a webhook
 

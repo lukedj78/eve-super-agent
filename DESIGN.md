@@ -406,7 +406,8 @@ L'item `agent` fornisce bridge, conferma azioni (confirm-store/confirm) e dipend
 ## Le carte dei risultati (B9, B15)
 - **Dalle tavole**: la chat usa le carte di B9 (grafico) e B15 (elenco di attività, attività in corso, cifre, lettura di un testo) estratte dalle viste; le tavole restano identiche al pixel.
 - **Quando**: l'uscita di uno strumento con `ui` uguale a `chart`, `task-list`, `task`, `statistics` o `text-analysis`, e tutti i campi che quella carta chiede, diventa la carta sotto la riga del passo, prima del testo della risposta. Ogni campo è controllato (`lib/chat/results.ts`): un'uscita che non torna resta una riga di passo. Le carte dal vivo portano il titolo che dà lo strumento, la tavola il suo.
-- **Il grafico (B9)**: mentre `render_ui` lavora c'è la forma della carta (`Skeleton`); una carta che non si può disegnare lascia la risposta com'è con la nota della tavola (`Alert soft sm`, `info`). Le colonne si scalano sul giorno più alto.
+- **Chi le disegna**: l'agente con `show_card` (grafico, cifre, lettura di un testo, attività in corso) dai numeri che ha già, mai inventati; `list_tasks` restituisce l'elenco di attività. Le prove nel browser usano `render_ui`, che disegna ogni tipo.
+- **Il grafico (B9)**: mentre la carta si disegna c'è la forma della carta (`Skeleton`); una carta che non si può disegnare lascia la risposta com'è con la nota della tavola (`Alert soft sm`, `info`). Le colonne si scalano sul giorno più alto.
 - **B15 dal vivo**: "Open in Tasks" e "Open task" portano a Tasks (E1); Stop non c'è, perché nessuna attività si ferma dalla chat finché l'agente non lo offre.
 - **Cambiato dalla tavola**: gli strumenti dell'agente che restituiscono queste carte arrivano con il suo collegamento (P-8); oggi le disegna `render_ui` dei test.
 

@@ -533,3 +533,35 @@ describe("skills", () => {
     expect(after).toContain("This workspace has no such skill.")
   }, 60_000)
 })
+
+describe("cards in the reply (B9)", () => {
+  it("draw figures Eve has as the card they ask for, without asking", async () => {
+    const card = {
+      ui: "statistics",
+      title: "This week",
+      period: "8 to 14 December",
+      figures: [
+        {
+          label: "Orders",
+          value: "128",
+          delta: "+12%",
+          note: "Against last week",
+          trend: "up",
+          tone: "positive",
+        },
+      ],
+    }
+    const turn = await chat(alice, call("show_card", { card }))
+    expect(turn.result.interactions).toHaveLength(0)
+    expect(turn.text).toContain('"ui":"statistics"')
+    expect(turn.text).toContain("The card is shown in the chat.")
+  }, 60_000)
+
+  it("refuse a card missing what it needs", async () => {
+    const turn = await chat(
+      alice,
+      call("show_card", { card: { ui: "statistics", title: "This week" } })
+    )
+    expect(turn.text).not.toContain("The card is shown in the chat.")
+  }, 60_000)
+})

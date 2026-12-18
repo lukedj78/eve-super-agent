@@ -284,8 +284,8 @@ export function WikiPageView({
                     const slug = resolved.get(target(title))
                     return slug ? { href: wikiHref(slug) } : null
                   }}
-                  renderLink={({ href, children, className, title }) => (
-                    <Link href={href} className={className} title={title}>
+                  renderLink={({ href, children, title }) => (
+                    <Link href={href} title={title}>
                       {children}
                     </Link>
                   )}

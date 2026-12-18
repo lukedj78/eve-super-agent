@@ -1,7 +1,4 @@
-// The model behind `knowledge-graph`: wikilinks, a small markdown reader, neighbourhoods and a deterministic force
-// layout. Pure functions with no React and no DOM, so the server, a test or another renderer can use them.
-
-export type KnowledgeNodeKind = "note" | "document" | "tag"
+export type KnowledgeNodeKind = 'note' | 'document' | 'tag'
 
 export type KnowledgeGraphNode = {
   id: string
@@ -9,14 +6,14 @@ export type KnowledgeGraphNode = {
   /** A note of the wiki (the default), a source document, or a tag. Drawn as a circle, a square or a diamond. */
   kind?: KnowledgeNodeKind
   /** `stale`: a source changed since it was written; `draft`: not published. Drawn as a ring. */
-  status?: "stale" | "draft"
+  status?: 'stale' | 'draft'
 }
 
 export type KnowledgeGraphEdge = {
   source: string
   target: string
   /** A [[wikilink]] between notes (default), a note's source document, or a tag. Sources and tags are dashed. */
-  kind?: "link" | "source" | "tag"
+  kind?: 'link' | 'source' | 'tag'
 }
 
 export type Point = { x: number; y: number }
@@ -38,12 +35,12 @@ const WIKILINK = /\[\[([^[\]\n]+?)\]\]/g
 export function parseWikilinks(text: string): Wikilink[] {
   const out: Wikilink[] = []
   for (const match of text.matchAll(WIKILINK)) {
-    const [ref, alias] = match[1]!.split("|", 2) as [string, string | undefined]
-    const title = ref.split("#", 1)[0]!.replace(/\s+/g, " ").trim()
+    const [ref, alias] = match[1]!.split('|', 2) as [string, string | undefined]
+    const title = ref.split('#', 1)[0]!.replace(/\s+/g, ' ').trim()
     if (!title) continue
     out.push({
       title,
-      label: (alias ?? ref).replace(/\s+/g, " ").trim() || title,
+      label: (alias ?? ref).replace(/\s+/g, ' ').trim() || title,
       start: match.index!,
       end: match.index! + match[0].length,
     })
@@ -55,12 +52,9 @@ export function parseWikilinks(text: string): Wikilink[] {
  * The `[[` being typed at the caret, for completion: the words typed after it, and where they start. Null when the
  * caret is not inside an open `[[`.
  */
-export function openWikilinkAt(
-  text: string,
-  caret: number
-): { query: string; start: number } | null {
+export function openWikilinkAt(text: string, caret: number): { query: string; start: number } | null {
   const before = text.slice(0, caret)
-  const open = before.lastIndexOf("[[")
+  const open = before.lastIndexOf('[[')
   if (open === -1) return null
   const typed = before.slice(open + 2)
   if (/[\]\n|#]/.test(typed) || typed.length > 80) return null
@@ -68,15 +62,11 @@ export function openWikilinkAt(
 }
 
 /** The text with the open `[[…` at the caret completed to `[[Title]]`, and where the caret goes after it. */
-export function completeWikilink(
-  text: string,
-  caret: number,
-  title: string
-): { text: string; caret: number } | null {
+export function completeWikilink(text: string, caret: number, title: string): { text: string; caret: number } | null {
   const open = openWikilinkAt(text, caret)
   if (!open) return null
   // Swallow a `]]` already typed after the caret.
-  const after = text.slice(caret).startsWith("]]") ? caret + 2 : caret
+  const after = text.slice(caret).startsWith(']]') ? caret + 2 : caret
   const link = `[[${title}]]`
   return {
     text: text.slice(0, open.start) + link + text.slice(after),
@@ -87,22 +77,21 @@ export function completeWikilink(
 // --- Markdown, the part a note needs -----------------------------------------------------------------------------------
 
 export type Inline =
-  | { type: "text"; text: string }
-  | { type: "strong" | "em"; children: Inline[] }
-  | { type: "code"; text: string }
-  | { type: "link"; href: string; children: Inline[] }
-  | { type: "wikilink"; title: string; label: string }
+  | { type: 'text'; text: string }
+  | { type: 'strong' | 'em'; children: Inline[] }
+  | { type: 'code'; text: string }
+  | { type: 'link'; href: string; children: Inline[] }
+  | { type: 'wikilink'; title: string; label: string }
 
 export type Block =
-  | { type: "heading"; level: 1 | 2 | 3 | 4; children: Inline[] }
-  | { type: "paragraph"; children: Inline[] }
-  | { type: "list"; ordered: boolean; items: Inline[][] }
-  | { type: "quote"; children: Inline[] }
-  | { type: "code"; text: string }
-  | { type: "rule" }
+  | { type: 'heading'; level: 1 | 2 | 3 | 4; children: Inline[] }
+  | { type: 'paragraph'; children: Inline[] }
+  | { type: 'list'; ordered: boolean; items: Inline[][] }
+  | { type: 'quote'; children: Inline[] }
+  | { type: 'code'; text: string }
+  | { type: 'rule' }
 
-const INLINE =
-  /(\[\[[^[\]\n]+?\]\])|(`[^`\n]+`)|(\*\*[^*\n]+\*\*)|(\*[^*\n]+\*|_[^_\n]+_)|(\[[^\]\n]+\]\([^)\s]+\))/
+const INLINE = /(\[\[[^[\]\n]+?\]\])|(`[^`\n]+`)|(\*\*[^*\n]+\*\*)|(\*[^*\n]+\*|_[^_\n]+_)|(\[[^\]\n]+\]\([^)\s]+\))/
 
 /** Inline markdown: wikilinks, `code`, **strong**, *emphasis*, [links](https://…). Anything else is text. */
 export function parseInline(text: string): Inline[] {
@@ -111,33 +100,22 @@ export function parseInline(text: string): Inline[] {
   while (rest) {
     const match = INLINE.exec(rest)
     if (!match) {
-      out.push({ type: "text", text: rest })
+      out.push({ type: 'text', text: rest })
       break
     }
-    if (match.index)
-      out.push({ type: "text", text: rest.slice(0, match.index) })
+    if (match.index) out.push({ type: 'text', text: rest.slice(0, match.index) })
     const [whole, wiki, code, strong, em, link] = match
     if (wiki) {
       const [parsed] = parseWikilinks(wiki)
-      out.push(
-        parsed
-          ? { type: "wikilink", title: parsed.title, label: parsed.label }
-          : { type: "text", text: wiki }
-      )
-    } else if (code) out.push({ type: "code", text: code.slice(1, -1) })
-    else if (strong)
-      out.push({ type: "strong", children: parseInline(strong.slice(2, -2)) })
-    else if (em)
-      out.push({ type: "em", children: parseInline(em.slice(1, -1)) })
+      out.push(parsed ? { type: 'wikilink', title: parsed.title, label: parsed.label } : { type: 'text', text: wiki })
+    } else if (code) out.push({ type: 'code', text: code.slice(1, -1) })
+    else if (strong) out.push({ type: 'strong', children: parseInline(strong.slice(2, -2)) })
+    else if (em) out.push({ type: 'em', children: parseInline(em.slice(1, -1)) })
     else if (link) {
-      const split = link.indexOf("](")
+      const split = link.indexOf('](')
       const href = link.slice(split + 2, -1)
       const label = parseInline(link.slice(1, split))
-      out.push(
-        /^(https?:|mailto:|\/|#)/i.test(href)
-          ? { type: "link", href, children: label }
-          : { type: "text", text: whole }
-      )
+      out.push(/^(https?:|mailto:|\/|#)/i.test(href) ? { type: 'link', href, children: label } : { type: 'text', text: whole })
     }
     rest = rest.slice(match.index + whole.length)
   }
@@ -146,13 +124,12 @@ export function parseInline(text: string): Inline[] {
 
 /** Block markdown: headings, paragraphs, lists, quotes, fenced code and rules. Enough for a note; no HTML is passed through. */
 export function parseMarkdown(source: string): Block[] {
-  const lines = source.replace(/\r\n?/g, "\n").split("\n")
+  const lines = source.replace(/\r\n?/g, '\n').split('\n')
   const blocks: Block[] = []
   let i = 0
   const para: string[] = []
   const flush = () => {
-    if (para.length)
-      blocks.push({ type: "paragraph", children: parseInline(para.join(" ")) })
+    if (para.length) blocks.push({ type: 'paragraph', children: parseInline(para.join(' ')) })
     para.length = 0
   }
   while (i < lines.length) {
@@ -163,21 +140,20 @@ export function parseMarkdown(source: string): Block[] {
       i++
       continue
     }
-    if (trimmed.startsWith("```")) {
+    if (trimmed.startsWith('```')) {
       flush()
       const code: string[] = []
       i++
-      while (i < lines.length && !lines[i]!.trim().startsWith("```"))
-        code.push(lines[i++]!)
+      while (i < lines.length && !lines[i]!.trim().startsWith('```')) code.push(lines[i++]!)
       i++
-      blocks.push({ type: "code", text: code.join("\n") })
+      blocks.push({ type: 'code', text: code.join('\n') })
       continue
     }
     const heading = /^(#{1,4})\s+(.*)$/.exec(trimmed)
     if (heading) {
       flush()
       blocks.push({
-        type: "heading",
+        type: 'heading',
         level: heading[1]!.length as 1 | 2 | 3 | 4,
         children: parseInline(heading[2]!),
       })
@@ -186,7 +162,7 @@ export function parseMarkdown(source: string): Block[] {
     }
     if (/^(-{3,}|\*{3,})$/.test(trimmed)) {
       flush()
-      blocks.push({ type: "rule" })
+      blocks.push({ type: 'rule' })
       i++
       continue
     }
@@ -195,23 +171,18 @@ export function parseMarkdown(source: string): Block[] {
       flush()
       const ordered = /^\d/.test(trimmed)
       const items: Inline[][] = []
-      while (
-        i < lines.length &&
-        bullet.test(lines[i]!.trim()) &&
-        /^\d/.test(lines[i]!.trim()) === ordered
-      ) {
-        items.push(parseInline(lines[i]!.trim().replace(bullet, "")))
+      while (i < lines.length && bullet.test(lines[i]!.trim()) && /^\d/.test(lines[i]!.trim()) === ordered) {
+        items.push(parseInline(lines[i]!.trim().replace(bullet, '')))
         i++
       }
-      blocks.push({ type: "list", ordered, items })
+      blocks.push({ type: 'list', ordered, items })
       continue
     }
-    if (trimmed.startsWith(">")) {
+    if (trimmed.startsWith('>')) {
       flush()
       const quote: string[] = []
-      while (i < lines.length && lines[i]!.trim().startsWith(">"))
-        quote.push(lines[i++]!.trim().replace(/^>\s?/, ""))
-      blocks.push({ type: "quote", children: parseInline(quote.join(" ")) })
+      while (i < lines.length && lines[i]!.trim().startsWith('>')) quote.push(lines[i++]!.trim().replace(/^>\s?/, ''))
+      blocks.push({ type: 'quote', children: parseInline(quote.join(' ')) })
       continue
     }
     para.push(trimmed)
@@ -224,9 +195,7 @@ export function parseMarkdown(source: string): Block[] {
 // --- Neighbourhood and layout ------------------------------------------------------------------------------------------
 
 /** Neighbours of every node, both directions. */
-export function adjacency(
-  edges: KnowledgeGraphEdge[]
-): Map<string, Set<string>> {
+export function adjacency(edges: KnowledgeGraphEdge[]): Map<string, Set<string>> {
   const out = new Map<string, Set<string>>()
   const add = (a: string, b: string) => {
     if (!out.has(a)) out.set(a, new Set())
@@ -241,11 +210,7 @@ export function adjacency(
 }
 
 /** The ids within `depth` steps of `focus`, the focus included. */
-export function neighborhood(
-  edges: KnowledgeGraphEdge[],
-  focus: string,
-  depth: number
-): Set<string> {
+export function neighborhood(edges: KnowledgeGraphEdge[], focus: string, depth: number): Set<string> {
   const near = adjacency(edges)
   const seen = new Set([focus])
   let ring = [focus]
@@ -270,14 +235,12 @@ export function visibleGraph(
     kinds?: KnowledgeNodeKind[]
     focus?: string | null
     depth?: number
-  } = {}
+  } = {},
 ): { nodes: KnowledgeGraphNode[]; edges: KnowledgeGraphEdge[] } {
   const kinds = options.kinds ? new Set(options.kinds) : null
-  let kept = kinds ? nodes.filter((n) => kinds.has(n.kind ?? "note")) : nodes
+  let kept = kinds ? nodes.filter((n) => kinds.has(n.kind ?? 'note')) : nodes
   let ids = new Set(kept.map((n) => n.id))
-  let keptEdges = edges.filter(
-    (e) => ids.has(e.source) && ids.has(e.target) && e.source !== e.target
-  )
+  let keptEdges = edges.filter((e) => ids.has(e.source) && ids.has(e.target) && e.source !== e.target)
   if (options.focus && ids.has(options.focus)) {
     const near = neighborhood(keptEdges, options.focus, options.depth ?? 1)
     kept = kept.filter((n) => near.has(n.id))
@@ -296,7 +259,7 @@ function hash(text: string) {
   return h >>> 0
 }
 
-const EDGE_RANK: Record<NonNullable<KnowledgeGraphEdge["kind"]>, number> = {
+const EDGE_RANK: Record<NonNullable<KnowledgeGraphEdge['kind']>, number> = {
   link: 0,
   source: 1,
   tag: 2,
@@ -306,7 +269,7 @@ const EDGE_RANK: Record<NonNullable<KnowledgeGraphEdge["kind"]>, number> = {
 export type DrawnEdge = {
   source: string
   target: string
-  kind: NonNullable<KnowledgeGraphEdge["kind"]>
+  kind: NonNullable<KnowledgeGraphEdge['kind']>
   /** Linked both ways. */
   both: boolean
 }
@@ -320,11 +283,8 @@ export function drawnEdges(edges: KnowledgeGraphEdge[]): DrawnEdge[] {
   const pairs = new Map<string, DrawnEdge>()
   for (const edge of edges) {
     if (edge.source === edge.target) continue
-    const kind = edge.kind ?? "link"
-    const key =
-      edge.source < edge.target
-        ? `${edge.source}\u0000${edge.target}`
-        : `${edge.target}\u0000${edge.source}`
+    const kind = edge.kind ?? 'link'
+    const key = edge.source < edge.target ? `${edge.source}\u0000${edge.target}` : `${edge.target}\u0000${edge.source}`
     const seen = pairs.get(key)
     if (!seen) {
       pairs.set(key, {
@@ -359,14 +319,13 @@ export function idealEdgeLength(count: number) {
 export function layoutGraph(
   nodes: KnowledgeGraphNode[],
   edges: KnowledgeGraphEdge[],
-  options: { iterations?: number; focus?: string | null; aspect?: number } = {}
+  options: { iterations?: number; focus?: string | null; aspect?: number } = {},
 ): Map<string, Point> {
   const positions = new Map<string, Point>()
   if (!nodes.length) return positions
   const near = adjacency(edges)
   const ids = new Set(nodes.map((n) => n.id))
-  const degree = (id: string) =>
-    [...(near.get(id) ?? [])].filter((other) => ids.has(other)).length
+  const degree = (id: string) => [...(near.get(id) ?? [])].filter((other) => ids.has(other)).length
   // A small graph does not fill the frame anyway (links keep a natural length): it is shaped less, so it stays round
   // rather than flattened.
   const shaping = Math.min(1, 0.4 + nodes.length / 40)
@@ -377,8 +336,7 @@ export function layoutGraph(
   const ay = aspect
   const stretchX = Math.sqrt(aspect)
   const stretchY = 1 / Math.sqrt(aspect)
-  const byId = (a: KnowledgeGraphNode, b: KnowledgeGraphNode) =>
-    hash(a.id) - hash(b.id) || a.id.localeCompare(b.id)
+  const byId = (a: KnowledgeGraphNode, b: KnowledgeGraphNode) => hash(a.id) - hash(b.id) || a.id.localeCompare(b.id)
 
   const linked = nodes.filter((n) => n.id === options.focus || degree(n.id) > 0)
   const loose = nodes.filter((n) => !linked.includes(n)).sort(byId)
@@ -387,11 +345,7 @@ export function layoutGraph(
   if (n === 1) positions.set(linked[0]!.id, { x: 0, y: 0 })
   if (n > 1) {
     const order = [...linked].sort((a, b) =>
-      a.id === options.focus
-        ? -1
-        : b.id === options.focus
-          ? 1
-          : degree(b.id) - degree(a.id) || byId(a, b)
+      a.id === options.focus ? -1 : b.id === options.focus ? 1 : degree(b.id) - degree(a.id) || byId(a, b),
     )
     const index = new Map(order.map((node, i) => [node.id, i]))
     const xs = new Float64Array(n)
@@ -409,16 +363,12 @@ export function layoutGraph(
       if (a !== undefined && b !== undefined) links.push([a, b])
     }
     const k = idealEdgeLength(n)
-    const iterations =
-      options.iterations ?? (n > 400 ? 60 : n > 150 ? 150 : 300)
+    const iterations = options.iterations ?? (n > 400 ? 60 : n > 150 ? 150 : 300)
     let temperature = 0.1
     const cooling = temperature / (iterations + 1)
     const dx = new Float64Array(n)
     const dy = new Float64Array(n)
-    const pinned =
-      options.focus !== undefined &&
-      options.focus !== null &&
-      index.get(options.focus) === 0
+    const pinned = options.focus !== undefined && options.focus !== null && index.get(options.focus) === 0
     for (let step = 0; step < iterations; step++) {
       dx.fill(0)
       dy.fill(0)
@@ -523,17 +473,8 @@ export type Padding = {
  * A scale and offset that fit the points in a box of `width` × `height` with `padding` around. `maxScale` keeps a
  * graph of two or three nodes from being stretched across the whole frame.
  */
-export function fitTransform(
-  points: Point[],
-  width: number,
-  height: number,
-  padding: number | Padding,
-  maxScale = Infinity
-) {
-  const pad =
-    typeof padding === "number"
-      ? { top: padding, right: padding, bottom: padding, left: padding }
-      : padding
+export function fitTransform(points: Point[], width: number, height: number, padding: number | Padding, maxScale = Infinity) {
+  const pad = typeof padding === 'number' ? { top: padding, right: padding, bottom: padding, left: padding } : padding
   const innerX = width - pad.left - pad.right
   const innerY = height - pad.top - pad.bottom
   const centerX = pad.left + innerX / 2
@@ -551,15 +492,7 @@ export function fitTransform(
   }
   const w = Math.max(maxX - minX, 1e-6)
   const h = Math.max(maxY - minY, 1e-6)
-  const scale = Math.max(
-    1e-6,
-    Math.min(
-      innerX / w,
-      innerY / h,
-      maxScale,
-      points.length === 1 ? 1 : Infinity
-    )
-  )
+  const scale = Math.max(1e-6, Math.min(innerX / w, innerY / h, maxScale, points.length === 1 ? 1 : Infinity))
   return {
     scale,
     x: centerX - ((minX + maxX) / 2) * scale,
@@ -580,22 +513,10 @@ export type Extent = Point & {
  * largest scale at which every node and label is inside the frame, centred. Labels at the edges decide the margins,
  * not the longest label of the graph wherever it is.
  */
-export function fitExtents(
-  points: Extent[],
-  width: number,
-  height: number,
-  margin: number,
-  maxScale = Infinity
-) {
+export function fitExtents(points: Extent[], width: number, height: number, margin: number, maxScale = Infinity) {
   if (!points.length) return { scale: 1, x: width / 2, y: height / 2 }
   // The interval the offset may take on one axis at a scale; empty (lo > hi) when the scale is too large.
-  const range = (
-    scale: number,
-    size: number,
-    at: (p: Extent) => number,
-    before: (p: Extent) => number,
-    after: (p: Extent) => number
-  ) => {
+  const range = (scale: number, size: number, at: (p: Extent) => number, before: (p: Extent) => number, after: (p: Extent) => number) => {
     let lo = -Infinity
     let hi = Infinity
     for (const p of points) {
@@ -610,14 +531,14 @@ export function fitExtents(
       width,
       (p) => p.x,
       (p) => p.left,
-      (p) => p.right
+      (p) => p.right,
     )
     const y = range(
       scale,
       height,
       (p) => p.y,
       (p) => p.top,
-      (p) => p.bottom
+      (p) => p.bottom,
     )
     return x.lo <= x.hi && y.lo <= y.hi ? { x, y } : null
   }
@@ -650,16 +571,7 @@ export function fitExtents(
 export type Rect = { x: number; y: number; width: number; height: number }
 
 /** Where a label can sit around its node, in the order they are tried: below first, like a caption. */
-export const LABEL_SLOTS = [
-  "below",
-  "above",
-  "right",
-  "left",
-  "below-right",
-  "below-left",
-  "above-right",
-  "above-left",
-] as const
+export const LABEL_SLOTS = ['below', 'above', 'right', 'left', 'below-right', 'below-left', 'above-right', 'above-left'] as const
 export type LabelSlot = (typeof LABEL_SLOTS)[number]
 
 export type LabelRequest = {
@@ -682,31 +594,26 @@ function slotRect(label: LabelRequest, slot: LabelSlot, gap: number): Rect {
   const { x, y, r, width: w, height: h } = label
   const d = r * Math.SQRT1_2 + gap * 0.5
   const [cx, cy] =
-    slot === "below"
+    slot === 'below'
       ? [x, y + r + gap + h / 2]
-      : slot === "above"
+      : slot === 'above'
         ? [x, y - r - gap - h / 2]
-        : slot === "right"
+        : slot === 'right'
           ? [x + r + gap + w / 2, y]
-          : slot === "left"
+          : slot === 'left'
             ? [x - r - gap - w / 2, y]
-            : slot === "below-right"
+            : slot === 'below-right'
               ? [x + d + w / 2, y + d + h / 2]
-              : slot === "below-left"
+              : slot === 'below-left'
                 ? [x - d - w / 2, y + d + h / 2]
-                : slot === "above-right"
+                : slot === 'above-right'
                   ? [x + d + w / 2, y - d - h / 2]
                   : [x - d - w / 2, y - d - h / 2]
   return { x: cx - w / 2, y: cy - h / 2, width: w, height: h }
 }
 
 function overlaps(a: Rect, b: Rect, margin: number) {
-  return (
-    a.x < b.x + b.width + margin &&
-    b.x < a.x + a.width + margin &&
-    a.y < b.y + b.height + margin &&
-    b.y < a.y + a.height + margin
-  )
+  return a.x < b.x + b.width + margin && b.x < a.x + a.width + margin && a.y < b.y + b.height + margin && b.y < a.y + a.height + margin
 }
 
 function touchesCircle(rect: Rect, x: number, y: number, r: number) {
@@ -716,13 +623,7 @@ function touchesCircle(rect: Rect, x: number, y: number, r: number) {
 }
 
 /** Whether the segment crosses the rectangle (Liang–Barsky). */
-export function segmentCrossesRect(
-  x1: number,
-  y1: number,
-  x2: number,
-  y2: number,
-  rect: Rect
-) {
+export function segmentCrossesRect(x1: number, y1: number, x2: number, y2: number, rect: Rect) {
   const dx = x2 - x1
   const dy = y2 - y1
   let t0 = 0
@@ -739,12 +640,7 @@ export function segmentCrossesRect(
     }
     return true
   }
-  return (
-    clip(-dx, x1 - rect.x) &&
-    clip(dx, rect.x + rect.width - x1) &&
-    clip(-dy, y1 - rect.y) &&
-    clip(dy, rect.y + rect.height - y1)
-  )
+  return clip(-dx, x1 - rect.x) && clip(dx, rect.x + rect.width - x1) && clip(-dy, y1 - rect.y) && clip(dy, rect.y + rect.height - y1)
 }
 
 /**
@@ -766,7 +662,7 @@ export function placeLabels(
     spacing?: number
     /** Places no label may cover: the zoom controls. */
     reserved?: Rect[]
-  } = {}
+  } = {},
 ): PlacedLabel[] {
   const gap = options.gap ?? 4
   const spacing = options.spacing ?? 3
@@ -775,23 +671,14 @@ export function placeLabels(
   const placed: PlacedLabel[] = []
   for (const label of labels) {
     let best: { rect: Rect; slot: LabelSlot; cost: number } | null = null
-    const slots = label.prefer
-      ? [label.prefer, ...LABEL_SLOTS.filter((s) => s !== label.prefer)]
-      : LABEL_SLOTS
+    const slots = label.prefer ? [label.prefer, ...LABEL_SLOTS.filter((s) => s !== label.prefer)] : LABEL_SLOTS
     for (const [rank, slot] of slots.entries()) {
       const rect = slotRect(label, slot, gap)
       let blocked = 0
-      if (
-        rect.x < margin ||
-        rect.y < margin ||
-        rect.x + rect.width > frame.width - margin ||
-        rect.y + rect.height > frame.height - margin
-      )
+      if (rect.x < margin || rect.y < margin || rect.x + rect.width > frame.width - margin || rect.y + rect.height > frame.height - margin)
         blocked += 4
-      for (const other of placed)
-        if (overlaps(rect, other, spacing)) blocked += 3
-      for (const area of reserved)
-        if (overlaps(rect, area, spacing)) blocked += 3
+      for (const other of placed) if (overlaps(rect, other, spacing)) blocked += 3
+      for (const area of reserved) if (overlaps(rect, area, spacing)) blocked += 3
       for (const node of obstacles.nodes) {
         if (node.id === label.id) continue
         // Covering a node hides it; sitting right beside one makes the label read as that node's.
@@ -799,8 +686,7 @@ export function placeLabels(
         else if (touchesCircle(rect, node.x, node.y, node.r + 7)) blocked += 1
       }
       let crossings = 0
-      for (const [x1, y1, x2, y2] of obstacles.segments)
-        if (segmentCrossesRect(x1, y1, x2, y2, rect)) crossings++
+      for (const [x1, y1, x2, y2] of obstacles.segments) if (segmentCrossesRect(x1, y1, x2, y2, rect)) crossings++
       const cost = blocked * 1000 + crossings * 10 + rank
       if (!best || cost < best.cost) best = { rect, slot, cost }
       if (cost === 0) break

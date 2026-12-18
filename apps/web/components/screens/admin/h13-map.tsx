@@ -207,28 +207,24 @@ export function TemplatesMap({
         )}
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <Card size="sm">
-          <CardContent>
-            <KnowledgeGraph
-              nodes={nodes}
-              edges={map.edges}
-              kinds={kinds}
-              query={query}
-              selectedId={selected}
-              focusId={focus && depth !== "all" ? focus : null}
-              depth={Number(depth) || undefined}
-              onSelect={choose}
-              onDeselect={() => setSelected(null)}
-              onOpen={open}
-              text={text}
-              aria-label={t("map.label", {
-                templates: TEMPLATES.length,
-                screens: map.nodes.filter((n) => n.kind === "screen").length,
-              })}
-              className="h-[min(680px,calc(100svh-300px))] min-h-96 max-md:h-88 max-md:min-h-0"
-            />
-          </CardContent>
-        </Card>
+        <KnowledgeGraph
+          nodes={nodes}
+          edges={map.edges}
+          kinds={kinds}
+          query={query}
+          selectedId={selected}
+          focusId={focus && depth !== "all" ? focus : null}
+          depth={Number(depth) || undefined}
+          onSelect={choose}
+          onDeselect={() => setSelected(null)}
+          onOpen={open}
+          text={text}
+          aria-label={t("map.label", {
+            templates: TEMPLATES.length,
+            screens: map.nodes.filter((n) => n.kind === "screen").length,
+          })}
+          className="h-[min(680px,calc(100svh-300px))] min-h-96 max-md:h-88 max-md:min-h-0"
+        />
         <Card size="sm">
           {node ? (
             <NodePanel

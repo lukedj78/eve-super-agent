@@ -1,14 +1,13 @@
 import { defineDynamic, defineTool } from "eve/tools"
-import { always } from "eve/tools/approval"
 import { z } from "zod"
 
 import {
   callService,
   connectedCaller,
   googleUrl,
-  personSaysYes,
   serviceFailure,
 } from "../lib/connections"
+import { askFor } from "../lib/approval-policy"
 
 // An event on the person's own calendar (G2). It is made only after the person says yes to exactly this event; guests,
 // when there are any, get Google's invitation.
@@ -30,12 +29,12 @@ export default defineDynamic(async (ctx) => {
       location: z.string().max(300).optional(),
       description: z.string().max(5000).optional(),
     }),
-    approval: {
-      request: always(),
-      prompt: ({ input }) =>
-        `Put "${input.title}" on your calendar, ${input.start} to ${input.end}${input.guests ? `, inviting ${input.guests}` : ""}?`,
-      response: personSaysYes(caller),
-    },
+    // Guests get an invitation in the person's name: a send, which the approval policy (H4) asks about by default.
+    approval: askFor(
+      "send",
+      ({ input }) =>
+        `Put "${input.title}" on your calendar, ${input.start} to ${input.end}${input.guests ? `, inviting ${input.guests}` : ""}?`
+    ),
     async execute(input) {
       if (Date.parse(input.end) <= Date.parse(input.start))
         return { ok: false, reason: "The event must end after it starts." }

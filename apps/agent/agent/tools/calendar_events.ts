@@ -8,6 +8,7 @@ import {
   googleUrl,
   serviceFailure,
 } from "../lib/connections"
+import { askFor } from "../lib/approval-policy"
 
 type Event = {
   id?: string
@@ -24,6 +25,8 @@ export default defineDynamic(async (ctx) => {
   const caller = await connectedCaller(ctx, "calendar", "calendar_events")
   if (!caller) return null
   return defineTool({
+    // It only reads, with the person's own account: the workspace's rule for reading decides (on its own by default).
+    approval: askFor("read"),
     description:
       "List the events on the person's Google Calendar between two moments (ISO 8601 with a time zone offset). Use it to find free time or what is coming up.",
     inputSchema: z.object({

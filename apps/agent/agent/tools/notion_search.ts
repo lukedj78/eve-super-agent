@@ -8,6 +8,7 @@ import {
   fenceService,
   serviceFailure,
 } from "../lib/connections"
+import { askFor } from "../lib/approval-policy"
 
 type Result = {
   object?: string
@@ -34,6 +35,8 @@ export default defineDynamic(async (ctx) => {
   const caller = await connectedCaller(ctx, "notion", "notion_search")
   if (!caller) return null
   return defineTool({
+    // It only reads, with the person's own account: the workspace's rule for reading decides (on its own by default).
+    approval: askFor("read"),
     description:
       "Find pages and databases in the person's Notion (only those they shared with Eve) by title. Returns titles, links and when each was last edited.",
     inputSchema: z.object({ query: z.string().min(1).max(200) }),

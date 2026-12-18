@@ -8,6 +8,7 @@ import {
   fenceService,
   serviceFailure,
 } from "../lib/connections"
+import { askFor } from "../lib/approval-policy"
 
 const KINDS = {
   review: "is:open is:pr review-requested:@me",
@@ -31,6 +32,8 @@ export default defineDynamic(async (ctx) => {
   const caller = await connectedCaller(ctx, "github", "github_my_work")
   if (!caller) return null
   return defineTool({
+    // It only reads, with the person's own account: the workspace's rule for reading decides (on its own by default).
+    approval: askFor("read"),
     description:
       "List the person's open GitHub work, as their own account sees it: pull requests waiting for their review (review), issues and pull requests assigned to them (assigned), opened by them (mine) or mentioning them (mentioned).",
     inputSchema: z.object({

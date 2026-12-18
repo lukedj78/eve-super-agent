@@ -8,8 +8,6 @@ import {
   updateIntegrationTokens,
 } from "@eve-super-agent/db"
 
-import type { SessionAuthContext } from "eve/context"
-
 import { sealingKey } from "./channels/people"
 import { createFence } from "./guards"
 import { workspaceToolCaller } from "./knowledge"
@@ -229,19 +227,6 @@ export async function callService(
     throw new Error(`${service} answered ${response.status}. Try again later.`)
   if (response.status === 204) return null
   return response.json()
-}
-
-/** The approval of a step taken in the person's name: only that same person can say yes. */
-export function personSaysYes(caller: TenantCaller) {
-  return ({ response }: { response: { principal: SessionAuthContext } }) =>
-    response.principal.principalType === "user" &&
-    response.principal.principalId === caller.userId &&
-    response.principal.attributes.tenantId === caller.tenantId
-      ? ({ status: "allowed" } as const)
-      : ({
-          status: "rejected",
-          reason: "Only the person whose account this is can approve it.",
-        } as const)
 }
 
 /** A tool's answer when the service failed: what to tell the person, never the raw error of a refused token. */

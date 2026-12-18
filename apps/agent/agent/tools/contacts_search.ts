@@ -8,6 +8,7 @@ import {
   googleUrl,
   serviceFailure,
 } from "../lib/connections"
+import { askFor } from "../lib/approval-policy"
 
 type Person = {
   names?: { displayName?: string }[]
@@ -21,6 +22,8 @@ export default defineDynamic(async (ctx) => {
   const caller = await connectedCaller(ctx, "contacts", "contacts_search")
   if (!caller) return null
   return defineTool({
+    // It only reads, with the person's own account: the workspace's rule for reading decides (on its own by default).
+    approval: askFor("read"),
     description:
       "Find people in the person's Google Contacts by name, email or company. Returns names, email addresses, phone numbers and where they work.",
     inputSchema: z.object({ query: z.string().min(1).max(100) }),

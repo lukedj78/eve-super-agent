@@ -8,6 +8,7 @@ import {
   fenceService,
   serviceFailure,
 } from "../lib/connections"
+import { askFor } from "../lib/approval-policy"
 
 const QUERY = `query {
   viewer {
@@ -31,6 +32,8 @@ export default defineDynamic(async (ctx) => {
   const caller = await connectedCaller(ctx, "linear", "linear_my_issues")
   if (!caller) return null
   return defineTool({
+    // It only reads, with the person's own account: the workspace's rule for reading decides (on its own by default).
+    approval: askFor("read"),
     description:
       "List the open Linear issues assigned to the person, with their state, priority and due date.",
     inputSchema: z.object({}),

@@ -265,6 +265,21 @@ describe("who may answer", () => {
     expect(db.markApprovalApproved).not.toHaveBeenCalled()
   })
 
+  it("lets no one whose access is ask approve, their own request included, but lets them withdraw it (H8)", async () => {
+    db.getApprovalRequest.mockResolvedValue(kept("ask", "anyone"))
+    const asker = {
+      ...person("mia"),
+      attributes: { tenantId: "alpha", role: "member", access: "ask" },
+    }
+    expect(await decideAnswer("send", answerCtx(asker))).toMatchObject({
+      status: "rejected",
+      reason: expect.stringContaining("ask, not approve"),
+    })
+    expect(await decideAnswer("send", answerCtx(asker, "deny"))).toEqual({
+      status: "allowed",
+    })
+  })
+
   it("falls back to the current policy for a request with no record", async () => {
     db.getApprovalPolicy.mockResolvedValue(policy({}, { answeredBy: "anyone" }))
     expect(await decideAnswer("send", answerCtx(person("ann")))).toEqual({

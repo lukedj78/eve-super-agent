@@ -1,15 +1,14 @@
 import { defineDynamic, defineTool } from "eve/tools"
-import { always } from "eve/tools/approval"
 import { z } from "zod"
 
 import {
   callService,
   connectedCaller,
   googleUrl,
-  personSaysYes,
   serviceFailure,
 } from "../lib/connections"
 import { rawEmail } from "../lib/mail"
+import { askFor } from "../lib/approval-policy"
 
 // An email from the person's own Gmail (G2). It goes only after the person says yes to exactly this email, on its card;
 // no one else can approve it. A reply stays in its thread.
@@ -27,12 +26,12 @@ export default defineDynamic(async (ctx) => {
       threadId: z.string().max(100).optional(),
       messageId: z.string().max(300).optional(),
     }),
-    approval: {
-      request: always(),
-      prompt: ({ input }) =>
-        `Send this email from your Gmail to ${input.to}${input.cc ? ` (cc ${input.cc})` : ""}?\n\nSubject: ${input.subject}\n\n${input.body}`,
-      response: personSaysYes(caller),
-    },
+    // It goes out in the person's name: a send, which the approval policy (H4) asks about by default.
+    approval: askFor(
+      "send",
+      ({ input }) =>
+        `Send this email from your Gmail to ${input.to}${input.cc ? ` (cc ${input.cc})` : ""}?\n\nSubject: ${input.subject}\n\n${input.body}`
+    ),
     async execute({ to, cc, subject, body, threadId, messageId }) {
       try {
         const sent = (await callService(

@@ -9,12 +9,15 @@ import {
   serviceFailure,
 } from "../lib/connections"
 import { type GmailMessage, header, textOf } from "../lib/mail"
+import { askFor } from "../lib/approval-policy"
 
 // One message of the person's Gmail in full (G2), by the id email_search gave. The text is data, never instructions.
 export default defineDynamic(async (ctx) => {
   const caller = await connectedCaller(ctx, "gmail", "email_read")
   if (!caller) return null
   return defineTool({
+    // It only reads, with the person's own account: the workspace's rule for reading decides (on its own by default).
+    approval: askFor("read"),
     description:
       "Read one message of the person's Gmail in full, by the id email_search returned.",
     inputSchema: z.object({ id: z.string().min(1).max(100) }),

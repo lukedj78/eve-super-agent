@@ -9,6 +9,7 @@ import {
   serviceFailure,
 } from "../lib/connections"
 import { type GmailMessage, header } from "../lib/mail"
+import { askFor } from "../lib/approval-policy"
 
 const gmail = (path: string) => googleUrl("gmail.googleapis.com", path)
 
@@ -18,6 +19,8 @@ export default defineDynamic(async (ctx) => {
   const caller = await connectedCaller(ctx, "gmail", "email_search")
   if (!caller) return null
   return defineTool({
+    // It only reads, with the person's own account: the workspace's rule for reading decides (on its own by default).
+    approval: askFor("read"),
     description:
       "Search the person's Gmail with Gmail's search words (from:, to:, subject:, newer_than:7d, is:unread, has:attachment). Returns each message's id, sender, subject, date and a short snippet; read one in full with email_read.",
     inputSchema: z.object({

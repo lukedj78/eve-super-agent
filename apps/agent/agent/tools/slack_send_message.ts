@@ -1,13 +1,9 @@
 import { defineDynamic, defineTool } from "eve/tools"
-import { always } from "eve/tools/approval"
 import { z } from "zod"
 
-import {
-  connectedCaller,
-  personSaysYes,
-  serviceFailure,
-} from "../lib/connections"
+import { connectedCaller, serviceFailure } from "../lib/connections"
 import { findSlackChannel, slackAsPerson } from "../lib/slack-person"
+import { askFor } from "../lib/approval-policy"
 
 // A Slack message written as the person (G2), in a channel they are in. It goes only after they say yes to exactly this
 // message on its card.
@@ -21,12 +17,12 @@ export default defineDynamic(async (ctx) => {
       channel: z.string().min(1).max(100),
       text: z.string().min(1).max(4000),
     }),
-    approval: {
-      request: always(),
-      prompt: ({ input }) =>
-        `Post this in ${input.channel.startsWith("#") ? input.channel : `#${input.channel}`} as you?\n\n${input.text}`,
-      response: personSaysYes(caller),
-    },
+    // It goes into a channel others read, as the person: a post, which the approval policy (H4) asks about by default.
+    approval: askFor(
+      "post",
+      ({ input }) =>
+        `Post this in #${String(input.channel).replace(/^#/, "")} as you?\n\n${String(input.text)}`
+    ),
     async execute({ channel, text }) {
       try {
         const found = await findSlackChannel(caller, channel)

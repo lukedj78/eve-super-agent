@@ -316,6 +316,21 @@ export async function changeWords() {
           }[action],
           { provider: providerName(params.provider) }
         )
+      case "webhook.created":
+      case "webhook.rotated":
+      case "webhook.paused":
+      case "webhook.resumed":
+      case "webhook.deleted":
+        return t(
+          {
+            "webhook.created": "webhookCreated",
+            "webhook.rotated": "webhookRotated",
+            "webhook.paused": "webhookPaused",
+            "webhook.resumed": "webhookResumed",
+            "webhook.deleted": "webhookDeleted",
+          }[action],
+          { name: params.name ?? "" }
+        )
       case "model.route":
         return t("modelRoute", {
           job:

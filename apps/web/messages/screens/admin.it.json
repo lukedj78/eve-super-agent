@@ -271,7 +271,12 @@
       "providerKeySaved": "Ha salvato una chiave per {provider}",
       "providerKeyReplaced": "Ha sostituito la chiave di {provider}",
       "providerRemoved": "Ha tolto {provider}",
-      "modelRoute": "Ha impostato {job} su {provider}"
+      "modelRoute": "Ha impostato {job} su {provider}",
+      "webhookCreated": "Ha creato il webhook {name}",
+      "webhookRotated": "Ha creato un nuovo token per il webhook {name}",
+      "webhookPaused": "Ha messo in pausa il webhook {name}",
+      "webhookResumed": "Ha riattivato il webhook {name}",
+      "webhookDeleted": "Ha eliminato il webhook {name}"
     },
     "areas": {
       "capabilities": "Funzioni",
@@ -279,7 +284,8 @@
       "settings": "Modello dell’area di lavoro",
       "signin": "Accesso",
       "approvals": "Regole di approvazione",
-      "providers": "Fornitori di modelli"
+      "providers": "Fornitori di modelli",
+      "webhooks": "Webhook"
     },
     "errors": {
       "generic": "La modifica non è stata annullata. Riprova tra poco.",
@@ -415,7 +421,7 @@
     },
     "deliveries": "Consegne recenti",
     "result": {
-      "delivered": "Avviato",
+      "delivered": "Ricevuto",
       "rejected": "Rifiutato",
       "ignored": "Niente da fare"
     },
@@ -424,7 +430,39 @@
     "copy": "Copia",
     "emptyTitle": "Nessun webhook",
     "emptyDescription": "Crea un indirizzo così un rilascio, un pagamento o un modulo possono far partire da soli il lavoro di Eve.",
-    "errorTitle": "Non è stato possibile caricare i webhook"
+    "errorTitle": "Non è stato possibile caricare i webhook",
+    "address": "Indirizzo",
+    "tokenHow": "L’altro sistema manda una POST a questo indirizzo con il token nell’intestazione Authorization, come Bearer.",
+    "copyLabel": "Copia {label}",
+    "copied": "Copiato",
+    "noDeliveries": "Ancora nessuna chiamata. Compaiono qui man mano che arrivano, anche quelle rifiutate.",
+    "resultNote": {
+      "delivered": "Ricevuta: Eve partirà da qui",
+      "rejected": "Il token non corrispondeva: non è partito niente",
+      "ignored": "L’indirizzo è in pausa: non è partito niente"
+    },
+    "close": "Chiudi",
+    "cancel": "Annulla",
+    "createTitle": "Nuovo indirizzo",
+    "createDescription": "Chiamalo come il sistema che lo userà e scrivi cosa deve fare Eve a ogni chiamata. Il token arriva subito dopo, una volta sola.",
+    "nameLabel": "Nome",
+    "nameHint": "Per esempio Rilasci, oppure Modulo contatti del sito.",
+    "startsLabel": "Cosa avvia",
+    "startsHint": "Cosa fa Eve a ogni chiamata, in una frase.",
+    "createConfirm": "Crea indirizzo",
+    "rotateTitle": "Creare un nuovo token per {name}?",
+    "rotateDescription": "Il token attuale smette di funzionare subito. Le chiamate che lo usano vengono rifiutate finché l’altro sistema non ha quello nuovo.",
+    "rotateConfirm": "Crea un nuovo token",
+    "deleteTitle": "Eliminare {name}?",
+    "deleteDescription": "L’indirizzo smette di rispondere e lo storico delle chiamate viene eliminato. Non si può annullare.",
+    "deleteConfirm": "Elimina indirizzo",
+    "errors": {
+      "name": "Dagli un nome, fino a 80 caratteri.",
+      "starts": "Scrivi cosa avvia, fino a 500 caratteri.",
+      "notAllowed": "Solo proprietari e amministratori possono cambiare i webhook.",
+      "gone": "Questo indirizzo non esiste più. Ricarica la pagina.",
+      "generic": "Non è andata a buon fine. Riprova."
+    }
   },
   "H10": {
     "title": "Canali sorvegliati",

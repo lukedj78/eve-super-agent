@@ -271,7 +271,12 @@
       "providerKeySaved": "Saved a key for {provider}",
       "providerKeyReplaced": "Replaced the key for {provider}",
       "providerRemoved": "Removed {provider}",
-      "modelRoute": "Set {job} to {provider}"
+      "modelRoute": "Set {job} to {provider}",
+      "webhookCreated": "Created the webhook {name}",
+      "webhookRotated": "Made a new token for the webhook {name}",
+      "webhookPaused": "Paused the webhook {name}",
+      "webhookResumed": "Resumed the webhook {name}",
+      "webhookDeleted": "Deleted the webhook {name}"
     },
     "areas": {
       "capabilities": "Capabilities",
@@ -279,7 +284,8 @@
       "settings": "Workspace model",
       "signin": "Sign-in",
       "approvals": "Approval policy",
-      "providers": "Model providers"
+      "providers": "Model providers",
+      "webhooks": "Webhooks"
     },
     "errors": {
       "generic": "The change wasn't undone. Try again in a moment.",
@@ -415,7 +421,7 @@
     },
     "deliveries": "Recent deliveries",
     "result": {
-      "delivered": "Started",
+      "delivered": "Received",
       "rejected": "Refused",
       "ignored": "Nothing to do"
     },
@@ -424,7 +430,39 @@
     "copy": "Copy",
     "emptyTitle": "No webhooks yet",
     "emptyDescription": "Create an endpoint so a deploy, a payment or a form can start Eve's work on its own.",
-    "errorTitle": "Webhooks could not load"
+    "errorTitle": "Webhooks could not load",
+    "address": "Address",
+    "tokenHow": "The other system sends a POST to this address with the token in the Authorization header, as Bearer.",
+    "copyLabel": "Copy {label}",
+    "copied": "Copied",
+    "noDeliveries": "No calls yet. They show here as they arrive, refused ones too.",
+    "resultNote": {
+      "delivered": "Received: Eve will start from it",
+      "rejected": "The token did not match: nothing was started",
+      "ignored": "The endpoint is paused: nothing was started"
+    },
+    "close": "Close",
+    "cancel": "Cancel",
+    "createTitle": "New endpoint",
+    "createDescription": "Name it after the system that will call it, and say what Eve should do when it does. The token comes next, once.",
+    "nameLabel": "Name",
+    "nameHint": "For example Deploys, or Website contact form.",
+    "startsLabel": "What it starts",
+    "startsHint": "What Eve does with each call, in a sentence.",
+    "createConfirm": "Create endpoint",
+    "rotateTitle": "Make a new token for {name}?",
+    "rotateDescription": "The current token stops working now. Calls that use it are refused until the other system has the new one.",
+    "rotateConfirm": "Make a new token",
+    "deleteTitle": "Delete {name}?",
+    "deleteDescription": "Its address stops answering and its call history is deleted. This can't be undone.",
+    "deleteConfirm": "Delete endpoint",
+    "errors": {
+      "name": "Give it a name, up to 80 characters.",
+      "starts": "Say what it starts, up to 500 characters.",
+      "notAllowed": "Only owners and admins can change webhooks.",
+      "gone": "This endpoint no longer exists. Reload the page.",
+      "generic": "That didn't go through. Try again."
+    }
   },
   "H10": {
     "title": "Watched channels",

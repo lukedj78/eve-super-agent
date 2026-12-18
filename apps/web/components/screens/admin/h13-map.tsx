@@ -75,8 +75,12 @@ const SHOW: readonly KnowledgeNodeKind[] = ["document", "tag", "note"]
  * screens of the one chosen; "Our screens" brings them back. */
 const SHOW_PHONE: readonly KnowledgeNodeKind[] = ["document", "tag"]
 
-const STATE_BADGE: Record<ScreenState, "success" | "solid" | "outline"> = {
+const STATE_BADGE: Record<
+  ScreenState,
+  "success" | "info" | "solid" | "outline"
+> = {
   live: "success",
+  ready: "info",
   drawn: "solid",
   planned: "outline",
 }

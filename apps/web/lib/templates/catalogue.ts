@@ -35,8 +35,12 @@ export type EveTemplate = {
   screens: readonly ScreenId[]
 }
 
-/** `live`: the page runs on real data. `drawn`: on the boards only. `planned`: in the inventory, not drawn yet. */
-export type ScreenState = "live" | "drawn" | "planned"
+/**
+ * `live`: the page runs on real data. `ready`: a channel's messages are built and tested against a stand-in for the
+ * service, and wait for the channel's app and keys on the server. `drawn`: on the boards only. `planned`: in the
+ * inventory, not drawn yet.
+ */
+export type ScreenState = "live" | "ready" | "drawn" | "planned"
 
 /** `page`: a route of its own. `part`: a piece of a page (a card in the chat). `channel`: a message in a channel. */
 export type ScreenKind = "page" | "part" | "channel"
@@ -58,10 +62,13 @@ const part = (where: string, state: ScreenState): Screen => ({
   where,
   state,
 })
-const channel = (where: TemplateChannel | "texts" | "customer"): Screen => ({
+const channel = (
+  where: TemplateChannel | "texts" | "customer",
+  state: ScreenState = "drawn"
+): Screen => ({
   kind: "channel",
   where,
-  state: "drawn",
+  state,
 })
 
 export const SCREENS = {
@@ -130,16 +137,16 @@ export const SCREENS = {
   H10: page("/admin/watch", "live"),
   H11: page("/admin/evals", "live"),
   H12: page("/admin/data-roles", "live"),
-  I1: channel("slack"),
-  I2: channel("slack"),
-  I3: channel("email"),
-  I4: channel("texts"),
-  I5: channel("github"),
-  I6: channel("linear"),
-  I7: channel("discord"),
-  I8: channel("slack"),
+  I1: channel("slack", "ready"),
+  I2: channel("slack", "ready"),
+  I3: channel("email", "ready"),
+  I4: channel("texts", "ready"),
+  I5: channel("github", "ready"),
+  I6: channel("linear", "ready"),
+  I7: channel("discord", "ready"),
+  I8: channel("slack", "ready"),
   I9: channel("customer"),
-  I10: channel("github"),
+  I10: channel("github", "ready"),
   K1: page("/support", "live"),
   K2: page("/support/orders", "live"),
   K3: page("/admin/support", "live"),

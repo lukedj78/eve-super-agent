@@ -34,10 +34,10 @@
 
 /** Soft hyphen, zero-width and bidi marks, BOM: invisible to a reader, not to a matcher. */
 const INVISIBLE =
-  /[\u00ad\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u206a-\u206f\ufeff]/g;
+  /[\u00ad\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u206a-\u206f\ufeff]/g
 
 /** C0 and C1 minus tab, newline and carriage return, which are legitimate text. */
-const CONTROL = /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]/g;
+const CONTROL = /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]/g
 
 /**
  * A line that opens like a conversation turn.
@@ -52,39 +52,44 @@ const CONTROL = /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]/g;
  * is prose and must survive untouched.
  */
 const TURN_MARKER =
-  /(^|\n|\\n)([ \t]*)(human|assistant|system|user)([ \t]*:)/gim;
+  /(^|\n|\\n)([ \t]*)(human|assistant|system|user)([ \t]*:)/gim
 
 /** Anthropic-style special tokens and ANSI escapes. */
-const SPECIAL_TOKEN = /<\|[^|>]{0,64}\|>|\[[0-9;]*m/g;
+const SPECIAL_TOKEN = /<\|[^|>]{0,64}\|>|\[[0-9;]*m/g
 
 export interface FenceOptions {
   /** The tag name. One per source of data, so the notice can name what it covers. */
-  label: string;
+  label: string
   /** Cut the payload at this many characters. Default 12,000. */
-  maxChars?: number;
+  maxChars?: number
   /** Appended when the payload was cut, inside the fence. */
-  truncationNotice?: string;
+  truncationNotice?: string
 }
 
-const DEFAULT_MAX = 12_000;
+const DEFAULT_MAX = 12_000
 
 function escapeRe(s: string): string {
-  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
 }
 
 function neutralise(label: string, text: string): string {
-  const open = new RegExp("<\\s*" + escapeRe(label) + "\\s*>", "gi");
-  const close = new RegExp("<\\s*/\\s*" + escapeRe(label) + "\\s*>", "gi");
-  return text.replace(open, "(" + label + ")").replace(close, "(/" + label + ")");
+  const open = new RegExp("<\\s*" + escapeRe(label) + "\\s*>", "gi")
+  const close = new RegExp("<\\s*/\\s*" + escapeRe(label) + "\\s*>", "gi")
+  return text
+    .replace(open, "(" + label + ")")
+    .replace(close, "(/" + label + ")")
 }
 
 /** Cut at `max` characters without splitting a surrogate pair in half. */
-export function truncate(text: string, max: number): { text: string; cut: boolean } {
-  if (text.length <= max) return { text, cut: false };
-  let end = max;
-  const code = text.charCodeAt(end - 1);
-  if (code >= 0xd800 && code <= 0xdbff) end -= 1; // don't orphan a high surrogate
-  return { text: text.slice(0, end), cut: true };
+export function truncate(
+  text: string,
+  max: number
+): { text: string; cut: boolean } {
+  if (text.length <= max) return { text, cut: false }
+  let end = max
+  const code = text.charCodeAt(end - 1)
+  if (code >= 0xd800 && code <= 0xdbff) end -= 1 // don't orphan a high surrogate
+  return { text: text.slice(0, end), cut: true }
 }
 
 /**
@@ -99,21 +104,24 @@ export function truncate(text: string, max: number): { text: string; cut: boolea
  * in that explanation. A notice repeated per result is bytes the model learns to
  * skip.
  */
-export function createFence(options: FenceOptions): (payload: unknown) => string {
-  const { label } = options;
+export function createFence(
+  options: FenceOptions
+): (payload: unknown) => string {
+  const { label } = options
   if (!/^[a-z][a-z0-9-]{0,40}$/i.test(label)) {
     throw new Error(
-      "createFence: label must be a simple tag name, got " + JSON.stringify(label),
-    );
+      "createFence: label must be a simple tag name, got " +
+        JSON.stringify(label)
+    )
   }
-  const max = options.maxChars ?? DEFAULT_MAX;
-  const notice = options.truncationNotice ?? "\u2026 [truncated]";
+  const max = options.maxChars ?? DEFAULT_MAX
+  const notice = options.truncationNotice ?? "\u2026 [truncated]"
 
   return function fence(payload: unknown): string {
     const raw =
       typeof payload === "string"
         ? payload
-        : JSON.stringify(payload) ?? String(payload);
+        : (JSON.stringify(payload) ?? String(payload))
     let text = raw
       .normalize("NFKC")
       .replace(INVISIBLE, "")
@@ -121,13 +129,20 @@ export function createFence(options: FenceOptions): (payload: unknown) => string
       .replace(SPECIAL_TOKEN, "")
       .replace(
         TURN_MARKER,
-        (_m: string, boundary: string, indent: string, word: string, colon: string) =>
-          boundary + indent + "(" + word + colon.trim() + ")",
-      );
-    text = neutralise(label, text);
-    const { text: body, cut } = truncate(text, max);
-    return "<" + label + ">\n" + (cut ? body + notice : body) + "\n</" + label + ">";
-  };
+        (
+          _m: string,
+          boundary: string,
+          indent: string,
+          word: string,
+          colon: string
+        ) => boundary + indent + "(" + word + colon.trim() + ")"
+      )
+    text = neutralise(label, text)
+    const { text: body, cut } = truncate(text, max)
+    return (
+      "<" + label + ">\n" + (cut ? body + notice : body) + "\n</" + label + ">"
+    )
+  }
 }
 
 /**
@@ -156,12 +171,12 @@ export function createFence(options: FenceOptions): (payload: unknown) => string
  */
 
 export interface ProvenanceStore {
-  get(): readonly string[];
-  set(ids: string[]): void;
+  get(): readonly string[]
+  set(ids: string[]): void
 }
 
 export interface ProvenanceOptions {
-  store: ProvenanceStore;
+  store: ProvenanceStore
   /**
    * How many ids to keep, newest first. Default 200.
    *
@@ -169,47 +184,51 @@ export interface ProvenanceOptions {
    * dropped id needs a fresh read rather than failing mysteriously: say so in
    * the refusal.
    */
-  cap?: number;
+  cap?: number
 }
 
 export interface Provenance {
   /** Record ids a read just returned. Newest first, de-duplicated, capped. */
-  remember(ids: readonly string[]): void;
+  remember(ids: readonly string[]): void
   /** Has a read in this session returned this id? */
-  known(id: string): boolean;
+  known(id: string): boolean
   /** Every id currently remembered, newest first. */
-  all(): readonly string[];
+  all(): readonly string[]
   /** Which of these ids have no provenance. Empty means the write may proceed. */
-  unknown(ids: readonly string[]): string[];
+  unknown(ids: readonly string[]): string[]
 }
 
-const DEFAULT_CAP = 200;
+const DEFAULT_CAP = 200
 
 export function createProvenance(options: ProvenanceOptions): Provenance {
-  const { store } = options;
-  const cap = options.cap ?? DEFAULT_CAP;
+  const { store } = options
+  const cap = options.cap ?? DEFAULT_CAP
   if (!Number.isInteger(cap) || cap < 1) {
-    throw new Error("createProvenance: cap must be a positive integer, got " + cap);
+    throw new Error(
+      "createProvenance: cap must be a positive integer, got " + cap
+    )
   }
 
   return {
     remember(ids) {
-      const incoming = ids.filter((id) => typeof id === "string" && id.length > 0);
-      if (incoming.length === 0) return;
-      const merged = [...new Set([...incoming, ...store.get()])].slice(0, cap);
-      store.set(merged);
+      const incoming = ids.filter(
+        (id) => typeof id === "string" && id.length > 0
+      )
+      if (incoming.length === 0) return
+      const merged = [...new Set([...incoming, ...store.get()])].slice(0, cap)
+      store.set(merged)
     },
     known(id) {
-      return store.get().includes(id);
+      return store.get().includes(id)
     },
     all() {
-      return store.get();
+      return store.get()
     },
     unknown(ids) {
-      const seen = new Set(store.get());
-      return ids.filter((id) => !seen.has(id));
+      const seen = new Set(store.get())
+      return ids.filter((id) => !seen.has(id))
     },
-  };
+  }
 }
 
 /**
@@ -226,31 +245,29 @@ export function createProvenance(options: ProvenanceOptions): Provenance {
  */
 
 export interface FactInput {
-  key: string;
-  value: string;
-  category?: string;
+  key: string
+  value: string
+  category?: string
 }
 
 export interface FactPolicy {
   /** Max key length. Default 64. */
-  maxKeyChars?: number;
+  maxKeyChars?: number
   /** Max value length. Default 200. */
-  maxValueChars?: number;
+  maxValueChars?: number
   /** The closed set of allowed categories. Omit to accept any non-empty string. */
-  categories?: readonly string[];
+  categories?: readonly string[]
   /**
    * Refuse values that look like an identifier rather than a preference.
    * Default true. Turn it off only when the slot exists to hold ids, and then
    * scope that slot narrowly.
    */
-  refuseIdentifierShaped?: boolean;
+  refuseIdentifierShaped?: boolean
   /** Extra patterns to refuse, checked against the value. */
-  blockedPatterns?: readonly RegExp[];
+  blockedPatterns?: readonly RegExp[]
 }
 
-export type FactVerdict =
-  | { ok: true }
-  | { ok: false; reason: string };
+export type FactVerdict = { ok: true } | { ok: false; reason: string }
 
 /** Long unbroken runs of base62/hex, key-like prefixes, and card-shaped digits. */
 const IDENTIFIER_SHAPED: readonly RegExp[] = [
@@ -258,13 +275,13 @@ const IDENTIFIER_SHAPED: readonly RegExp[] = [
   /\b(?:sk|pk|rk|api|key|token|bearer|ghp|gho|xox[baprs])[-_][A-Za-z0-9_-]{8,}\b/i,
   /\b[0-9a-f]{32,}\b/i,
   /\b(?:\d[ -]?){13,19}\b/,
-];
+]
 
 const DEFAULTS = {
   maxKeyChars: 64,
   maxValueChars: 200,
   refuseIdentifierShaped: true,
-} as const;
+} as const
 
 /**
  * Check one fact before it is stored. Returns a verdict rather than throwing,
@@ -275,21 +292,31 @@ const DEFAULTS = {
  * if (!verdict.ok) return blocked("memory-policy", verdict.reason);
  * ```
  */
-export function validateFact(fact: FactInput, policy: FactPolicy = {}): FactVerdict {
-  const maxKey = policy.maxKeyChars ?? DEFAULTS.maxKeyChars;
-  const maxValue = policy.maxValueChars ?? DEFAULTS.maxValueChars;
-  const refuseIds = policy.refuseIdentifierShaped ?? DEFAULTS.refuseIdentifierShaped;
+export function validateFact(
+  fact: FactInput,
+  policy: FactPolicy = {}
+): FactVerdict {
+  const maxKey = policy.maxKeyChars ?? DEFAULTS.maxKeyChars
+  const maxValue = policy.maxValueChars ?? DEFAULTS.maxValueChars
+  const refuseIds =
+    policy.refuseIdentifierShaped ?? DEFAULTS.refuseIdentifierShaped
 
-  const key = (fact.key ?? "").trim();
-  const value = (fact.value ?? "").trim();
+  const key = (fact.key ?? "").trim()
+  const value = (fact.value ?? "").trim()
 
-  if (key.length === 0) return { ok: false, reason: "the key is empty" };
+  if (key.length === 0) return { ok: false, reason: "the key is empty" }
   if (key.length > maxKey) {
-    return { ok: false, reason: "the key is longer than " + maxKey + " characters" };
+    return {
+      ok: false,
+      reason: "the key is longer than " + maxKey + " characters",
+    }
   }
-  if (value.length === 0) return { ok: false, reason: "the value is empty" };
+  if (value.length === 0) return { ok: false, reason: "the value is empty" }
   if (value.length > maxValue) {
-    return { ok: false, reason: "the value is longer than " + maxValue + " characters" };
+    return {
+      ok: false,
+      reason: "the value is longer than " + maxValue + " characters",
+    }
   }
 
   if (policy.categories) {
@@ -297,9 +324,11 @@ export function validateFact(fact: FactInput, policy: FactPolicy = {}): FactVerd
       return {
         ok: false,
         reason:
-          "category must be one of " + policy.categories.join(", ") +
-          ", got " + JSON.stringify(fact.category ?? null),
-      };
+          "category must be one of " +
+          policy.categories.join(", ") +
+          ", got " +
+          JSON.stringify(fact.category ?? null),
+      }
     }
   }
 
@@ -310,18 +339,21 @@ export function validateFact(fact: FactInput, policy: FactPolicy = {}): FactVerd
           ok: false,
           reason:
             "the value looks like an identifier or credential, which does not belong in durable memory",
-        };
+        }
       }
     }
   }
 
   for (const pattern of policy.blockedPatterns ?? []) {
     if (pattern.test(value)) {
-      return { ok: false, reason: "the value matches a blocked pattern for this slot" };
+      return {
+        ok: false,
+        reason: "the value matches a blocked pattern for this slot",
+      }
     }
   }
 
-  return { ok: true };
+  return { ok: true }
 }
 
 /**
@@ -342,9 +374,9 @@ export function validateFact(fact: FactInput, policy: FactPolicy = {}): FactVerd
  */
 
 export interface BlockedResult {
-  readonly blocked: string;
-  readonly detail: string;
-  readonly retryable: boolean;
+  readonly blocked: string
+  readonly detail: string
+  readonly retryable: boolean
 }
 
 /**
@@ -354,8 +386,12 @@ export interface BlockedResult {
  * @param retryable whether a different call could succeed. Default true; set
  *              false when nothing the model does will help, so it stops trying.
  */
-export function blocked(gate: string, detail: string, retryable = true): BlockedResult {
-  return { blocked: gate, detail, retryable };
+export function blocked(
+  gate: string,
+  detail: string,
+  retryable = true
+): BlockedResult {
+  return { blocked: gate, detail, retryable }
 }
 
 /** Type guard, for a caller that hands results on to something else. */
@@ -365,5 +401,5 @@ export function isBlocked(value: unknown): value is BlockedResult {
     value !== null &&
     typeof (value as BlockedResult).blocked === "string" &&
     typeof (value as BlockedResult).detail === "string"
-  );
+  )
 }

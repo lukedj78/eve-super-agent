@@ -1,7 +1,8 @@
 {
   "H2": {
     "title": "Capabilities",
-    "description": "Choose what Eve can do in Acme Studio. A module that is off leaves the sidebar for everyone, and Eve stops using its tools.",
+    "description": "Choose what Eve can do in {workspace}. A module that is off leaves the sidebar for everyone, and Eve stops using its tools.",
+    "descriptionAny": "Choose what Eve can do in this workspace. A module that is off leaves the sidebar for everyone, and Eve stops using its tools.",
     "evals": "See eval results",
     "listTitle": "Modules",
     "listDescription": "Changes apply to everyone in the workspace as soon as you flip a switch.",
@@ -51,7 +52,14 @@
         "description": "Talk to Eve in real time from the browser or the phone"
       }
     },
-    "coreDescription": "The core of Eve. Every other module builds on these two."
+    "coreDescription": "The core of Eve. Every other module builds on these two.",
+    "on": "On",
+    "off": "Off",
+    "readOnlyDescription": "Only owners and admins can turn modules on or off.",
+    "errors": {
+      "generic": "The switch didn't hold. Try again in a moment.",
+      "notAllowed": "Only owners and admins can turn modules on or off."
+    }
   },
   "H3": {
     "title": "Model providers",
@@ -195,10 +203,51 @@
     "cannotUndo": "Can't be undone",
     "undoneTitle": "Change undone",
     "undoneDescription": "{change}: reverted. The undo is in the trail too.",
-    "emptyTitle": "No changes in the last 7 days",
+    "emptyTitle": {
+      "today": "No changes today",
+      "7d": "No changes in the last 7 days",
+      "30d": "No changes in the last 30 days",
+      "all": "No changes yet"
+    },
     "emptyDescription": "Changes made by people and by Eve appear here as they happen. Look further back to see older ones.",
-    "emptyAction": "Show the last 30 days",
-    "errorTitle": "The audit trail could not load"
+    "emptyAction": {
+      "today": "Show the last 7 days",
+      "7d": "Show the last 30 days",
+      "30d": "Show all time"
+    },
+    "errorTitle": "The audit trail could not load",
+    "emptyDescriptionAll": "Changes made by people and by Eve appear here as they happen.",
+    "nomatchTitle": "No changes match",
+    "nomatchDescription": "Nothing in this period matches what you chose. Try other words, or show every change.",
+    "clear": "Show every change",
+    "yesterday": "Yesterday",
+    "someone": "Someone",
+    "events": {
+      "moduleOn": "Turned on the {module} module",
+      "moduleOff": "Turned off the {module} module",
+      "modelChanged": "Changed the workspace model to {model}",
+      "defaultModel": "the default model",
+      "memberInvited": "Invited {email} as {role}",
+      "memberRole": "Changed {name}'s role to {role}",
+      "memberRemoved": "Removed {name} from the workspace",
+      "invitationCancelled": "Cancelled the invitation for {email}",
+      "undone": "Undid: {change}",
+      "signin": "Signed in"
+    },
+    "areas": {
+      "capabilities": "Capabilities",
+      "members": "Members",
+      "settings": "Workspace model",
+      "signin": "Sign-in"
+    },
+    "errors": {
+      "generic": "The change wasn't undone. Try again in a moment.",
+      "notAllowed": "Only owners and admins can undo changes.",
+      "cannotUndo": "This change can't be undone.",
+      "alreadyUndone": "This change was already undone.",
+      "memberGone": "This person is no longer in the workspace, so their role can't be put back.",
+      "lastOwner": "A workspace needs at least one owner."
+    }
   },
   "H6": {
     "title": "Turn off {name}?",

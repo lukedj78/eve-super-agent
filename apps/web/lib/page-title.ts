@@ -17,6 +17,8 @@ export function pageTitle(
     | "Screens.F7"
     | "Screens.F8"
     | "Screens.F11"
+    | "Screens.H2"
+    | "Screens.H5"
     | `Screens.N${number}`
     | "Settings"
     | "Showcase",

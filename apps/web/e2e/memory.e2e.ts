@@ -1,11 +1,13 @@
 import type { Page } from "@playwright/test"
 
+import admin from "../messages/screens/admin.en.json" with { type: "json" }
 import memory from "../messages/screens/memory.en.json" with { type: "json" }
-import { expect, newEmail, signUp, test } from "./people.ts"
+import { en, expect, newEmail, signUp, test } from "./people.ts"
 
 // Memory (F1, F2), skills (F4), schedules (F5), the library (F7) and the brand context (F8) keep to their owner: a
 // person's facts, schedules and personal files are theirs alone, in their workspace; team facts, skills, workspace
-// files and the brand context reach every member of that workspace. Another workspace sees none of it.
+// files and the brand context reach every member of that workspace, who reads the modules but not the audit trail.
+// Another workspace sees none of it.
 
 const { F1, F2, F3, F4, F5, F7, F8 } = memory
 
@@ -151,6 +153,19 @@ test("memory, skills, schedules, files and the brand stay with their person and 
     member.getByRole("heading", { name: F5.emptyTitle })
   ).toBeVisible()
   await expect(member.getByText(schedule)).toHaveCount(0)
+  // The modules (H2) to read, with no switch; the audit trail (H5) is not theirs: the page does not exist for them.
+  await member.goto("/en/admin/capabilities")
+  await expect(
+    member.getByRole("heading", { name: admin.H2.title })
+  ).toBeVisible()
+  await expect(member.getByRole("switch")).toHaveCount(0)
+  await member.goto("/en/admin/audit")
+  await expect(
+    member.getByRole("heading", { name: en.System.notFound.title })
+  ).toBeVisible()
+  await expect(
+    member.getByRole("heading", { name: admin.H5.title })
+  ).toHaveCount(0)
   await memberContext.close()
 
   // Another workspace: nothing of either.

@@ -34,7 +34,9 @@
       "schedules": "Schedules",
       "brand": "Brand",
       "ongoingWork": "Ongoing work",
-      "library": "Library"
+      "library": "Library",
+      "capabilities": "Capabilities",
+      "audit": "Audit trail"
     },
     "toggleSidebar": "Toggle sidebar",
     "breadcrumb": "Breadcrumb"

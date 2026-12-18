@@ -3,6 +3,7 @@
 import { isSafeDisplayName, isTimeZone } from "@eve-super-agent/auth"
 import {
   getDb,
+  getTenantSettings,
   isTenantModel,
   saveTenantSettings,
   schema,
@@ -11,6 +12,7 @@ import { and, eq } from "drizzle-orm"
 import { headers } from "next/headers"
 import { revalidatePath } from "next/cache"
 
+import { recordChange } from "@/lib/admin/audit"
 import { getAuth } from "@/lib/auth"
 import { getSessionTenant } from "@/lib/session"
 
@@ -54,9 +56,19 @@ export async function saveWorkspaceModel(model: string): Promise<ActionResult> {
     return fail("notAllowed")
   if (!isTenantModel(model)) return fail("generic")
   try {
-    await saveTenantSettings(getDb(), tenant.organizationId, tenant.userId, {
+    const db = getDb()
+    const before = await getTenantSettings(db, tenant.organizationId)
+    await saveTenantSettings(db, tenant.organizationId, tenant.userId, {
       model,
     })
+    // The trail can put the previous model back (H5).
+    if (before.model !== model)
+      await recordChange(tenant, {
+        action: "model.changed",
+        area: "settings",
+        params: { model },
+        undo: { type: "model", model: before.model },
+      })
   } catch {
     return fail("generic")
   }

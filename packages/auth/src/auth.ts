@@ -1,5 +1,5 @@
 import { passkey } from "@better-auth/passkey"
-import { type Db, schema } from "@eve-super-agent/db"
+import { type Db, recordSignIn, schema } from "@eve-super-agent/db"
 import { betterAuth } from "better-auth"
 import { drizzleAdapter } from "better-auth/adapters/drizzle"
 import { APIError, createAuthMiddleware } from "better-auth/api"
@@ -313,6 +313,17 @@ export function createAuth({
                 ...session,
                 activeOrganizationId: first?.organizationId ?? null,
               },
+            }
+          },
+          // Each workspace's audit trail (H5) shows the sign-in. A failure to write it never blocks the sign-in.
+          async after(session) {
+            try {
+              await recordSignIn(db, session.userId)
+            } catch (error) {
+              console.error(
+                "Could not record the sign-in in the audit trail:",
+                error instanceof Error ? error.message : error
+              )
             }
           },
         },

@@ -21,6 +21,11 @@ export const tenantSettings = pgTable("tenant_settings", {
     .$type<string[]>()
     .default([])
     .notNull(),
+  /** The optional modules (H2) an owner or admin turned on; every other optional module is off. */
+  enabledModules: jsonb("enabled_modules")
+    .$type<string[]>()
+    .default([])
+    .notNull(),
   updatedBy: text("updated_by").references(() => user.id, {
     onDelete: "set null",
   }),

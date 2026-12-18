@@ -40,6 +40,7 @@
       "approvals": "Regole di approvazione",
       "context": "Contesto dell'agente",
       "integrations": "Integrazioni",
+      "agentNumber": "Numero dell'agente",
       "providers": "Fornitori di modelli",
       "setup": "Configurazione"
     },

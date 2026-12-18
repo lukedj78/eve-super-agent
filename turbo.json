@@ -80,6 +80,8 @@
     "EMAIL_FROM",
     "RESEND_DEV_TO",
     "VERCEL_URL",
-    "VERCEL_REGION"
+    "VERCEL_REGION",
+    "EVE_MESSAGING_NUMBERS",
+    "EVE_AGENT_EMAIL"
   ]
 }

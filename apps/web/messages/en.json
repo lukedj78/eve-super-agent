@@ -40,6 +40,7 @@
       "approvals": "Approval policy",
       "context": "Agent context",
       "integrations": "Integrations",
+      "agentNumber": "Agent number",
       "providers": "Model providers",
       "setup": "Setup"
     },

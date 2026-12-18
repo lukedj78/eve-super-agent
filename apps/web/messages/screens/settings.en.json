@@ -96,7 +96,14 @@
     "useLearn": "Learn from chats",
     "useLearnHint": "Eve suggests new details and asks before saving",
     "usesFooter": "Eve never shares these with other people in your workspace.",
-    "errorTitle": "Your details could not load"
+    "errorTitle": "Your details could not load",
+    "errors": {
+      "email": "Enter a valid email address.",
+      "birthday": "Write a real date in the past, as DD/MM/YYYY.",
+      "tooLong": "Keep it under 200 characters.",
+      "tooLongAbout": "Keep it under 2,000 characters.",
+      "generic": "Your details weren't saved. Try again in a moment."
+    }
   },
   "G5": {
     "title": "Set up Eve",

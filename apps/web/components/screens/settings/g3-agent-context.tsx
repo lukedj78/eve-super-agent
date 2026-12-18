@@ -19,6 +19,7 @@ import {
 import {
   Field,
   FieldDescription,
+  FieldError,
   FieldGroup,
   FieldLabel,
 } from "@eve-super-agent/ui/components/field"
@@ -58,14 +59,23 @@ export type ContextUses = {
   learn: boolean
 }
 
+/** What a save refused: the field to fix and the message key (Screens.G3.errors), or a key for the whole form. */
+export type AgentContextFailure = {
+  field?: keyof AgentContext
+  error: string
+}
+
 export function AgentContextView({
   context,
   uses,
   firstVisit,
   saved,
   dirty,
+  saving,
+  failure,
   error,
   onSave,
+  onEdit,
   onUsesChange,
   onRetry,
 }: {
@@ -76,13 +86,21 @@ export function AgentContextView({
   /** The last save went through. */
   saved?: boolean
   dirty?: boolean
+  /** The save is on its way. */
+  saving?: boolean
+  failure?: AgentContextFailure | null
   error?: ScreenError
   onSave?: (context: AgentContext) => void
+  /** The person typed in the form. */
+  onEdit?: () => void
   onUsesChange?: (uses: ContextUses) => void
   onRetry?: () => void
 }) {
   const t = useTranslations("Screens.G3")
   const formId = useId()
+  const invalid = (field: keyof AgentContext) => failure?.field === field
+  const fieldError = (field: keyof AgentContext) =>
+    invalid(field) && <FieldError>{t(`errors.${failure!.error}`)}</FieldError>
   return (
     <ScreenPage title={t("title")} description={t("description")}>
       {error ? (
@@ -103,6 +121,7 @@ export function AgentContextView({
             <CardContent>
               <form
                 id={formId}
+                onChange={() => onEdit?.()}
                 onSubmit={(event) => {
                   event.preventDefault()
                   const data = new FormData(event.currentTarget)
@@ -121,7 +140,7 @@ export function AgentContextView({
               >
                 <FieldGroup>
                   <div className="grid gap-4 md:grid-cols-2">
-                    <Field>
+                    <Field invalid={invalid("agentName")}>
                       <FieldLabel>{t("agentName")}</FieldLabel>
                       <Input
                         name="agentName"
@@ -129,17 +148,19 @@ export function AgentContextView({
                         placeholder="Eve"
                       />
                       <FieldDescription>{t("agentNameHint")}</FieldDescription>
+                      {fieldError("agentName")}
                     </Field>
-                    <Field>
+                    <Field invalid={invalid("yourName")}>
                       <FieldLabel>{t("yourName")}</FieldLabel>
                       <Input
                         name="yourName"
                         defaultValue={context.yourName}
                         autoComplete="name"
                       />
+                      {fieldError("yourName")}
                     </Field>
                   </div>
-                  <Field>
+                  <Field invalid={invalid("about")}>
                     <FieldLabel>{t("about")}</FieldLabel>
                     <Textarea
                       name="about"
@@ -147,9 +168,10 @@ export function AgentContextView({
                       placeholder={t("aboutPlaceholder")}
                     />
                     <FieldDescription>{t("aboutHint")}</FieldDescription>
+                    {fieldError("about")}
                   </Field>
                   <div className="grid gap-4 md:grid-cols-2">
-                    <Field>
+                    <Field invalid={invalid("email")}>
                       <FieldLabel>{t("email")}</FieldLabel>
                       <Input
                         name="email"
@@ -157,8 +179,9 @@ export function AgentContextView({
                         defaultValue={context.email}
                         autoComplete="email"
                       />
+                      {fieldError("email")}
                     </Field>
-                    <Field>
+                    <Field invalid={invalid("phone")}>
                       <FieldLabel>{t("phone")}</FieldLabel>
                       <Input
                         name="phone"
@@ -166,9 +189,10 @@ export function AgentContextView({
                         defaultValue={context.phone}
                         autoComplete="tel"
                       />
+                      {fieldError("phone")}
                     </Field>
                   </div>
-                  <Field>
+                  <Field invalid={invalid("address")}>
                     <FieldLabel>{t("address")}</FieldLabel>
                     <Input
                       name="address"
@@ -176,9 +200,10 @@ export function AgentContextView({
                       autoComplete="street-address"
                     />
                     <FieldDescription>{t("addressHint")}</FieldDescription>
+                    {fieldError("address")}
                   </Field>
                   <div className="grid gap-4 md:grid-cols-2">
-                    <Field>
+                    <Field invalid={invalid("birthday")}>
                       <FieldLabel>{t("birthday")}</FieldLabel>
                       <Input
                         name="birthday"
@@ -187,8 +212,17 @@ export function AgentContextView({
                         autoComplete="bday"
                       />
                       <FieldDescription>{t("optional")}</FieldDescription>
+                      {fieldError("birthday")}
                     </Field>
                   </div>
+                  {failure && !failure.field && (
+                    <Alert inset variant="destructive" live>
+                      <Icon name="circle-alert" />
+                      <AlertDescription>
+                        {t(`errors.${failure.error}`)}
+                      </AlertDescription>
+                    </Alert>
+                  )}
                   {saved && (
                     <Alert inset variant="success" live>
                       <Icon name="circle-check" />
@@ -205,7 +239,7 @@ export function AgentContextView({
               <span className="flex-1 text-caption text-muted-foreground">
                 {dirty ? t("unsaved") : t("private")}
               </span>
-              <Button type="submit" form={formId}>
+              <Button type="submit" form={formId} pending={saving}>
                 {t("save")}
               </Button>
             </CardFooter>

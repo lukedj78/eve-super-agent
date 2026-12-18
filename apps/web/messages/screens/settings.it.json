@@ -96,7 +96,14 @@
     "useLearn": "Impara dalle chat",
     "useLearnHint": "Eve propone nuovi dati e chiede prima di salvarli",
     "usesFooter": "Eve non li condivide mai con le altre persone dell'area di lavoro.",
-    "errorTitle": "Non è stato possibile caricare i tuoi dati"
+    "errorTitle": "Non è stato possibile caricare i tuoi dati",
+    "errors": {
+      "email": "Inserisci un indirizzo email valido.",
+      "birthday": "Scrivi una data vera nel passato, come GG/MM/AAAA.",
+      "tooLong": "Tienilo sotto i 200 caratteri.",
+      "tooLongAbout": "Tienilo sotto i 2.000 caratteri.",
+      "generic": "I tuoi dati non sono stati salvati. Riprova tra poco."
+    }
   },
   "G5": {
     "title": "Configura Eve",

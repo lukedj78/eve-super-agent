@@ -37,7 +37,8 @@
       "library": "Library",
       "capabilities": "Capabilities",
       "audit": "Audit trail",
-      "approvals": "Approval policy"
+      "approvals": "Approval policy",
+      "context": "Agent context"
     },
     "toggleSidebar": "Toggle sidebar",
     "breadcrumb": "Breadcrumb"

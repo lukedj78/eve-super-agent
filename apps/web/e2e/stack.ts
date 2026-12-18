@@ -12,10 +12,7 @@ const secret = "browser-tests-only-secret-browser-tests-only"
 const database = await startDatabase()
 const agent = await startAgent({
   name: "browser-tests",
-  fixture: new URL(
-    "../../agent/test/e2e/browser-agent.ts",
-    import.meta.url
-  ),
+  fixture: new URL("../../agent/test/e2e/browser-agent.ts", import.meta.url),
   databaseUrl: database.url,
   secret,
   appUrl: baseURL,

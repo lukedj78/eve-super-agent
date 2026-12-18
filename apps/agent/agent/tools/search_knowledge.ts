@@ -6,6 +6,7 @@ import { askFor } from "../lib/approval-policy"
 import {
   citedPassages,
   dataAccess,
+  isSharedSpace,
   fenceKnowledge,
   knowledgeReader,
   workspaceToolCaller,
@@ -19,7 +20,7 @@ export default defineDynamic(async (ctx) => {
   const access = await dataAccess(ctx, caller)
   // Nothing to read for this caller (H12): the tool is not offered.
   if (access.documents === "none") return null
-  const reader = knowledgeReader(caller, access)
+  const reader = knowledgeReader(caller, access, isSharedSpace(ctx))
   return defineTool({
     description:
       "Search this workspace's documents for passages that answer a question. Answer only from the passages, cite each claim with its number in square brackets, like [1], and say you don't know when nothing relevant comes back.",

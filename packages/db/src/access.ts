@@ -190,3 +190,39 @@ export async function setPersonAccess(
   })
   return { ok: true, before }
 }
+
+/**
+ * What a person may do with Eve (H8): an owner always approves; someone listed by name has their own level; a member
+ * or admin their role's; anyone without an account in the workspace (`role` null) the level for everyone else.
+ */
+export function accessLevelOf(
+  policy: AccessPolicy,
+  person: { userId: string | null; role: string | null }
+): AccessLevel {
+  if (person.role === "owner") return "approve"
+  if (person.userId && person.role) {
+    const listed = policy.people[person.userId]
+    if (listed) return listed
+    return person.role === "admin" ? policy.roles.admin : policy.roles.member
+  }
+  return policy.roles.guest
+}
+
+/**
+ * Whether Eve answers this person on a channel (H8): the channel answers nobody, members only, or everyone; and the
+ * person's own level must not be none. The web app is not a channel: there only the level counts.
+ */
+export function answersOn(
+  policy: AccessPolicy,
+  channel: string | null,
+  person: { userId: string | null; role: string | null }
+): { answer: boolean; level: AccessLevel } {
+  const level = accessLevelOf(policy, person)
+  if (level === "none") return { answer: false, level }
+  if (channel && isAccessChannel(channel)) {
+    const who = policy.channels[channel]
+    if (who === "nobody") return { answer: false, level }
+    if (who === "members" && !person.role) return { answer: false, level }
+  }
+  return { answer: true, level }
+}

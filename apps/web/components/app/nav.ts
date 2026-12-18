@@ -53,6 +53,8 @@ export const NAV: NavGroup[] = [
         href: "/settings/channels/number",
         icon: "phone",
       },
+      { id: "browser", href: "/settings/browser", icon: "globe" },
+      { id: "vault", href: "/settings/vault", icon: "lock" },
       { id: "appearance", href: "/settings/appearance", icon: "palette" },
       { id: "security", href: "/settings/security", icon: "shield-check" },
       { id: "memory", href: "/settings/memory", icon: "bookmark" },

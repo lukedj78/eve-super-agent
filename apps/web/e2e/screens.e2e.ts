@@ -11,8 +11,8 @@ import { codeFor, en, expect, newEmail, send, signUp, test } from "./people.ts"
 const E1 = work.E1
 const E2 = work.E2
 const { F1, F2, F3, F4, F5, F7, F8, F11 } = memory
-const { H2, H3, H4, H5 } = admin
-const { G2, G3, G5, G6 } = settings
+const { H2, H3, H4, H5, H6 } = admin
+const { G2, G3, G5, G6, G8, G9 } = settings
 const { N1, N2, N3, N5, N6, N7, N8, N9, N10, N11 } = knowledge
 
 /**
@@ -305,6 +305,133 @@ for (const colorScheme of ["light", "dark"] as const) {
         .getByRole("button", { name: `${G6.addPhone}: ${G6.yourPhone}` })
         .click()
       await expect(page.getByRole("heading", { name: G3.title })).toBeVisible()
+    })
+
+    test("the vault page", async ({ page }) => {
+      // Signed in a moment ago: the vault is open for fifteen minutes.
+      await signUp(page)
+      await page.goto("/en/settings/vault")
+      await expect(
+        page.getByRole("heading", { name: G9.title, exact: true })
+      ).toBeVisible()
+      await expect(page.getByText(G9.privateTitle)).toBeVisible()
+      await expect(page.getByText(G9.emptyTitle)).toBeVisible()
+      await check(page, "the vault page, empty")
+      await page.getByRole("button", { name: G9.importAction }).click()
+      await page.locator('input[type="file"]').setInputFiles({
+        name: "passwords.csv",
+        mimeType: "text/csv",
+        buffer: Buffer.from(
+          "name,url,username,password\nShop,https://shop.example,ada@example.com,s3cret-one\nBroken,https://x.example,,\n"
+        ),
+      })
+      await expect(page.getByText(G9.importResult.imported)).toBeVisible()
+      await check(page, "the vault page after an import")
+      await page.getByRole("tab", { name: G9.tab.cards }).click()
+      await page.getByRole("button", { name: G9.add }).click()
+      const dialog = page.getByRole("dialog")
+      await dialog.getByLabel(G9.fields.cards.brand).fill("Visa")
+      await dialog.getByLabel(G9.fields.cards.last4).fill("4242")
+      await dialog.getByLabel(G9.fields.cards.holder).fill("Ada Park")
+      await dialog.getByLabel(G9.fields.cards.expires).fill("13/28")
+      await dialog.getByRole("button", { name: G9.save }).click()
+      await expect(dialog.getByText(G9.errors.expires)).toBeVisible()
+      await check(page, "the vault's card form with an error")
+      await dialog.getByLabel(G9.fields.cards.expires).fill("08/28")
+      await dialog
+        .getByRole("checkbox", { name: G9.fields.cards.primary })
+        .click()
+      await dialog.getByRole("button", { name: G9.save }).click()
+      await expect(dialog).toBeHidden()
+      await expect(
+        page.getByText(
+          G9.cardEnding.replace("{brand}", "Visa").replace("{last4}", "4242")
+        )
+      ).toBeVisible()
+      // The page never holds a password.
+      expect(await page.content()).not.toContain("s3cret-one")
+      await page.getByRole("tab", { name: G9.tab.logins }).click()
+      await page
+        .getByRole("button", {
+          name: G9.editNamed.replace("{name}", "shop.example"),
+        })
+        .filter({ visible: true })
+        .click()
+      await dialog.getByRole("button", { name: G9.delete }).click()
+      await dialog.getByRole("button", { name: G9.delete }).click()
+      await expect(dialog).toBeHidden()
+      await expect(page.getByText(G9.sectionEmpty)).toBeVisible()
+    })
+
+    test("the browser page and turning the browser off", async ({ page }) => {
+      await signUp(page)
+      await page.goto("/en/settings/browser")
+      await expect(
+        page.getByRole("heading", { name: G8.title, exact: true })
+      ).toBeVisible()
+      await expect(page.getByText(G8.emptyTitle)).toBeVisible()
+      await expect(page.getByText(G8.notSetUp)).toBeVisible()
+      await check(page, "the browser page, empty")
+      await page.getByRole("button", { name: G8.connect }).click()
+      const dialog = page.getByRole("dialog")
+      await dialog.getByLabel(G8.managerVault).fill("Work vault")
+      await dialog
+        .getByLabel(G8.managerToken)
+        .fill("ops_made-up-token-for-the-browser-test")
+      await dialog.getByRole("button", { name: G8.connect }).click()
+      await expect(dialog).toBeHidden()
+      await expect(
+        page.getByText(G8.managerHint.replace("{vault}", "Work vault"))
+      ).toBeVisible()
+      await page.getByRole("button", { name: G8.add }).first().click()
+      await dialog.getByLabel(G8.identityName).fill("Work account")
+      await dialog.getByLabel(G8.site).fill("billing.example")
+      await dialog.getByLabel(G8.account).fill("ada@example.com")
+      await dialog.getByRole("button", { name: G8.add }).click()
+      await expect(dialog).toBeHidden()
+      await expect(
+        page.getByText("Work account").filter({ visible: true })
+      ).toBeVisible()
+      await check(page, "the browser page with an identity")
+      const ask = page.getByRole("switch", { name: G8.askSignIn })
+      await ask.click()
+      await expect(ask).not.toBeChecked()
+      await page.waitForLoadState("networkidle")
+      await page.reload()
+      await expect(
+        page.getByRole("switch", { name: G8.askSignIn })
+      ).not.toBeChecked()
+      // Turning the browser off deletes the saved sign-ins, so it asks for the workspace's name first (H6).
+      await page.goto("/en/admin/capabilities")
+      const browser = page.getByRole("switch", {
+        name: H2.modules.browser.name,
+      })
+      await browser.click()
+      await expect(browser).toBeChecked()
+      await page.reload()
+      await page.getByRole("switch", { name: H2.modules.browser.name }).click()
+      const confirm = page.getByRole("alertdialog")
+      await expect(confirm).toBeVisible()
+      const turnOff = confirm.getByRole("button", { name: H6.confirm })
+      await expect(turnOff).toBeDisabled()
+      await check(page, "the confirmation to turn the browser off")
+      await confirm.getByRole("textbox").fill("Acme Studio")
+      await turnOff.click()
+      await expect(
+        page.getByText(H6.doneTitle.replace("{name}", H2.modules.browser.name))
+      ).toBeVisible()
+      await page.goto("/en/settings/browser")
+      await expect(page.getByText(G8.emptyTitle)).toBeVisible()
+    })
+
+    test("a sign-in approval link that is not the person's", async ({
+      page,
+    }) => {
+      await signUp(page)
+      await page.goto("/en/approve/not-a-real-link")
+      await expect(
+        page.getByRole("heading", { name: en.System.notFound.title })
+      ).toBeVisible()
     })
 
     test("the agent context page", async ({ page }) => {

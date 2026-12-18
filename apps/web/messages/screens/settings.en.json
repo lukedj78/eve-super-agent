@@ -278,7 +278,10 @@
     "errorTitle": "This request could not load",
     "errorDescription": "Something went wrong on our side. Try again in a moment; the link still works until it expires.",
     "reference": "Reference {digest}",
-    "tryAgain": "Try again"
+    "tryAgain": "Try again",
+    "fromEveVault": "Your vault in Eve",
+    "minutes": "{count, plural, one {# minute} other {# minutes}}",
+    "failed": "Your answer could not be saved. Try again; the link still works until it expires."
   },
   "G8": {
     "title": "Browser",
@@ -315,7 +318,6 @@
     "cardFacts": "Expires {expires} · up to {limit} a purchase",
     "walletNone": "Set up a wallet to let Eve buy things you approve.",
     "setUpWallet": "Set up wallet",
-    "signInAgain": "Sign in again",
     "disconnect": "Disconnect",
     "connect": "Connect",
     "loginsTitle": "Where logins come from",
@@ -337,7 +339,37 @@
     "keep": "Stay signed in for",
     "keepHint": "Then Eve signs out of the site",
     "days": "{count, plural, one {# day} other {# days}}",
-    "errorTitle": "The browser's settings could not load"
+    "errorTitle": "The browser's settings could not load",
+    "changeCard": "Change card",
+    "close": "Close",
+    "cancel": "Cancel",
+    "addTitle": "Add an identity",
+    "addDescription": "Eve signs in with it the first time a task needs the site, and asks you first if your rules say so.",
+    "fromManager": "From the password manager ({vault})",
+    "noLoginsTitle": "No logins to use yet",
+    "noLoginsDescription": "Add a login to the vault, or connect a password manager, then give it a name here.",
+    "identityName": "Name",
+    "identityNamePlaceholder": "Work account",
+    "loginHint": "Eve fills it in without seeing the password.",
+    "site": "Site",
+    "account": "Account",
+    "connectTitle": "Connect a password manager",
+    "connectDescription": "Eve signs in with the logins you already keep there, and you approve each sign-in.",
+    "managerVault": "Vault name",
+    "managerVaultPlaceholder": "Work vault",
+    "managerToken": "Access token",
+    "managerTokenHint": "A service account token with access to that vault only. It is sealed and never shown again.",
+    "disconnectTitle": "Disconnect {vault}?",
+    "disconnectDescription": "Eve forgets the access token and can no longer sign in with these logins. Identities that use them stay, signed out.",
+    "errors": {
+      "generic": "This could not be saved. Try again.",
+      "name": "Give the identity a name.",
+      "site": "Enter the site, like billing.example.",
+      "account": "Enter the account.",
+      "vault": "Enter the vault's name.",
+      "token": "Paste the whole access token.",
+      "limit": "Enter an amount in whole euros."
+    }
   },
   "G9": {
     "title": "Vault",
@@ -384,6 +416,87 @@
     "lockedTitle": "The vault is locked",
     "lockedDescription": "Private links stay open for 15 minutes. Unlock with your passkey, or ask Eve for a new link.",
     "unlock": "Unlock with passkey",
-    "errorTitle": "The vault could not load"
+    "errorTitle": "The vault could not load",
+    "unlockFailed": "Your passkey did not open the vault. Try again, or ask Eve for a new link.",
+    "sectionEmpty": "Nothing here yet.",
+    "importing": "Importing your logins…",
+    "importResult": {
+      "imported": "Logins imported",
+      "unreadable": "This file is not a passwords export",
+      "failed": "The logins could not be imported"
+    },
+    "importCounts": "{added, plural, one {# new login} other {# new logins}}, {updated} updated, {skipped, plural, one {# row skipped} other {# rows skipped}}.",
+    "close": "Close",
+    "cancel": "Cancel",
+    "save": "Save",
+    "delete": "Delete",
+    "deleteConfirm": "Delete it for good?",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "never": "Never",
+    "minutes": "{count, plural, one {# minute} other {# minutes}}",
+    "dialog": {
+      "logins": {
+        "add": "Add a login",
+        "edit": "Edit login",
+        "description": "Eve fills it in on the site without seeing the password."
+      },
+      "cards": {
+        "add": "Add a card",
+        "edit": "Edit card",
+        "description": "Only the brand, the last four digits and the expiry are kept, never the full number."
+      },
+      "addresses": {
+        "add": "Add an address",
+        "edit": "Edit address",
+        "description": "For deliveries, bookings and forms."
+      },
+      "contacts": {
+        "add": "Add a contact",
+        "edit": "Edit contact",
+        "description": "Someone Eve may fill in on forms."
+      }
+    },
+    "fields": {
+      "logins": {
+        "site": "Site",
+        "username": "Username or email",
+        "password": "Password"
+      },
+      "cards": {
+        "brand": "Brand",
+        "last4": "Last four digits",
+        "holder": "Name on the card",
+        "expires": "Expiry",
+        "primary": "Pay with this card",
+        "primaryHint": "The wallet in Browser. Every payment still asks you first."
+      },
+      "addresses": {
+        "label": "Label",
+        "lines": "Address"
+      },
+      "contacts": {
+        "name": "Name",
+        "detail": "Email, phone or note"
+      },
+      "passwordKeep": "Leave it empty to keep the saved password.",
+      "last4Hint": "Only these four digits are kept.",
+      "expiresHint": "Month and year, like 08/28."
+    },
+    "errors": {
+      "generic": "This could not be saved. Try again.",
+      "locked": "The vault closed. Unlock it again to save.",
+      "site": "Enter the site, like shop.example.",
+      "username": "Enter the username or email.",
+      "password": "Enter the password.",
+      "brand": "Enter the card's brand.",
+      "last4": "Enter only the last four digits.",
+      "holder": "Enter the name on the card.",
+      "expires": "Enter the month and year as MM/YY.",
+      "label": "Enter a label, like Home.",
+      "lines": "Enter the address.",
+      "name": "Enter a name.",
+      "detail": "Enter how to reach them."
+    }
   }
 }

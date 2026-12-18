@@ -179,6 +179,28 @@ L'item `agent` fornisce bridge, conferma azioni (confirm-store/confirm) e dipend
 - **Nessun numero libero**: `Empty` "No number free right now" con "Try again" `outline`; il posto in coda resta. **Non configurato** (`EVE_MESSAGING_NUMBERS` vuota): `Empty` "Messaging is not set up yet"; a un amministratore dice quale variabile impostare con "Check again" `outline`, a un membro "Ask an admin" `outline` apre un'email ai proprietari e amministratori.
 - **Collegamento con l'agente** (ricevere messaggi e chiamate sul numero, rispondere): passo a parte.
 
+## Approvazione di un accesso (G7)
+- **Fuori dalla shell** (`/approve/[token]`), aperta dal link che Eve manda: il segno di Eve sopra una colonna di 480px centrata, una `Card size="lg"`. Serve l'accesso con la persona a cui la richiesta è rivolta; per chiunque altro, o con un link che non esiste, la pagina non esiste.
+- **In attesa**: sito, account, da dove viene il login (il vault di Eve o il gestore di password, con il nome del suo vault), quando e in quale chat; `Alert inset primary` "Eve never sees the password"; "Deny" `outline` e "Approve sign-in" giallo, sotto il tempo che resta al link (`Badge secondary` con `clock`, dieci minuti, si aggiorna da solo).
+- **Dopo**: approvato (`Alert inset success`), negato (`primary`) o scaduto (`warning`, anche quando il tempo finisce con la pagina aperta); la risposta vale una volta sola. "Back to the chat" `outline` torna alla chat della richiesta.
+- **Collegamento con l'agente** (fare la richiesta, mandare il link, aspettare la risposta e accedere): passo a parte.
+
+## Browser (G8)
+- **Della persona**, in Impostazioni (`/settings/browser`, icona `globe`). "Add identity" giallo in testata apre un `Dialog`: un nome, il login (uno del vault, oppure sito e account per il gestore di password). L'identità parte "Signed out" finché Eve non entra la prima volta.
+- **Identità**: tabella in una `Card` (nome e sito, login, da dove, ultimo uso, stato con `Badge`), righe `Item` sul telefono; "Sign out" `ghost` (Eve dimentica la sessione e chiede di nuovo). Un accesso fallito apre l'`Alert destructive` in alto con "Open vault".
+- **Portafoglio**: è la carta predefinita del vault (marca, ultime quattro cifre, scadenza, limite per acquisto). "Change card" `outline` e "Disconnect" `ghost` (Eve non paga finché non si sceglie una carta); senza carta "Set up wallet" porta alle carte del vault. Nessun fornitore di pagamento esterno.
+- **Da dove vengono i login**: il vault ("Open vault") e il gestore di password: "Connect" apre un `Dialog` con il nome del vault e il token di accesso (in un campo password, sigillato, mai più mostrato); "Disconnect" chiede conferma in un `AlertDialog destructive`.
+- **Regole** (`SettingsList`, valgono subito): chiedere prima di ogni accesso, ogni acquisto chiede sempre (fisso), limite per acquisto in euro (salvato quando si smette di scrivere), per quanti giorni restare dentro (1, 7, 30).
+- **Spegnere il browser** in Capacità (H2) quando il workspace ha identità salvate apre la conferma H6: dice quante se ne cancellano e chiede di scrivere il nome del workspace; poi l'avviso `success` sopra i moduli.
+- **Collegamento con l'agente** (il browser di Eve, i suoi accessi e acquisti): passo a parte.
+
+## Vault (G9)
+- **Della persona**, in Impostazioni (`/settings/vault`, icona `lock`). Si apre per 15 minuti: dal link privato che Eve manda, oppure entro 15 minuti dall'accesso; poi è chiuso ("The vault is locked", "Unlock with passkey" giallo, che chiede la passkey e riapre). Ogni salvataggio controlla di nuovo che sia aperto.
+- **Aperto**: `Alert primary` "Opened from your private link" con il tempo che resta; cinque `Tabs` (logins, cards, addresses, contacts, import); "Add item" giallo in testata apre il `Dialog` del tipo della scheda; "Edit" `ghost` su ogni riga apre lo stesso `Dialog` con i dati, e lì "Delete" chiede conferma nel piede stesso.
+- **Login**: sito, nome utente, password (campo password; in modifica vuoto vuol dire "tieni quella salvata"). La password non torna mai alla pagina: la riga dice solo "Saved". **Carte**: marca, ultime quattro cifre (quattro e basta: un numero intero è rifiutato), intestatario, scadenza MM/AA, "Pay with this card" (il portafoglio di G8). **Indirizzi** e **contatti**: un'etichetta e il testo.
+- **Import**: un CSV di password esportato dal browser o dal gestore (Chrome, Safari, Firefox, 1Password, Bitwarden) scelto o trascinato nella scheda: il server lo legge, sigilla le password e non tiene il file; un `Alert` dice quanti login sono entrati, quanti aggiornati (un login già presente prende la nuova password) e quante righe sono state saltate, o che il file non è un CSV di password.
+- **Vuoto**: "Your vault is empty" con "Import logins" `outline`.
+
 ## Pagine di amministrazione (H1, H2, H3, H4, H5)
 - **Larghezza piena** del contenitore (1280px): testata di pagina con l'azione primaria ("Invite member", solo per proprietari e amministratori), poi `Tabs` con `TabsList variant="line"` sottolineata (testo sans, non mono).
 - **Elenco di record**: da 768px una `Table density="snug" cellAlign="middle"` (righe di 52px, tutto centrato sulla riga), la prima colonna in `foreground`, le altre in `muted-foreground`, lo stato come `Badge` (`success` attivo, `warning` invitato, `destructive` scaduto), il menu della riga `ghost icon-sm` in fondo. Sotto 768px ogni record è una `Card size="sm"`: titolo, menu nella `CardAction`, le altre colonne come etichetta e valore in una `Table appearance="inset"`.

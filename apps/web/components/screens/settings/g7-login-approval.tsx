@@ -33,6 +33,8 @@ export type LoginRequest = {
   account: string
   reason: string
   vault: string
+  /** Where the login comes from: the password manager (default) or the vault kept in Eve (G9). */
+  source?: "vault" | "manager"
   chat: string
   requested: string
   /** Time left on the link, written for people ("9 minutes"). */
@@ -47,6 +49,7 @@ export function LoginApprovalView({
   error,
   onApprove,
   onDeny,
+  pending,
   onBackToChat,
   onRetry,
 }: {
@@ -55,6 +58,8 @@ export function LoginApprovalView({
   error?: ScreenError
   onApprove?: () => void
   onDeny?: () => void
+  /** The answer being sent. */
+  pending?: "approve" | "deny"
   onBackToChat?: () => void
   onRetry?: () => void
 }) {
@@ -156,10 +161,19 @@ export function LoginApprovalView({
               <dt>{t("account")}</dt>
               <dd className="break-all">{request.account}</dd>
               <dt>{t("login")}</dt>
-              <dd>{t("fromVault", { vault: request.vault })}</dd>
+              <dd>
+                {request.source === "vault"
+                  ? t("fromEveVault")
+                  : t("fromVault", { vault: request.vault })}
+              </dd>
               <dt>{t("asked")}</dt>
               <dd>
-                {t("askedIn", { when: request.requested, chat: request.chat })}
+                {request.chat
+                  ? t("askedIn", {
+                      when: request.requested,
+                      chat: request.chat,
+                    })
+                  : request.requested}
               </dd>
             </dl>
             <Alert inset variant="primary">
@@ -176,11 +190,19 @@ export function LoginApprovalView({
                 size="lg"
                 variant="outline"
                 className="flex-1"
+                pending={pending === "deny"}
+                disabled={pending === "approve"}
                 onClick={onDeny}
               >
                 {t("deny")}
               </Button>
-              <Button size="lg" className="flex-1" onClick={onApprove}>
+              <Button
+                size="lg"
+                className="flex-1"
+                pending={pending === "approve"}
+                disabled={pending === "deny"}
+                onClick={onApprove}
+              >
                 {t("approve")}
               </Button>
             </div>

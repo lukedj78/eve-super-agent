@@ -41,6 +41,8 @@
       "context": "Contesto dell'agente",
       "integrations": "Integrazioni",
       "agentNumber": "Numero dell'agente",
+      "browser": "Browser",
+      "vault": "Vault",
       "providers": "Fornitori di modelli",
       "setup": "Configurazione"
     },

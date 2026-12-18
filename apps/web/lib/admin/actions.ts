@@ -21,6 +21,8 @@ import {
   saveTenantSettings,
   schema,
   setModule,
+  countWorkspaceBrowserIdentities,
+  deleteWorkspaceBrowserIdentities,
 } from "@eve-super-agent/db"
 import { and, eq } from "drizzle-orm"
 import { headers } from "next/headers"
@@ -30,7 +32,7 @@ import { recordChange } from "@/lib/admin/audit"
 import { checkProviderKey } from "@/lib/admin/providers"
 import { serverSecret } from "@/lib/server-secret"
 import { getAuth } from "@/lib/auth"
-import { getSessionTenant } from "@/lib/session"
+import { getSessionTenant, getSessionWorkspace } from "@/lib/session"
 import type { ActionResult } from "@/lib/settings/actions"
 
 // The admin pages' writes: members (H1), modules (H2) and undo in the audit trail (H5). Owners and admins only, in the
@@ -237,14 +239,29 @@ export async function removeMember(memberId: string): Promise<ActionResult> {
 /** H2: turns an optional module on or off for the whole workspace. The trail can turn it back. */
 export async function toggleModule(
   id: string,
-  on: boolean
+  on: boolean,
+  /** Turning the browser off deletes its saved sign-ins: the workspace's name, typed (H6). */
+  confirm?: string
 ): Promise<ActionResult> {
   const tenant = await manager()
   if (!tenant) return fail("notAllowed")
   if (!isOptionalModule(id)) return fail("generic")
+  const db = getDb()
   try {
+    if (id === "browser" && !on) {
+      const saved = await countWorkspaceBrowserIdentities(
+        db,
+        tenant.organizationId
+      )
+      if (saved > 0) {
+        const workspace = await getSessionWorkspace()
+        if (!workspace || String(confirm ?? "").trim() !== workspace.name)
+          return fail("confirm")
+        await deleteWorkspaceBrowserIdentities(db, tenant.organizationId)
+      }
+    }
     const changed = await setModule(
-      getDb(),
+      db,
       tenant.organizationId,
       tenant.userId,
       id,

@@ -2,13 +2,14 @@
 
 // After shadcn's ui-sdk base (registry/bases/ui-sdk/ui/dialog.tsx): its parts, props and defaults, with the kit's
 // classes where shadcn has its cn-* placeholders. Kit additions: DialogTrigger's variant and size, DialogContent's
-// closeLabel (the close button's name, in the page's language) and padding, DialogFooter's ruled, and CloseIcon.
+// closeLabel (the close button's name, in the page's language) and padding, DialogFooter's ruled, and CloseIcon, and
+// the root's presentation, a sheet from the bottom on a phone (usePhoneSheet).
 import {
   DialogBackdrop as DialogBackdropPrimitive,
   DialogClose as DialogClosePrimitive,
   DialogContent as DialogContentPrimitive,
   DialogDescription as DialogDescriptionPrimitive,
-  Dialog,
+  Dialog as DialogPrimitive,
   DialogTitle as DialogTitlePrimitive,
   DialogTrigger as DialogTriggerPrimitive,
 } from '@ui-sdk/react/dialog'
@@ -17,11 +18,25 @@ import { cn } from '@eve-super-agent/ui/lib/cn'
 import { Button, buttonClass, type ButtonSize, type ButtonVariant } from '@eve-super-agent/ui/components/button'
 import { Icon } from '@eve-super-agent/ui/components/icon'
 import { dialogMotion, dialogOverlay, sheetGrip, sheetPresentation } from '@eve-super-agent/ui/components/popup'
+import { usePhoneSheet } from '@eve-super-agent/ui/components/phone'
 
 // Names like c-dialog-x and c-dialog-header carry no style: they are hooks blocks restyle the dialog by. Its fields
 // are the kit's own, as on any page.
 
 type Styled<P> = Omit<P, 'className'> & { className?: string }
+
+/**
+ * The dialog. On a phone (under 768px) it is a sheet from the bottom with its grip, dragged down to close, as phones
+ * expect (DESIGN.md, «Dialog e drawer»); above, a centred dialog, or a sheet on a small touch screen (ui-sdk's `auto`).
+ * A confirmation is an AlertDialog instead, which stays a centred dialog everywhere. `presentation` still wins.
+ *
+ * The SDK picks the presentation each time the dialog opens, so a window resized while one is open keeps it as it is
+ * until it closes; nothing is mounted again and nothing typed is lost.
+ */
+function Dialog({ presentation, ...props }: ComponentProps<typeof DialogPrimitive>) {
+  const phone = usePhoneSheet()
+  return <DialogPrimitive presentation={presentation ?? phone} {...props} />
+}
 
 function CloseIcon() {
   return <Icon name="x" />

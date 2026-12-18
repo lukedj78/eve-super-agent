@@ -36,13 +36,15 @@ const PUBLIC = [
 ]
 
 async function check(page: Page, name: string) {
-  // A fade in progress is measured half transparent, and fails on contrast for no reason.
+  // A fade in progress is measured half transparent, and fails on contrast for no reason. A dialog's sheet on a phone
+  // follows its scroll (a ScrollTimeline), which runs as long as the sheet is open: only the clock's animations end.
   await page.waitForFunction(() =>
     document
       .getAnimations()
       .every(
         (a) =>
           a.playState !== "running" ||
+          !(a.timeline instanceof DocumentTimeline) ||
           a.effect?.getComputedTiming().endTime === Infinity
       )
   )

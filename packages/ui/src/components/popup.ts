@@ -158,8 +158,10 @@ export const hoverCardContentMotion = [
  * its top corners, the grip) and drops the popup's own grow, which would fight the SDK's movement.
  */
 export const sheetPresentation = [
-  // ui-sdk places the sheet itself (position, left, right and top inline): the popup only lets go of its own insets.
-  'data-[presentation=sheet]:bottom-auto data-[presentation=sheet]:m-0',
+  // ui-sdk places the sheet itself: on a touch screen by position, left, right and top inline; with a mouse in the
+  // flow of a column that ends at the bottom of the window. The popup lets go of its own position and insets for it
+  // (inline styles win over these), and stays the box its close button is placed in.
+  'data-[presentation=sheet]:relative data-[presentation=sheet]:top-auto data-[presentation=sheet]:bottom-auto data-[presentation=sheet]:m-0',
   'data-[presentation=sheet]:h-auto data-[presentation=sheet]:w-full data-[presentation=sheet]:max-w-none data-[presentation=sheet]:max-h-[85dvh] data-[presentation=sheet]:overflow-y-auto',
   'data-[presentation=sheet]:rounded-t-(--radius-feature) data-[presentation=sheet]:rounded-b-none data-[presentation=sheet]:border-x-0 data-[presentation=sheet]:border-b-0 data-[presentation=sheet]:pt-2 data-[presentation=sheet]:pb-[max(var(--space-24),env(safe-area-inset-bottom))]',
   // Its side padding a share of the screen past 560px, as the Drawer's: a sheet asked for on a wide screen keeps a readable column.

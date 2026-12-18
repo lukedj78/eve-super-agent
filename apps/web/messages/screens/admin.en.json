@@ -633,7 +633,7 @@
     "cases": "Cases run",
     "modulesCount": "{count, plural, one {# module} other {# modules}}",
     "failing": "Failing cases",
-    "failingNote": "Open a module to see them",
+    "failingNote": "Listed below the modules",
     "below": "Modules below target",
     "belowNote": "Fix these before the next release",
     "tableName": "Results per module",
@@ -650,12 +650,25 @@
       "below": "Below target",
       "failing": "Failing"
     },
-    "history": "See earlier runs",
+    "history": "Earlier runs",
     "runningTitle": "Evals are running",
-    "runningLine": "{done} of {total} cases done. The results below are from the last finished run.",
+    "runningLine": "{done} of {total} evals done. The results below are from the last finished run.",
     "emptyTitle": "No eval runs yet",
-    "emptyDescription": "Run the evals once to see how each module does against its test cases.",
-    "errorTitle": "Eval results could not load"
+    "emptyDescription": "Run the evals from the command line once to see how each module does against its test cases.",
+    "errorTitle": "Eval results could not load",
+    "failingTitle": "Not passing in the latest run",
+    "verdict": {
+      "failed": "Failed",
+      "scored": "Below threshold"
+    },
+    "earlierLine": "{cases} cases · {failing} not passing",
+    "runTitle": "Run the evals",
+    "runDescription": "Run them from the command line, at the root of the repository. This page fills in as each eval finishes.",
+    "terminal": "Terminal",
+    "copy": "Copy",
+    "copied": "Copied",
+    "close": "Close",
+    "runCost": "Each eval sends real messages to the agent, so a run uses your model provider and costs what those calls cost."
   },
   "H12": {
     "title": "Data roles",

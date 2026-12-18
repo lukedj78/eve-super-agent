@@ -49,7 +49,8 @@
       "channels": "Canali",
       "access": "Chi usa Eve",
       "watch": "Canali sorvegliati",
-      "dataRoles": "Ruoli dati"
+      "dataRoles": "Ruoli dati",
+      "evals": "Test di qualità"
     },
     "toggleSidebar": "Mostra o nascondi la barra laterale",
     "breadcrumb": "Percorso"

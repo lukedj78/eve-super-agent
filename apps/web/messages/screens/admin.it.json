@@ -633,7 +633,7 @@
     "cases": "Casi eseguiti",
     "modulesCount": "{count, plural, one {# modulo} other {# moduli}}",
     "failing": "Casi non superati",
-    "failingNote": "Apri un modulo per vederli",
+    "failingNote": "Elencati sotto i moduli",
     "below": "Moduli sotto l’obiettivo",
     "belowNote": "Da sistemare prima del prossimo rilascio",
     "tableName": "Risultati per modulo",
@@ -650,12 +650,25 @@
       "below": "Sotto l’obiettivo",
       "failing": "Non superato"
     },
-    "history": "Vedi le esecuzioni precedenti",
+    "history": "Esecuzioni precedenti",
     "runningTitle": "Test in corso",
-    "runningLine": "{done} casi su {total} completati. I risultati qui sotto sono dell’ultima esecuzione finita.",
+    "runningLine": "{done} di {total} test fatti. I risultati sotto sono dell'ultima esecuzione finita.",
     "emptyTitle": "Nessun test ancora eseguito",
-    "emptyDescription": "Lancia i test una volta per vedere come va ogni modulo sui suoi casi di prova.",
-    "errorTitle": "Non è stato possibile caricare i risultati"
+    "emptyDescription": "Lancia i test da riga di comando una volta per vedere come va ogni modulo sui suoi casi.",
+    "errorTitle": "Non è stato possibile caricare i risultati",
+    "failingTitle": "Non superati nell'ultima esecuzione",
+    "verdict": {
+      "failed": "Fallito",
+      "scored": "Sotto soglia"
+    },
+    "earlierLine": "{cases} casi · {failing} non superati",
+    "runTitle": "Lancia i test",
+    "runDescription": "Si lanciano da riga di comando, nella radice del repository. Questa pagina si aggiorna man mano che ogni test finisce.",
+    "terminal": "Terminale",
+    "copy": "Copia",
+    "copied": "Copiato",
+    "close": "Chiudi",
+    "runCost": "Ogni test manda messaggi veri all'agente, quindi un'esecuzione usa il tuo fornitore di modelli e costa quanto quelle chiamate."
   },
   "H12": {
     "title": "Ruoli dati",

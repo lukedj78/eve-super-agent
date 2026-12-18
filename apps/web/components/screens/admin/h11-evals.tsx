@@ -9,6 +9,22 @@ import {
   CardHeader,
   CardTitle,
 } from "@eve-super-agent/ui/components/card"
+import {
+  CodeBlock,
+  CodeBlockActions,
+  CodeBlockContent,
+  CodeBlockCopyButton,
+  CodeBlockHeader,
+  CodeBlockTitle,
+} from "@eve-super-agent/ui/components/code-block"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@eve-super-agent/ui/components/dialog"
 import { Icon } from "@eve-super-agent/ui/components/icon"
 import {
   Item,
@@ -57,8 +73,9 @@ import { ListCardSkeleton } from "./admin-parts"
 import type { ModuleId } from "./h2-capabilities"
 
 // H11 · Evals per module (/admin/evals): how each module does on its test cases in the latest run, against its
-// target, and how that moved since the run before; a run can be started here and shows its progress. Ours for the
-// page (the templates run evals from the command line), after T28's local dashboard that compares browser runs.
+// target, and how that moved since the run before; the evals that did not pass and the runs before it. A run starts
+// from the command line, as in the templates (it calls models, so it costs money): Run evals shows how, and a run
+// under way shows its progress here. After T28's local dashboard that compares browser runs.
 
 export type EvalResult = {
   module: ModuleId
@@ -77,23 +94,38 @@ export type EvalRun = {
   failing: number
 }
 
+export type FailingEval = {
+  evalId: string
+  module: ModuleId
+  /** `failed`: a gate failed or the eval errored; `scored`: below a soft threshold. */
+  verdict: "failed" | "scored"
+}
+
+/** The command that runs the evals, from the repository's root. */
+export const EVAL_COMMAND = "pnpm --filter @eve-super-agent/agent eval"
+
 export function EvalsView({
   results,
   run,
+  failing = [],
+  earlier = [],
   running,
   error,
   onRun,
-  onHistory,
   onRetry,
 }: {
   results: readonly EvalResult[]
   /** The latest finished run. */
   run?: EvalRun
+  /** Evals that did not pass in the latest run. */
+  failing?: readonly FailingEval[]
+  /** Finished runs before the latest, newest first. */
+  earlier?: readonly EvalRun[]
   /** A run under way: cases done of all. */
   running?: { done: number; total: number }
   error?: ScreenError
+  /** Opens the way to run them (the command line). */
   onRun?: () => void
-  onHistory?: () => void
   onRetry?: () => void
 }) {
   const t = useTranslations("Screens.H11")
@@ -104,7 +136,7 @@ export function EvalsView({
       title={t("title")}
       description={t("description")}
       actions={
-        <Button onClick={onRun} pending={Boolean(running)}>
+        <Button onClick={onRun}>
           <Icon name="play" />
           {t("run")}
         </Button>
@@ -159,8 +191,16 @@ export function EvalsView({
                 <Stat>
                   <StatLabel>{t("overall")}</StatLabel>
                   <StatDelta
-                    trend={run.change >= 0 ? "up" : "down"}
-                    tone={run.change >= 0 ? "positive" : "negative"}
+                    trend={
+                      run.change > 0 ? "up" : run.change < 0 ? "down" : "flat"
+                    }
+                    tone={
+                      run.change > 0
+                        ? "positive"
+                        : run.change < 0
+                          ? "negative"
+                          : "neutral"
+                    }
                   >
                     {t("points", { change: signed(run.change) })}
                   </StatDelta>
@@ -262,17 +302,107 @@ export function EvalsView({
               ))}
             </ItemGroup>
           </Card>
-          <Button
-            variant="ghost"
-            className="justify-self-start"
-            onClick={onHistory}
-          >
-            {t("history")}
-            <Icon name="arrow-right" />
-          </Button>
+          {failing.length > 0 && (
+            <Card size="sm">
+              <CardHeader>
+                <CardTitle>{t("failingTitle")}</CardTitle>
+              </CardHeader>
+              <ItemGroup bleed aria-label={t("failingTitle")}>
+                {failing.map((item) => (
+                  <Item key={item.evalId} size="row">
+                    <ItemContent>
+                      <ItemTitle>{item.evalId}</ItemTitle>
+                      <ItemDescription>
+                        {modules(`${item.module}.name`)}
+                      </ItemDescription>
+                    </ItemContent>
+                    <ItemActions>
+                      <Badge
+                        variant={
+                          item.verdict === "failed" ? "destructive" : "warning"
+                        }
+                      >
+                        {t(`verdict.${item.verdict}`)}
+                      </Badge>
+                    </ItemActions>
+                  </Item>
+                ))}
+              </ItemGroup>
+            </Card>
+          )}
+          {earlier.length > 0 && (
+            <Card size="sm">
+              <CardHeader>
+                <CardTitle>{t("history")}</CardTitle>
+              </CardHeader>
+              <ItemGroup bleed aria-label={t("history")}>
+                {earlier.map((past) => (
+                  <Item key={past.when} size="row">
+                    <ItemContent>
+                      <ItemTitle>{t("runOn", { when: past.when })}</ItemTitle>
+                      <ItemDescription>
+                        {t("earlierLine", {
+                          cases: past.cases,
+                          failing: past.failing,
+                        })}
+                      </ItemDescription>
+                    </ItemContent>
+                    <ItemActions>
+                      <span className="text-foreground tabular-nums">
+                        {past.passRate}%
+                      </span>
+                    </ItemActions>
+                  </Item>
+                ))}
+              </ItemGroup>
+            </Card>
+          )}
         </div>
       )}
     </ScreenPage>
+  )
+}
+
+/**
+ * How to run the evals: from the command line, because each eval sends real messages to the agent and so uses the
+ * model provider. The page fills in as each eval finishes.
+ */
+export function RunEvalsDialog({
+  open,
+  onClose,
+}: {
+  open: boolean
+  onClose: () => void
+}) {
+  const t = useTranslations("Screens.H11")
+  return (
+    <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
+      <DialogContent closeLabel={t("close")} className="sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>{t("runTitle")}</DialogTitle>
+          <DialogDescription>{t("runDescription")}</DialogDescription>
+        </DialogHeader>
+        <CodeBlock>
+          <CodeBlockHeader>
+            <CodeBlockTitle>{t("terminal")}</CodeBlockTitle>
+            <CodeBlockActions shown="always">
+              <CodeBlockCopyButton
+                value={EVAL_COMMAND}
+                aria-label={t("copy")}
+                labels={{ copy: t("copy"), copied: t("copied") }}
+              />
+            </CodeBlockActions>
+          </CodeBlockHeader>
+          <CodeBlockContent>{EVAL_COMMAND}</CodeBlockContent>
+        </CodeBlock>
+        <span className="text-sm text-muted-foreground">{t("runCost")}</span>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>
+            {t("close")}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }
 

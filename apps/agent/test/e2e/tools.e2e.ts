@@ -2,6 +2,10 @@ import {
   addDataRole,
   addDocument,
   createPage,
+  createSchedule,
+  createSkill,
+  getSkill,
+  latestScheduleRun,
   indexDocument,
   type KnowledgeReader,
   listPersonalMemories,
@@ -11,6 +15,8 @@ import {
 } from "@eve-super-agent/db"
 import { Client } from "eve/client"
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
+
+import { skillKey } from "../../agent/lib/skills.ts"
 
 import { APP_URL, createPeople, type Person, SECRET } from "./harness.ts"
 import { startAgent, startDatabase } from "./stack.ts"
@@ -376,5 +382,154 @@ describe("knowledge tools", () => {
       call("search_knowledge", { question: "zebra" })
     )
     expect(turn.text).not.toContain("ZEBRA-BETA")
+  }, 60_000)
+})
+
+describe("scheduled runs", () => {
+  const runNow = (person: Person | null, id: string) =>
+    fetch(`${agent.base}/eve/v1/schedules/${id}/run`, {
+      method: "POST",
+      headers: person ? { cookie: person.cookie } : {},
+    })
+
+  async function waitForRun(person: Person, organizationId: string) {
+    const deadline = Date.now() + 30_000
+    for (;;) {
+      const run = await latestScheduleRun(
+        database.db,
+        organizationId,
+        person.userId
+      )
+      if (run) return run
+      if (Date.now() > deadline) throw new Error("no run recorded")
+      await new Promise((resolve) => setTimeout(resolve, 200))
+    }
+  }
+
+  it("run now as the schedule's own person, and keep the result for the page", async () => {
+    const schedule = await createSchedule(database.db, beta, bob.userId, {
+      task: "Say hello to the team",
+      repeat: "daily",
+      time: "08:00",
+      timeZone: "Europe/Rome",
+      deliver: "chat",
+      askFirst: true,
+    })
+    expect((await runNow(null, schedule.id)).status).toBe(401)
+    expect((await runNow(alice, schedule.id)).status).toBe(404)
+    const started = await runNow(bob, schedule.id)
+    expect(started.status).toBe(202)
+    const run = await waitForRun(bob, beta)
+    expect(run).toMatchObject({ scheduleId: schedule.id, status: "done" })
+    expect(run.output.join(" ")).toContain("results:")
+    expect(await latestScheduleRun(database.db, alpha, alice.userId)).toBeNull()
+  }, 60_000)
+
+  it("stop and wait for the person when a step needs their yes", async () => {
+    await saveMemorySettings(database.db, alpha, alice.userId, {
+      save: true,
+      askFirst: true,
+    })
+    const schedule = await createSchedule(database.db, alpha, alice.userId, {
+      task: call("memory__remember", {
+        text: "Alice reviews metrics on Mondays",
+        category: "work",
+      }),
+      repeat: "weekly",
+      day: "mon",
+      time: "08:00",
+      timeZone: "Europe/Rome",
+      deliver: "chat",
+      askFirst: true,
+    })
+    expect((await runNow(alice, schedule.id)).status).toBe(202)
+    const run = await waitForRun(alice, alpha)
+    expect(run).toMatchObject({ scheduleId: schedule.id, status: "waiting" })
+    expect(run.question?.text).toContain("Alice reviews metrics on Mondays")
+    expect(run.question?.options.length).toBeGreaterThan(0)
+    // Nothing was saved while the run waits.
+    const texts = (
+      await listPersonalMemories(database.db, alpha, alice.userId)
+    ).map((m) => m.text)
+    expect(texts).not.toContain("Alice reviews metrics on Mondays")
+  }, 60_000)
+})
+
+describe("skills", () => {
+  let key: string
+  let skillId: string
+
+  beforeAll(async () => {
+    const created = await createSkill(
+      database.db,
+      alpha,
+      { userId: alice.userId },
+      {
+        name: "Weekly report",
+        summary: "How Alpha writes the weekly report.",
+        trigger: "Someone asks for the weekly report.",
+        steps: ["ALPHA-STEP pull the metrics", "Write three lines"],
+      }
+    )
+    skillId = created.id
+    key = skillKey({ id: created.id, name: created.name })
+    await createSkill(
+      database.db,
+      alpha,
+      { userId: alice.userId },
+      {
+        name: "Draft only",
+        summary: "Not ready.",
+        trigger: "Never.",
+        steps: ["DRAFT-STEP"],
+        status: "draft",
+      }
+    )
+  })
+
+  it("load the workspace's own active skill, and no other workspace's", async () => {
+    const mine = await chat(alice, call("eve__skill", { name: key }))
+    expect(mine.text).toContain("ALPHA-STEP pull the metrics")
+    const theirs = await chat(bob, call("eve__skill", { name: key }))
+    expect(theirs.text).not.toContain("ALPHA-STEP")
+  }, 60_000)
+
+  it("leave drafts out", async () => {
+    const turn = await chat(alice, call("eve__skill", { name: "draft-only-x" }))
+    expect(turn.text).not.toContain("DRAFT-STEP")
+  }, 60_000)
+
+  it("propose a new version only after a yes, and change nothing until an admin keeps it", async () => {
+    const turn = await chat(
+      alice,
+      call("propose_skill_update", {
+        skill: "Weekly report",
+        summary: "How Alpha writes the weekly report.",
+        trigger: "Someone asks for the weekly report.",
+        steps: ["Pull the metrics", "Write three lines", "Post to #team"],
+        note: "Adds where it goes.",
+      })
+    )
+    expect(turn.text).toContain("Propose a new version of “Weekly report”")
+    await answer(turn, "approve")
+    const record = await getSkill(database.db, alpha, skillId)
+    expect(record?.currentVersion).toBe(1)
+    expect(record?.proposal?.steps).toContain("Post to #team")
+    expect(record?.proposal?.author).toEqual({ kind: "agent" })
+  }, 60_000)
+
+  it("cannot propose to another workspace's skill", async () => {
+    const turn = await chat(
+      bob,
+      call("propose_skill_update", {
+        skill: "Weekly report",
+        summary: "x",
+        trigger: "x",
+        steps: ["x"],
+        note: "x",
+      })
+    )
+    const after = await answer(turn, "approve")
+    expect(after).toContain("This workspace has no such skill.")
   }, 60_000)
 })

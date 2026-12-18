@@ -21,7 +21,10 @@ export type NavGroup = {
 export const NAV: NavGroup[] = [
   {
     id: "chat",
-    items: [{ id: "chat", href: "/chat", icon: "message-square" }],
+    items: [
+      { id: "chat", href: "/chat", icon: "message-square" },
+      { id: "voice", href: "/voice", icon: "mic" },
+    ],
   },
   {
     id: "work",

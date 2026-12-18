@@ -46,6 +46,13 @@
       "waveLive": "Your voice",
       "waveProcessing": "Waiting for Eve",
       "waveIdle": "Microphone off"
+    },
+    "pageTitle": "Voice call",
+    "openCapabilities": "Open Capabilities",
+    "missing": {
+      "moduleManager": "Voice is off for this workspace. Turn it on in Capabilities; until then you can ask Eve the same things in the chat.",
+      "moduleMember": "Voice is off for this workspace. Ask an owner or admin to turn it on; until then you can ask Eve the same things in the chat.",
+      "engine": "This deployment has no voice engine yet, so calls can't start. Until then you can ask Eve the same things in the chat."
     }
   },
   "C2": {

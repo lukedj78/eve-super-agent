@@ -1,5 +1,6 @@
 "use client"
 
+import type { ReactNode } from "react"
 import { useTranslations } from "next-intl"
 import { Badge } from "@eve-super-agent/ui/components/badge"
 import { Bubble, BubbleContent } from "@eve-super-agent/ui/components/bubble"
@@ -70,6 +71,8 @@ export function BrowserSessionView({
   viewing,
   layout = "docked",
   error,
+  prompt,
+  devicePreference = "auto",
   onSend,
   onStop,
   onTakeOver,
@@ -85,6 +88,10 @@ export function BrowserSessionView({
   /** `docked`: the panel beside the chat. `floating`: a small window over it. */
   layout?: "docked" | "floating"
   error?: ScreenError
+  /** A question Eve waits on (D3), drawn after the last turn. */
+  prompt?: ReactNode
+  /** Where the person asked Eve to work, before the first step. */
+  devicePreference?: CaptureDevice | "auto"
   onSend?: (text: string) => void
   onStop?: () => void
   onTakeOver?: () => void
@@ -148,6 +155,7 @@ export function BrowserSessionView({
             {session.turns.map((turn) => (
               <Turn key={turn.id} turn={turn} />
             ))}
+            {prompt}
           </div>
         </div>
         {composer}
@@ -164,7 +172,7 @@ export function BrowserSessionView({
             action={
               <SegmentedControl
                 aria-label={t("device")}
-                defaultValue="auto"
+                defaultValue={devicePreference}
                 onValueChange={(next) =>
                   next && onDeviceChange?.(next as CaptureDevice | "auto")
                 }

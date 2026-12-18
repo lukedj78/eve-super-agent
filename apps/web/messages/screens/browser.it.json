@@ -39,7 +39,9 @@
     "screenPast": "Schermata delle {time}: {location}",
     "emptyTitle": "Ancora nessuno schermo",
     "emptyDescription": "Scegli dove lavora Eve, poi descrivi il compito qui sotto. Vedrai ogni passo qui.",
-    "errorTitle": "Non è stato possibile aprire la sessione"
+    "errorTitle": "Non è stato possibile aprire la sessione",
+    "crumb": "Browser",
+    "pageTitle": "Attività nel browser"
   },
   "D2": {
     "title": "Prendi il posto di Eve",
@@ -62,7 +64,11 @@
     "handedBackDescription": "Eve sta riguardando la pagina e proseguirà. Puoi seguirla in chat.",
     "expiredTitle": "Questo link è scaduto",
     "expiredDescription": "I link per prendere il controllo durano poco e valgono una volta sola. Chiedine uno nuovo a Eve in chat.",
-    "errorTitle": "Lo schermo in diretta ha perso il collegamento"
+    "errorTitle": "Lo schermo in diretta ha perso il collegamento",
+    "askedNeed": "Hai chiesto di prendere lo schermo. Fai quello che serve in questa pagina, poi ridallo a Eve.",
+    "stepTake": "Prendi lo schermo",
+    "stepDo": "Fai quello che Eve non può fare",
+    "stepBack": "Ridai lo schermo a Eve"
   },
   "D3": {
     "asks": "Eve chiede",

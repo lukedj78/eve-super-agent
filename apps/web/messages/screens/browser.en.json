@@ -39,7 +39,9 @@
     "screenPast": "Screenshot at {time}: {location}",
     "emptyTitle": "No screen yet",
     "emptyDescription": "Pick where Eve works, then describe the task below. You'll watch every step here.",
-    "errorTitle": "This session could not load"
+    "errorTitle": "This session could not load",
+    "crumb": "Browser",
+    "pageTitle": "Browser task"
   },
   "D2": {
     "title": "Take over from Eve",
@@ -62,7 +64,11 @@
     "handedBackDescription": "Eve is looking at the page again and will carry on. You can follow it in the chat.",
     "expiredTitle": "This link has expired",
     "expiredDescription": "Handoff links work for a short time and only once. Ask Eve for a new one in the chat.",
-    "errorTitle": "The live screen lost its connection"
+    "errorTitle": "The live screen lost its connection",
+    "askedNeed": "You asked to take over the screen. Do what you need on this page, then hand back to Eve.",
+    "stepTake": "Take over the screen",
+    "stepDo": "Do what Eve can't",
+    "stepBack": "Hand back to Eve"
   },
   "D3": {
     "asks": "Eve asks",

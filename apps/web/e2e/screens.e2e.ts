@@ -562,6 +562,11 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expect(
         page.getByRole("heading", { name: H13.title, exact: true })
       ).toBeVisible()
+      // The map first: the graph, and the panel that says what to do.
+      await expect(page.getByText(H13.map.noneTitle)).toBeVisible()
+      await check(page, "eve templates, map")
+      await page.getByRole("tab", { name: H13.tabs.list }).click()
+      await expect(page).toHaveURL(/view=list/)
       await expect(page.getByText(H13.templates.T27.summary)).toBeVisible()
       await check(page, "eve templates")
       // A live screen's row opens its page.

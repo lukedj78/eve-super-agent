@@ -442,3 +442,49 @@ export const MODULE_ORDER: readonly ModuleId[] = [
   "support",
   "voice",
 ]
+
+/** The ids of the map (H13, Map): a template by its number, a module and a screen by a prefix. */
+export const moduleNode = (id: ModuleId) => `m:${id}`
+export const screenNode = (id: ScreenId) => `s:${id}`
+
+export type TemplateMapNode =
+  | { id: string; kind: "template"; template: EveTemplate }
+  | { id: string; kind: "module"; module: ModuleId }
+  | { id: string; kind: "screen"; screen: ScreenId }
+
+/**
+ * The map as a graph: each template joined to its module and to the screens of ours that come from it. A screen that
+ * several templates feed sits between them, which is what the map shows: where the templates meet in this app.
+ */
+export function templateMap() {
+  const nodes: TemplateMapNode[] = []
+  const edges: { source: string; target: string; kind: "tag" | "link" }[] = []
+  for (const id of MODULE_ORDER)
+    nodes.push({ id: moduleNode(id), kind: "module", module: id })
+  const screens = new Set<ScreenId>()
+  for (const template of TEMPLATES) {
+    nodes.push({ id: template.id, kind: "template", template })
+    edges.push({
+      source: template.id,
+      target: moduleNode(template.module),
+      kind: "tag",
+    })
+    for (const screen of template.screens) {
+      if (!screens.has(screen)) {
+        screens.add(screen)
+        nodes.push({ id: screenNode(screen), kind: "screen", screen })
+      }
+      edges.push({
+        source: template.id,
+        target: screenNode(screen),
+        kind: "link",
+      })
+    }
+  }
+  return { nodes, edges }
+}
+
+/** The templates a screen of ours comes from. */
+export function templatesOf(screen: ScreenId) {
+  return TEMPLATES.filter((t) => t.screens.includes(screen))
+}

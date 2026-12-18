@@ -995,6 +995,37 @@
       "N6": "Ask the knowledge base",
       "N8": "Wiki editor",
       "N9": "Knowledge settings"
+    },
+    "tabs": {
+      "map": "Map",
+      "list": "Template by template"
+    },
+    "map": {
+      "find": "Find a template, module or screen",
+      "show": "Show",
+      "showdocument": "Templates",
+      "showtag": "Modules",
+      "shownote": "Our screens",
+      "depth": "Steps",
+      "all": "All",
+      "kinds": {
+        "template": "Eve template",
+        "module": "Module",
+        "screen": "Our screen"
+      },
+      "notInApp": "not in the app yet",
+      "label": "Map of {templates} Eve templates, their modules and the {screens} screens of ours that come from them",
+      "noneTitle": "Pick a node on the map",
+      "noneDescription": "Choose a template to see its module and the screens of ours that come from it, or choose one of our screens to see which templates meet there.",
+      "legend": "Squares are Eve templates, diamonds are modules, circles are our screens. A ring means the screen is not in the app yet. Drag to move, scroll or use the buttons to zoom.",
+      "itsScreens": "Module and {count, plural, one {# screen} other {# screens}}",
+      "itsTemplates": "{count, plural, one {# template} other {# templates}} in this module",
+      "comesFrom": "Comes from {count, plural, one {# template} other {# templates}}",
+      "meet": "{count} templates meet in this screen: our version takes a piece from each.",
+      "open": "Open the page",
+      "template": "Template",
+      "focus": "Only this",
+      "showAll": "Show everything"
     }
   }
 }

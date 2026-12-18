@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {
     "@eve-super-agent/db",
     "@eve-super-agent/email",
   ],
+  // Knowledge uploads (N2) carry a file of up to 4 MB in a server action.
+  experimental: { serverActions: { bodySizeLimit: "5mb" } },
 }
 
 const withNextIntl = createNextIntlPlugin()

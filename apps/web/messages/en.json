@@ -14,6 +14,7 @@
     "groups": {
       "chat": "Chat",
       "work": "Work",
+      "knowledge": "Knowledge",
       "settings": "Settings",
       "admin": "Admin",
       "knowledge": "Knowledge"
@@ -28,6 +29,7 @@
       "apiDocs": "API docs",
       "memory": "Memory",
       "teamMemory": "Team memory",
+      "documents": "Documents",
       "skills": "Skills"
     },
     "toggleSidebar": "Toggle sidebar",

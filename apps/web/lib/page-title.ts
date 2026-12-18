@@ -39,6 +39,9 @@ export function pageTitle(
     | "Screens.H10"
     | "Screens.H11"
     | "Screens.H12"
+    | "Screens.K1"
+    | "Screens.K2"
+    | "Screens.K3"
     | `Screens.N${number}`
     | "Settings"
     | "Showcase",

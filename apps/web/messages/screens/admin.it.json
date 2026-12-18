@@ -292,7 +292,8 @@
       "sourceRemoved": "Rimossa la fonte {name}",
       "dataModelAdded": "Documentato il modello di dati {name}",
       "dataModelAccess": "Cambiato se Eve può interrogare {name}: {access}",
-      "dataModelRemoved": "Rimosso il modello di dati {name}"
+      "dataModelRemoved": "Rimosso il modello di dati {name}",
+      "supportSaved": "Ha cambiato le regole dell'assistenza clienti"
     },
     "areas": {
       "capabilities": "Funzioni",
@@ -307,7 +308,8 @@
       "watch": "Canali sorvegliati",
       "dataRoles": "Ruoli dati",
       "sources": "Fonti",
-      "dataCatalogue": "Catalogo dei dati"
+      "dataCatalogue": "Catalogo dei dati",
+      "support": "Assistenza clienti"
     },
     "errors": {
       "generic": "La modifica non è stata annullata. Riprova tra poco.",

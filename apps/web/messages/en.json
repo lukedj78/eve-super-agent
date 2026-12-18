@@ -54,7 +54,9 @@
       "access": "Who can use Eve",
       "watch": "Watched channels",
       "dataRoles": "Data roles",
-      "evals": "Evals"
+      "evals": "Evals",
+      "support": "Support",
+      "supportSettings": "Support settings"
     },
     "toggleSidebar": "Toggle sidebar",
     "breadcrumb": "Breadcrumb"

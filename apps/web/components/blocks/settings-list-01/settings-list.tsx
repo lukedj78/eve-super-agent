@@ -32,7 +32,8 @@ type SettingControl =
   | { type: 'switch'; checked: boolean; onChange: (checked: boolean) => void; confirm?: string }
   | { type: 'segmented'; value: string; options: Option[]; onChange: (value: string) => void }
   /** `wide`: a value with its currency ("46,48 €") before the unit, 176px. */
-  | { type: 'input'; value: string; unit?: string; onChange: (value: string) => void; inputMode?: 'numeric' | 'decimal'; wide?: boolean }
+  /** `email` or `url`: an address (an inbox, a web address), as wide as the row with the row's `stack`. */
+  | { type: 'input'; value: string; unit?: string; onChange: (value: string) => void; inputMode?: 'numeric' | 'decimal' | 'email' | 'url'; wide?: boolean; placeholder?: string }
   /** `wide`: a long choice ("After 24 hours tell the owner"), 400px on a computer. */
   /** `confirm`: what the person approves when an agent changes it (how far assistants may go). */
   | { type: 'select'; value: string; options: Option[]; onChange: (value: string) => void; wide?: boolean; confirm?: string }
@@ -134,7 +135,7 @@ function Control({ control, label, wide }: { control: SettingControl; label: str
     case 'input':
       return (
         <InputGroup className={cn(control.wide ? 'w-44' : 'w-36', across)}>
-          <InputGroupInput aria-label={label} inputMode={control.inputMode ?? 'numeric'} value={control.value} onValueChange={(next) => control.onChange(next)} />
+          <InputGroupInput aria-label={label} inputMode={control.inputMode ?? 'numeric'} placeholder={control.placeholder} value={control.value} onValueChange={(next) => control.onChange(next)} />
           {control.unit && (
             <InputGroupAddon align="inline-end">
               <InputGroupText>{control.unit}</InputGroupText>

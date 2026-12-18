@@ -57,6 +57,16 @@ async function assertPublic(url: URL) {
   if (addresses.some(privateAddress)) throw new KnowledgeInputError("url")
 }
 
+/** Whether a web address is one the server may call: http(s), and every address its name resolves to is public. */
+export async function isPublicUrl(url: URL): Promise<boolean> {
+  try {
+    await assertPublic(url)
+    return true
+  } catch {
+    return false
+  }
+}
+
 export async function readLink(
   address: string
 ): Promise<{ title: string; text: string; bytes: number }> {

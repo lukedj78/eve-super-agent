@@ -30,6 +30,7 @@ export const NAV: NavGroup[] = [
     id: "work",
     items: [
       { id: "tasks", href: "/tasks", icon: "square-check" },
+      { id: "support", href: "/support", icon: "inbox" },
       { id: "apiDocs", href: "/api-docs", icon: "code-xml" },
     ],
   },
@@ -91,6 +92,7 @@ export const NAV: NavGroup[] = [
       { id: "approvals", href: "/admin/approvals", icon: "shield-check" },
       { id: "watch", href: "/admin/watch", icon: "bell" },
       { id: "webhooks", href: "/admin/webhooks", icon: "link" },
+      { id: "supportSettings", href: "/admin/support", icon: "ticket" },
       { id: "evals", href: "/admin/evals", icon: "chart-column" },
       { id: "audit", href: "/admin/audit", icon: "timeline" },
     ],

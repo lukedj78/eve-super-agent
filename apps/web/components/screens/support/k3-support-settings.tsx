@@ -52,6 +52,8 @@ export type SupportChannel = {
 
 export type TicketSystem = {
   system: "built-in" | "email" | "webhook"
+  /** The support inbox (email) or the help desk's https address (webhook). */
+  target?: string
   /** ok: the last test passed. failed: it did not. */
   test?: "ok" | "failed"
   testedAt?: string
@@ -62,6 +64,8 @@ export function SupportSettingsView({
   channels,
   tickets,
   saved,
+  failure,
+  testing = false,
   error,
   onPolicyChange,
   onChannelChange,
@@ -75,6 +79,10 @@ export function SupportSettingsView({
   tickets: TicketSystem
   /** The last save went through. */
   saved?: boolean
+  /** The last save did not go through: why, in a sentence. */
+  failure?: string
+  /** A connection test is running. */
+  testing?: boolean
   error?: ScreenError
   onPolicyChange?: (policy: SupportPolicy) => void
   onChannelChange?: (id: string, on: boolean) => void
@@ -190,11 +198,38 @@ export function SupportSettingsView({
           }),
       },
     },
+    ...(tickets.system === "built-in"
+      ? []
+      : [
+          {
+            id: "target",
+            label:
+              tickets.system === "email"
+                ? t("targetEmail")
+                : t("targetWebhook"),
+            description:
+              tickets.system === "email"
+                ? t("targetEmailDetail")
+                : t("targetWebhookDetail"),
+            stack: true,
+            control: {
+              type: "input",
+              value: tickets.target ?? "",
+              inputMode: tickets.system === "email" ? "email" : "url",
+              placeholder:
+                tickets.system === "email"
+                  ? t("targetEmailPlaceholder")
+                  : t("targetWebhookPlaceholder"),
+              onChange: (target) => onTicketsChange?.({ ...tickets, target }),
+            },
+          } satisfies SettingRow,
+        ]),
     {
       id: "test",
       label: t("test"),
-      description:
-        tickets.test === "ok"
+      description: testing
+        ? t("testing")
+        : tickets.test === "ok"
           ? t("testOk", { time: tickets.testedAt ?? "" })
           : tickets.test === "failed"
             ? t("testFailed", { time: tickets.testedAt ?? "" })
@@ -228,6 +263,13 @@ export function SupportSettingsView({
         />
       ) : (
         <div className="grid gap-6">
+          {failure && (
+            <Alert variant="destructive" live>
+              <Icon name="circle-alert" />
+              <AlertTitle>{t("failureTitle")}</AlertTitle>
+              <AlertDescription>{failure}</AlertDescription>
+            </Alert>
+          )}
           {saved && (
             <Alert variant="success" appearance="soft" live>
               <Icon name="circle-check" />

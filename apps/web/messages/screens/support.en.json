@@ -10,7 +10,8 @@
     "status": {
       "escalated": "Needs you",
       "specialist": "With a specialist",
-      "eve": "Eve answering"
+      "eve": "Eve answering",
+      "resolved": "Resolved"
     },
     "order": "Order {order}",
     "whyTitle": "Why Eve handed this over",
@@ -27,7 +28,43 @@
     "emptyTitle": "No conversations waiting",
     "emptyDescription": "When a customer needs a person, Eve hands the conversation over and it shows up here.",
     "seeResolved": "See resolved conversations",
-    "errorTitle": "The queue could not load"
+    "errorTitle": "The queue could not load",
+    "backToQueue": "Back to the queue",
+    "resolvedQueue": "Resolved conversations",
+    "resolvedQueueDescription": "Latest first",
+    "resolvedAgo": "resolved {time} ago",
+    "resolvedEmptyTitle": "Nothing resolved yet",
+    "resolvedEmptyDescription": "Conversations you resolve show up here, read only.",
+    "resolvedOn": "Resolved {time}.",
+    "heldBy": "{name} took this over. Only they can reply or give it back to Eve.",
+    "heldFooter": "{name} is answering this customer.",
+    "failureTitle": "That did not go through",
+    "eve": "Eve",
+    "duration": {
+      "minutes": "{count} min",
+      "hours": "{count} h",
+      "days": "{count, plural, one {# day} other {# days}}"
+    },
+    "channel": {
+      "web": "Web chat",
+      "email": "Email",
+      "sms": "Text messages"
+    },
+    "errors": {
+      "taken": "Someone else took this conversation over a moment ago. Reload to see who.",
+      "resolved": "This conversation was already resolved.",
+      "notFound": "This conversation is no longer here.",
+      "notYours": "Take the conversation over before you reply.",
+      "empty": "Write a reply first.",
+      "generic": "Try again in a moment."
+    },
+    "off": {
+      "title": "Customer support is off",
+      "manager": "Turn on Customer support in Capabilities and Eve starts answering your customers on the channels you choose, handing over what it cannot settle.",
+      "member": "Customer support is off in this workspace. Ask an owner or an admin to turn it on in Capabilities.",
+      "open": "Open Capabilities"
+    },
+    "someone": "Someone"
   },
   "K2": {
     "title": "Orders",
@@ -68,7 +105,39 @@
     "emptyDescription": "Search by email or order number to see their orders and what policy allows.",
     "noMatchTitle": "No customer found",
     "noMatchDescription": "Nothing matches \"{query}\". Check the spelling, or try the order number instead.",
-    "errorTitle": "Orders could not load"
+    "errorTitle": "Orders could not load",
+    "errors": {
+      "generic": "Try again in a moment."
+    },
+    "check": {
+      "cancel": "Cancel the order",
+      "address": "Change the delivery address",
+      "return": "Start a return",
+      "refund": "Refund {amount}",
+      "refundAlone": "Refund up to {amount}",
+      "refundFull": "Refund the full {amount}"
+    },
+    "reason": {
+      "cancelInWarehouse": "It has not left the warehouse yet, so it can still be cancelled.",
+      "cancelOff": "Your policy has Eve ask the support team before cancelling.",
+      "cancelShipped": "It shipped on {date}. Only orders still in the warehouse can be cancelled.",
+      "closed": "The order is closed: it was returned or cancelled.",
+      "addressInWarehouse": "It has not shipped yet, so the address can still change.",
+      "addressAfterOn": "Your policy lets Eve change the address after shipping.",
+      "addressShipped": "Shipped orders keep their address. Eve can offer a pickup point instead.",
+      "addressDelivered": "It has been delivered.",
+      "returnNotShipped": "It has not shipped yet: cancelling is simpler.",
+      "returnWindowClosed": "Returns close {days} days after delivery; this one closed on {date}.",
+      "returnOff": "Your policy has the support team decide on returns.",
+      "returnInWindow": "Returns open within {days} days of delivery, until {date}.",
+      "returnNotDelivered": "Returns open within {days} days of delivery; it has not been delivered yet.",
+      "refundDone": "The order is closed: nothing left to refund.",
+      "refundNoReturn": "A refund follows a return, and this order cannot be returned.",
+      "refundBelowLimit": "Within the {limit} Eve may refund alone, once the order is back or cancelled.",
+      "refundUpToLimit": "Below the limit Eve may refund alone, once the return is received.",
+      "refundTeam": "Above {limit} the support team decides.",
+      "refundOwner": "Above {limit} the workspace owner decides."
+    }
   },
   "K3": {
     "title": "Support settings",
@@ -109,6 +178,41 @@
     "testNow": "Test now",
     "testFailedTitle": "The help desk did not answer",
     "testFailedDescription": "Escalations will wait in Eve's own queue until it works. Check the address with whoever runs your help desk, then test again.",
-    "errorTitle": "Support settings could not load"
+    "errorTitle": "Support settings could not load",
+    "targetEmail": "Support inbox",
+    "targetEmailDetail": "Each escalation arrives here as an email",
+    "targetEmailPlaceholder": "support@yourshop.com",
+    "targetWebhook": "Help desk address",
+    "targetWebhookDetail": "Eve sends each escalation here, over https",
+    "targetWebhookPlaceholder": "https://",
+    "testing": "Testing…",
+    "failureTitle": "Not saved",
+    "channel": {
+      "web": {
+        "name": "Web chat",
+        "detail": "On your shop's pages"
+      },
+      "email": {
+        "name": "Email",
+        "detail": "Customers write to your support inbox"
+      },
+      "sms": {
+        "name": "Text messages",
+        "detail": "Customers text your agent's number"
+      },
+      "updates": {
+        "name": "Order updates",
+        "detail": "Eve writes first when an order ships or is late"
+      }
+    },
+    "errors": {
+      "refundDays": "The refund window is a number of days, up to 365.",
+      "refundLimit": "Write the refund limit as an amount, like 100 or 100.00.",
+      "currency": "Choose a currency symbol of up to three characters.",
+      "overLimit": "Choose who decides a larger refund.",
+      "ticketTarget": "Write a support inbox address, or a help desk address that starts with https://.",
+      "notAllowed": "Only owners and admins can change support settings.",
+      "generic": "Try again in a moment."
+    }
   }
 }

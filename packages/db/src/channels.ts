@@ -121,6 +121,28 @@ export async function readWorkspaceChannelSecret(
   ) as Record<string, string>
 }
 
+/** Where the service installed the workspace's channel (a GitHub installation id), while it is connected; else null. */
+export async function workspaceChannelExternalId(
+  db: Db,
+  organizationId: string,
+  kind: ChannelKindInstalled
+): Promise<string | null> {
+  const [row] = await db
+    .select({
+      externalId: workspaceChannel.externalId,
+      status: workspaceChannel.status,
+    })
+    .from(workspaceChannel)
+    .where(
+      and(
+        eq(workspaceChannel.organizationId, organizationId),
+        eq(workspaceChannel.kind, kind)
+      )
+    )
+    .limit(1)
+  return row?.status === "connected" ? row.externalId : null
+}
+
 /** The workspace whose channel the service installed under this id, or null: how a channel knows whose event it is. */
 export async function findChannelWorkspace(
   db: Db,
@@ -171,6 +193,23 @@ export async function findChannelMember(
         eq(member.organizationId, organizationId),
         sql`lower(${user.email}) = ${address}`
       )
+    )
+    .limit(1)
+  return row ?? null
+}
+
+/** A member of the workspace by their id, or null: who a task they started runs as when it runs again. */
+export async function findWorkspaceMember(
+  db: Db,
+  organizationId: string,
+  userId: string
+): Promise<ChannelMember | null> {
+  const [row] = await db
+    .select({ userId: user.id, name: user.name, role: member.role })
+    .from(member)
+    .innerJoin(user, eq(user.id, member.userId))
+    .where(
+      and(eq(member.organizationId, organizationId), eq(member.userId, userId))
     )
     .limit(1)
   return row ?? null

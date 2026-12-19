@@ -92,9 +92,13 @@ function fakeTwilio() {
   }
 }
 
-/** A stand-in for Gmail's API: keeps every email Eve sends, with the token it used. */
+/** A stand-in for Gmail's API and for a CMS's publishing webhook: keeps every email and every piece, with the token used. */
 function fakeGmail() {
   const sent: { auth: string; email: string }[] = []
+  const published: {
+    auth: string
+    piece: { title: string; version: number; markdown: string }
+  }[] = []
   const server: Server = createServer((request, response) => {
     let raw = ""
     request.on("data", (chunk) => (raw += chunk))
@@ -108,12 +112,20 @@ function fakeGmail() {
         })
         return response.end(JSON.stringify({ id: `sent-${sent.length}` }))
       }
+      if (request.url === "/cms" && request.method === "POST") {
+        published.push({
+          auth: request.headers.authorization ?? "",
+          piece: JSON.parse(raw),
+        })
+        return response.end(JSON.stringify({ id: `entry-${published.length}` }))
+      }
       response.statusCode = 404
       response.end("{}")
     })
   })
   return {
     sent,
+    published,
     async start() {
       await new Promise<void>((resolve) =>
         server.listen(0, "127.0.0.1", resolve)
@@ -302,6 +314,9 @@ beforeAll(async () => {
       TWILIO_AUTH_TOKEN: TWILIO_TOKEN,
       TWILIO_API_BASE_URL: twilioBase,
       GOOGLE_API_BASE_URL: gmailBase,
+      EVE_CMS: "webhook",
+      EVE_CMS_URL: `${gmailBase}/cms`,
+      EVE_CMS_TOKEN: "combinations-cms-token",
     },
   })
 }, 180_000)
@@ -818,6 +833,101 @@ describe("C-6: a marketing lead routes to its specialists, and every send waits 
       ["MARTEN launch", alice.userId],
     ])
     expect(await drafts(beta)).toEqual([])
+  }, 120_000)
+
+  it("the content writer publishes a saved draft to the CMS only after the person's yes on the web", async () => {
+    const [draft] = (await drafts(alpha)).filter(
+      (d) => d.title === "MARTEN launch"
+    )
+    const publish = call("cms_publish", {
+      ui: "publication",
+      destination: "the website",
+      items: [
+        {
+          draftId: draft!.id,
+          title: "MARTEN launch",
+          kind: "entry",
+          icon: "file-text",
+          detail: `Blog post · version ${draft!.version}`,
+          change: "new",
+        },
+      ],
+    })
+    await text(ALICE_PHONE, ALPHA_NUMBER, lead(["content", publish]))
+    // The publication card of a specialist two levels down: a link to the web by text, nothing published yet.
+    const link = await texted(ALICE_PHONE, `${APP_URL}/s/`)
+    expect(gmail.published).toEqual([])
+    const sessionId = decodeURIComponent(/\/s\/(\S+)/.exec(link)![1]!)
+    const snapshot = JSON.stringify(
+      await new Client({
+        baseUrl: agent.base,
+        headers: { cookie: alice.cookie },
+      }).sessions
+        .attach(sessionId)
+        .snapshot()
+    )
+    const interactionId = [
+      ...snapshot.matchAll(/"interactionId":"([^"]+)"/g),
+    ].at(-1)![1]!
+    await expect(
+      new Client({
+        baseUrl: agent.base,
+        headers: { cookie: bob.cookie },
+      }).sessions
+        .attach(sessionId)
+        .respond([{ interactionId, optionId: "approve" }])
+    ).rejects.toThrow()
+    expect(gmail.published).toEqual([])
+    await answerOnWeb(link, alice, "approve")
+    expect(await texted(ALICE_PHONE, /^task:.*cms_publish/)).toContain(
+      "Published to the website: MARTEN launch"
+    )
+    // Published once, with the server's CMS token, at the version on the card; the draft says so.
+    expect(gmail.published).toHaveLength(1)
+    expect(gmail.published[0]!.auth).toBe("Bearer combinations-cms-token")
+    expect(gmail.published[0]!.piece).toMatchObject({
+      title: "MARTEN launch",
+      version: draft!.version,
+    })
+    expect(gmail.published[0]!.piece.markdown).toContain("MARTEN-VOICE")
+    const [after] = (await drafts(alpha)).filter((d) => d.id === draft!.id)
+    expect(after).toMatchObject({
+      publishedRef: "entry-1",
+      publishedVersion: draft!.version,
+    })
+  }, 120_000)
+
+  it("a publication refused on the web leaves the CMS untouched", async () => {
+    const [draft] = (await drafts(alpha)).filter(
+      (d) => d.title === "MARTEN launch"
+    )
+    await text(
+      ALICE_PHONE,
+      ALPHA_NUMBER,
+      lead([
+        "content",
+        call("cms_publish", {
+          ui: "publication",
+          destination: "the website",
+          items: [
+            {
+              draftId: draft!.id,
+              title: "MARTEN launch",
+              kind: "entry",
+              icon: "file-text",
+              detail: `Blog post · version ${draft!.version}`,
+              change: "changed",
+            },
+          ],
+        }),
+      ])
+    )
+    const link = await texted(ALICE_PHONE, `${APP_URL}/s/`)
+    await answerOnWeb(link, alice, "deny")
+    expect(await texted(ALICE_PHONE, /^task:.*cms_publish/)).toMatch(
+      /"name":"cms_publish","isError":true/
+    )
+    expect(gmail.published).toHaveLength(1)
   }, 120_000)
 
   it("the lead writes nothing itself, and a specialist has only its own tools", async () => {

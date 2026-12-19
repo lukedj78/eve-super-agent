@@ -1,6 +1,7 @@
 "use client"
 
 import type { ReactNode } from "react"
+import Image from "next/image"
 import { useTranslations } from "next-intl"
 import { Card, CardMedia } from "@eve-super-agent/ui/components/card"
 import { Icon } from "@eve-super-agent/ui/components/icon"
@@ -13,12 +14,22 @@ import {
 import { Item, ItemDescription } from "@eve-super-agent/ui/components/item"
 
 // The parts of area D that show what Eve's browser or desktop shows: the address, the screen and the screenshots
-// taken so far. Shared by D1 (the capture panel and the floating screen) and D2 (the handoff). A screenshot is drawn
-// as a neutral page made of plain blocks, never the picture of a real site.
+// taken so far. Shared by D1 (the capture panel and the floating screen) and D2 (the handoff). With the agent's
+// browser the screen is its live view and a screenshot is its picture; without them (the boards, a session from the
+// tests) the screen is a neutral page made of plain blocks, never the picture of a real site.
 
 export type CaptureDevice = "browser" | "desktop"
 
-export type CaptureShot = { id: string; time: string; label: string }
+/** `src`: the screenshot's picture, when the browser kept one. */
+export type CaptureShot = { id: string; time: string; label: string; src?: string }
+
+/**
+ * What the screen shows: the live view of Eve's browser (`interactive` while the person drives it), or a
+ * screenshot's picture. Without one, the plain page.
+ */
+export type CapturePicture =
+  | { kind: "live"; src: string; interactive?: boolean }
+  | { kind: "image"; src: string }
 
 /** Where the screen is: the page's address for a browser, the open window's name for a desktop. */
 export function CaptureAddress({
@@ -51,6 +62,7 @@ export function CaptureScreen({
   label,
   framed,
   overlay,
+  picture,
 }: {
   device: CaptureDevice
   /** What the screen shows, for a screen reader. */
@@ -58,30 +70,77 @@ export function CaptureScreen({
   framed?: boolean
   /** Drawn over the screen, at its foot: a note while the person has control. */
   overlay?: ReactNode
+  picture?: CapturePicture
 }) {
   const page =
     device === "browser" ? <PagePlaceholder /> : <DesktopPlaceholder />
+  // The live view is a page of its own (its frame has the title); a picture or the plain page is one image.
+  const live = picture?.kind === "live"
+  const shown = picture ? (
+    <ScreenPicture picture={picture} label={label} />
+  ) : null
   if (framed)
     return (
       <CardMedia
-        role="img"
-        aria-label={label}
+        role={live ? undefined : "img"}
+        aria-label={live ? undefined : label}
         className="relative aspect-16/10 w-full"
       >
-        <div className="size-full bg-accent p-3">{page}</div>
+        <div className="size-full bg-accent p-3">{shown ?? page}</div>
         {overlay}
       </CardMedia>
     )
   return (
     <Card
       variant="tint"
-      role="img"
-      aria-label={label}
-      className="relative aspect-16/10 w-full"
+      role={live ? undefined : "img"}
+      aria-label={live ? undefined : label}
+      className="relative aspect-16/10 w-full overflow-hidden"
     >
-      {page}
+      {shown ?? page}
       {overlay}
     </Card>
+  )
+}
+
+/**
+ * The live view or a screenshot, over the whole screen. The live view only shows while Eve works: the person drives
+ * it on the handoff page, where `interactive` lets the pointer and keyboard through.
+ */
+function ScreenPicture({
+  picture,
+  label,
+}: {
+  picture: CapturePicture
+  label: string
+}) {
+  // Inside the screen's tinted frame, where the plain page would sit.
+  return (
+    <div className="relative size-full overflow-hidden rounded-sm bg-background">
+      {picture.kind === "image" ? (
+        <Image
+          src={picture.src}
+          alt=""
+          fill
+          unoptimized
+          sizes="(min-width: 768px) 480px, 100vw"
+          className="object-cover object-top"
+        />
+      ) : (
+        <iframe
+          src={picture.src}
+          title={label}
+          sandbox="allow-same-origin allow-scripts"
+          allow="clipboard-read; clipboard-write"
+          tabIndex={picture.interactive ? undefined : -1}
+          className={
+            picture.interactive
+              ? "absolute inset-0 size-full border-0"
+              : "pointer-events-none absolute inset-0 size-full border-0"
+          }
+        />
+      )}
+    </div>
   )
 }
 
@@ -174,14 +233,30 @@ export function CaptureHistory({
           render={<button type="button" onClick={() => onSelect?.(shot.id)} />}
           className="flex-none flex-col"
         >
-          <div
-            aria-hidden="true"
-            className="grid h-8 w-12 content-start gap-1 rounded-sm bg-foreground/10 p-1"
-          >
-            <div className="h-1 w-3/5 rounded-sm bg-foreground/25" />
-            <div className="h-1 w-full rounded-sm bg-foreground/15" />
-            <div className="h-1 w-4/5 rounded-sm bg-foreground/15" />
-          </div>
+          {shot.src ? (
+            <div
+              aria-hidden="true"
+              className="relative h-8 w-12 overflow-hidden rounded-sm bg-foreground/10"
+            >
+              <Image
+                src={shot.src}
+                alt=""
+                fill
+                unoptimized
+                sizes="48px"
+                className="object-cover object-top"
+              />
+            </div>
+          ) : (
+            <div
+              aria-hidden="true"
+              className="grid h-8 w-12 content-start gap-1 rounded-sm bg-foreground/10 p-1"
+            >
+              <div className="h-1 w-3/5 rounded-sm bg-foreground/25" />
+              <div className="h-1 w-full rounded-sm bg-foreground/15" />
+              <div className="h-1 w-4/5 rounded-sm bg-foreground/15" />
+            </div>
+          )}
           <ItemDescription>{shot.time}</ItemDescription>
         </Item>
       ))}

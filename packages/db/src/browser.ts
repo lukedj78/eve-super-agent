@@ -1,6 +1,6 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto"
 
-import { and, asc, eq } from "drizzle-orm"
+import { and, asc, desc, eq, sql } from "drizzle-orm"
 
 import type { Db } from "./client.ts"
 import {
@@ -8,6 +8,7 @@ import {
   browserSession,
   browserShot,
   type BrowserPromptRecord,
+  type BrowserStepRecord,
   type BrowserTurnRecord,
 } from "./schema/browser.ts"
 
@@ -31,7 +32,8 @@ const mine = (organizationId: string, userId: string, id: string) =>
   )
 
 export type BrowserSessionRecord = typeof browserSession.$inferSelect & {
-  shots: { id: string; label: string; takenAt: Date }[]
+  /** `image`: the shot has its picture (the agent's browser keeps one; the boards' sessions have none). */
+  shots: { id: string; label: string; takenAt: Date; image: boolean }[]
 }
 
 /** Starts a session for a person (the agent's browser calls this); its id. */
@@ -39,7 +41,12 @@ export async function createBrowserSession(
   db: Db,
   organizationId: string,
   userId: string,
-  input: { title: string; device?: "browser" | "desktop" }
+  input: {
+    title: string
+    device?: "browser" | "desktop"
+    chatSessionId?: string | null
+    status?: "working" | "stopped"
+  }
 ): Promise<string> {
   const id = randomUUID()
   await db.insert(browserSession).values({
@@ -48,8 +55,131 @@ export async function createBrowserSession(
     userId,
     title: String(input.title).trim().slice(0, 120) || "Browser task",
     device: input.device ?? "browser",
+    chatSessionId: input.chatSessionId ?? null,
+    status: input.status ?? "stopped",
   })
   return id
+}
+
+/** The person's latest browser task started from this chat, or null. */
+export async function browserSessionOfChat(
+  db: Db,
+  organizationId: string,
+  userId: string,
+  chatSessionId: string
+): Promise<typeof browserSession.$inferSelect | null> {
+  const [row] = await db
+    .select()
+    .from(browserSession)
+    .where(
+      and(
+        eq(browserSession.organizationId, organizationId),
+        eq(browserSession.userId, userId),
+        eq(browserSession.chatSessionId, chatSessionId)
+      )
+    )
+    .orderBy(desc(browserSession.createdAt))
+    .limit(1)
+  return row ?? null
+}
+
+/** What the agent's browser changes on a task as it works (the agent calls this, for the task's person). */
+export type BrowserProgress = {
+  /** A step to add to Eve's current turn (a new turn when the person wrote last). */
+  step?: BrowserStepRecord
+  /** Words for Eve's current turn. */
+  text?: string
+  location?: string
+  status?: "working" | "waiting" | "done" | "stopped"
+  remote?: { remoteId: string | null; liveUrl: string | null }
+  approved?: boolean
+}
+
+export async function updateBrowserTask(
+  db: Db,
+  organizationId: string,
+  userId: string,
+  id: string,
+  progress: BrowserProgress,
+  now: Date = new Date()
+): Promise<boolean> {
+  return change(db, organizationId, userId, id, (row) => {
+    const next: Partial<typeof browserSession.$inferInsert> = {}
+    if (progress.step || progress.text) {
+      const turns = [...row.turns]
+      const last = turns.at(-1)
+      const turn =
+        last?.role === "eve"
+          ? { ...last, at: now.toISOString() }
+          : { role: "eve" as const, at: now.toISOString() }
+      if (progress.step)
+        turn.steps = [
+          // A step that was running when the next one starts has finished.
+          ...(turn.steps ?? []).map((step) =>
+            step.status === "running"
+              ? { ...step, status: "done" as const }
+              : step
+          ),
+          { ...progress.step, label: progress.step.label.slice(0, 200) },
+        ].slice(-40)
+      if (progress.text) turn.text = progress.text.slice(0, 4000)
+      if (last?.role === "eve") turns[turns.length - 1] = turn
+      else turns.push(turn)
+      next.turns = turns
+    }
+    if (progress.location !== undefined)
+      next.location = progress.location.slice(0, 500)
+    if (progress.status) next.status = progress.status
+    if (progress.remote) {
+      next.remoteId = progress.remote.remoteId
+      next.liveUrl = progress.remote.liveUrl
+    }
+    if (progress.approved !== undefined) next.approved = progress.approved
+    return next
+  })
+}
+
+/** Keeps a screenshot of a task (a JPEG up to 600 KB); its id. */
+export async function addBrowserShot(
+  db: Db,
+  organizationId: string,
+  sessionId: string,
+  label: string,
+  image: Uint8Array | null,
+  now: Date = new Date()
+): Promise<string> {
+  const id = randomUUID()
+  await db.insert(browserShot).values({
+    id,
+    organizationId,
+    sessionId,
+    label: String(label).trim().slice(0, 120) || "Screenshot",
+    image: image && image.byteLength <= 600 * 1024 ? image : null,
+    takenAt: now,
+  })
+  return id
+}
+
+/** A screenshot's picture, for the task's person only; null otherwise or when it has none. */
+export async function getBrowserShotImage(
+  db: Db,
+  organizationId: string,
+  userId: string,
+  shotId: string
+): Promise<Uint8Array | null> {
+  const [row] = await db
+    .select({ image: browserShot.image })
+    .from(browserShot)
+    .innerJoin(browserSession, eq(browserSession.id, browserShot.sessionId))
+    .where(
+      and(
+        eq(browserShot.organizationId, organizationId),
+        eq(browserShot.id, shotId),
+        eq(browserSession.organizationId, organizationId),
+        eq(browserSession.userId, userId)
+      )
+    )
+  return row?.image ?? null
 }
 
 /** The person's session with its screenshots, oldest first; null when it is not theirs. */
@@ -69,6 +199,7 @@ export async function getBrowserSession(
       id: browserShot.id,
       label: browserShot.label,
       takenAt: browserShot.takenAt,
+      image: sql<boolean>`${browserShot.image} is not null`,
     })
     .from(browserShot)
     .where(
@@ -237,6 +368,9 @@ export type HandoffRecord = {
   steps: string[]
   stage: "waiting" | "in-control" | "handed-back"
   expired: boolean
+  /** The agent's browser: the live screen to drive, and the chat Eve works in (told when the person hands back). */
+  liveUrl: string | null
+  chatSessionId: string | null
 }
 
 /** The handoff behind a link, for its person only; null when unknown or not theirs. Expired once its time is up. */
@@ -258,6 +392,8 @@ export async function getHandoff(
       title: browserSession.title,
       device: browserSession.device,
       location: browserSession.location,
+      liveUrl: browserSession.liveUrl,
+      chatSessionId: browserSession.chatSessionId,
     })
     .from(browserHandoff)
     .innerJoin(browserSession, eq(browserSession.id, browserHandoff.sessionId))

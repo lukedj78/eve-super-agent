@@ -23,6 +23,7 @@
     "@eve-super-agent/email": "workspace:*",
     "@eve-super-agent/ui": "workspace:*",
     "@ui-sdk/react": "0.1.0-beta.25",
+    "ai": "7.1.4",
     "better-auth": "1.7.30",
     "drizzle-orm": "0.45.4",
     "eve": "1.18.0",

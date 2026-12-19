@@ -38,7 +38,10 @@ export function LoginApprovalScreen({
     startTransition(async () => {
       const next = await answerLoginRequest(
         token,
-        choice === "approve" ? "approved" : "denied"
+        choice === "approve" ? "approved" : "denied",
+        t(choice === "approve" ? "approvedSay" : "deniedSay", {
+          site: request.site,
+        })
       ).catch(() => null)
       setPending(undefined)
       if (next) setState(next)

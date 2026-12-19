@@ -3,7 +3,9 @@
 import {
   answerBrowserPrompt,
   createHandoff,
+  getBrowserSession,
   getDb,
+  getHandoff,
   moveHandoff,
   sendBrowserMessage,
   setBrowserDevice,
@@ -12,6 +14,8 @@ import {
 import { revalidatePath } from "next/cache"
 
 import { getSessionTenant } from "@/lib/session"
+
+import { tellEve } from "./tell-eve"
 
 // What the person does in a browser session (D1, D3) and a handoff (D2), in the workspace the session is active in.
 // Each answers ok, or false when the session or link is not theirs or the step no longer applies.
@@ -30,19 +34,28 @@ const after = (ok: boolean, id: string): Done => {
   return { ok }
 }
 
+/** The person writes to Eve: the turn is kept on the page and, for a task from a chat, sent to that chat. */
 export async function sendMessage(id: string, text: string): Promise<Done> {
   const me = await person()
   if (!me) return { ok: false }
-  return after(
-    await sendBrowserMessage(
+  const sent = await sendBrowserMessage(
+    getDb(),
+    me.organizationId,
+    me.userId,
+    String(id),
+    String(text)
+  )
+  if (sent) {
+    const row = await getBrowserSession(
       getDb(),
       me.organizationId,
       me.userId,
-      String(id),
-      String(text)
-    ),
-    String(id)
-  )
+      String(id)
+    )
+    if (row?.chatSessionId)
+      await tellEve(row.chatSessionId, String(text).trim())
+  }
+  return after(sent, String(id))
 }
 
 export async function stopEve(id: string): Promise<Done> {
@@ -107,9 +120,14 @@ export async function takeOver(
   return link ? { ok: true, token: link.token } : { ok: false }
 }
 
+/**
+ * Take over, or hand back. Handing back a task from a chat tells Eve in that chat, with the page's words (`say`, in
+ * the person's language), so it looks at the page again and goes on.
+ */
 export async function moveScreen(
   token: string,
-  to: "in-control" | "handed-back"
+  to: "in-control" | "handed-back",
+  say?: string
 ): Promise<Done> {
   const me = await person()
   if (!me || (to !== "in-control" && to !== "handed-back")) return { ok: false }
@@ -121,5 +139,15 @@ export async function moveScreen(
     to
   )
   if (ok) revalidatePath(`/handoff/${token}`, "page")
+  if (ok && to === "handed-back" && typeof say === "string" && say.trim()) {
+    const handoff = await getHandoff(
+      getDb(),
+      me.organizationId,
+      me.userId,
+      String(token)
+    )
+    if (handoff?.chatSessionId)
+      await tellEve(handoff.chatSessionId, say.trim().slice(0, 500))
+  }
   return { ok }
 }

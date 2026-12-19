@@ -302,6 +302,13 @@
       "when": 1797643838116,
       "tag": "0042_agent_wiring",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1797644014330,
+      "tag": "0043_browser_and_voice",
+      "breakpoints": true
     }
   ]
 }

@@ -1279,9 +1279,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       await check(page, "the chat's provider blocker")
       await page.goto(chatAddress)
       await send(page, "PROVIDERS gateway")
-      await expect(
-        page.getByText('Done: {"provider":"gateway"}')
-      ).toBeVisible()
+      await expect(page.getByText('Done: {"provider":"gateway"}')).toBeVisible()
       // The agent does not answer its health check (B11): the new chat says so and the field is off.
       await page.route("**/eve/v1/health", (route) =>
         route.fulfill({ status: 503, body: "down" })

@@ -58,3 +58,38 @@ export async function assigneeFrom(
   const person = await findChannelMember(getDb(), caller.tenantId, value)
   return person ? { userId: person.userId } : undefined
 }
+
+/** At most this many tasks are drawn as the chat's task-list card (B15); a longer list stays text. */
+export const TASK_CARD_MAX = 50
+
+/**
+ * The task-list card the chat draws under the reply (B15): each task with its due date and whether it is open, done or
+ * overdue (open and due before `today`, a YYYY-MM-DD date). Null when there is nothing to draw or too much.
+ */
+export function taskListCard(
+  tasks: TaskRecord[],
+  status: "open" | "done" | "all",
+  today: string
+) {
+  if (tasks.length === 0 || tasks.length > TASK_CARD_MAX) return null
+  return {
+    ui: "task-list" as const,
+    title:
+      status === "open"
+        ? "Open tasks"
+        : status === "done"
+          ? "Done tasks"
+          : "Tasks",
+    tasks: tasks.map((task) => ({
+      id: task.id,
+      title: task.title.slice(0, 400),
+      due: task.dueOn ?? "No date",
+      status:
+        task.status === "done"
+          ? ("done" as const)
+          : task.dueOn && task.dueOn < today
+            ? ("overdue" as const)
+            : ("open" as const),
+    })),
+  }
+}

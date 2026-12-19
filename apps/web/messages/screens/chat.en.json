@@ -42,7 +42,9 @@
     "evidence": "Evidence",
     "evidenceDescription": "What the answer rests on. Remove what does not apply and Eve will check the answer again.",
     "sources": "{count, plural, one {# source} other {# sources}}",
-    "remove": "Remove {title} from the evidence"
+    "remove": "Remove {title} from the evidence",
+    "evidenceRead": "What the answer rests on.",
+    "open": "Open {title}"
   },
   "B6": {
     "drafted": "Drafted the reply",

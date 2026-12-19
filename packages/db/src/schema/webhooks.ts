@@ -40,7 +40,8 @@ export const webhookEndpoint = pgTable(
 
 /**
  * One call to an endpoint (H9): when, how it went (received and waiting for the agent, refused for a wrong token, or
- * ignored because the endpoint is paused) and, when received, the body for the agent to start from.
+ * ignored because the endpoint is paused) and, when received, the body for the agent to start from. Once the agent
+ * takes it up: when it started, its session, and the reply it ended on.
  */
 export const webhookDelivery = pgTable(
   "webhook_delivery",
@@ -61,6 +62,10 @@ export const webhookDelivery = pgTable(
     receivedAt: timestamp("received_at", { withTimezone: true })
       .defaultNow()
       .notNull(),
+    startedAt: timestamp("started_at", { withTimezone: true }),
+    sessionId: text("session_id"),
+    reply: text("reply"),
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
   },
   (table) => [
     index("webhook_delivery_endpoint_idx").on(

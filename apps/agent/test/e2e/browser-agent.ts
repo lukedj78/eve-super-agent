@@ -9,7 +9,8 @@ import { mockModel } from "eve/evals"
 // WATCHES check the person's watches once (E10), ORDER look up a customer's order (I9), FILES edit|hold|release work on the drive (E3),
 // FACTORY record the software factory's repos, pull requests, threads and two runs (E15, E16, E5),
 // WORK record a coding task, an investigation and a reviewed draft (E4, E6, E8), QUERY, PUBLISH and BUY work
-// that waits for an approval on its own card (E7, E9, E11).
+// that waits for an approval on its own card (E7, E9, E11), CITE the documents a reply rests on (B5), OFFER an app to
+// connect (B7).
 
 // What SHOW draws (B9, B15): each card in the shape the chat reads; "broken" is a card the chat cannot draw.
 const CARDS: Record<string, Record<string, unknown>> = {
@@ -160,6 +161,11 @@ const calls: Record<
   QUERY: () => ({ name: "do_work", input: WORK.QUERY! }),
   PUBLISH: () => ({ name: "do_work", input: WORK.PUBLISH! }),
   BUY: () => ({ name: "do_work", input: WORK.BUY! }),
+  CITE: (rest) => ({ name: "cite_sources", input: { question: rest || "How do refunds work?" } }),
+  OFFER: (rest) => ({
+    name: "offer_connection",
+    input: { service: rest || "notion", reason: "Your meeting notes are in Notion." },
+  }),
 }
 
 // What QUERY, PUBLISH and BUY ask about (E7, E9, E11): the card's fields, and what the work returns once approved.
@@ -269,6 +275,8 @@ export default defineAgent({
         return JSON.stringify(result.output ?? {}).includes('"verify":true')
           ? "To show your order I need you to confirm your email: the chat now shows a box to get a code."
           : "I can't find an order with that number for your email. Could you check it?"
+      if (result?.name === "cite_sources")
+        return "Refunds are open for 30 days from delivery [1]. Store credit never expires [2]."
       return `Done: ${JSON.stringify(result?.output ?? null)}`
     }
     const [word, ...rest] = last.trim().split(" ")

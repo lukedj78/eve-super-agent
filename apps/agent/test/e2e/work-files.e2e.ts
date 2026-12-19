@@ -118,6 +118,8 @@ describe("task tools (T-16)", () => {
     })
     const all = await chat(carol, call("list_tasks", {}))
     expect(all.text).toContain("Call the printer")
+    // The chat draws the list as its task-list card (B15).
+    expect(all.text).toContain('"ui":"task-list"')
     const other = await chat(bob, call("list_tasks", {}))
     expect(other.text).not.toContain("Call the printer")
   }, 60_000)

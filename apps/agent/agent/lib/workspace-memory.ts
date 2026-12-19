@@ -95,6 +95,14 @@ export function readableTeamFacts(
   )
 }
 
+/** A channel's data role (H12), by the name the channel put on the principal; nothing for a channel Eve cannot name. */
+function channelAccess(ctx: Parameters<typeof callerOf>[0]) {
+  const caller = callerOf(ctx)
+  const name = ctx.session.auth.current?.attributes.slack_channel_name
+  if (typeof name !== "string" || !name) return defaultDataAccess("channel")
+  return dataAccessFor(getDb(), caller.tenantId, "channel", name)
+}
+
 /**
  * `index`: Mem0 when the deployment turns it on (T-18), which ranks a person's facts by the turn and is kept in step
  * with the database; without it, facts come newest first. The database stays the record either way.
@@ -109,7 +117,7 @@ export function workspaceMemory(index: PersonalIndex | null = personalIndex()) {
         const [recalled, access] = await Promise.all([
           recallMemories(db, caller.tenantId, caller.userId, null),
           shared
-            ? defaultDataAccess("channel")
+            ? channelAccess(ctx)
             : dataAccessFor(db, caller.tenantId, "person", caller.userId),
         ])
         const { team } = recalled
@@ -134,7 +142,12 @@ export function workspaceMemory(index: PersonalIndex | null = personalIndex()) {
                   {
                     id: "memory:team",
                     content: teamBlock(
-                      readableTeamFacts(team, teamLevel, caller.userId)
+                      readableTeamFacts(
+                        team,
+                        teamLevel,
+                        // In a channel, nothing counts as the asker's own: everyone there reads the reply.
+                        shared ? "channel" : caller.userId
+                      )
                     ),
                   },
                 ]),

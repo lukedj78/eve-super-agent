@@ -17,6 +17,15 @@
       "ignore": "Se non hai chiesto tu di accedere, ignora questa email: senza il codice nessuno entra nel tuo account.",
       "footer": "Hai ricevuto questa email perché è stato chiesto un codice di accesso a Eve per {email}."
     },
+    "customerCode": {
+      "subject": "{code} è il tuo codice per {business}",
+      "preview": "Conferma la tua email nella chat con {business}. Vale 10 minuti.",
+      "heading": "Conferma la tua email",
+      "intro": "Scrivilo nella chat con {business}, così il suo assistente può mostrarti i tuoi ordini. Vale una volta sola.",
+      "validity": "Vale 10 minuti",
+      "ignore": "Se non hai aperto una chat con {business}, ignora questa email: senza il codice nessuno vede i tuoi ordini.",
+      "footer": "Hai ricevuto questa email perché una chat con {business} ha chiesto di confermare {email}."
+    },
     "welcome": {
       "subject": "Benvenuto in Eve",
       "preview": "Il tuo spazio di lavoro è pronto.",

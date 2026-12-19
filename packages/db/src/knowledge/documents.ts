@@ -388,6 +388,8 @@ export type NewDocument = {
   /** The original size in bytes; the text's own size when omitted. */
   byteSize?: number
   sourceUrl?: string | null
+  /** The company source it is a page of (F6). */
+  sourceId?: string | null
   folderId?: string | null
   tags?: string[]
   visibility?: KnowledgeVisibility
@@ -425,6 +427,7 @@ export async function addDocument(
       title,
       kind: input.kind,
       sourceUrl: input.kind === "link" ? input.sourceUrl : null,
+      sourceId: input.sourceId ?? null,
       tags,
       visibility,
       status: "queued",

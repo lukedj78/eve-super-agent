@@ -1,6 +1,6 @@
 "use client"
 
-import { Fragment, useState } from "react"
+import { Fragment, useState, useSyncExternalStore } from "react"
 import { useLocale, useTranslations } from "next-intl"
 import type {
   EveMessage,
@@ -24,12 +24,15 @@ import {
 
 import { StreamInspectorCard } from "@/components/screens/chat/b16-stream-inspector"
 import type { TurnInspection } from "@/lib/chat/inspect"
+import { connectOfferOf, sourcesOf } from "@/lib/chat/answer-parts"
 import { resultOf } from "@/lib/chat/results"
 import { workAskOf, workOutcomeOf } from "@/lib/chat/work-cards"
 
+import { AppConnectCard } from "./app-connect-card"
 import { Attachments } from "./attachments"
 import type { ChatUsage } from "@/components/screens/chat/b2-usage-limit"
 
+import { EvidenceCard } from "./evidence-card"
 import { InteractionCard, type Answer } from "./interaction-card"
 import { Markdown } from "./markdown"
 import { MessageActions } from "./message-actions"
@@ -142,6 +145,8 @@ function Reasoning({ text, streaming }: { text: string; streaming: boolean }) {
   )
 }
 
+const stayPut = () => () => {}
+
 type Block =
   | { kind: "steps"; parts: EveMessagePart[] }
   | { kind: "text"; text: string }
@@ -186,6 +191,7 @@ export function MessageView({
   onAnswer,
   onSay,
   answering,
+  latest = false,
   inspection,
   usage,
 }: {
@@ -194,6 +200,8 @@ export function MessageView({
   /** Sends a message as the person: what a work card offers once the work stopped. */
   onSay: (text: string) => void
   answering: boolean
+  /** The conversation's last reply: its cards speak for the person (Skip, removing a source). */
+  latest?: boolean
   /** For an admin, on the last message of a turn: the turn's stream (B16), opened from under the reply. */
   inspection?: TurnInspection | undefined
   /** What the chat has spent so far, for a usage-limit card (B2). */
@@ -202,6 +210,12 @@ export function MessageView({
   const t = useTranslations("Chat.message")
   const locale = useLocale()
   const [inspecting, setInspecting] = useState(false)
+  // The page's own address, so a source in the app opens in place; none while the server renders.
+  const origin = useSyncExternalStore(
+    stayPut,
+    () => window.location.origin,
+    () => ""
+  )
   if (message.role === "user") {
     const text = message.parts
       .flatMap((part) => (part.type === "text" ? [part.text] : []))
@@ -234,6 +248,7 @@ export function MessageView({
   const written = message.parts
     .flatMap((part) => (part.type === "text" ? [part.text] : []))
     .join("\n\n")
+  const sources = streaming ? [] : sourcesOf(message.parts, origin)
   return (
     <Message>
       <MessageContent>
@@ -285,6 +300,20 @@ export function MessageView({
                       onSay={onSay}
                     />
                   )
+                const offer =
+                  part.state === "completed"
+                    ? connectOfferOf(part.output)
+                    : null
+                if (offer)
+                  return (
+                    <AppConnectCard
+                      key={part.callId}
+                      offer={offer}
+                      latest={latest}
+                      disabled={answering}
+                      onSay={onSay}
+                    />
+                  )
                 if (part.name === RENDER_UI && RUNNING.has(part.state))
                   return <ResultCardSkeleton key={part.callId} chart />
                 const result =
@@ -299,6 +328,24 @@ export function MessageView({
             </Fragment>
           )
         })}
+        {sources.length > 0 && (
+          <EvidenceCard
+            items={sources.map((source) => ({
+              id: `${source.n}`,
+              n: source.n,
+              title: source.title,
+              detail: source.where,
+              icon: "file-text",
+              ...(source.href ? { href: source.href } : {}),
+            }))}
+            onRemove={
+              latest && !answering
+                ? (item) =>
+                    onSay(t("leaveOut", { n: item.n ?? 0, title: item.title }))
+                : undefined
+            }
+          />
+        )}
         {((!streaming && written.trim()) || inspection) && (
           <MessageActions
             text={!streaming && written.trim() ? written : undefined}

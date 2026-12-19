@@ -7,6 +7,7 @@ import {
   deletePersonalMemory,
   getDb,
   getMemorySettings,
+  listPersonalMemories,
   MEMORY_CATEGORIES,
   MEMORY_TEXT_MAX_LENGTH,
   type PersonalMemory,
@@ -19,6 +20,12 @@ import { always, never } from "eve/tools/approval"
 import { z } from "zod"
 
 import { createFence } from "./guards"
+import {
+  mem0UserId,
+  personalIndex,
+  turnQuery,
+  type PersonalIndex,
+} from "./mem0"
 import { tenantCaller } from "./tenant"
 
 // What Eve remembers (US-4, T-17), on the tables the Memory pages (F1, F2, F3) already read and write. One slot per
@@ -88,20 +95,42 @@ export function readableTeamFacts(
   )
 }
 
-export function workspaceMemory() {
+/** A channel's data role (H12), by the name the channel put on the principal; nothing for a channel Eve cannot name. */
+function channelAccess(ctx: Parameters<typeof callerOf>[0]) {
+  const caller = callerOf(ctx)
+  const name = ctx.session.auth.current?.attributes.slack_channel_name
+  if (typeof name !== "string" || !name) return defaultDataAccess("channel")
+  return dataAccessFor(getDb(), caller.tenantId, "channel", name)
+}
+
+/**
+ * `index`: Mem0 when the deployment turns it on (T-18), which ranks a person's facts by the turn and is kept in step
+ * with the database; without it, facts come newest first. The database stays the record either way.
+ */
+export function workspaceMemory(index: PersonalIndex | null = personalIndex()) {
   return defineMemoryProvider({
     recall: {
       async "turn.started"(ctx) {
         const caller = callerOf(ctx)
         const shared = isShared(ctx)
         const db = getDb()
-        const [{ person, team }, access] = await Promise.all([
+        const [recalled, access] = await Promise.all([
           recallMemories(db, caller.tenantId, caller.userId, null),
           shared
-            ? defaultDataAccess("channel")
+            ? channelAccess(ctx)
             : dataAccessFor(db, caller.tenantId, "person", caller.userId),
         ])
+        const { team } = recalled
         const teamLevel = access["team-memory"]
+        // A shared space shows no personal facts, so nothing about the person goes to Mem0 for it either.
+        const person =
+          index && !shared
+            ? await index.rank(
+                mem0UserId(caller.tenantId, caller.userId),
+                recalled.person,
+                turnQuery(ctx.turn.input)
+              )
+            : recalled.person
         return {
           messages: [
             ...(shared
@@ -113,7 +142,12 @@ export function workspaceMemory() {
                   {
                     id: "memory:team",
                     content: teamBlock(
-                      readableTeamFacts(team, teamLevel, caller.userId)
+                      readableTeamFacts(
+                        team,
+                        teamLevel,
+                        // In a channel, nothing counts as the asker's own: everyone there reads the reply.
+                        shared ? "channel" : caller.userId
+                      )
                     ),
                   },
                 ]),
@@ -163,6 +197,10 @@ export function workspaceMemory() {
                     caller.userId,
                     [{ text, category, source: "chat" }]
                   )
+                  await index?.saved(
+                    mem0UserId(caller.tenantId, caller.userId),
+                    saved!
+                  )
                   return { saved: true, id: saved!.id, text: saved!.text }
                 },
               }),
@@ -183,6 +221,15 @@ export function workspaceMemory() {
               caller.userId,
               id
             )
+            if (deleted && index)
+              await index.forgot(
+                mem0UserId(caller.tenantId, caller.userId),
+                await listPersonalMemories(
+                  getDb(),
+                  caller.tenantId,
+                  caller.userId
+                )
+              )
             return deleted
               ? { forgotten: true }
               : {

@@ -42,7 +42,9 @@
     "evidence": "Prove",
     "evidenceDescription": "Su cosa si basa la risposta. Togli ciò che non c'entra ed Eve ricontrolla la risposta.",
     "sources": "{count, plural, one {# fonte} other {# fonti}}",
-    "remove": "Togli {title} dalle prove"
+    "remove": "Togli {title} dalle prove",
+    "evidenceRead": "Su cosa si basa la risposta.",
+    "open": "Apri {title}"
   },
   "B6": {
     "drafted": "Risposta preparata",

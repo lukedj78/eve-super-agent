@@ -59,7 +59,13 @@ export default defineAgent({
       )?.[1]
     // A customer of the business (I9): ORDERQ looks the order up and says where it is; ADDRESS looks it up and, when the
     // rules don't allow a new address, hands the conversation to a specialist.
-    const customer = /\b(ORDERQ|ADDRESS)\b/.exec(lastUserMessage ?? "")?.[1]
+    // Once the customer proves their email (T27), the chat tells Eve: she looks up the order they asked about before.
+    const confirmed = /confirmed their email with the code/.test(
+      lastUserMessage ?? ""
+    )
+    const customer = confirmed
+      ? "ORDERQ"
+      : /\b(ORDERQ|ADDRESS)\b/.exec(lastUserMessage ?? "")?.[1]
     if (customer) {
       // A customer's conversation is one session over many turns: only this turn's tool results count.
       const lastUser = messages
@@ -69,10 +75,19 @@ export default defineAgent({
         .slice(lastUser + 1)
         .filter((message) => message.role === "tool").length
       const results = turnTools ? toolResults.slice(-turnTools) : []
-      const order = /\b(\d{4})\b/.exec(lastUserMessage ?? "")?.[1] ?? "0000"
+      const asked = confirmed
+        ? messages
+            .filter((message) => message.role === "user")
+            .map((message) => message.text)
+            .reverse()
+            .find((text) => /\bORDERQ\b/.test(text ?? ""))
+        : lastUserMessage
+      const order = /\b(\d{4})\b/.exec(asked ?? "")?.[1] ?? "0000"
       if (results.length === 0)
         return { toolCalls: [{ name: "customer_order", input: { order } }] }
       const found = JSON.stringify(results[0]?.output ?? {})
+      if (found.includes('"verify":true'))
+        return "To show your order I need you to confirm your email: the chat now shows a box to get a code."
       if (!found.includes('"found":true'))
         return "I can't find an order with that number for your email. Could you check it?"
       if (customer === "ORDERQ")

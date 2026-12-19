@@ -1196,6 +1196,7 @@ describe("Customer chat", () => {
   type ChatView = {
     business: string
     status: string
+    email: { address: string; state: string }
     joined: { name: string; at: string } | null
     messages: {
       from: string
@@ -1221,6 +1222,27 @@ describe("Customer chat", () => {
       headers: { "content-type": "application/json", "x-chat-secret": secret },
       body: JSON.stringify({ text }),
     })
+  const askCode = (chat: string, secret: string) =>
+    fetch(`${base()}/chats/${chat}/email-code`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-chat-secret": secret },
+      body: JSON.stringify({ locale: "en" }),
+    })
+  const typeCode = (chat: string, secret: string, code: string) =>
+    fetch(`${base()}/chats/${chat}/email-code/check`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-chat-secret": secret },
+      body: JSON.stringify({ code }),
+    })
+  /** The last code emailed to this address, through the stand-in for Resend. */
+  const codeIn = (email: string) => {
+    const sent = sentEmails()
+      .filter((message) => JSON.stringify(message.to).includes(email))
+      .at(-1)
+    const code = /\n(\d{6})\n/.exec(String(sent?.text ?? ""))?.[1]
+    if (!code) throw new Error(`no code for ${email}`)
+    return code
+  }
   async function waitFor(
     chat: string,
     secret: string,
@@ -1289,10 +1311,25 @@ describe("Customer chat", () => {
       chat: string
       secret: string
     }
+    // T27: the email she typed proves nothing yet. Eve asks for the code, and the page offers it.
+    let view = await waitFor(chat, secret, (v) => v.email.state === "asked")
+    expect(view.email.address).toBe("lena@customer.test")
+    expect(JSON.stringify(view)).not.toContain("processing")
+    // A code goes to her email; a wrong one is refused, the right one proves it and Eve carries on.
+    expect((await askCode(chat, secret)).status).toBe(201)
+    expect((await askCode(chat, secret)).status).toBe(429)
+    const code = codeIn("lena@customer.test")
+    const wrong = code === "000000" ? "111111" : "000000"
+    expect((await typeCode(chat, secret, wrong)).status).toBe(400)
+    expect((await typeCode(chat, "not-the-secret", code)).status).toBe(404)
+    expect((await typeCode(chat, secret, code)).status).toBe(200)
     // Eve looks the order up and answers under the business's name.
-    let view = await waitFor(chat, secret, (v) =>
+    view = await waitFor(chat, secret, (v) =>
       v.messages.some((m) => m.text === "Your order 4471 is processing.")
     )
+    expect(view.email.state).toBe("verified")
+    // The note that told Eve is never shown.
+    expect(JSON.stringify(view)).not.toContain("Note from the chat")
     expect(view.messages.at(-1)).toMatchObject({ from: "eve", author: "Alpha" })
     // Only this browser reads it.
     expect((await read(chat, "not-the-secret")).status).toBe(404)
@@ -1376,8 +1413,14 @@ describe("Customer chat", () => {
       chat: string
       secret: string
     }
+    await waitFor(chat, secret, (v) => v.email.state === "asked")
+    expect((await askCode(chat, secret)).status).toBe(201)
+    expect(
+      (await typeCode(chat, secret, codeIn("someone@elsewhere.test"))).status
+    ).toBe(200)
+    // Their own email, proved: still nothing of an order that is not theirs.
     const view = await waitFor(chat, secret, (v) =>
-      v.messages.some((m) => m.from === "eve")
+      v.messages.some((m) => m.text.startsWith("I can't find"))
     )
     expect(view.messages.at(-1)?.text).toBe(
       "I can't find an order with that number for your email. Could you check it?"
@@ -1385,6 +1428,45 @@ describe("Customer chat", () => {
     expect(JSON.stringify(view)).not.toContain("Stoneware")
     // And the update for 4471 never comes here.
     expect(view.messages.some((m) => m.card)).toBe(false)
+  }, 60_000)
+
+  it("guesses nothing: no code until Eve needs one, and five wrong tries end a code (T27)", async () => {
+    const started = await fetch(`${base()}/chats`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        name: "Lena Weber",
+        email: "lena@customer.test",
+        text: "Hello, what are your opening hours?",
+      }),
+    })
+    const { chat, secret } = (await started.json()) as {
+      chat: string
+      secret: string
+    }
+    // Nobody asked for the email to be proved: no code is sent.
+    expect((await askCode(chat, secret)).status).toBe(400)
+    // Eve needs it once an order comes up.
+    expect((await say(chat, secret, "ORDERQ and my order 4471?")).status).toBe(
+      202
+    )
+    await waitFor(chat, secret, (v) => v.email.state === "asked")
+    expect((await askCode(chat, secret)).status).toBe(201)
+    const code = codeIn("lena@customer.test")
+    const wrong = code === "000000" ? "111111" : "000000"
+    const answers: string[] = []
+    for (let i = 0; i < 5; i += 1)
+      answers.push(
+        (
+          (await (await typeCode(chat, secret, wrong)).json()) as {
+            error: string
+          }
+        ).error
+      )
+    expect(answers).toEqual(["wrong", "wrong", "wrong", "wrong", "locked"])
+    // Even the right code no longer works: a new one has to be asked for.
+    expect((await typeCode(chat, secret, code)).status).toBe(400)
+    expect((await read(chat, secret)).body.email.state).toBe("asked")
   }, 60_000)
 
   it("is closed where support or its web chat is off", async () => {

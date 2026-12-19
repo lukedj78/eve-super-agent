@@ -5,6 +5,7 @@ import {
   emailMessages,
   emailPreviews,
   renderAccessCodeEmail,
+  renderCustomerCodeEmail,
   renderWorkspaceInviteEmail,
 } from "../src/index.ts"
 
@@ -12,7 +13,13 @@ describe("every template", () => {
   for (const locale of EMAIL_LOCALES) {
     it(`renders subject, HTML and text in ${locale}, with no remote images`, async () => {
       const previews = await emailPreviews(locale)
-      expect(previews.map((p) => p.id)).toEqual(["code", "welcome", "invite", "digest"])
+      expect(previews.map((p) => p.id)).toEqual([
+        "code",
+        "customer-code",
+        "welcome",
+        "invite",
+        "digest",
+      ])
       for (const { message } of previews) {
         expect(message.subject.trim()).not.toBe("")
         expect(message.html).toContain(`lang="${locale}"`)
@@ -60,6 +67,33 @@ describe("renderAccessCodeEmail", () => {
     expect(m.subject).toBe("123456 is your Eve code")
     expect(m.html).not.toMatch(/<a\s/)
     expect(m.text.startsWith("Hi,\n")).toBe(true)
+  })
+})
+
+describe("renderCustomerCodeEmail", () => {
+  it("names the business, carries the code and no link (I9)", async () => {
+    const m = await renderCustomerCodeEmail(
+      "en",
+      { email: "lena@example.com", name: null },
+      "290417",
+      "Northwind Goods"
+    )
+    expect(m.to).toBe("lena@example.com")
+    expect(m.subject).toBe("290417 is your code for Northwind Goods")
+    expect(m.text).toContain("\n290417\n")
+    expect(m.text).toContain("your chat with Northwind Goods")
+    expect(m.html).not.toMatch(/<a\s/)
+  })
+
+  it("speaks the customer's language", async () => {
+    const m = await renderCustomerCodeEmail(
+      "it",
+      { email: "lena@example.com", name: "Lena" },
+      "290417",
+      "Northwind Goods"
+    )
+    expect(m.subject).toBe("290417 è il tuo codice per Northwind Goods")
+    expect(m.text.startsWith("Ciao Lena,\n")).toBe(true)
   })
 })
 

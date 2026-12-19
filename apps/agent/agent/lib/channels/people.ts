@@ -12,6 +12,7 @@ import {
 } from "@eve-super-agent/db"
 import type { SessionAuthContext } from "eve/context"
 
+import { accessHere } from "../access"
 import { workspaceSubject } from "../app-auth"
 
 // Who a message on a channel comes from (area I). A channel installed for a workspace (H7) is found by the service's
@@ -69,7 +70,13 @@ export async function memberAuth(input: {
       input.account.name
     )
   if (!person) return null
-  return personAuth(input.channel, input.organizationId, person, input.via)
+  // H8: the channel must answer this person, and their level must not be none.
+  const access = await accessHere(input.organizationId, input.channel, person)
+  if (!access) return null
+  return personAuth(input.channel, input.organizationId, person, {
+    ...input.via,
+    access,
+  })
 }
 
 /**
@@ -109,8 +116,11 @@ export async function textsAuth(
   if (!to || !ready()) return null
   const person = await findTextsMember(getDb(), to, from)
   if (!person) return null
+  const access = await accessHere(person.organizationId, "texts", person)
+  if (!access) return null
   return personAuth("texts", person.organizationId, person, {
     ...(person.timezone ? { timezone: person.timezone } : {}),
+    access,
   })
 }
 

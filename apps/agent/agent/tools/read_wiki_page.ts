@@ -5,6 +5,7 @@ import { z } from "zod"
 import { askFor } from "../lib/approval-policy"
 import {
   dataAccess,
+  isSharedSpace,
   fenceKnowledge,
   findReadablePage,
   knowledgeReader,
@@ -19,7 +20,7 @@ export default defineDynamic(async (ctx) => {
   const access = await dataAccess(ctx, caller)
   // Nothing to read for this caller (H12): the tool is not offered.
   if (access.wiki === "none") return null
-  const reader = knowledgeReader(caller, access)
+  const reader = knowledgeReader(caller, access, isSharedSpace(ctx))
   return defineTool({
     description:
       "Read a page of this workspace's wiki by its title, address or id: its text, the pages it links to and from, and the documents it was written from. Cite the page by its title when you use it.",

@@ -6,11 +6,11 @@ import { mockModel } from "eve/evals"
 // below makes the model call one tool first, so the tests see what the chat draws for it: ASK a question (B8), SEND an
 // update that waits for approval (B6), REMEMBER a fact (B12, with "Ask before saving" on), CHECK a call that fails (B5),
 // SHOW chart|tasks|task|stats|analysis|broken a card drawn in the reply (B9, B15), RUNS record three browser runs (E13),
-// WATCHES check the person's watches once (E10), FILES edit|hold|release work on the drive (E3),
+// WATCHES check the person's watches once (E10), ORDER look up a customer's order (I9), FILES edit|hold|release work on the drive (E3),
 // FACTORY record the software factory's repos, pull requests, threads and two runs (E15, E16, E5),
 // WORK record a coding task, an investigation and a reviewed draft (E4, E6, E8), QUERY, PUBLISH and BUY work
-// that waits for an approval on its own card (E7, E9, E11). SPEND answers as if it had read 4M new tokens, so the next model
-// call pauses on the usage limit (B2).
+// that waits for an approval on its own card (E7, E9, E11), CITE the documents a reply rests on (B5), OFFER an app to
+// connect (B7). SPEND answers as if it had read 4M new tokens, so the next model call pauses on the usage limit (B2).
 
 // What SHOW draws (B9, B15): each card in the shape the chat reads; "broken" is a card the chat cannot draw.
 const CARDS: Record<string, Record<string, unknown>> = {
@@ -38,8 +38,18 @@ const CARDS: Record<string, Record<string, unknown>> = {
     ui: "task-list",
     title: "This week's tasks",
     tasks: [
-      { id: "t1", title: "Send the Q3 report to the board", due: "Today", status: "overdue" },
-      { id: "t2", title: "Review the pricing page copy", due: "Tomorrow", status: "open" },
+      {
+        id: "t1",
+        title: "Send the Q3 report to the board",
+        due: "Today",
+        status: "overdue",
+      },
+      {
+        id: "t2",
+        title: "Review the pricing page copy",
+        due: "Tomorrow",
+        status: "open",
+      },
       { id: "t3", title: "Book the photographer", due: "Fri", status: "open" },
       { id: "t4", title: "Order the new labels", due: "Mon", status: "done" },
     ],
@@ -59,9 +69,30 @@ const CARDS: Record<string, Record<string, unknown>> = {
     title: "Shop this month",
     period: "December, to date",
     figures: [
-      { label: "Orders", value: "312", delta: "+8%", trend: "up", tone: "positive", note: "vs November" },
-      { label: "Refunds", value: "9", delta: "-3", trend: "down", tone: "positive", note: "vs November" },
-      { label: "Basket", value: "58 EUR", delta: "-2%", trend: "down", tone: "negative", note: "vs November" },
+      {
+        label: "Orders",
+        value: "312",
+        delta: "+8%",
+        trend: "up",
+        tone: "positive",
+        note: "vs November",
+      },
+      {
+        label: "Refunds",
+        value: "9",
+        delta: "-3",
+        trend: "down",
+        tone: "positive",
+        note: "vs November",
+      },
+      {
+        label: "Basket",
+        value: "58 EUR",
+        delta: "-2%",
+        trend: "down",
+        tone: "negative",
+        note: "vs November",
+      },
     ],
   },
   analysis: {
@@ -77,13 +108,19 @@ const CARDS: Record<string, Record<string, unknown>> = {
   broken: { ui: "chart", title: "Sales this week" },
 }
 
-const calls: Record<string, (rest: string) => { name: string; input: unknown }> = {
+const calls: Record<
+  string,
+  (rest: string) => { name: string; input: unknown }
+> = {
   ASK: (rest) => ({
     name: "ask_question",
     input: {
       question: rest || "When should the launch go out?",
       options: [
-        { label: "This week", description: "Ship on Friday with what is ready." },
+        {
+          label: "This week",
+          description: "Ship on Friday with what is ready.",
+        },
         { label: "Next week", description: "Wait for the last review." },
       ],
     },
@@ -98,10 +135,24 @@ const calls: Record<string, (rest: string) => { name: string; input: unknown }> 
   }),
   REMEMBER: (rest) => ({
     name: "memory__remember",
-    input: { text: rest || "Prefers updates on Monday mornings", category: "preferences" },
+    input: {
+      text: rest || "Prefers updates on Monday mornings",
+      category: "preferences",
+    },
   }),
-  CHECK: (rest) => ({ name: "check_stock", input: { item: rest || "linen sets" } }),
-  SHOW: (rest) => ({ name: "render_ui", input: { card: CARDS[rest] ?? CARDS.broken } }),
+  CHECK: (rest) => ({
+    name: "check_stock",
+    input: { item: rest || "linen sets" },
+  }),
+  // A customer of the business asks about an order (I9): before Eve reads it, the customer confirms their email (T27).
+  ORDER: (rest) => ({
+    name: "customer_order",
+    input: { order: rest || "4471" },
+  }),
+  SHOW: (rest) => ({
+    name: "render_ui",
+    input: { card: CARDS[rest] ?? CARDS.broken },
+  }),
   RUNS: () => ({ name: "record_runs", input: {} }),
   WATCHES: () => ({ name: "check_watches", input: {} }),
   FILES: (rest) => ({ name: "change_files", input: { what: rest || "edit" } }),
@@ -110,6 +161,11 @@ const calls: Record<string, (rest: string) => { name: string; input: unknown }> 
   QUERY: () => ({ name: "do_work", input: WORK.QUERY! }),
   PUBLISH: () => ({ name: "do_work", input: WORK.PUBLISH! }),
   BUY: () => ({ name: "do_work", input: WORK.BUY! }),
+  CITE: (rest) => ({ name: "cite_sources", input: { question: rest || "How do refunds work?" } }),
+  OFFER: (rest) => ({
+    name: "offer_connection",
+    input: { service: rest || "notion", reason: "Your meeting notes are in Notion." },
+  }),
 }
 
 // What QUERY, PUBLISH and BUY ask about (E7, E9, E11): the card's fields, and what the work returns once approved.
@@ -120,9 +176,27 @@ const ANALYST = {
   cost: { estimate: "$4.20", rows: "1.2 billion rows", time: "about 40 s" },
 }
 const PUBLICATION_ITEMS = [
-  { title: "Introducing Acme Studio 2.0", kind: "entry", icon: "file-text", detail: "Blog post · version 3", change: "new" },
-  { title: "December newsletter", kind: "entry", icon: "mail", detail: "Newsletter · 2 sections", change: "changed" },
-  { title: "studio-hero.png", kind: "asset", icon: "image", detail: "Image · 1600 × 900", change: "new" },
+  {
+    title: "Introducing Acme Studio 2.0",
+    kind: "entry",
+    icon: "file-text",
+    detail: "Blog post · version 3",
+    change: "new",
+  },
+  {
+    title: "December newsletter",
+    kind: "entry",
+    icon: "mail",
+    detail: "Newsletter · 2 sections",
+    change: "changed",
+  },
+  {
+    title: "studio-hero.png",
+    kind: "asset",
+    icon: "image",
+    detail: "Image · 1600 × 900",
+    change: "new",
+  },
 ]
 const PURCHASE = {
   item: "Ergonomic chair, graphite",
@@ -155,7 +229,12 @@ const WORK: Record<string, Record<string, unknown>> = {
       },
       table: {
         head: ["Week", "Signups"],
-        rows: [["W45", "160"], ["W46", "171"], ["W47", "173"], ["W48", "142"]],
+        rows: [
+          ["W45", "160"],
+          ["W46", "171"],
+          ["W47", "173"],
+          ["W48", "142"],
+        ],
       },
     },
   },
@@ -170,7 +249,8 @@ const WORK: Record<string, Record<string, unknown>> = {
         result: index === 1 ? "failed" : "published",
       })),
       decided: { by: "Maya Rossi", at: "10:42" },
-      failure: "The newsletter did not publish: its list was locked. The other items are live.",
+      failure:
+        "The newsletter did not publish: its list was locked. The other items are live.",
     },
   },
   BUY: {
@@ -191,6 +271,12 @@ export default defineAgent({
       const result = toolResults.at(-1)
       if (result?.name === "render_ui" || result?.name === "do_work")
         return "Here it is."
+      if (result?.name === "customer_order")
+        return JSON.stringify(result.output ?? {}).includes('"verify":true')
+          ? "To show your order I need you to confirm your email: the chat now shows a box to get a code."
+          : "I can't find an order with that number for your email. Could you check it?"
+      if (result?.name === "cite_sources")
+        return "Refunds are open for 30 days from delivery [1]. Store credit never expires [2]."
       return `Done: ${JSON.stringify(result?.output ?? null)}`
     }
     const [word, ...rest] = last.trim().split(" ")

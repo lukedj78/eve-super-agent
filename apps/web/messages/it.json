@@ -172,7 +172,8 @@
       "files": "File di questo messaggio",
       "inspect": "Mostra il flusso",
       "hideInspect": "Nascondi il flusso",
-      "none": "Non indicato"
+      "none": "Non indicato",
+      "leaveOut": "Lascia fuori la fonte {n}, {title}, e ricontrolla la risposta."
     },
     "catchingUp": "Recupero la risposta in corso",
     "crumb": "Chat",
@@ -201,6 +202,40 @@
       "queryReads": "Legge più dati di quanti lo spazio di lavoro ne legga senza chiedere.",
       "publicationNote": "Ciò che è uscito resta pubblicato. Si ripubblica solo ciò che non è uscito.",
       "purchaseFrom": "Da {seller}."
+    },
+    "connect": {
+      "connectedSay": "Ho collegato {app}. Vai avanti con la mia richiesta.",
+      "skipSay": "Vai avanti senza {app}.",
+      "can": {
+        "gmail": [
+          "Cercare e leggere la tua posta",
+          "Mandare un'email che approvi prima"
+        ],
+        "calendar": [
+          "Leggere i tuoi eventi",
+          "Aggiungere un evento che approvi prima"
+        ],
+        "contacts": ["Trovare persone nei tuoi contatti"],
+        "github": [
+          "Vedere le pull request che aspettano la tua revisione",
+          "Vedere issue e pull request assegnate a te, aperte da te o che ti menzionano"
+        ],
+        "slack": [
+          "Leggere i canali pubblici in cui sei",
+          "Pubblicare un messaggio che approvi prima"
+        ],
+        "linear": ["Leggere le issue assegnate a te"],
+        "notion": ["Cercare nelle pagine che hai condiviso con Eve"]
+      },
+      "cannot": {
+        "gmail": ["Cancellare, archiviare o etichettare la tua posta"],
+        "calendar": ["Cambiare o cancellare i tuoi eventi"],
+        "contacts": ["Aggiungere, cambiare o cancellare contatti"],
+        "github": ["Fare push, commentare o fare merge al posto tuo"],
+        "slack": ["Leggere i tuoi messaggi diretti o i canali privati"],
+        "linear": ["Creare, cambiare o chiudere issue"],
+        "notion": ["Modificare o cancellare le tue pagine"]
+      }
     }
   },
   "Auth": {

@@ -281,6 +281,27 @@
       "when": 1797633068860,
       "tag": "0039_agent_number_phone_check",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1797637164792,
+      "tag": "0040_model_provider_status",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1797641024695,
+      "tag": "0041_customer_email_check",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1797643838116,
+      "tag": "0042_agent_wiring",
+      "breakpoints": true
     }
   ]
 }

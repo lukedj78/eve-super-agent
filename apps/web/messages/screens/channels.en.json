@@ -126,7 +126,23 @@
     "errorTitle": "The conversation could not load",
     "errorDescription": "Check your connection and try again.",
     "unavailableTitle": "Chat is not available right now",
-    "unavailableDescription": "{business} isn't taking chat messages at the moment. Try again later."
+    "unavailableDescription": "{business} isn't taking chat messages at the moment. Try again later.",
+    "emailCheck": {
+      "title": "Confirm your email",
+      "asked": "To show your orders, {business} sends a 6-digit code to {email}.",
+      "send": "Email me a code",
+      "code": "Code",
+      "sent": "Sent to {email}. It works for 10 minutes.",
+      "confirm": "Confirm",
+      "resend": "Send a new code",
+      "resendIn": "New code in {time}",
+      "wrong": "That code is not right. Check the email and try again.",
+      "expired": "This code has expired. Send a new one.",
+      "locked": "Too many tries with this code. Send a new one.",
+      "incomplete": "Type all 6 digits",
+      "limit": "No more codes for this chat. Ask for a person from {business} instead.",
+      "notSent": "The code could not be sent. Try again in a moment."
+    }
   },
   "I10": {
     "channel": "GitHub",

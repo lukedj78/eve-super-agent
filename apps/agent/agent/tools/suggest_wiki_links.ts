@@ -5,6 +5,7 @@ import { z } from "zod"
 import { askFor } from "../lib/approval-policy"
 import {
   dataAccess,
+  isSharedSpace,
   findReadablePage,
   knowledgeReader,
   wikiHref,
@@ -19,7 +20,7 @@ export default defineDynamic(async (ctx) => {
   const access = await dataAccess(ctx, caller)
   // Nothing to read for this caller (H12): the tool is not offered.
   if (access.wiki === "none") return null
-  const reader = knowledgeReader(caller, access)
+  const reader = knowledgeReader(caller, access, isSharedSpace(ctx))
   return defineTool({
     description:
       "Suggest [[links]] on a wiki page to the other pages it mentions in plain words. The suggestions wait on the page for a person to accept or reject.",

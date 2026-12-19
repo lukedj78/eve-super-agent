@@ -42,6 +42,8 @@ const PUBLIC = [
   // A11 and A6: a lost passkey, and a sign-in that failed on its way back.
   "/en/sign-in/recover",
   "/en/auth/error?error=invalid_token",
+  // A4: signing in by text, waiting for the message.
+  "/en/sign-in/phone",
 ]
 
 /** A badge that says exactly these words, on screen (a list draws a table on a computer and rows on a phone). */

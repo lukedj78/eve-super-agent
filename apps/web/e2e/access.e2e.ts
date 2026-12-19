@@ -161,3 +161,58 @@ test("a person who lost their passkey gets back in with a code and is asked for 
   await expect(lost).toHaveURL(/\/sign-in\/passkey$/)
   await lost.close()
 })
+
+test("signing in by text shows the message to send, waits for it and offers a new code once it runs out (A4)", async ({
+  page,
+}) => {
+  await page.goto("/en/sign-in")
+  await page.getByRole("link", { name: Auth.signIn.phone }).click()
+  await expect(
+    page.getByRole("heading", { name: Auth.phone.title })
+  ).toBeVisible()
+  // The message to send, with the code the server gave this browser, and how long it works.
+  const message = page.getByText(/^SIGN IN \d{6}$/)
+  await expect(message).toBeVisible()
+  const first = await message.textContent()
+  await expect(
+    page.getByText(/^The code works for (10:00|9:\d\d) more\.$/)
+  ).toBeVisible()
+  await expect(
+    page.getByRole("status").filter({ hasText: Auth.phone.waiting })
+  ).toBeVisible()
+  await expect(
+    page.getByRole("button", { name: Auth.phone.open })
+  ).toBeVisible()
+  await expect(
+    page.getByRole("button", { name: Auth.phone.copy })
+  ).toBeVisible()
+  // The page asks the server, which has not had the text: still waiting.
+  await page.waitForResponse("**/api/auth/text-sign-in/status")
+  await expect(page.getByText(Auth.phone.waiting)).toBeVisible()
+
+  // Once the text has come, the page says it is signing in while it takes its session.
+  await page.route("**/api/auth/text-sign-in/status", (route) =>
+    route.fulfill({ json: { state: "approved" } })
+  )
+  let finish: () => void = () => {}
+  const finished = new Promise<void>((resolve) => (finish = resolve))
+  await page.route("**/api/auth/text-sign-in/finish", async (route) => {
+    await finished
+    await route.fulfill({ status: 400, json: {} })
+  })
+  await expect(page.getByText(Auth.phone.signing)).toBeVisible()
+  await expect(
+    page
+      .getByRole("button", { name: Auth.phone.open })
+      .locator('[data-slot="button-pending"]')
+  ).toBeAttached()
+
+  // A sign-in that can no longer be taken (here the server refused it) asks for a new code, and gets one.
+  finish()
+  await expect(page.getByText(Auth.phone.expired)).toBeVisible()
+  await page.unroute("**/api/auth/text-sign-in/status")
+  await page.unroute("**/api/auth/text-sign-in/finish")
+  await page.getByRole("button", { name: Auth.phone.newCode }).click()
+  await expect(message).toBeVisible()
+  expect(await message.textContent()).not.toBe(first)
+})

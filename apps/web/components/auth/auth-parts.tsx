@@ -49,6 +49,7 @@ const NOTICE = {
   error: { variant: "destructive", icon: "circle-alert" },
   warning: { variant: "warning", icon: "triangle-alert" },
   success: { variant: "success", icon: "circle-check" },
+  info: { variant: "primary", icon: "info" },
 } as const
 
 /**

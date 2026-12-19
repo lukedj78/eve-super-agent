@@ -295,6 +295,13 @@
       "when": 1797641024695,
       "tag": "0041_customer_email_check",
       "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1797644290451,
+      "tag": "0042_text_sign_in",
+      "breakpoints": true
     }
   ]
 }

@@ -65,7 +65,7 @@ export default defineAgent({
     )
     const customer = confirmed
       ? "ORDERQ"
-      : /\b(ORDERQ|ADDRESS|AGAIN)\b/.exec(lastUserMessage ?? "")?.[1]
+      : /\b(ORDERQ|ADDRESS|POLICY|AGAIN)\b/.exec(lastUserMessage ?? "")?.[1]
     if (customer) {
       // A customer's conversation is one session over many turns: only this turn's tool results count.
       const lastUser = messages
@@ -75,6 +75,25 @@ export default defineAgent({
         .slice(lastUser + 1)
         .filter((message) => message.role === "tool").length
       const results = turnTools ? toolResults.slice(-turnTools) : []
+      // C-14: POLICY asks the help articles, answers from them with the article named, or hands over.
+      if (customer === "POLICY") {
+        const question = (lastUserMessage ?? "").replace("POLICY", "").trim()
+        if (results.length === 0)
+          return { toolCalls: [{ name: "search_help", input: { question } }] }
+        // What Eve is given: the passages, each under its article's number and title.
+        const article = /\[1\] (.+)\n(.+)/.exec(String(results[0]?.output))
+        if (article) return `${article[2]} [1] ${article[1]}`
+        if (results.length === 1)
+          return {
+            toolCalls: [
+              {
+                name: "hand_to_specialist",
+                input: { reason: "A question the help articles don't answer." },
+              },
+            ],
+          }
+        return "I don't have an answer for that, so I've asked a specialist to help."
+      }
       // C-11: AGAIN says what Eve was told of the customer's earlier conversations, if anything.
       if (customer === "AGAIN") {
         const history = messages

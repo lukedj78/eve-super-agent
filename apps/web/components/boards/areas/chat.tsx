@@ -5,6 +5,7 @@ import {
   SharedSessionView,
 } from "@/components/screens/chat/b4-shared-session"
 import { UsageLimitView } from "@/components/screens/chat/b2-usage-limit"
+import { ActivitySheet } from "@/components/screens/chat/b2-activity"
 import { MessagePartsView } from "@/components/screens/chat/b5-message-parts"
 import { ApprovalCardView } from "@/components/screens/chat/b6-approval-card"
 import { ConnectPromptView } from "@/components/screens/chat/b7-connect-prompt"
@@ -26,6 +27,7 @@ import {
 } from "@/components/screens/chat/b17-all-conversations"
 
 import {
+  ACTIVITY,
   APPROVAL,
   BLOCKER,
   CONNECT,
@@ -50,7 +52,7 @@ import {
 import type { BoardArea } from "../registry"
 
 // The boards of area B drawn by the app. B1, B2 and B3 (new chat, conversation, history) are rebuilt with the chat
-// itself (components/chat) and are not drawn here, except B2's usage limit, a card in the conversation. Every component is drawn in the conversation it appears in.
+// itself (components/chat) and are not drawn here, except B2's usage limit, a card in the conversation, and its activity panel. Every component is drawn in the conversation it appears in.
 
 const noop = () => {}
 
@@ -66,18 +68,23 @@ export const CHAT: BoardArea = {
       route: "/chat/[id]",
       nav: "chat",
       crumbs: ["Chat", "Support tickets by topic"],
-      states: ["ready", "extra-continued", "extra-stopped"],
+      states: ["ready", "extra-continued", "extra-stopped", "extra-activity"],
       render: (state) => (
-        <UsageLimitView
-          ask={USAGE_LIMIT}
-          stage={
-            state === "extra-continued"
-              ? "continued"
-              : state === "extra-stopped"
-                ? "stopped"
-                : "waiting"
-          }
-        />
+        <>
+          <UsageLimitView
+            ask={USAGE_LIMIT}
+            stage={
+              state === "extra-continued" || state === "extra-activity"
+                ? "continued"
+                : state === "extra-stopped"
+                  ? "stopped"
+                  : "waiting"
+            }
+          />
+          {state === "extra-activity" && (
+            <ActivitySheet activity={ACTIVITY} open trigger={false} />
+          )}
+        </>
       ),
     },
     {

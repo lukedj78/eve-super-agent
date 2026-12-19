@@ -10,6 +10,7 @@ import {
 } from "drizzle-orm/pg-core"
 
 import { organization, user } from "./auth.ts"
+import { knowledgeFolder } from "./knowledge.ts"
 
 /** Where customers reach Eve, each on or off. */
 export type SupportChannels = {
@@ -22,7 +23,8 @@ export type SupportChannels = {
 /**
  * A workspace's customer support rules (K3): what Eve may do for a customer alone (refund window and limit, cancel
  * before shipping, returns, address after shipping), who decides above the limit, the channels customers reach Eve
- * on, and the ticket system an escalation opens a case in, with the last connection test and what it tested.
+ * on, the ticket system an escalation opens a case in, with the last connection test and what it tested, and the
+ * knowledge folder Eve answers customers' questions from (C-14).
  */
 export const supportSettings = pgTable("support_settings", {
   organizationId: text("organization_id")
@@ -56,6 +58,13 @@ export const supportSettings = pgTable("support_settings", {
   ticketTestedAt: timestamp("ticket_tested_at", { withTimezone: true }),
   /** The system and target the last test was about: a result for another one is not shown. */
   ticketTestedFor: text("ticket_tested_for"),
+  /**
+   * The folder of the knowledge base whose documents Eve may quote to customers (C-14); null: none, and Eve hands a
+   * question about the business's rules to a person. Only documents every member can open are read from it.
+   */
+  helpFolderId: text("help_folder_id").references(() => knowledgeFolder.id, {
+    onDelete: "set null",
+  }),
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .defaultNow()
     .notNull(),

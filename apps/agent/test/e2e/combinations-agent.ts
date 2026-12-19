@@ -4,11 +4,27 @@ import { mockModel } from "eve/evals"
 // The combinations eval's agent (M-12): the real channels, auth, instructions, memory and tools, with a scripted mock
 // model so nothing is spent. On any channel, a message with a line `CALL {"name": …, "input": …}` makes the model call
 // that tool once and then repeat what it returned; RECALL <word> says whether the memory Eve was given before the turn
-// holds that word, and the line it is on; TOOLS lists the tools Eve was offered this turn. Anything else is echoed.
+// holds that word, and the line it is on; TOOLS lists the tools Eve was offered this turn. A team member's result is
+// repeated as `task: …`. Anything else is echoed.
 export default defineAgent({
   model: mockModel(({ lastUserMessage, messages, tools, toolResults }) => {
     // The person's last scripted line, and only this turn's tool results: a text thread is one session over many turns,
     // and an answer given on the web to an approval comes in as a message of its own after the call.
+    // A team member's reply (a task's result, M-9) arrives as a message of its own once the call's receipt is answered:
+    // say it as it came, so a test can read what the member did.
+    const last = messages.at(-1)
+    if (last && last.role !== "assistant" && /<\/task_result>/.test(last.text))
+      return `task: ${last.text.replace(/\s+/g, " ").slice(-1500)}`
+    // A team member's reply (M-9) is a task's result: it arrives after the call's receipt was answered, as a message of
+    // its own. Say it as it came, so a test can read what the team did.
+    const lastReply = messages
+      .map((message) => /<\/task_result>/.test(message.text))
+      .lastIndexOf(true)
+    if (
+      lastReply >
+      messages.map((message) => message.role === "assistant").lastIndexOf(true)
+    )
+      return `task: ${messages[lastReply]!.text.replace(/\s+/g, " ").slice(0, 3000)}`
     const scripted = /^(CALL|RECALL|TOOLS)\b/m
     const lastAsk = messages
       .map((message) => message.role === "user" && scripted.test(message.text))

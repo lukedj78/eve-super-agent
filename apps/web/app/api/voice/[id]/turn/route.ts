@@ -1,80 +1,20 @@
-import {
-  addVoiceLine,
-  getDb,
-  openVoiceCall,
-  updateVoiceCall,
-  type VoicePending,
-} from "@eve-super-agent/db"
+import { getDb, openVoiceCall } from "@eve-super-agent/db"
 import { transcribe } from "ai"
 
 import { eveClient } from "@/lib/eve/client"
 import { getSessionTenant } from "@/lib/session"
 import { transcriptionModel, voiceEngineKind } from "@/lib/voice/engine-kind"
-import { choiceOf, type VoiceChoice } from "@/lib/voice/words"
+import { takeVoiceTurn, type VoiceSaid } from "@/lib/voice/turn"
 
 // POST /api/voice/{id}/turn: one turn of the person's open call (C1, C2). The person said something (text from the
-// browser's own recognition, or audio the Gateway transcribes), typed it, or tapped Approve or Reject. What they said
-// goes to Eve as their next chat message, in the chat this call talks to, and Eve's answer comes back to be spoken.
-// While Eve waits on an approval, only "approve" or "reject" answers it (C2): anything else is asked again. Every
-// line lands in the call's transcript.
+// browser's own recognition, or audio the Gateway transcribes), typed it, or tapped Approve or Reject. Hearing it is
+// this route's part; the turn itself (Eve's answer, the approval, the transcript) is lib/voice/turn.ts.
 
 type Context = { params: Promise<{ id: string }> }
 
-export type VoiceTurn = {
-  /** What the person said or typed, as Eve heard it. */
-  heard?: string
-  /** Eve's answer, to show and to speak. */
-  reply?: string
-  /** The approval Eve waits on after this turn, if any. */
-  pending: VoicePending | null
-  /** How the approval that was waiting got its answer. */
-  answer?: { choice: VoiceChoice; by: "voice" | "tap" }
-  /** True when an approval waits and what was said is neither word. */
-  unclear?: boolean
-  /** The chat this call talks to. */
-  chat?: string
-}
-
 const MAX_AUDIO = 4 * 1024 * 1024
 
-type Result = {
-  reply?: string
-  interactions: readonly {
-    interactionId: string
-    status: string
-    request: {
-      kind: string
-      title?: string
-      prompt: string
-      options?: readonly { id: string; label: string; style?: string }[]
-    }
-  }[]
-}
-
-/** The approval a turn ended on, with the ids of its two options. */
-function pendingOf(result: Result): VoicePending | null {
-  const open = result.interactions.find(
-    (item) => item.status === "open" && item.request.kind === "approval"
-  )
-  const options = open?.request.options ?? []
-  const approve =
-    options.find((option) => option.style === "primary") ?? options[0]
-  const reject =
-    options.find((option) => option.style === "danger") ??
-    options.find((option) => option !== approve)
-  if (!open || !approve || !reject) return null
-  return {
-    interactionId: open.interactionId,
-    title: open.request.title ?? "",
-    detail: open.request.prompt,
-    approve: approve.id,
-    reject: reject.id,
-  }
-}
-
-async function heardOf(
-  request: Request
-): Promise<{ text?: string; answer?: VoiceChoice } | null> {
+async function heardOf(request: Request): Promise<VoiceSaid | null> {
   const type = request.headers.get("content-type") ?? ""
   if (type.startsWith("multipart/form-data")) {
     if (voiceEngineKind() !== "gateway") return null
@@ -107,10 +47,9 @@ export async function POST(request: Request, { params }: Context) {
   if (!voiceEngineKind())
     return Response.json({ error: "no-engine" }, { status: 409 })
   const { id } = await params
-  const db = getDb()
-  const { organizationId, userId } = tenant
-  const call = await openVoiceCall(db, organizationId, userId, String(id))
-  if (!call) return Response.json({ error: "ended" }, { status: 404 })
+  // An ended call is turned away before anything is heard, so no audio is transcribed for it.
+  if (!(await openVoiceCall(getDb(), tenant.organizationId, tenant.userId, String(id))))
+    return Response.json({ error: "ended" }, { status: 404 })
   const said = await heardOf(request).catch((error: unknown) => {
     console.error(
       "[voice] could not hear the turn:",
@@ -119,53 +58,14 @@ export async function POST(request: Request, { params }: Context) {
     return null
   })
   if (!said) return Response.json({ error: "unheard" }, { status: 400 })
-  const heard = said.text?.trim() || undefined
-  if (heard)
-    await addVoiceLine(db, organizationId, userId, call.id, {
-      speaker: "you",
-      text: heard,
-    })
-
-  const client = await eveClient()
-  let result: Result
-  let chat = call.chatSessionId
-  let answer: VoiceTurn["answer"]
-  if (call.pending && chat) {
-    const choice = said.answer ?? choiceOf(heard)
-    if (!choice) {
-      const turn: VoiceTurn = { heard, pending: call.pending, unclear: true }
-      return Response.json(turn)
-    }
-    answer = { choice, by: said.answer ? "tap" : "voice" }
-    const delivery = await client.sessions.attach(chat).respond([
-      {
-        interactionId: call.pending.interactionId,
-        optionId: call.pending[choice],
-      },
-    ])
-    result = (await delivery.result()) as Result
-  } else {
-    if (!heard) return Response.json({ error: "unheard" }, { status: 400 })
-    if (chat) {
-      const delivery = await client.sessions.attach(chat).send(heard)
-      result = (await delivery.result()) as Result
-    } else {
-      const created = await client.sessions.create({ message: heard })
-      chat = created.session.id
-      result = (await created.delivery.result()) as Result
-    }
-  }
-  const pending = pendingOf(result)
-  await updateVoiceCall(db, organizationId, userId, call.id, {
-    chatSessionId: chat,
-    pending,
-  })
-  const reply = result.reply?.trim() || undefined
-  if (reply)
-    await addVoiceLine(db, organizationId, userId, call.id, {
-      speaker: "eve",
-      text: reply,
-    })
-  const turn: VoiceTurn = { heard, reply, pending, answer, chat }
+  const turn = await takeVoiceTurn(
+    getDb(),
+    tenant,
+    String(id),
+    said,
+    await eveClient()
+  )
+  if ("error" in turn)
+    return Response.json(turn, { status: turn.error === "ended" ? 404 : 400 })
   return Response.json(turn)
 }

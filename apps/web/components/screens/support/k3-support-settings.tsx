@@ -41,7 +41,12 @@ export type SupportPolicy = {
   returns: boolean
   addressAfterShipping: boolean
   overLimit: "escalate" | "owner"
+  /** The knowledge folder Eve answers customers' questions from (C-14), or "none". */
+  helpFolder: string
 }
+
+/** A knowledge folder open to the whole workspace, that can hold the help articles. */
+export type HelpFolder = { id: string; name: string }
 
 export type SupportChannel = {
   id: string
@@ -61,6 +66,7 @@ export type TicketSystem = {
 
 export function SupportSettingsView({
   policy,
+  helpFolders = [],
   channels,
   tickets,
   saved,
@@ -75,6 +81,8 @@ export function SupportSettingsView({
   onRetry,
 }: {
   policy: SupportPolicy
+  /** The folders the help articles can come from. */
+  helpFolders?: readonly HelpFolder[]
   channels: readonly SupportChannel[]
   tickets: TicketSystem
   /** The last save went through. */
@@ -163,6 +171,23 @@ export function SupportSettingsView({
         type: "switch",
         checked: policy.addressAfterShipping,
         onChange: (addressAfterShipping) => set({ addressAfterShipping }),
+      },
+    },
+    {
+      id: "help",
+      label: t("help"),
+      description: t("helpDetail"),
+      control: {
+        type: "select",
+        value: policy.helpFolder,
+        options: [
+          { value: "none", label: t("helpNone") },
+          ...helpFolders.map((folder) => ({
+            value: folder.id,
+            label: folder.name,
+          })),
+        ],
+        onChange: (helpFolder) => set({ helpFolder }),
       },
     },
   ]
@@ -316,12 +341,12 @@ export function SupportSettingsView({
   )
 }
 
-/** The shape of the settings: the head with Save, the policy card of six rows, the channels and tickets beside it. */
+/** The shape of the settings: the head with Save, the policy card of seven rows, the channels and tickets beside it. */
 export function SupportSettingsSkeleton() {
   return (
     <ScreenPageSkeleton>
       <div className="grid items-start gap-6 lg:grid-cols-2">
-        <SkeletonCard rows={6} />
+        <SkeletonCard rows={7} />
         <div className="grid gap-6">
           <SkeletonCard rows={3} />
           <SkeletonCard rows={2} />

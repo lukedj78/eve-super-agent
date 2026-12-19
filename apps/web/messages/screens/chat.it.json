@@ -177,7 +177,29 @@
     "tokens": "{count} token",
     "continue": "Continua",
     "stop": "Fermati qui",
-    "confirm": "Lasciare che Eve vada oltre il limite d'uso?"
+    "confirm": "Lasciare che Eve vada oltre il limite d'uso?",
+    "activity": {
+      "title": "Attività",
+      "description": "Cosa ha fatto Eve in questa chat: quanto ha usato, il lavoro che ha affidato e ogni passo che ha fatto.",
+      "running": "Eve sta lavorando",
+      "usage": "Usato in questa chat",
+      "subtasks": "Sotto-attività",
+      "noSubtasks": "Nessuna sotto-attività",
+      "noSubtasksDescription": "Quando Eve affida una parte del lavoro a un aiutante o a uno strumento lungo, la trovi qui.",
+      "helper": "Agente aiutante",
+      "longTool": "Strumento lungo",
+      "steps": "{count, plural, =0 {Passi} one {1 passo} other {# passi}}",
+      "noSteps": "Ancora nessun passo",
+      "noStepsDescription": "Ogni strumento che Eve usa in questa chat compare qui, con il tempo che ha richiesto.",
+      "state": {
+        "running": "In corso",
+        "waiting": "Aspetta te",
+        "done": "Fatto",
+        "failed": "Non riuscito",
+        "stopped": "Fermato"
+      },
+      "underSecond": "Meno di 1 s"
+    }
   },
   "B12": {
     "title": "Salvo questo in memoria?",

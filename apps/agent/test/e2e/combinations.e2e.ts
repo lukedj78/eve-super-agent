@@ -12,12 +12,16 @@ import {
   listPageWatches,
   listPageWatchAlerts,
   listProposals,
+  listAudit,
   listTasks,
+  saveBrand,
   saveDrive,
+  saveIntegration,
   saveTenantSettings,
   schema,
   setAccess,
   setModule,
+  startVoiceCall,
   uploadToDrive,
   watchesDue,
 } from "@eve-super-agent/db"
@@ -25,6 +29,11 @@ import { eq } from "drizzle-orm"
 import { Client } from "eve/client"
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
 
+import {
+  takeVoiceTurn,
+  type VoiceSaid,
+  type VoiceTurn,
+} from "../../../web/lib/voice/turn.ts"
 import { checkWatch } from "../../agent/lib/page-watch-check.ts"
 import { APP_URL, createPeople, type Person, SECRET } from "./harness.ts"
 import { startAgent, startDatabase } from "./stack.ts"
@@ -45,6 +54,7 @@ let database: Awaited<ReturnType<typeof startDatabase>>
 let agent: Awaited<ReturnType<typeof startAgent>>
 let twilio: ReturnType<typeof fakeTwilio>
 let twilioBase = ""
+let gmail: ReturnType<typeof fakeGmail>
 let alice: Person // owner of Alpha
 let dave: Person // member of Alpha
 let bob: Person // owner of Beta
@@ -72,6 +82,38 @@ function fakeTwilio() {
   })
   return {
     texts,
+    async start() {
+      await new Promise<void>((resolve) =>
+        server.listen(0, "127.0.0.1", resolve)
+      )
+      return `http://127.0.0.1:${(server.address() as AddressInfo).port}`
+    },
+    stop: () => new Promise((resolve) => server.close(resolve)),
+  }
+}
+
+/** A stand-in for Gmail's API: keeps every email Eve sends, with the token it used. */
+function fakeGmail() {
+  const sent: { auth: string; email: string }[] = []
+  const server: Server = createServer((request, response) => {
+    let raw = ""
+    request.on("data", (chunk) => (raw += chunk))
+    request.on("end", () => {
+      response.setHeader("content-type", "application/json")
+      if (request.url === "/gmail/v1/users/me/messages/send") {
+        const { raw: email } = JSON.parse(raw) as { raw: string }
+        sent.push({
+          auth: request.headers.authorization ?? "",
+          email: Buffer.from(email, "base64url").toString("utf8"),
+        })
+        return response.end(JSON.stringify({ id: `sent-${sent.length}` }))
+      }
+      response.statusCode = 404
+      response.end("{}")
+    })
+  })
+  return {
+    sent,
     async start() {
       await new Promise<void>((resolve) =>
         server.listen(0, "127.0.0.1", resolve)
@@ -170,12 +212,46 @@ async function answerOnWeb(
   return JSON.stringify(await session.snapshot())
 }
 
+/** A voice call started by `person` in `workspace` (C1), as the call screen starts one. */
+async function startCall(person: Person, workspace: string) {
+  const tenant = { organizationId: workspace, userId: person.userId }
+  const id = await startVoiceCall(
+    database.db,
+    tenant.organizationId,
+    tenant.userId
+  )
+  const client = new Client({
+    baseUrl: agent.base,
+    headers: { cookie: person.cookie },
+  })
+  return {
+    id,
+    /** One thing said on the call, through the same turn the call's route takes; the turn, or why it was refused. */
+    say: (said: string | VoiceSaid) =>
+      takeVoiceTurn(
+        database.db,
+        tenant,
+        id,
+        typeof said === "string" ? { text: said } : said,
+        client
+      ),
+  }
+}
+
+/** A turn that was taken: what the call heard and Eve answered. */
+function taken(turn: Awaited<ReturnType<typeof takeVoiceTurn>>): VoiceTurn {
+  if ("error" in turn) throw new Error(`the turn was refused: ${turn.error}`)
+  return turn
+}
+
 const call = (name: string, input: unknown) =>
   `CALL ${JSON.stringify({ name, input })}`
 
 beforeAll(async () => {
   twilio = fakeTwilio()
   twilioBase = await twilio.start()
+  gmail = fakeGmail()
+  const gmailBase = await gmail.start()
   database = await startDatabase()
   const people = createPeople(database.db)
   alice = await people.signIn("alice@alpha.test")
@@ -217,6 +293,7 @@ beforeAll(async () => {
   agent = await startAgent({
     name: "combinations-eval",
     fixture: new URL("./combinations-agent.ts", import.meta.url),
+    teamModel: new URL("./team-model.ts", import.meta.url),
     databaseUrl: database.url,
     secret: SECRET,
     appUrl: APP_URL,
@@ -224,6 +301,7 @@ beforeAll(async () => {
       TWILIO_ACCOUNT_SID: "AC0test",
       TWILIO_AUTH_TOKEN: TWILIO_TOKEN,
       TWILIO_API_BASE_URL: twilioBase,
+      GOOGLE_API_BASE_URL: gmailBase,
     },
   })
 }, 180_000)
@@ -232,6 +310,89 @@ afterAll(async () => {
   await agent?.stop()
   await database?.stop()
   await twilio?.stop()
+  await gmail?.stop()
+})
+
+describe("C-1: web chat with voice, one memory for the call and the chat", () => {
+  it("remembers what the person says on a call, and the web chat recalls it, for them only", async () => {
+    const voice = await startCall(alice, alpha)
+    const saved = taken(
+      await voice.say(
+        call("memory__remember", {
+          text: "Alice's sister is called WREN-MARGOT",
+          category: "people",
+        })
+      )
+    )
+    expect(saved.reply).toMatch(/^results:.*"saved":true/)
+    expect(saved.pending).toBeNull()
+    // A new web chat, after the call: the fact is in what Eve was given before the turn.
+    const recalled = await web(alice, "RECALL WREN-MARGOT")
+    expect(recalled.text).toContain("Alice's sister is called WREN-MARGOT")
+    // Her colleague and another workspace's owner: nothing.
+    expect((await web(dave, "RECALL WREN-MARGOT")).text).toContain(
+      "remembered: nothing"
+    )
+    expect((await web(bob, "RECALL WREN-MARGOT")).text).toContain(
+      "remembered: nothing"
+    )
+    const [row] = await database.db
+      .select({ transcript: schema.voiceCall.transcript })
+      .from(schema.voiceCall)
+      .where(eq(schema.voiceCall.id, voice.id))
+    expect(row!.transcript.map((line) => line.speaker)).toEqual(["you", "eve"])
+  }, 90_000)
+
+  it("remembers in the web chat, and a call recalls it, for them only", async () => {
+    await web(
+      alice,
+      call("memory__remember", {
+        text: "Alice parks at KESTREL-GATE",
+        category: "work",
+      })
+    )
+    const voice = await startCall(alice, alpha)
+    const heard = taken(await voice.say("RECALL KESTREL-GATE"))
+    expect(heard.reply).toContain("Alice parks at KESTREL-GATE")
+    // A second thing said on the same call stays in the same chat, with the same memory.
+    const again = taken(await voice.say("RECALL KESTREL-GATE"))
+    expect(again.chat).toBe(heard.chat)
+    expect(again.reply).toContain("Alice parks at KESTREL-GATE")
+    const daves = await startCall(dave, alpha)
+    expect(taken(await daves.say("RECALL KESTREL-GATE")).reply).toBe(
+      "remembered: nothing"
+    )
+    const bobs = await startCall(bob, beta)
+    expect(taken(await bobs.say("RECALL KESTREL-GATE")).reply).toBe(
+      "remembered: nothing"
+    )
+  }, 90_000)
+
+  it("keeps a call's turns in the person's own chat, which nobody else can open or talk into", async () => {
+    const voice = await startCall(alice, alpha)
+    const turn = taken(await voice.say("What is on today, OSPREY-CALL?"))
+    expect(turn.reply).toContain("OSPREY-CALL")
+    // The call's chat is a web chat of hers: she reads it there, with what was said on the call.
+    const own = new Client({
+      baseUrl: agent.base,
+      headers: { cookie: alice.cookie },
+    }).sessions.attach(turn.chat!)
+    expect(JSON.stringify(await own.snapshot())).toContain("OSPREY-CALL")
+    // A colleague cannot read it, and cannot take a turn on her call by its id.
+    const theirs = new Client({
+      baseUrl: agent.base,
+      headers: { cookie: dave.cookie },
+    }).sessions.attach(turn.chat!)
+    await expect(theirs.snapshot()).rejects.toThrow()
+    const daveOnAlices = await takeVoiceTurn(
+      database.db,
+      { organizationId: alpha, userId: dave.userId },
+      voice.id,
+      { text: "RECALL WREN-MARGOT" },
+      new Client({ baseUrl: agent.base, headers: { cookie: dave.cookie } })
+    )
+    expect(daveOnAlices).toEqual({ error: "ended" })
+  }, 90_000)
 })
 
 describe("C-2 and C-9: one memory for the web and the person's texts", () => {
@@ -578,6 +739,189 @@ describe("C-3: the company drive read by text, with one writer", () => {
       "No file in the drive has that name"
     )
   }, 90_000)
+})
+
+describe("C-6: a marketing lead routes to its specialists, and every send waits for a yes", () => {
+  /** A job for a team member: one CALL line per tool it calls, in order. */
+  const job = (...lines: string[]) => lines.join("\n")
+  /** A job for the lead, who passes each part to one specialist. */
+  const lead = (...parts: [specialist: string, ...lines: string[]][]) =>
+    call("marketing", {
+      message: job(
+        ...parts.map(([specialist, ...lines]) =>
+          call(specialist, { message: job(...lines) })
+        )
+      ),
+    })
+  const drafts = (org: string) =>
+    database.db
+      .select()
+      .from(schema.contentDraft)
+      .where(eq(schema.contentDraft.organizationId, org))
+  const emailDraft = (subject: string) =>
+    call("save_draft", {
+      title: subject,
+      kind: "Email",
+      style: "Newsletter",
+      body: [{ kind: "paragraph", text: `${subject}: MARTEN-VOICE.` }],
+      review: null,
+    })
+  const send = (subject: string) =>
+    call("email_send", {
+      to: "list@customers.test",
+      subject,
+      body: `${subject}: MARTEN-VOICE, the workspace is live.`,
+    })
+
+  beforeAll(async () => {
+    await saveBrand(database.db, alpha, alice.userId, {
+      sections: [
+        {
+          id: "voice",
+          body: "Plain and warm. Say MARTEN-VOICE in every launch.",
+        },
+        { id: "words", body: "Say workspace, never tenant." },
+        { id: "audience", body: "Small teams." },
+        { id: "visual", body: "Yellow only on the main action." },
+      ],
+    })
+    await saveIntegration(database.db, SECRET, alpha, alice.userId, "gmail", {
+      account: "alice@alpha.test",
+      tokens: { access: "alice-gmail" },
+    })
+  }, 60_000)
+
+  it("the lead hands a post to the content writer by text, who reads the brand and saves a draft for the person", async () => {
+    await text(
+      ALICE_PHONE,
+      ALPHA_NUMBER,
+      lead([
+        "content",
+        call("read_brand", {}),
+        call("save_draft", {
+          title: "MARTEN launch",
+          kind: "Blog post",
+          style: "Announcement",
+          body: [
+            { kind: "paragraph", text: "MARTEN-VOICE: the workspace launch." },
+          ],
+          review: null,
+        }),
+      ])
+    )
+    // The lead's answer comes back by text with the specialist's: the brand it read and the draft's page.
+    const reply = await texted(ALICE_PHONE, /^task:.*save_draft/)
+    expect(reply).toContain("MARTEN-VOICE")
+    expect(reply).toMatch(/"page":"\/content\/[0-9a-f-]+"/)
+    const saved = await drafts(alpha)
+    expect(saved.map((d) => [d.title, d.createdBy])).toEqual([
+      ["MARTEN launch", alice.userId],
+    ])
+    expect(await drafts(beta)).toEqual([])
+  }, 120_000)
+
+  it("the lead writes nothing itself, and a specialist has only its own tools", async () => {
+    await text(
+      ALICE_PHONE,
+      ALPHA_NUMBER,
+      call("marketing", {
+        message: job(
+          call("save_draft", {
+            title: "Written by the lead",
+            kind: "Blog post",
+            style: "Announcement",
+            body: [{ kind: "paragraph", text: "No." }],
+            review: null,
+          }),
+          call("social", { message: job(send("From the social writer")) })
+        ),
+      })
+    )
+    const reply = await texted(ALICE_PHONE, /^task:/)
+    // Neither call ran: the lead has no save_draft, the social writer has no email_send.
+    expect(reply).toMatch(/"name":"save_draft","isError":true/)
+    expect(reply).toMatch(/"name":"email_send","isError":true/)
+    expect((await drafts(alpha)).map((d) => d.title)).not.toContain(
+      "Written by the lead"
+    )
+    expect(gmail.sent).toEqual([])
+  }, 120_000)
+
+  it("the email marketer's send waits for the person's yes on the web, which no one else can give", async () => {
+    await text(
+      ALICE_PHONE,
+      ALPHA_NUMBER,
+      lead([
+        "email",
+        call("read_brand", {}),
+        emailDraft("OTTER launch"),
+        send("OTTER launch"),
+      ])
+    )
+    // The approval of a specialist two levels down reaches the person's own conversation, and by text it is a link to
+    // the web, where they are signed in.
+    const link = await texted(ALICE_PHONE, `${APP_URL}/s/`)
+    expect(link).toContain("Opens in Eve on the web, signed in as you")
+    expect((await drafts(alpha)).map((d) => d.title)).toContain("OTTER launch")
+    expect(gmail.sent).toEqual([])
+    const sessionId = decodeURIComponent(/\/s\/(\S+)/.exec(link)![1]!)
+    const snapshot = JSON.stringify(
+      await new Client({
+        baseUrl: agent.base,
+        headers: { cookie: alice.cookie },
+      }).sessions
+        .attach(sessionId)
+        .snapshot()
+    )
+    expect(snapshot).toContain("list@customers.test")
+    const interactionId = [
+      ...snapshot.matchAll(/"interactionId":"([^"]+)"/g),
+    ].at(-1)![1]!
+    const asBob = new Client({
+      baseUrl: agent.base,
+      headers: { cookie: bob.cookie },
+    }).sessions.attach(sessionId)
+    await expect(
+      asBob.respond([{ interactionId, optionId: "approve" }])
+    ).rejects.toThrow()
+    expect(gmail.sent).toEqual([])
+    await answerOnWeb(link, alice, "approve")
+    const reply = await texted(ALICE_PHONE, /^task:.*email_send/)
+    expect(reply).toMatch(/"name":"email_send","isError":false/)
+    // Sent once, from Alice's own Gmail, exactly as she approved it.
+    expect(gmail.sent).toHaveLength(1)
+    expect(gmail.sent[0]!.auth).toBe("Bearer alice-gmail")
+    expect(gmail.sent[0]!.email).toContain("To: list@customers.test")
+    expect(gmail.sent[0]!.email).toContain(
+      "OTTER launch: MARTEN-VOICE, the workspace is live."
+    )
+    // The trail says Eve sent it for Alice, with her yes, though a specialist made the call.
+    let sends: unknown[] = []
+    for (let i = 0; i < 50 && sends.length === 0; i += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 200))
+      sends = (await listAudit(database.db, alpha, null))
+        .filter(
+          (e) => e.action === "agent.action" && e.params.action === "send"
+        )
+        .map((e) => [e.actorId, e.byAgent, e.params.what, e.params.approvedBy])
+    }
+    expect(sends).toEqual([[alice.userId, true, "Email send", "Person"]])
+  }, 120_000)
+
+  it("a no on the web sends nothing", async () => {
+    await text(
+      ALICE_PHONE,
+      ALPHA_NUMBER,
+      lead(["email", send("HERON follow-up")])
+    )
+    const link = await texted(ALICE_PHONE, `${APP_URL}/s/`)
+    await answerOnWeb(link, alice, "deny")
+    const reply = await texted(ALICE_PHONE, /^task:.*email_send/)
+    expect(reply).toMatch(/"name":"email_send","isError":true/)
+    expect(gmail.sent.map((s) => s.email).join("\n")).not.toContain(
+      "HERON follow-up"
+    )
+  }, 120_000)
 })
 
 describe("C-7: a watch set by text, its alert sent by text", () => {

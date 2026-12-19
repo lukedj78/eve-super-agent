@@ -1,5 +1,5 @@
 {
-  "id": "a178cbff-7c14-4cf0-90e6-52f4438b7737",
+  "id": "7f1dd608-6b25-49ea-a1b3-c293055906f9",
   "prevId": "05a916a3-e279-4e90-89f5-c0efb1a1f5f2",
   "version": "7",
   "dialect": "postgresql",
@@ -8346,6 +8346,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "help_folder_id": {
+          "name": "help_folder_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
         "updated_at": {
           "name": "updated_at",
           "type": "timestamp with time zone",
@@ -8367,6 +8373,19 @@
             "id"
           ],
           "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "support_settings_help_folder_id_knowledge_folder_id_fk": {
+          "name": "support_settings_help_folder_id_knowledge_folder_id_fk",
+          "tableFrom": "support_settings",
+          "tableTo": "knowledge_folder",
+          "columnsFrom": [
+            "help_folder_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
           "onUpdate": "no action"
         }
       },
@@ -9555,18 +9574,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "added_by": {
-          "name": "added_by",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "setup_started_at": {
-          "name": "setup_started_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
         "changed_at": {
           "name": "changed_at",
           "type": "timestamp with time zone",
@@ -9617,19 +9624,6 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "factory_repo_added_by_user_id_fk": {
-          "name": "factory_repo_added_by_user_id_fk",
-          "tableFrom": "factory_repo",
-          "tableTo": "user",
-          "columnsFrom": [
-            "added_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
           "onUpdate": "no action"
         }
       },
@@ -9734,24 +9728,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "repo": {
-          "name": "repo",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "started_by": {
-          "name": "started_by",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "resume_requested_at": {
-          "name": "resume_requested_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
         "started_at": {
           "name": "started_at",
           "type": "timestamp with time zone",
@@ -9781,33 +9757,6 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
-        },
-        "factory_run_ticket_idx": {
-          "name": "factory_run_ticket_idx",
-          "columns": [
-            {
-              "expression": "organization_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "repo",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "number",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
         }
       },
       "foreignKeys": {
@@ -9830,19 +9779,6 @@
           "tableTo": "user",
           "columnsFrom": [
             "answered_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        },
-        "factory_run_started_by_user_id_fk": {
-          "name": "factory_run_started_by_user_id_fk",
-          "tableFrom": "factory_run",
-          "tableTo": "user",
-          "columnsFrom": [
-            "started_by"
           ],
           "columnsTo": [
             "id"
@@ -9890,18 +9826,6 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true
-        },
-        "ref": {
-          "name": "ref",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "target": {
-          "name": "target",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": false
         },
         "state": {
           "name": "state",
@@ -9965,27 +9889,6 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
-        },
-        "factory_thread_ref_idx": {
-          "name": "factory_thread_ref_idx",
-          "columns": [
-            {
-              "expression": "organization_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "ref",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
         }
       },
       "foreignKeys": {
@@ -10042,12 +9945,6 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true
-        },
-        "task": {
-          "name": "task",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
         },
         "repo": {
           "name": "repo",
@@ -10110,12 +10007,6 @@
         "failure_code": {
           "name": "failure_code",
           "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "restart_requested_at": {
-          "name": "restart_requested_at",
-          "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
         },
@@ -10255,24 +10146,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": false
-        },
-        "published_ref": {
-          "name": "published_ref",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "published_version": {
-          "name": "published_version",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "published_at": {
-          "name": "published_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
         },
         "edited_at": {
           "name": "edited_at",

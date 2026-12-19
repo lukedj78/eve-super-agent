@@ -1269,6 +1269,40 @@ for (const colorScheme of ["light", "dark"] as const) {
       ).toBeVisible()
     })
 
+    test("the chat's activity panel (B2)", async ({ page }) => {
+      await signUp(page)
+      await page.goto("/en/chat")
+      const activity = B2.activity
+      // A new chat has nothing to show: no Activity until the first message.
+      await expect(
+        page.getByRole("button", { name: activity.title })
+      ).toBeHidden()
+      await send(page, "Hello")
+      await expect(page.getByText("You asked: Hello")).toBeVisible()
+      await page.getByRole("button", { name: activity.title }).click()
+      const sheet = page.getByRole("dialog", { name: activity.title })
+      await expect(sheet.getByText(activity.noSubtasks)).toBeVisible()
+      await expect(sheet.getByText(activity.noSteps)).toBeVisible()
+      await check(page, "the activity panel, nothing done yet")
+      await page.keyboard.press("Escape")
+      // A tool that worked and one that failed: two steps, the failed one says so.
+      await send(page, "SHOW chart")
+      await expect(page.getByText("Here it is.")).toBeVisible()
+      await send(page, "CHECK linen sets")
+      await expect(
+        page.getByText("· The stock service did not answer")
+      ).toBeVisible()
+      await page.getByRole("button", { name: activity.title }).click()
+      await expect(
+        sheet.getByRole("heading", { name: "2 steps" })
+      ).toBeVisible()
+      await expect(
+        sheet.getByText(activity.state.failed, { exact: true })
+      ).toBeVisible()
+      await expect(sheet.getByText(B2.notReported)).toBeVisible()
+      await check(page, "the activity panel with two steps")
+    })
+
     test("Eve's browser from the chat, its screen and the handoff", async ({
       page,
     }) => {
@@ -1732,6 +1766,40 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expect(
         page.getByText(/^Working · tested at/).filter({ visible: true })
       ).toBeVisible()
+      // Help articles (C-14): a folder of the knowledge base everyone in the workspace opens.
+      await page.goto("/en/knowledge")
+      await page.getByRole("button", { name: N1.upload }).click()
+      const upload = page.getByRole("dialog")
+      await upload.getByRole("tab", { name: N2.text }).click()
+      await upload.getByLabel(N2.textTitle).fill("Returns")
+      await upload
+        .getByLabel(N2.textBody, { exact: true })
+        .fill("Returns are free within 30 days of delivery.")
+      await upload.getByRole("button", { name: N2.addText }).click()
+      await expect(upload).toBeHidden()
+      await page
+        .getByRole("button", { name: N1.newFolder })
+        .filter({ visible: true })
+        .first()
+        .click()
+      const folder = page.getByRole("dialog")
+      await folder.getByLabel(N1.folderName).fill("Help centre")
+      await folder.getByRole("button", { name: N1.create }).click()
+      await expect(folder).toBeHidden()
+      await page.goto("/en/admin/support")
+      const help = page.getByRole("combobox", { name: K3.help })
+      await expect(help).toContainText(K3.helpNone)
+      await help.click()
+      await page.getByRole("option", { name: "Help centre" }).click()
+      await page.getByRole("button", { name: K3.save }).click()
+      await expect(
+        page.getByText(K3.savedTitle, { exact: true }).filter({ visible: true })
+      ).toBeVisible()
+      await page.reload()
+      await expect(page.getByRole("combobox", { name: K3.help })).toContainText(
+        "Help centre"
+      )
+      await check(page, "the support settings with help articles")
     })
 
     test("the capabilities page and the audit trail", async ({ page }) => {

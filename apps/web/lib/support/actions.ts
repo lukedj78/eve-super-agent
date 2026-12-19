@@ -115,6 +115,10 @@ export async function saveSupport(
           : {},
       ticketSystem: String(draft?.ticketSystem ?? ""),
       ticketTarget: String(draft?.ticketTarget ?? ""),
+      helpFolderId:
+        draft?.helpFolderId === undefined
+          ? undefined
+          : String(draft.helpFolderId),
     })
     await recordChange(tenant, {
       action: "support.saved",

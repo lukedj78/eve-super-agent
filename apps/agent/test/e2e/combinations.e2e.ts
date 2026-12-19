@@ -5,14 +5,19 @@ import {
   addDataRole,
   addDocument,
   createPage,
+  getDrive,
   getPage,
+  holdDrive,
   indexDocument,
   listProposals,
   listTasks,
+  saveDrive,
   saveTenantSettings,
   schema,
   setAccess,
+  uploadToDrive,
 } from "@eve-super-agent/db"
+import { eq } from "drizzle-orm"
 import { Client } from "eve/client"
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
 
@@ -500,5 +505,71 @@ describe("C-8: the tasks Eve adds are the ones the tasks page and its API read",
     expect(
       (await listTasks(database.db, beta)).map((task) => task.title)
     ).not.toContain("Renew the PUFFIN-DOMAIN")
+  }, 90_000)
+})
+
+describe("C-3: the company drive read by text, with one writer", () => {
+  const original = async (fileId: string) => {
+    const [blob] = await database.db
+      .select({ bytes: schema.driveBlob.bytes })
+      .from(schema.driveBlob)
+      .where(eq(schema.driveBlob.fileId, fileId))
+    return new TextDecoder().decode(blob!.bytes)
+  }
+
+  it("reads the drive by text, writes only Eve's copy, and a person's save is the only way into the drive", async () => {
+    await uploadToDrive(database.db, alpha, alice.userId, {
+      name: "handbook.md",
+      mimeType: "text/markdown",
+      bytes: new TextEncoder().encode("Expenses are filed by GANNET-FRIDAY"),
+    })
+    const fileId = (await getDrive(database.db, alpha)).files.find(
+      (f) => f.name === "handbook.md"
+    )!.id
+    // Any member reads it by text.
+    await text(
+      DAVE_PHONE,
+      DAVE_NUMBER,
+      call("drive_files", { action: "read", name: "handbook.md" })
+    )
+    expect(await texted(DAVE_PHONE, /^results:/)).toContain("GANNET-FRIDAY")
+    // Eve's change lands in its copy: Eve reads it back, the drive's own file is the snapshot, unchanged.
+    await text(
+      ALICE_PHONE,
+      ALPHA_NUMBER,
+      call("drive_files", {
+        action: "write",
+        name: "handbook.md",
+        content: "Expenses are filed by GANNET-MONDAY",
+        mimeType: "text/markdown",
+      })
+    )
+    expect(await texted(ALICE_PHONE, /^results:/)).toContain('"written":true')
+    expect(await original(fileId)).toBe("Expenses are filed by GANNET-FRIDAY")
+    expect(
+      (await getDrive(database.db, alpha)).files.find(
+        (f) => f.name === "handbook.md"
+      )?.state
+    ).toBe("changed")
+    // One writer: while a save holds the drive, another save changes nothing.
+    await holdDrive(database.db, alpha, new Date())
+    expect(await saveDrive(database.db, alpha)).toEqual({ state: "busy" })
+    expect(await original(fileId)).toBe("Expenses are filed by GANNET-FRIDAY")
+    await holdDrive(database.db, alpha, null)
+    // A person saves from the Files page: now the drive has Eve's version.
+    expect(await saveDrive(database.db, alpha)).toEqual({
+      state: "saved",
+      files: 1,
+    })
+    expect(await original(fileId)).toBe("Expenses are filed by GANNET-MONDAY")
+    // Another workspace's owner, by text: no such file.
+    await text(
+      BOB_PHONE,
+      BETA_NUMBER,
+      call("drive_files", { action: "read", name: "handbook.md" })
+    )
+    expect(await texted(BOB_PHONE, /^results:/)).toContain(
+      "No file in the drive has that name"
+    )
   }, 90_000)
 })

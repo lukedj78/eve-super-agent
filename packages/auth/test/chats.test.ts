@@ -1,5 +1,8 @@
 import {
+  chatDevice,
   chatTotals,
+  chosenChatDevice,
+  createBrowserSession,
   getChat,
   getSharedChat,
   isChatShared,
@@ -139,6 +142,56 @@ describe("conversations", () => {
     })
     expect((await getChat(ctx.db, alpha, "s-1"))?.owner).toBe("Alice Park")
     expect(await getChat(ctx.db, beta, "s-1")).toBeNull()
+  })
+
+  it("keeps the device a chat chose first, for its person only, and starts the browser with it (B1)", async () => {
+    // Never chosen: nothing to show, and the browser reads auto.
+    await recordChat(ctx.db, alpha, alice, "chat-device-none", { title: "x" })
+    expect(
+      await chosenChatDevice(ctx.db, alpha, alice, "chat-device-none")
+    ).toBeNull()
+    expect(await chatDevice(ctx.db, alpha, alice, "chat-device-none")).toBe(
+      "auto"
+    )
+    // Chosen with the first message, then fixed: a later choice changes nothing.
+    await recordChat(ctx.db, alpha, alice, "chat-device", {
+      title: "Book a table",
+      sent: true,
+      device: "browser",
+    })
+    await recordChat(ctx.db, alpha, alice, "chat-device", {
+      sent: true,
+      device: "desktop",
+    })
+    expect(await chatDevice(ctx.db, alpha, alice, "chat-device")).toBe(
+      "browser"
+    )
+    // A value that is not a device is ignored.
+    await recordChat(ctx.db, alpha, alice, "chat-device-odd", {
+      device: "phone" as never,
+    })
+    expect(
+      await chosenChatDevice(ctx.db, alpha, alice, "chat-device-odd")
+    ).toBeNull()
+    // Someone else, or another workspace, reads auto and changes nothing.
+    expect(await chatDevice(ctx.db, alpha, bob, "chat-device")).toBe("auto")
+    expect(await chatDevice(ctx.db, beta, alice, "chat-device")).toBe("auto")
+    expect(
+      await recordChat(ctx.db, beta, bob, "chat-device", { device: "desktop" })
+    ).toBe(false)
+    expect(await chatDevice(ctx.db, alpha, alice, "chat-device")).toBe(
+      "browser"
+    )
+    // The browser session started from the chat carries the choice.
+    const id = await createBrowserSession(ctx.db, alpha, alice, {
+      title: "Book a table",
+      devicePreference: await chatDevice(ctx.db, alpha, alice, "chat-device"),
+    })
+    const [row] = await ctx.db
+      .select({ devicePreference: schema.browserSession.devicePreference })
+      .from(schema.browserSession)
+      .where(eq(schema.browserSession.id, id))
+    expect(row?.devicePreference).toBe("browser")
   })
 
   it("shares a frozen copy only by its owner, inside its workspace, until it is stopped", async () => {

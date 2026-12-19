@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto"
 
-import { and, asc, eq, isNotNull, sql } from "drizzle-orm"
+import { and, asc, desc, eq, isNotNull, sql } from "drizzle-orm"
 
 import type { Db } from "./client.ts"
 import { user } from "./schema/auth.ts"
@@ -57,8 +57,22 @@ export async function recordCodeRun(
     checks?: CodeCheckRecord[]
     failure?: string | null
     startedAt?: Date
+    /** The investigation it starts from (C-4): it must be this workspace's. */
+    investigationId?: string | null
   }
 ): Promise<string> {
+  if (input.investigationId) {
+    const [found] = await db
+      .select({ id: investigation.id })
+      .from(investigation)
+      .where(
+        and(
+          eq(investigation.organizationId, organizationId),
+          eq(investigation.id, String(input.investigationId))
+        )
+      )
+    if (!found) throw new Error("No investigation in this workspace has that id.")
+  }
   const id = randomUUID()
   await db.insert(codeRun).values({
     id,
@@ -77,8 +91,36 @@ export async function recordCodeRun(
     checks: input.checks ?? [],
     failure: input.failure ?? null,
     startedAt: input.startedAt ?? new Date(),
+    investigationId: input.investigationId ?? null,
   })
   return id
+}
+
+/** The coding tasks started from an investigation (C-4), the newest first, for its page. */
+export async function listInvestigationCodeRuns(
+  db: Db,
+  organizationId: string,
+  investigationId: string
+): Promise<
+  Pick<CodeRunRecord, "id" | "title" | "repo" | "status" | "pullRequest">[]
+> {
+  return db
+    .select({
+      id: codeRun.id,
+      title: codeRun.title,
+      repo: codeRun.repo,
+      status: codeRun.status,
+      pullRequest: codeRun.pullRequest,
+    })
+    .from(codeRun)
+    .where(
+      and(
+        eq(codeRun.organizationId, organizationId),
+        eq(codeRun.investigationId, String(investigationId))
+      )
+    )
+    .orderBy(desc(codeRun.startedAt))
+    .limit(20)
 }
 
 /** Who may change a coding task: the person who started it, or an admin of the workspace. */

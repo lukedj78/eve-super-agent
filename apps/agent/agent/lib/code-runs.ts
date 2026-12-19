@@ -3,6 +3,7 @@ import {
   getCodeRun,
   getDb,
   getFactoryRepo,
+  getInvestigation,
   listFactoryRepos,
   recordCodeRun,
   recordFactoryPullRequest,
@@ -90,7 +91,13 @@ async function tokenFor(caller: TenantCaller, repo: string): Promise<string> {
 export async function startCodeRun(
   caller: TenantCaller,
   sessionId: string | null,
-  input: { repo: string; title: string; task: string; context?: string }
+  input: {
+    repo: string
+    title: string
+    task: string
+    context?: string
+    investigationId?: string
+  }
 ): Promise<{ run: CodeRunRecord; sandbox: CodeSandbox }> {
   const db = getDb()
   const repos = await listFactoryRepos(db, caller.tenantId)
@@ -114,8 +121,30 @@ export async function startCodeRun(
     model: "Eve",
     status: "running",
     steps: [{ title: `Clone ${repo.name}`, status: "running" }],
+    investigationId: input.investigationId ?? null,
   })
   return { ...(await cloneInto(caller, id, token)) }
+}
+
+/**
+ * What an investigation found (C-4), as the coding task's context: the question, the conclusion and the evidence that
+ * supports it. Null when the workspace has no such investigation, or it has not concluded yet: a fix starts from a cause.
+ */
+export async function investigationContext(
+  caller: TenantCaller,
+  id: string
+): Promise<string | null> {
+  const found = await getInvestigation(getDb(), caller.tenantId, String(id))
+  if (!found || found.status !== "done" || !found.conclusion) return null
+  const supports = found.evidence.filter((item) => item.state === "supports")
+  return [
+    `From the investigation "${found.question}" (/investigate/${found.id}):`,
+    `Conclusion (${found.conclusion.confidence} confidence): ${found.conclusion.text}`,
+    `Next: ${found.conclusion.next}`,
+    ...(supports.length
+      ? ["Evidence:", ...supports.map((item) => `- ${item.source}: ${item.finding}`)]
+      : []),
+  ].join("\n")
 }
 
 /** Clones the task's repository into a new sandbox on its branch: at the start, and when it runs again. */

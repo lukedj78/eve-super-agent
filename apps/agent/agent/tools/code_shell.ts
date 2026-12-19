@@ -4,6 +4,7 @@ import { z } from "zod"
 import { askFor } from "../lib/approval-policy"
 import { addStep, codeCaller, codeFailure, workingRun } from "../lib/code-runs"
 import { createFence } from "../lib/guards"
+import { isMergeCommand, MERGE_REFUSAL } from "../lib/no-merge"
 
 // A command in a coding task's sandbox (E4), at the repository's root: what Eve runs is a step on the task's page. The
 // sandbox is the task's own and holds nothing of the workspace but the repository, so a command follows the rule for
@@ -25,6 +26,9 @@ export default defineDynamic(async (ctx) => {
     async execute({ id, step, command }) {
       try {
         const { run, sandbox } = await workingRun(caller, id)
+        // C-4: Eve opens pull requests and never merges one, nor pushes to the default branch.
+        if (isMergeCommand(command))
+          return { ok: false as const, error: MERGE_REFUSAL }
         const result = await sandbox.run(command)
         await addStep(caller, run, {
           title: step,

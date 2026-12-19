@@ -58,6 +58,11 @@ export const codeRun = pgTable(
     title: text("title").notNull(),
     /** What the person asked for, in their words: a run again starts from it. */
     task: text("task"),
+    /** The investigation it was started from (C-4), to go back to it; null when started from a request alone. */
+    investigationId: text("investigation_id").references(
+      () => investigation.id,
+      { onDelete: "set null" }
+    ),
     repo: text("repo").notNull(),
     branch: text("branch").notNull(),
     model: text("model").notNull(),
@@ -90,6 +95,7 @@ export const codeRun = pgTable(
       table.organizationId,
       table.startedAt
     ),
+    index("code_run_investigation_idx").on(table.investigationId),
     check(
       "code_run_status_check",
       sql`${table.status} in ('running', 'done', 'failed')`

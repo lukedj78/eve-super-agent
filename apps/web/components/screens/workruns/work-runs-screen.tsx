@@ -24,12 +24,14 @@ export function CodeRunScreen({
   canChange,
   pullRequestUrl,
   chatHref,
+  investigationHref,
 }: {
   id: string
   run: CodeRun
   canChange: boolean
   pullRequestUrl?: string
   chatHref: string
+  investigationHref?: string
 }) {
   const router = useRouter()
   const [, startTransition] = useTransition()
@@ -46,6 +48,7 @@ export function CodeRunScreen({
       onRestart={() => change(restartCodeTask)}
       onMarkReady={() => change(markCodeTaskReady)}
       onOpenChat={() => router.push(chatHref)}
+      investigationHref={investigationHref}
       onOpenPullRequest={
         pullRequestUrl
           ? () => window.open(pullRequestUrl, "_blank", "noopener")

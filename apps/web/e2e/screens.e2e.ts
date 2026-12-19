@@ -2187,6 +2187,13 @@ for (const colorScheme of ["light", "dark"] as const) {
         page.getByText("src/pricing/round.ts", { exact: true })
       ).toBeVisible()
       await check(page, "a coding task")
+      // C-4: it was started from an investigation, and opens it.
+      await expect(
+        page.getByText("Why were checkout totals off by a few cents?")
+      ).toBeVisible()
+      await page.getByRole("link", { name: E4.openInvestigation }).click()
+      await expect(page).toHaveURL(`/en/investigate/${ids.investigation}`)
+      await page.goto(`/en/code/${ids.code}`)
       await page.getByRole("button", { name: E4.markReady }).click()
       await expect(badge(page, E4.prState.open)).toBeVisible()
       await page.getByRole("button", { name: E4.stop }).click()
@@ -2199,10 +2206,13 @@ for (const colorScheme of ["light", "dark"] as const) {
       await page.goto(`/en/investigate/${ids.investigation}`)
       await expect(
         page.getByRole("heading", {
-          name: "Why did signups drop on December 9?",
+          name: "Why were checkout totals off by a few cents?",
           level: 1,
         })
       ).toBeVisible()
+      // C-4: the coding task started from it, with its pull request (marked ready above); Open goes to its page.
+      await expect(page.getByText(E6.fixesTitle, { exact: true })).toBeVisible()
+      await expect(page.getByText("acme/web · #483 · Open")).toBeVisible()
       await expect(
         page
           .getByRole("main")
@@ -2215,6 +2225,15 @@ for (const colorScheme of ["light", "dark"] as const) {
       expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
         page.url()
       )
+      await page
+        .getByRole("link", {
+          name: E6.openFix.replace(
+            "{title}",
+            "Round prices in cents at checkout"
+          ),
+        })
+        .click()
+      await expect(page).toHaveURL(`/en/code/${ids.code}`)
 
       await page.goto(`/en/content/${ids.draft}`)
       await expect(

@@ -35,7 +35,9 @@
     "area": "Work",
     "title": "Code run",
     "someone": "Someone",
-    "stopped": "Stopped by a person before it finished. Run it again to start over on the same branch."
+    "stopped": "Stopped by a person before it finished. Run it again to start over on the same branch.",
+    "investigation": "Investigation",
+    "openInvestigation": "Open the investigation"
   },
   "E5": {
     "description": "Run {number} · from {source} · started {when}",
@@ -123,7 +125,12 @@
     "someone": "Someone",
     "copied": "Link copied",
     "checkedAt": "checked {when}",
-    "triedAt": "tried {when}"
+    "triedAt": "tried {when}",
+    "fixesTitle": "Fix in code",
+    "fixesDescription": "{count, plural, one {The coding task Eve started from this investigation.} other {The # coding tasks Eve started from this investigation.}}",
+    "fixPullRequest": "{repo} · #{number} · {state}",
+    "open": "Open",
+    "openFix": "Open {title}"
   },
   "E7": {
     "approvalText": "This question needs the whole orders table, so the query costs more than usual. I'll run it once you approve.",

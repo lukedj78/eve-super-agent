@@ -35,7 +35,9 @@
     "area": "Lavoro",
     "title": "Esecuzione di codice",
     "someone": "Qualcuno",
-    "stopped": "Fermata da una persona prima della fine. Rilanciala per ricominciare sullo stesso branch."
+    "stopped": "Fermata da una persona prima della fine. Rilanciala per ricominciare sullo stesso branch.",
+    "investigation": "Indagine",
+    "openInvestigation": "Apri l'indagine"
   },
   "E5": {
     "description": "Esecuzione {number} · da {source} · avviata {when}",
@@ -123,7 +125,12 @@
     "someone": "Qualcuno",
     "copied": "Link copiato",
     "checkedAt": "controllata {when}",
-    "triedAt": "provata {when}"
+    "triedAt": "provata {when}",
+    "fixesTitle": "Correzione nel codice",
+    "fixesDescription": "{count, plural, one {Il lavoro sul codice che Eve ha avviato da questa indagine.} other {I # lavori sul codice che Eve ha avviato da questa indagine.}}",
+    "fixPullRequest": "{repo} · #{number} · {state}",
+    "open": "Apri",
+    "openFix": "Apri {title}"
   },
   "E7": {
     "approvalText": "Per rispondere serve tutta la tabella degli ordini, quindi la query costa più del solito. La eseguo quando approvi.",

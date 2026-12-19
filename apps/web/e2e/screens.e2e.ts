@@ -1269,7 +1269,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       await send(page, "PROVIDERS none")
       await expect(page.getByText('Done: {"provider":"none"}')).toBeVisible()
       await page.goto("/en/chat")
-      await expect(page.getByText(B11.title)).toBeVisible()
+      await expect(page.getByRole("main").getByText(B11.title)).toBeVisible()
       const field = page.getByRole("textbox", { name: en.Chat.composer.label })
       await expect(field).toBeDisabled()
       await expect(field).toHaveAttribute("placeholder", B11.placeholder)
@@ -1287,7 +1287,7 @@ for (const colorScheme of ["light", "dark"] as const) {
         route.fulfill({ status: 503, body: "down" })
       )
       await page.goto("/en/chat")
-      await expect(page.getByText(B11.title)).toBeVisible()
+      await expect(page.getByRole("main").getByText(B11.title)).toBeVisible()
       await expect(
         page.getByRole("textbox", { name: en.Chat.composer.label })
       ).toBeDisabled()

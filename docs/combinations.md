@@ -7,10 +7,10 @@ Texts stand in for Telegram, iMessage and WhatsApp: they are the non-Slack chat 
 
 | # | Combination | Status | Test |
 |---|---|---|---|
-| C-1 | Web chat with voice | Missing: there is no voice module yet (M-4) | none |
+| C-1 | Web chat with voice | Partly: a call's turns reach Eve as chat messages and its approvals are answered by word or tap; memory shared between a call and the chat is not tested yet | `apps/web/e2e/screens.e2e.ts` «the voice call page» |
 | C-2 | One memory for web and texts | Tested | `combinations.e2e.ts` C-2 and C-9 |
 | C-3 | Drive snapshot and cited answers | Tested: drive by text, Eve writes only its copy, one save at a time; citations by text in C-13 | `combinations.e2e.ts` C-3, C-13 |
-| C-4 | Incident, coding run, factory PR | Missing: no coding run or factory station yet (M-5). The webhook alert and the investigation exist | `webhooks.e2e.ts` (H9), `tools.e2e.ts` (E6) for the parts that exist |
+| C-4 | Incident, coding run, factory PR | Missing: the factory's pages and records exist, but Eve does not start a coding run from an investigation yet (M-5). The webhook alert and the investigation exist | `webhooks.e2e.ts` (H9), `tools.e2e.ts` (E6) for the parts that exist |
 | C-5 | Answers as catalogue cards | Tested | `combinations.e2e.ts` C-5 |
 | C-6 | Marketing team, CMS and email, approvals on every send | Partly: brand proposals and email send with approval exist; no lead that routes to specialists and no CMS publish yet (M-9) | `context.e2e.ts` (F8), `apps.e2e.ts` (email after a yes) |
 | C-7 | Commerce watches, browser handoff, spend approval | Partly: watches, handoff and the purchase checked against the approved total exist on the web; a watch cannot be set from a chat and its alert is not sent on a channel yet (M-10) | `watches.e2e.ts`, `browser.e2e.ts` |
@@ -24,4 +24,4 @@ Texts stand in for Telegram, iMessage and WhatsApp: they are the non-Slack chat 
 | C-15 | Marketing draws on wiki pages, publishing needs approval | Tested | `combinations.e2e.ts` C-15 and C-16 |
 | C-16 | Incident reads runbooks from the wiki | Tested | `combinations.e2e.ts` C-15 and C-16 |
 
-Paths are under `apps/agent/test/e2e/`.
+Paths are under `apps/agent/test/e2e/` unless they say otherwise.

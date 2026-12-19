@@ -691,8 +691,11 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expect(
         page.getByRole("heading", { name: H10.title, exact: true })
       ).toBeVisible()
-      // A new workspace has no Slack: the page says so and stays usable.
-      await expect(page.getByText(H10.blocked.slack.title)).toBeVisible()
+      // A new workspace has no Slack: the page says so and stays usable. Read in the page's main region: while Next streams
+      // the page in, its HTML waits in a hidden copy outside it for a moment, and a page-wide match finds both.
+      await expect(
+        page.getByRole("main").getByText(H10.blocked.slack.title)
+      ).toBeVisible()
       await expect(page.getByText(H10.emptyTitle).first()).toBeVisible()
       await check(page, "watched channels, empty")
       await page.getByRole("button", { name: H10.watch }).first().click()
@@ -2534,7 +2537,9 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expect(
         page.getByRole("heading", { name: F6.title, exact: true })
       ).toBeVisible()
-      await expect(page.getByText(F6.emptyTitle)).toBeVisible()
+      await expect(
+        page.getByRole("main").getByText(F6.emptyTitle)
+      ).toBeVisible()
       await check(page, "sources with no source")
       await page.getByRole("button", { name: F6.add }).first().click()
       const dialog = page.getByRole("dialog")

@@ -4,6 +4,7 @@ import {
   SharedSessionSkeleton,
   SharedSessionView,
 } from "@/components/screens/chat/b4-shared-session"
+import { UsageLimitView } from "@/components/screens/chat/b2-usage-limit"
 import { MessagePartsView } from "@/components/screens/chat/b5-message-parts"
 import { ApprovalCardView } from "@/components/screens/chat/b6-approval-card"
 import { ConnectPromptView } from "@/components/screens/chat/b7-connect-prompt"
@@ -44,11 +45,12 @@ import {
   RESULTS,
   SHARED_COPY,
   SHARED_SESSION,
+  USAGE_LIMIT,
 } from "../fixtures/chat"
 import type { BoardArea } from "../registry"
 
 // The boards of area B drawn by the app. B1, B2 and B3 (new chat, conversation, history) are rebuilt with the chat
-// itself (components/chat) and are not drawn here. Every component is drawn in the conversation it appears in.
+// itself (components/chat) and are not drawn here, except B2's usage limit, a card in the conversation. Every component is drawn in the conversation it appears in.
 
 const noop = () => {}
 
@@ -56,6 +58,28 @@ export const CHAT: BoardArea = {
   key: "chat",
   label: "B · Chat components",
   entries: [
+    {
+      id: "B2",
+      panel: true,
+      title: "Conversation: usage limit reached",
+      area: "chat",
+      route: "/chat/[id]",
+      nav: "chat",
+      crumbs: ["Chat", "Support tickets by topic"],
+      states: ["ready", "extra-continued", "extra-stopped"],
+      render: (state) => (
+        <UsageLimitView
+          ask={USAGE_LIMIT}
+          stage={
+            state === "extra-continued"
+              ? "continued"
+              : state === "extra-stopped"
+                ? "stopped"
+                : "waiting"
+          }
+        />
+      ),
+    },
     {
       id: "B4",
       panel: true,

@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm"
 
 import type { Db } from "./client.ts"
-import { providerKey } from "./schema/providers.ts"
+import { modelProviderStatus, providerKey } from "./schema/providers.ts"
 import { tenantSettings } from "./schema/tenant.ts"
 import { openSecret, sealSecret } from "./secrets.ts"
 
@@ -317,4 +317,74 @@ export function providerCheckOutcome(
   if (status === 401 || status === 403) return "rejected"
   if (provider === "google" && status === 400) return "rejected"
   return "unreachable"
+}
+
+/** The deployment's own providers (T-21): Anthropic with the server's key, the Vercel AI Gateway, OpenCode Go. */
+export const DEPLOYMENT_MODEL_PROVIDERS = [
+  "anthropic",
+  "gateway",
+  "opencode-go",
+] as const
+export type DeploymentModelProvider =
+  (typeof DEPLOYMENT_MODEL_PROVIDERS)[number]
+export type ProviderSkipReason = "missing" | "refused"
+
+export type ModelProviderStatus = {
+  /** The provider the agent answers through; null when none can. */
+  provider: DeploymentModelProvider | null
+  /** The providers passed over before it, in order, and why. */
+  skipped: { provider: DeploymentModelProvider; reason: ProviderSkipReason }[]
+  updatedAt: Date
+}
+
+const isDeploymentProvider = (
+  value: unknown
+): value is DeploymentModelProvider =>
+  typeof value === "string" &&
+  (DEPLOYMENT_MODEL_PROVIDERS as readonly string[]).includes(value)
+
+/** Keeps how the agent reaches its models now. Names and reasons only. */
+export async function saveModelProviderStatus(
+  db: Db,
+  status: Omit<ModelProviderStatus, "updatedAt">
+): Promise<void> {
+  const skipped = status.skipped
+    .filter(
+      (s) =>
+        isDeploymentProvider(s.provider) &&
+        (s.reason === "missing" || s.reason === "refused")
+    )
+    .map((s) => ({ provider: s.provider, reason: s.reason }))
+  const provider = isDeploymentProvider(status.provider)
+    ? status.provider
+    : null
+  await db
+    .insert(modelProviderStatus)
+    .values({ id: "deployment", provider, skipped, updatedAt: new Date() })
+    .onConflictDoUpdate({
+      target: modelProviderStatus.id,
+      set: { provider, skipped, updatedAt: new Date() },
+    })
+}
+
+/** How the agent last reached its models, or null before its first answer. */
+export async function getModelProviderStatus(
+  db: Db
+): Promise<ModelProviderStatus | null> {
+  const [row] = await db
+    .select()
+    .from(modelProviderStatus)
+    .where(eq(modelProviderStatus.id, "deployment"))
+    .limit(1)
+  if (!row) return null
+  return {
+    provider: isDeploymentProvider(row.provider) ? row.provider : null,
+    skipped: row.skipped.flatMap((s) =>
+      isDeploymentProvider(s.provider) &&
+      (s.reason === "missing" || s.reason === "refused")
+        ? [{ provider: s.provider, reason: s.reason as ProviderSkipReason }]
+        : []
+    ),
+    updatedAt: row.updatedAt,
+  }
 }

@@ -120,6 +120,20 @@
       "notAllowed": "Only owners and admins can manage model providers.",
       "notWorking": "Only a provider whose key works can be chosen.",
       "noSecret": "Keys can't be saved yet: the server has no secret to encrypt them with."
+    },
+    "deployment": {
+      "names": {
+        "anthropic": "Anthropic",
+        "gateway": "Vercel AI Gateway",
+        "opencode-go": "OpenCode Go"
+      },
+      "missing": "{name} has no key on the server.",
+      "refused": "{name} refused the server's key.",
+      "fallbackTitle": "Eve's own models are answering through {name}",
+      "fallbackDescription": "{why} Eve moved on to the next provider, so jobs on Eve's own models keep running. Whoever runs the app can replace the key where it is deployed.",
+      "noneTitle": "Eve's own models can't answer",
+      "noneDescription": "{why} Jobs on Eve's own models fail until whoever runs the app sets a working key where it is deployed, or a job is sent to a provider of yours that works.",
+      "noneEmpty": "No provider is set where the app is deployed. Jobs on Eve's own models fail until whoever runs the app sets a key, or a job is sent to a provider of yours that works."
     }
   },
   "H4": {

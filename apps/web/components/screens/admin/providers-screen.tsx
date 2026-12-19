@@ -15,6 +15,7 @@ import { ConfirmDialog } from "../memory/memory-parts"
 import {
   ProviderKeyDialog,
   ProvidersView,
+  type DeploymentStatus,
   type Provider,
   type ProvidersNotice,
   type Routing,
@@ -32,10 +33,12 @@ type Change =
 export function ProvidersScreen({
   providers,
   routing,
+  deployment,
   addable,
 }: {
   providers: Provider[]
   routing: Routing[]
+  deployment: DeploymentStatus | null
   addable: { id: string; name: string }[]
 }) {
   const t = useTranslations("Screens.H3")
@@ -93,6 +96,7 @@ export function ProvidersScreen({
       <ProvidersView
         providers={shown.providers}
         routing={shown.routing}
+        deployment={deployment}
         notice={notice}
         failure={failure}
         onAdd={addable.length ? () => setDialog({}) : undefined}

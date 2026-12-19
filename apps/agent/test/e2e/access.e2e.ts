@@ -296,10 +296,11 @@ describe("who can use Eve (H8)", () => {
     expect(await reply(thread, "may read")).toContain(
       '\\"level\\":\\"approve\\"'
     )
-    // The conversation is Bob's, on Slack, with its first words and its usage (B17, B4).
+    // The conversation is Bob's, on Slack, with its first words and its usage (B17, B4). Its row is written when the
+    // turn starts and its usage when the turn ends: wait for both.
     const deadline = Date.now() + 10_000
     let found: Awaited<ReturnType<typeof listChats>>[number] | undefined
-    while (!found && Date.now() < deadline) {
+    while (!found?.tokens && Date.now() < deadline) {
       found = (
         await listChats(
           database.db,
@@ -307,7 +308,8 @@ describe("who can use Eve (H8)", () => {
           "slack"
         )
       )[0]
-      if (!found) await new Promise((resolve) => setTimeout(resolve, 200))
+      if (!found?.tokens)
+        await new Promise((resolve) => setTimeout(resolve, 200))
     }
     expect(found).toMatchObject({ channel: "slack", messages: 1 })
     expect(found!.title).toContain("ACCESS")

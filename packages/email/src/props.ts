@@ -41,6 +41,34 @@ export function accessCodeProps(
   }
 }
 
+/**
+ * The code a customer types in their chat with a business (I9), so Eve shows them their orders: the same email as the
+ * access code, in the words of that chat. `business` is the workspace's name, as the chat shows it.
+ */
+export function customerCodeProps(
+  locale: EmailLocale,
+  to: Recipient,
+  code: string,
+  business: string
+): AccessCodeEmailProps & { subject: string } {
+  const t = translator(locale, "Email.customerCode")
+  return {
+    locale,
+    code,
+    subject: t("subject", { code, business }),
+    layout: layoutCopy(locale),
+    copy: {
+      preview: t("preview", { business }),
+      heading: t("heading"),
+      greeting: greetingOf(locale, to.name),
+      intro: t("intro", { business }),
+      validity: t("validity"),
+      ignore: t("ignore", { business }),
+      footer: t("footer", { business, email: to.email }),
+    },
+  }
+}
+
 /** The welcome email: `url` is the chat. */
 export function welcomeProps(
   locale: EmailLocale,

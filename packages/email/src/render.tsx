@@ -7,6 +7,7 @@ import WorkspaceInviteEmail from "../emails/workspace-invite.tsx"
 import { type EmailLocale, translator } from "./i18n.ts"
 import {
   accessCodeProps,
+  customerCodeProps,
   type DigestInput,
   type Recipient,
   weeklyDigestProps,
@@ -36,6 +37,20 @@ export async function renderAccessCodeEmail(
   code: string
 ): Promise<RenderedEmail> {
   const { subject, ...props } = accessCodeProps(locale, to, code)
+  const html = await render(<AccessCodeEmail {...props} />)
+  const c = props.copy
+  const text = `${c.greeting}\n\n${c.intro}\n\n${code}\n${c.validity}\n\n${c.ignore}\n\n${c.footer}\n`
+  return { to: to.email, subject, html, text }
+}
+
+/** The customer's code (I9): written like the access code, the code on its own line in the text. */
+export async function renderCustomerCodeEmail(
+  locale: EmailLocale,
+  to: Recipient,
+  code: string,
+  business: string
+): Promise<RenderedEmail> {
+  const { subject, ...props } = customerCodeProps(locale, to, code, business)
   const html = await render(<AccessCodeEmail {...props} />)
   const c = props.copy
   const text = `${c.greeting}\n\n${c.intro}\n\n${code}\n${c.validity}\n\n${c.ignore}\n\n${c.footer}\n`

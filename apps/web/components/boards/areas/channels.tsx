@@ -8,7 +8,10 @@ import { GithubPrView } from "@/components/screens/channels/i5-github-pr"
 import { LinearSessionView } from "@/components/screens/channels/i6-linear-session"
 import { DiscordCatchUpView } from "@/components/screens/channels/i7-discord-catchup"
 import { SlackCodeView } from "@/components/screens/channels/i8-slack-code"
-import { CustomerChannelView } from "@/components/screens/channels/i9-customer-channel"
+import {
+  CustomerChannelView,
+  CustomerEmailCheckView,
+} from "@/components/screens/channels/i9-customer-channel"
 import { PrMediaView } from "@/components/screens/channels/i10-pr-media"
 
 import {
@@ -29,6 +32,7 @@ import {
   I8_CHANNEL,
   I8_PLACE,
   I9_CHANNEL,
+  I9_EMAIL_CHECK,
   I9_PLACE,
 } from "../fixtures/channels"
 import type { BoardArea } from "../registry"
@@ -151,11 +155,15 @@ export const CHANNELS: BoardArea = {
       route: "channel",
       nav: "channels",
       crumbs: ["Channels", "Customer chat"],
-      states: READY,
+      // T27: before Eve reads an order, the customer confirms the email they gave with a code.
+      states: ["ready", "extra-email-check"],
       frame: "bare",
-      render: () => (
-        <CustomerChannelView place={I9_PLACE} channel={I9_CHANNEL} />
-      ),
+      render: (state) =>
+        state === "extra-email-check" ? (
+          <CustomerEmailCheckView place={I9_PLACE} check={I9_EMAIL_CHECK} />
+        ) : (
+          <CustomerChannelView place={I9_PLACE} channel={I9_CHANNEL} />
+        ),
     },
     {
       id: "I10",

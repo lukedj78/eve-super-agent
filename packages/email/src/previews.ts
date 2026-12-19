@@ -2,13 +2,14 @@ import type { EmailLocale } from "./i18n.ts"
 import {
   type RenderedEmail,
   renderAccessCodeEmail,
+  renderCustomerCodeEmail,
   renderWeeklyDigestEmail,
   renderWelcomeEmail,
   renderWorkspaceInviteEmail,
 } from "./render.tsx"
 
 export type EmailPreview = {
-  id: "code" | "welcome" | "invite" | "digest"
+  id: "code" | "customer-code" | "welcome" | "invite" | "digest"
   name: string
   message: RenderedEmail
 }
@@ -24,6 +25,16 @@ export async function emailPreviews(
       id: "code",
       name: "Access code",
       message: await renderAccessCodeEmail(locale, to, "481902"),
+    },
+    {
+      id: "customer-code",
+      name: "Customer chat code",
+      message: await renderCustomerCodeEmail(
+        locale,
+        to,
+        "290417",
+        "Northwind Goods"
+      ),
     },
     {
       id: "welcome",

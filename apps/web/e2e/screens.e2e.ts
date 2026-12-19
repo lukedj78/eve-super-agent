@@ -1286,6 +1286,25 @@ for (const colorScheme of ["light", "dark"] as const) {
       ).toBeVisible({
         timeout: 30_000,
       })
+      // T27: before Eve reads an order the customer confirms their email, with a code sent to it.
+      await composer.fill("ORDER 4471")
+      await composer.press("Enter")
+      await expect(
+        page.getByText(I9.emailCheck.title, { exact: true })
+      ).toBeVisible({ timeout: 30_000 })
+      await check(page, "the customer chat asking to confirm the email")
+      await page.getByRole("button", { name: I9.emailCheck.send }).click()
+      await expect(
+        page.getByRole("textbox", { name: I9.emailCheck.code })
+      ).toBeVisible()
+      await check(page, "the customer chat with the code sent")
+      // A wrong code says so under the field.
+      await page
+        .getByRole("textbox", { name: I9.emailCheck.code })
+        .fill("000000")
+      await page.getByRole("button", { name: I9.emailCheck.confirm }).click()
+      await expect(page.getByText(I9.emailCheck.wrong)).toBeVisible()
+      await check(page, "the customer chat with a wrong code")
       // An address no workspace has is the page that does not exist.
       await page.goto("/en/help/no-such-workspace")
       await expect(page.getByRole("heading", { name: I9.channel })).toHaveCount(

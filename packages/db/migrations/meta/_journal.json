@@ -288,6 +288,13 @@
       "when": 1797637164792,
       "tag": "0040_model_provider_status",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1797641024695,
+      "tag": "0041_customer_email_check",
+      "breakpoints": true
     }
   ]
 }

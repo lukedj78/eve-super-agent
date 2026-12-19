@@ -126,7 +126,23 @@
     "errorTitle": "La conversazione non si è caricata",
     "errorDescription": "Controlla la connessione e riprova.",
     "unavailableTitle": "La chat non è disponibile ora",
-    "unavailableDescription": "{business} non sta ricevendo messaggi in chat al momento. Riprova più tardi."
+    "unavailableDescription": "{business} non sta ricevendo messaggi in chat al momento. Riprova più tardi.",
+    "emailCheck": {
+      "title": "Conferma la tua email",
+      "asked": "Per mostrarti i tuoi ordini, {business} manda un codice di 6 cifre a {email}.",
+      "send": "Mandami un codice",
+      "code": "Codice",
+      "sent": "Inviato a {email}. Vale 10 minuti.",
+      "confirm": "Conferma",
+      "resend": "Manda un nuovo codice",
+      "resendIn": "Nuovo codice tra {time}",
+      "wrong": "Il codice non è giusto. Controlla l'email e riprova.",
+      "expired": "Il codice è scaduto. Mandane uno nuovo.",
+      "locked": "Troppi tentativi con questo codice. Mandane uno nuovo.",
+      "incomplete": "Scrivi tutte e 6 le cifre",
+      "limit": "Non si possono mandare altri codici in questa chat. Chiedi invece una persona di {business}.",
+      "notSent": "Il codice non è partito. Riprova tra poco."
+    }
   },
   "I10": {
     "channel": "GitHub",

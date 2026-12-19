@@ -35,6 +35,8 @@ import { workAskOf, workOutcomeOf } from "@/lib/chat/work-cards"
 import { AppConnectCard } from "./app-connect-card"
 import { BrowserCard } from "./browser-card"
 import { Attachments } from "./attachments"
+import type { ChatUsage } from "@/components/screens/chat/b2-usage-limit"
+
 import { EvidenceCard } from "./evidence-card"
 import { InteractionCard, type Answer } from "./interaction-card"
 import { Markdown } from "./markdown"
@@ -196,6 +198,7 @@ export function MessageView({
   answering,
   latest = false,
   inspection,
+  usage,
 }: {
   message: EveMessage
   onAnswer: (answer: Answer) => void
@@ -206,6 +209,8 @@ export function MessageView({
   latest?: boolean
   /** For an admin, on the last message of a turn: the turn's stream (B16), opened from under the reply. */
   inspection?: TurnInspection | undefined
+  /** What the chat has spent so far, for a usage-limit card (B2). */
+  usage?: ChatUsage | undefined
 }) {
   const t = useTranslations("Chat.message")
   const locale = useLocale()
@@ -262,6 +267,7 @@ export function MessageView({
                 interaction={block.interaction}
                 onAnswer={onAnswer}
                 disabled={answering}
+                usage={usage}
               />
             )
           }

@@ -16,6 +16,9 @@ import { getSessionTenant } from "@/lib/session"
 
 // Browser sessions (D1) and handoffs (D2) as their pages show them, for the person they belong to only.
 
+/** Where a screenshot's picture is served, for its person only. */
+const shotSrc = (id: string) => `/api/browser/shots/${encodeURIComponent(id)}`
+
 export type BrowserPage = {
   id: string
   session: BrowserSession
@@ -44,6 +47,7 @@ export async function getBrowserPage(id: string): Promise<BrowserPage | null> {
       device: row.device,
       status: row.status,
       location: row.location ?? undefined,
+      ...(row.liveUrl ? { live: row.liveUrl } : {}),
       turns: row.turns.map((turn, index): BrowserTurn =>
         turn.role === "user"
           ? { id: `t${index}`, role: "user", text: turn.text }
@@ -61,6 +65,7 @@ export async function getBrowserPage(id: string): Promise<BrowserPage | null> {
         id: shot.id,
         time: time(shot.takenAt),
         label: shot.label,
+        ...(shot.image ? { src: shotSrc(shot.id) } : {}),
       })),
     },
     prompt: row.prompt ?? undefined,
@@ -88,6 +93,16 @@ export async function getHandoffPage(
     token
   )
   if (!row) return null
+  // Without a live view the screen shows the last screenshot the browser kept.
+  const session = row.liveUrl
+    ? null
+    : await getBrowserSession(
+        getDb(),
+        tenant.organizationId,
+        tenant.userId,
+        row.sessionId
+      )
+  const last = session?.shots.filter((shot) => shot.image).at(-1)
   return {
     sessionId: row.sessionId,
     stage: row.stage,
@@ -98,6 +113,8 @@ export async function getHandoffPage(
       device: row.device,
       location: row.location ?? "",
       steps: row.steps,
+      ...(row.liveUrl ? { live: row.liveUrl } : {}),
+      ...(last ? { shot: shotSrc(last.id) } : {}),
     },
   }
 }

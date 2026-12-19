@@ -3,7 +3,13 @@ import { randomUUID } from "node:crypto"
 import { and, desc, eq, isNull } from "drizzle-orm"
 
 import type { Db } from "./client.ts"
-import { voiceCall, type VoiceLine } from "./schema/voice.ts"
+import {
+  voiceCall,
+  type VoiceLine,
+  type VoicePending,
+} from "./schema/voice.ts"
+
+export type { VoiceLine, VoicePending }
 
 // Voice calls (C1). A person starts a call from the web, in the workspace the session is active in; starting one ends
 // any call of theirs still open there. A call lasts at most VOICE_CALL_MINUTES: its length is counted on the server,
@@ -171,4 +177,57 @@ export async function listVoiceCalls(
     )
     .orderBy(desc(voiceCall.startedAt))
     .limit(limit)
+}
+
+export type OpenVoiceCall = {
+  id: string
+  chatSessionId: string | null
+  pending: VoicePending | null
+}
+
+/** The person's call while it is open; null when it is not theirs, not in this workspace, or ended. */
+export async function openVoiceCall(
+  db: Db,
+  organizationId: string,
+  userId: string,
+  id: string
+): Promise<OpenVoiceCall | null> {
+  const [call] = await db
+    .select({
+      id: voiceCall.id,
+      chatSessionId: voiceCall.chatSessionId,
+      pending: voiceCall.pending,
+      startedAt: voiceCall.startedAt,
+    })
+    .from(voiceCall)
+    .where(
+      and(
+        eq(voiceCall.organizationId, organizationId),
+        eq(voiceCall.userId, userId),
+        eq(voiceCall.id, id),
+        isNull(voiceCall.endedAt)
+      )
+    )
+  if (!call || lengthOf(call.startedAt, new Date()) >= CAP_SECONDS) return null
+  return { id: call.id, chatSessionId: call.chatSessionId, pending: call.pending }
+}
+
+/** Keeps the call's agent session and the approval it waits on (null when none). */
+export async function updateVoiceCall(
+  db: Db,
+  organizationId: string,
+  userId: string,
+  id: string,
+  change: { chatSessionId?: string; pending?: VoicePending | null }
+): Promise<void> {
+  await db
+    .update(voiceCall)
+    .set(change)
+    .where(
+      and(
+        eq(voiceCall.organizationId, organizationId),
+        eq(voiceCall.userId, userId),
+        eq(voiceCall.id, id)
+      )
+    )
 }

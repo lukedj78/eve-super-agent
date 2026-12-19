@@ -68,7 +68,8 @@
     "askedNeed": "You asked to take over the screen. Do what you need on this page, then hand back to Eve.",
     "stepTake": "Take over the screen",
     "stepDo": "Do what Eve can't",
-    "stepBack": "Hand back to Eve"
+    "stepBack": "Hand back to Eve",
+    "handBackSay": "I've done the step on the screen. Look at the page again and carry on."
   },
   "D3": {
     "asks": "Eve asks",

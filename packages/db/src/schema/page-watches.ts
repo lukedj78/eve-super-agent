@@ -34,6 +34,8 @@ export const pageWatch = pgTable(
     /** What Eve saw on the last check; null before the first. */
     last: text("last"),
     checkedAt: timestamp("checked_at", { withTimezone: true }),
+    /** A digest of the page on the last check: a watch on any change compares the next one with it. */
+    fingerprint: text("fingerprint"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .defaultNow()
       .notNull(),

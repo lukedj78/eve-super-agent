@@ -48,6 +48,11 @@ jobs:
       - name: Test
         if: ${{ !cancelled() }}
         run: pnpm test
+      # The Chromium the browser tests and the agent's local stand-in for its browser (EVE_BROWSER=local) both drive.
+      - name: Install Chromium
+        id: chromium
+        if: ${{ !cancelled() }}
+        run: pnpm --filter @eve-super-agent/web exec playwright install --with-deps --only-shell chromium
       # Builds the real agent on a mock model and tries to read one workspace from another (T-14).
       - name: Tenant isolation
         if: ${{ !cancelled() }}
@@ -59,11 +64,8 @@ jobs:
         run: pnpm build
       # The build above in a real browser (apps/web/playwright.config.ts): sign-up, passkey, chat, and every screen in both
       # themes at both widths with axe. Same throwaway database, same mock model.
-      - name: Install Chromium
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: pnpm --filter @eve-super-agent/web exec playwright install --with-deps --only-shell chromium
       - name: Browser tests
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chromium.outcome == 'success' }}
         run: pnpm --filter @eve-super-agent/web e2e
       - name: Keep the report of a failure
         if: ${{ failure() }}

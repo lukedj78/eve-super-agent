@@ -33,6 +33,7 @@ import {
   CaptureHistory,
   CaptureScreen,
   type CaptureDevice,
+  type CapturePicture,
   type CaptureShot,
 } from "./capture"
 
@@ -62,6 +63,8 @@ export type BrowserSession = {
   status: BrowserStatus
   /** The address (browser) or the window's name (desktop) on screen. */
   location?: string
+  /** The live view of Eve's browser, while it works. */
+  live?: string
   turns: readonly BrowserTurn[]
   shots: readonly CaptureShot[]
 }
@@ -150,7 +153,11 @@ export function BrowserSessionView({
         aria-label={t("conversation")}
         className="order-2 flex min-h-0 flex-1 flex-col md:order-1"
       >
-        <div className="flex min-h-0 flex-1 flex-col-reverse overflow-y-auto">
+        {/* Focusable: on a phone the turns can scroll under the screen, and the keyboard scrolls them too. */}
+        <div
+          tabIndex={0}
+          className="flex min-h-0 flex-1 flex-col-reverse overflow-y-auto outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
           <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6 md:px-6">
             {session.turns.map((turn) => (
               <Turn key={turn.id} turn={turn} />
@@ -194,7 +201,7 @@ export function BrowserSessionView({
       ) : layout === "docked" ? (
         <aside
           aria-label={t("panel")}
-          className="order-1 flex flex-none flex-col gap-3 overflow-y-auto border-border-muted p-4 max-md:border-b md:order-2 md:w-120 md:border-s md:p-6"
+          className="order-1 flex flex-none flex-col gap-3 overflow-y-auto border-border-muted p-4 *:flex-none max-md:max-h-[55%] max-md:border-b md:order-2 md:w-120 md:border-s md:p-6"
         >
           {panel}
         </aside>
@@ -335,6 +342,18 @@ function CapturePanel({
   const screenLabel = shot
     ? t("screenPast", { time: shot.time, location })
     : t("screenLive", { location })
+  // A past screenshot shows its picture; live, the browser's live view while Eve works, else its last picture.
+  const last = session.shots.at(-1)
+  const working = session.status === "working" || session.status === "waiting"
+  const picture: CapturePicture | undefined = shot
+    ? shot.src
+      ? { kind: "image", src: shot.src }
+      : undefined
+    : session.live && working
+      ? { kind: "live", src: session.live }
+      : last?.src
+        ? { kind: "image", src: last.src }
+        : undefined
 
   if (floating)
     return (
@@ -342,7 +361,12 @@ function CapturePanel({
         <CardHeader>{head}</CardHeader>
         <CardContent>
           <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
-            <CaptureScreen device={session.device} label={screenLabel} framed />
+            <CaptureScreen
+              device={session.device}
+              label={screenLabel}
+              picture={picture}
+              framed
+            />
             <p className="truncate text-caption text-muted-foreground">
               {location}
             </p>
@@ -364,7 +388,11 @@ function CapturePanel({
       <h2 className="sr-only">{t("panel")}</h2>
       {head}
       <CaptureAddress device={session.device} location={location} />
-      <CaptureScreen device={session.device} label={screenLabel} />
+      <CaptureScreen
+        device={session.device}
+        label={screenLabel}
+        picture={picture}
+      />
       {actions}
       <div className="grid gap-2">
         <h3 className="m-0 eyebrow">{t("earlier")}</h3>

@@ -57,7 +57,8 @@ export function CallApprovalView({
   )
 }
 
-function ApprovalPrompt({
+/** The approval at the end of the transcript; also passed straight to CallView as its prompt during a live call. */
+export function ApprovalPrompt({
   approval,
   onApprove,
   onReject,

@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright"
 import type { Page } from "@playwright/test"
 
 import admin from "../messages/screens/admin.en.json" with { type: "json" }
+import browserScreens from "../messages/screens/browser.en.json" with { type: "json" }
 import channels from "../messages/screens/channels.en.json" with { type: "json" }
 import chat from "../messages/screens/chat.en.json" with { type: "json" }
 import knowledge from "../messages/screens/knowledge.en.json" with { type: "json" }
@@ -11,9 +12,12 @@ import support from "../messages/screens/support.en.json" with { type: "json" }
 import voice from "../messages/screens/voice.en.json" with { type: "json" }
 import work from "../messages/screens/work.en.json" with { type: "json" }
 import workruns from "../messages/screens/workruns.en.json" with { type: "json" }
+import { baseURL } from "./env.ts"
 import { codeFor, en, expect, newEmail, send, signUp, test } from "./people.ts"
 
 const C1 = voice.C1
+const C2 = voice.C2
+const { D1, D2 } = browserScreens
 const {
   B1,
   B2,
@@ -970,11 +974,41 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expect(
         page.getByRole("switch", { name: H2.modules.voice.name })
       ).toBeChecked()
-      // With the module on, what is missing is the deployment's voice engine.
+      // With the module on and this deployment's engine (the browser's, EVE_VOICE=browser), a call can start.
       await page.goto("/en/voice")
-      await expect(page.getByText(C1.missing.engine)).toBeVisible()
-      await expect(page.getByRole("button", { name: C1.start })).toHaveCount(0)
-      await check(page, "voice without an engine")
+      await expect(page.getByText(C1.startTitle)).toBeVisible()
+      await check(page, "voice ready to call")
+      await page.getByRole("button", { name: C1.start }).click()
+      await expect(
+        page.getByText(C1.status.live, { exact: true })
+      ).toBeVisible()
+      // What the person says reaches Eve as a chat message; typed here, as a test has no voice.
+      await page.getByRole("button", { name: C1.bar.keyboard }).click()
+      const say = async (text: string) => {
+        await page.getByRole("textbox", { name: C1.bar.message }).fill(text)
+        await page.getByRole("button", { name: C1.bar.send }).click()
+      }
+      await say("What is on today?")
+      await expect(
+        page.getByText("You asked: What is on today?").filter({ visible: true })
+      ).toBeVisible()
+      // A step that waits on an approval (C2): only "approve" or "reject" answers it.
+      await say("SEND Launch update")
+      await expect(page.getByText(C2.waiting)).toBeVisible()
+      await say("maybe")
+      await expect(
+        page.getByText(C2.unclear.replace("{heard}", "maybe"))
+      ).toBeVisible()
+      await check(page, "a call waiting on an approval")
+      await page.getByRole("button", { name: C2.approve, exact: true }).click()
+      await expect(page.getByText(C2.approvedByTap)).toBeVisible()
+      await expect(
+        page.getByText(/^Done:/).filter({ visible: true })
+      ).toBeVisible()
+      await page.getByRole("button", { name: C1.bar.end, exact: true }).click()
+      await expect(
+        page.getByText(C1.status.ended, { exact: true })
+      ).toBeVisible()
     })
 
     test("the chat's questions, approvals, memory and failures", async ({
@@ -1262,6 +1296,93 @@ for (const colorScheme of ["light", "dark"] as const) {
       ).toBeVisible()
       await expect(sheet.getByText(B2.notReported)).toBeVisible()
       await check(page, "the activity panel with two steps")
+    })
+
+    test("Eve's browser from the chat, its screen and the handoff", async ({
+      page,
+    }) => {
+      await signUp(page)
+      // The browser is a module, off until the workspace turns it on (H2).
+      await page.goto("/en/admin/capabilities")
+      await page.getByRole("switch", { name: H2.modules.browser.name }).click()
+      await expect(
+        page.getByRole("switch", { name: H2.modules.browser.name })
+      ).toBeChecked()
+      // Eve opens the page once the person approves (D1); here on the local Chromium, at the app's own home page.
+      await page.goto("/en/chat")
+      await send(page, `BROWSE ${baseURL}/en`)
+      await expect(
+        page.getByRole("heading", { name: "Approval needed" })
+      ).toBeVisible()
+      await page.getByRole("button", { name: /^Approve/ }).click()
+      await expect(
+        page.getByText("I opened the page and I'm working on it.")
+      ).toBeVisible()
+      await expect(page.getByText(en.Chat.browser.taskTitle)).toBeVisible()
+      const chat = page.url()
+      await send(page, "SHOT")
+      await expect(
+        page.getByText("Here is the screen as it is now.")
+      ).toBeVisible()
+      // A sign-in waiting for the person (G7): the card links to its approval page.
+      await send(page, "SIGNIN")
+      await expect(
+        page.getByText(
+          en.Chat.browser.signInTitle.replace(
+            "{site}",
+            "portal.supplier.example"
+          )
+        )
+      ).toBeVisible()
+      await expect(
+        page.getByRole("link", { name: en.Chat.browser.review, exact: true })
+      ).toHaveAttribute("href", /\/en\/approve\/x{43}$/)
+      // A step only the person can do: the card links to the handoff (D2), until the link expires.
+      await send(page, "HANDOFF")
+      await expect(page.getByText(en.Chat.browser.handoffTitle)).toBeVisible()
+      await expect(
+        page.getByText(
+          "Sign in to the supplier's portal with your own account."
+        )
+      ).toBeVisible()
+      await check(page, "Eve's browser in the chat")
+      // D1: the steps Eve took and the screenshots its browser kept, as pictures.
+      await page
+        .getByRole("link", { name: en.Chat.browser.watch, exact: true })
+        .click()
+      await expect(page).toHaveURL(/\/browser\/[\w-]+$/)
+      await expect(
+        page.getByText(/^Opened http:\/\/localhost/).first()
+      ).toBeVisible()
+      await expect(badge(page, D1.status.waiting)).toBeVisible()
+      const picture = page
+        .locator('img[src^="/api/browser/shots/"]')
+        .filter({ visible: true })
+        .first()
+      await expect(picture).toBeVisible()
+      await expect
+        .poll(() =>
+          picture.evaluate((img: HTMLImageElement) => img.naturalWidth)
+        )
+        .toBeGreaterThan(0)
+      await check(page, "Eve's browser session")
+      // D2: the last screenshot until the live view of a hosted browser, then hand back and Eve hears it in the chat.
+      await page.goto(chat)
+      await page
+        .getByRole("link", { name: en.Chat.browser.takeOver, exact: true })
+        .click()
+      await expect(page).toHaveURL(/\/handoff\/[\w-]+$/)
+      await expect(
+        page
+          .locator('img[src^="/api/browser/shots/"]')
+          .filter({ visible: true })
+      ).toBeVisible()
+      await check(page, "a handoff from the chat")
+      await page.getByRole("button", { name: D2.takeOver }).click()
+      await page.getByRole("button", { name: D2.handBack }).click()
+      await expect(page.getByText(D2.handedBackTitle)).toBeVisible()
+      await page.goto(chat)
+      await expect(page.getByText(`You asked: ${D2.handBackSay}`)).toBeVisible()
     })
 
     test("the chat's stream inspector, connections and setup blocker", async ({

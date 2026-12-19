@@ -6,6 +6,17 @@
     "stop": "Interrompi la risposta",
     "send": "Invia messaggio"
   },
+  "B1": {
+    "device": {
+      "label": "Dove lavora Eve",
+      "fixedLabel": "Dove lavora Eve in questa chat",
+      "fixed": "Scelto con il primo messaggio: resta per questa chat.",
+      "auto": "Auto",
+      "browser": "Browser",
+      "desktop": "Desktop",
+      "desktopSoon": "Desktop, non ancora disponibile"
+    }
+  },
   "B4": {
     "resumed": "Sessione di {owner}, iniziata {started}",
     "continueHere": "Hai aperto questa sessione da un link condiviso. Quello che scrivi prosegue nella stessa sessione.",

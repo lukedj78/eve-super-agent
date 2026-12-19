@@ -3,6 +3,7 @@
 import { useFreshKey } from "@/lib/chat-history"
 
 import type { ChatConnection } from "@/components/screens/chat/b10-connections-menu"
+import type { DeviceChoice } from "@/components/screens/chat/b1-device-picker"
 
 import { ChatScreen, type ChatSetup } from "./chat-screen"
 
@@ -14,6 +15,7 @@ export function NewChat({
   inspector,
   setup,
   connections,
+  device,
 }: {
   name?: string | undefined
   workspace?: string | undefined
@@ -21,6 +23,7 @@ export function NewChat({
   inspector?: boolean
   setup?: ChatSetup | undefined
   connections?: readonly ChatConnection[] | undefined
+  device?: DeviceChoice | null | undefined
 }) {
   return (
     <ChatScreen
@@ -31,6 +34,7 @@ export function NewChat({
       inspector={inspector}
       setup={setup}
       connections={connections}
+      device={device}
     />
   )
 }

@@ -61,6 +61,12 @@ import {
 } from "@/components/screens/chat/b10-connections-menu"
 import { useChatApps } from "@/lib/chat/apps"
 
+import {
+  type Device,
+  type DeviceChoice,
+  DevicePicker,
+} from "@/components/screens/chat/b1-device-picker"
+
 import { Composer } from "./composer"
 import { ConversationSkeleton } from "./conversation-skeleton"
 import { MessageView, type Answer } from "./message-view"
@@ -147,6 +153,7 @@ export function ChatScreen({
   inspector = false,
   setup,
   connections,
+  device: initialDevice,
 }: {
   sessionId?: string
   name?: string | undefined
@@ -159,11 +166,18 @@ export function ChatScreen({
   setup?: ChatSetup | undefined
   /** The person's apps for the composer's connections menu (B10). */
   connections?: readonly ChatConnection[] | undefined
+  /** Where Eve works in this chat (B1), while the workspace has the browser module on. */
+  device?: DeviceChoice | null | undefined
 }) {
   const t = useTranslations("Chat")
   const locale = useLocale()
   const known = useRef(sessionId)
   const firstText = useRef<string | null>(null)
+  const [device, setDevice] = useState(initialDevice?.value ?? "auto")
+  // Read when the session starts, after the first send: the choice of that moment, not of the first render.
+  const chosen = useRef<Device | undefined>(
+    initialDevice ? initialDevice.value : undefined
+  )
   const agent = useEveAgent({
     ...(sessionId
       ? { initialSession: { sessionId, streamIndex: 0 }, resume: true }
@@ -172,7 +186,12 @@ export function ChatScreen({
       if (!session || session.sessionId === known.current) return
       known.current = session.sessionId
       saveChat(session.sessionId, firstText.current ?? "")
-      void noteChat(session.sessionId, firstText.current ?? "", true)
+      void noteChat(
+        session.sessionId,
+        firstText.current ?? "",
+        true,
+        chosen.current
+      )
       setActiveChat(session.sessionId)
       // Change the address with the browser's own replaceState, not Next's router: the router would
       // mount the /chat/[id] page anew and cut off the reply that is streaming (eve's Next.js guide).
@@ -418,6 +437,20 @@ export function ChatScreen({
           onSend={send}
           onStop={() => void agent.cancel()}
           draft={draft}
+          device={
+            initialDevice && !blocked ? (
+              <DevicePicker
+                choice={{
+                  value: device,
+                  fixed: initialDevice.fixed || Boolean(id) || !empty,
+                }}
+                onChange={(next) => {
+                  setDevice(next)
+                  chosen.current = next
+                }}
+              />
+            ) : undefined
+          }
           tools={
             connections && !blocked ? (
               <ConnectionsMenu

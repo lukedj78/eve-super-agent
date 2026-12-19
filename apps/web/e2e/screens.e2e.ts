@@ -14,7 +14,7 @@ import workruns from "../messages/screens/workruns.en.json" with { type: "json" 
 import { codeFor, en, expect, newEmail, send, signUp, test } from "./people.ts"
 
 const C1 = voice.C1
-const { B2, B4, B6, B8, B9, B10, B11, B12, B13, B14, B15, B16, B17 } = chat
+const { B1, B2, B4, B6, B8, B9, B10, B11, B12, B13, B14, B15, B16, B17 } = chat
 const { K1, K2, K3 } = support
 const { I9 } = channels
 const { E1, E2, E3, E10, E12, E13, E15, E16 } = work
@@ -1027,6 +1027,54 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expect(
         page.getByText("Prefers updates on Monday mornings").first()
       ).toBeVisible()
+    })
+
+    test("where Eve works in a chat, picked before the first message and kept with the chat (B1)", async ({
+      page,
+    }) => {
+      await signUp(page)
+      // Without the browser module there is nothing to pick.
+      await page.goto("/en/chat")
+      await expect(
+        page.getByRole("textbox", { name: en.Chat.composer.label })
+      ).toBeVisible()
+      await expect(
+        page.getByRole("combobox", { name: B1.device.label })
+      ).toHaveCount(0)
+      await page.goto("/en/admin/capabilities")
+      const browser = page.getByRole("switch", {
+        name: H2.modules.browser.name,
+      })
+      await browser.click()
+      await expect(browser).toBeChecked()
+      await page.waitForLoadState("networkidle")
+      // A new chat starts on Auto; Desktop shows, not available yet.
+      await page.goto("/en/chat")
+      const picker = page.getByRole("combobox", { name: B1.device.label })
+      await expect(picker).toHaveText(B1.device.auto)
+      await picker.click()
+      await expect(
+        page.getByRole("option", { name: B1.device.desktopSoon })
+      ).toHaveAttribute("aria-disabled", "true")
+      await check(page, "the device picker open")
+      await page.getByRole("option", { name: B1.device.browser }).click()
+      await expect(picker).toHaveText(B1.device.browser)
+      // The first message fixes it for the chat.
+      await send(page, "Hello")
+      await page.waitForURL(/\/en\/chat\/.+/)
+      const fixed = page.getByRole("combobox", { name: B1.device.fixedLabel })
+      await expect(fixed).toHaveText(B1.device.browser)
+      await expect(fixed).toBeDisabled()
+      await check(page, "the device kept by the chat")
+      // Opened again, the chat shows what it chose, still fixed.
+      await page.waitForLoadState("networkidle")
+      await page.reload()
+      await expect(
+        page.getByRole("combobox", { name: B1.device.fixedLabel })
+      ).toHaveText(B1.device.browser)
+      await expect(
+        page.getByRole("combobox", { name: B1.device.fixedLabel })
+      ).toBeDisabled()
     })
 
     test("the chat's usage limit and a message that steers a reply (B2)", async ({

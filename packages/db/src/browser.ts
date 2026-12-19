@@ -39,7 +39,12 @@ export async function createBrowserSession(
   db: Db,
   organizationId: string,
   userId: string,
-  input: { title: string; device?: "browser" | "desktop" }
+  input: {
+    title: string
+    device?: "browser" | "desktop"
+    /** What the chat it starts from chose (B1, `chatDevice`); auto lets Eve choose. */
+    devicePreference?: BrowserDevicePreference
+  }
 ): Promise<string> {
   const id = randomUUID()
   await db.insert(browserSession).values({
@@ -48,6 +53,7 @@ export async function createBrowserSession(
     userId,
     title: String(input.title).trim().slice(0, 120) || "Browser task",
     device: input.device ?? "browser",
+    devicePreference: input.devicePreference ?? "auto",
   })
   return id
 }

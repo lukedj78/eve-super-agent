@@ -44,6 +44,8 @@ export async function createBrowserSession(
   input: {
     title: string
     device?: "browser" | "desktop"
+    /** What the chat it starts from chose (B1, `chatDevice`); auto lets Eve choose. */
+    devicePreference?: BrowserDevicePreference
     chatSessionId?: string | null
     status?: "working" | "stopped"
   }
@@ -55,6 +57,7 @@ export async function createBrowserSession(
     userId,
     title: String(input.title).trim().slice(0, 120) || "Browser task",
     device: input.device ?? "browser",
+    devicePreference: input.devicePreference ?? "auto",
     chatSessionId: input.chatSessionId ?? null,
     status: input.status ?? "stopped",
   })

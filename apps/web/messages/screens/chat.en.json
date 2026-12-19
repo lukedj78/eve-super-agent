@@ -6,6 +6,17 @@
     "stop": "Stop generating",
     "send": "Send message"
   },
+  "B1": {
+    "device": {
+      "label": "Where Eve works",
+      "fixedLabel": "Where Eve works in this chat",
+      "fixed": "Chosen with the first message: it stays for this chat.",
+      "auto": "Auto",
+      "browser": "Browser",
+      "desktop": "Desktop",
+      "desktopSoon": "Desktop, not available yet"
+    }
+  },
   "B4": {
     "resumed": "{owner}'s session, started {started}",
     "continueHere": "You opened this session from a shared link. What you write next goes on in the same session.",

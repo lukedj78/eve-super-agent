@@ -1,5 +1,6 @@
 import { ChatScreen } from "@/components/chat/chat-screen"
 import { isManager } from "@/lib/admin/audit"
+import { getChatDevice } from "@/lib/chats/data"
 import { getChatConnections } from "@/lib/integrations/data"
 import { getSessionCaller, getSessionTenant } from "@/lib/session"
 import { pageTitle } from "@/lib/page-title"
@@ -14,10 +15,11 @@ export default async function ConversationPage({
   readonly params: Promise<{ readonly id: string }>
 }) {
   const { id } = await params
-  const [caller, tenant, connections] = await Promise.all([
+  const [caller, tenant, connections, device] = await Promise.all([
     getSessionCaller(),
     getSessionTenant(),
     getChatConnections(),
+    getChatDevice(id),
   ])
   return (
     <ChatScreen
@@ -26,6 +28,7 @@ export default async function ConversationPage({
       name={caller?.name.split(" ")[0]}
       inspector={tenant ? isManager(tenant) : false}
       connections={connections}
+      device={device}
     />
   )
 }

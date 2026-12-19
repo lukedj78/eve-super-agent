@@ -111,6 +111,7 @@
     "composer": {
       "label": "Message",
       "placeholder": "Ask Eve anything",
+      "steerPlaceholder": "Tell Eve more…",
       "send": "Send",
       "stop": "Stop",
       "attach": "Attach files",

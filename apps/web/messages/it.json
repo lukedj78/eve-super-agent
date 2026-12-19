@@ -111,6 +111,7 @@
     "composer": {
       "label": "Messaggio",
       "placeholder": "Chiedi qualcosa a Eve",
+      "steerPlaceholder": "Di' altro a Eve…",
       "send": "Invia",
       "stop": "Ferma",
       "attach": "Allega file",

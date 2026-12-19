@@ -14,7 +14,7 @@ import workruns from "../messages/screens/workruns.en.json" with { type: "json" 
 import { codeFor, en, expect, newEmail, send, signUp, test } from "./people.ts"
 
 const C1 = voice.C1
-const { B4, B6, B8, B9, B10, B11, B12, B13, B14, B15, B16, B17 } = chat
+const { B2, B4, B6, B8, B9, B10, B11, B12, B13, B14, B15, B16, B17 } = chat
 const { K1, K2, K3 } = support
 const { I9 } = channels
 const { E1, E2, E3, E10, E12, E13, E15, E16 } = work
@@ -1026,6 +1026,67 @@ for (const colorScheme of ["light", "dark"] as const) {
       await page.goto("/en/settings/memory")
       await expect(
         page.getByText("Prefers updates on Monday mornings").first()
+      ).toBeVisible()
+    })
+
+    test("the chat's usage limit and a message that steers a reply (B2)", async ({
+      page,
+    }) => {
+      await signUp(page)
+      await page.goto("/en/chat")
+      const conversation = page.getByLabel(en.Chat.conversation)
+      // A reply that read four million new tokens: the next model call pauses and asks (eve's budget prompt).
+      await send(page, "SPEND")
+      await expect(
+        conversation.getByText("That took a lot of reading.")
+      ).toBeVisible()
+      await send(page, "Sort them by topic")
+      await expect(page.getByRole("heading", { name: B2.title })).toBeVisible()
+      await expect(page.getByText(B2.notReported)).toBeVisible()
+      await check(page, "the usage limit in the chat")
+      await page.getByRole("button", { name: B2.continue }).click()
+      await expect(
+        page.getByRole("heading", { name: B2.continuedTitle })
+      ).toBeVisible()
+      await expect(
+        conversation.getByText("You asked: Sort them by topic")
+      ).toBeVisible()
+      // Stop: the turn ends with no reply, and the card says so.
+      await send(page, "SPEND")
+      await expect(
+        conversation.getByText("That took a lot of reading.").nth(1)
+      ).toBeVisible()
+      await send(page, "And by month")
+      await page.getByRole("button", { name: B2.stop }).click()
+      await expect(
+        page.getByRole("heading", { name: B2.stoppedTitle })
+      ).toBeVisible()
+      await expect(
+        conversation.getByText("You asked: And by month")
+      ).toBeHidden()
+
+      // Steering: while a turn waits, words in the field turn Stop into Send, and the message joins the turn.
+      await page.goto("/en/chat")
+      await send(page, "SEND Launch update")
+      await expect(
+        page.getByRole("heading", { name: "Approval needed" })
+      ).toBeVisible()
+      const field = page.getByRole("textbox", { name: en.Chat.composer.label })
+      await expect(
+        page.getByRole("button", { name: en.Chat.composer.stop })
+      ).toBeVisible()
+      await expect(field).toHaveAttribute(
+        "placeholder",
+        en.Chat.composer.steerPlaceholder
+      )
+      await field.fill("Make it shorter")
+      await expect(
+        page.getByRole("button", { name: en.Chat.composer.stop })
+      ).toBeHidden()
+      await check(page, "steering a reply")
+      await field.press("Enter")
+      await expect(
+        conversation.getByText("You asked: Make it shorter")
       ).toBeVisible()
     })
 

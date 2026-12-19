@@ -9,7 +9,8 @@ import { mockModel } from "eve/evals"
 // WATCHES check the person's watches once (E10), FILES edit|hold|release work on the drive (E3),
 // FACTORY record the software factory's repos, pull requests, threads and two runs (E15, E16, E5),
 // WORK record a coding task, an investigation and a reviewed draft (E4, E6, E8), QUERY, PUBLISH and BUY work
-// that waits for an approval on its own card (E7, E9, E11).
+// that waits for an approval on its own card (E7, E9, E11). SPEND answers as if it had read 4M new tokens, so the next model
+// call pauses on the usage limit (B2).
 
 // What SHOW draws (B9, B15): each card in the shape the chat reads; "broken" is a card the chat cannot draw.
 const CARDS: Record<string, Record<string, unknown>> = {
@@ -193,9 +194,19 @@ export default defineAgent({
       return `Done: ${JSON.stringify(result?.output ?? null)}`
     }
     const [word, ...rest] = last.trim().split(" ")
+    if (word === "SPEND")
+      return {
+        text: "That took a lot of reading.",
+        usage: { inputTokens: 4_000_000, outputTokens: 200 },
+      }
     const call = calls[word ?? ""]
     if (call) return { toolCalls: [call(rest.join(" "))] }
     return `You asked: ${last}\n\n- **First** point\n- Second point\n\n\`\`\`ts\nconst answer = 42\n\`\`\``
   }),
   defaultTools: false,
+  // The product's rule (agent/lib/usage-limit.ts) on new input; the fixture replaces agent.ts, so it is written out here.
+  limits: {
+    sessionUsage: ({ window }) =>
+      window.inputTokens - window.cacheReadTokens >= 3_000_000,
+  },
 })

@@ -2,6 +2,7 @@ import { defineAgent, defineDynamic } from "eve"
 
 import { agentApproval } from "./lib/approval-policy"
 import { tenantSettings } from "./lib/tenant-settings"
+import { usageLimitReached } from "./lib/usage-limit"
 
 export default defineAgent({
   // The model is the workspace's choice, from the allow-list in @eve-super-agent/db, through the Vercel AI Gateway.
@@ -16,4 +17,7 @@ export default defineAgent({
   // The agent's own tools each say which kind of action they are with `askFor` (lib/approval-policy.ts); eve keeps the
   // stricter of the two answers, so this can add a gate and never remove one.
   approval: agentApproval,
+  // Past the product's usage limit a chat pauses and asks Continue or Stop (B2), instead of eve's default of 40M new
+  // input tokens. Sessions that cannot ask (schedules, delegated runs) fail the next model call instead.
+  limits: { sessionUsage: usageLimitReached },
 })

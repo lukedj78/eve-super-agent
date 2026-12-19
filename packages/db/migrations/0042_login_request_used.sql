@@ -1,1 +1,0 @@
-ALTER TABLE "login_request" ADD COLUMN "used_at" timestamp with time zone;

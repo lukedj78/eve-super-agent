@@ -7,6 +7,7 @@ import {
   listBrowserIdentities,
   listRuns,
   saveVaultItem,
+  setModule,
 } from "@eve-super-agent/db"
 import { Client } from "eve/client"
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
@@ -95,6 +96,8 @@ beforeAll(async () => {
   const people = createPeople(database.db)
   alice = await people.signIn("alice@alpha.test")
   alpha = await people.createWorkspace(alice, "Alpha")
+  // The Browser module is off until the workspace turns it on (H2).
+  await setModule(database.db, alpha, alice.userId, "browser", true)
   agent = await startAgent({
     name: "browser-eval",
     fixture: new URL("./context-agent.ts", import.meta.url),
@@ -118,6 +121,30 @@ afterAll(async () => {
 })
 
 describe("Eve's browser (D1, D2, E13)", () => {
+  it("offers no browser while the workspace has the Browser module off", async () => {
+    await setModule(database.db, alpha, alice.userId, "browser", false)
+    try {
+      const client = new Client({
+        baseUrl: agent.base,
+        headers: { cookie: alice.cookie },
+      })
+      const { delivery } = await client.sessions.create({
+        message: call("browser_open", { task: "book the room", url: base }),
+      })
+      const result = await delivery.result()
+      expect(result.interactions).toHaveLength(0)
+      expect(
+        await listRuns(database.db, {
+          organizationId: alpha,
+          userId: alice.userId,
+          manager: true,
+        })
+      ).toHaveLength(0)
+    } finally {
+      await setModule(database.db, alpha, alice.userId, "browser", true)
+    }
+  }, 60_000)
+
   it("does a task in the browser the person approved, step by step, and records it", async () => {
     const client = new Client({
       baseUrl: agent.base,

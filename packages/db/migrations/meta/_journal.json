@@ -304,31 +304,10 @@
       "breakpoints": true
     },
     {
-      "idx": 40,
-      "version": "7",
-      "when": 1797629438470,
-      "tag": "0040_browser_engine",
-      "breakpoints": true
-    },
-    {
-      "idx": 41,
-      "version": "7",
-      "when": 1797632512332,
-      "tag": "0041_page_watch_fingerprint",
-      "breakpoints": true
-    },
-    {
-      "idx": 42,
-      "version": "7",
-      "when": 1797632669921,
-      "tag": "0042_login_request_used",
-      "breakpoints": true
-    },
-    {
       "idx": 43,
       "version": "7",
-      "when": 1797633816083,
-      "tag": "0043_voice_engine",
+      "when": 1797644014330,
+      "tag": "0043_browser_and_voice",
       "breakpoints": true
     }
   ]

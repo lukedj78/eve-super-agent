@@ -1,20 +1,24 @@
 import { browserEngine } from "./engine"
+import { moduleOn } from "../capabilities"
 import { privateCaller } from "../person-context"
 import { workspaceToolCaller } from "../knowledge"
 import type { TenantCaller } from "../tenant"
 
 type Ctx = Parameters<typeof privateCaller>[0] &
-  Parameters<typeof workspaceToolCaller>[0]
+  Parameters<typeof workspaceToolCaller>[0] &
+  Parameters<typeof moduleOn>[0]
 
 /**
- * The caller a browser tool works for: a browser is set up, the conversation is the person's own (a browser holds
- * their sign-ins), and the workspace has the tool on. Null leaves the tool out.
+ * The caller a browser tool works for: a browser is set up, the workspace turned the Browser module on (H2), the
+ * conversation is the person's own (a browser holds their sign-ins), and the workspace has the tool on. Null leaves
+ * the tool out.
  */
 export async function browserCaller(
   ctx: Ctx,
   tool: string
 ): Promise<TenantCaller | null> {
   if (!browserEngine() || !privateCaller(ctx)) return null
+  if (!(await moduleOn(ctx, "browser"))) return null
   return workspaceToolCaller(ctx, tool)
 }
 

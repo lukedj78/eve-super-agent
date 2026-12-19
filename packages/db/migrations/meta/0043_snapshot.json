@@ -1,6 +1,6 @@
 {
-  "id": "874b4044-12a8-46c3-b40c-14eaf95c3515",
-  "prevId": "45d8053d-cf22-4d60-8883-d37274bd3b6c",
+  "id": "85d23ba7-8cbd-433c-9602-4c14c43614e4",
+  "prevId": "7ca652d9-43d1-43e3-b8e8-8533c4cb9fe9",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -4517,6 +4517,46 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.model_provider_status": {
+      "name": "model_provider_status",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "'deployment'"
+        },
+        "provider": {
+          "name": "provider",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "skipped": {
+          "name": "skipped",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'[]'::jsonb"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.provider_key": {
       "name": "provider_key",
       "schema": "",
@@ -4774,6 +4814,37 @@
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
+        },
+        "verified_phone": {
+          "name": "verified_phone",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "check_phone": {
+          "name": "check_phone",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "check_code_hash": {
+          "name": "check_code_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "check_expires_at": {
+          "name": "check_expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "check_tries": {
+          "name": "check_tries",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
         }
       },
       "indexes": {
@@ -7652,6 +7723,62 @@
           "primaryKey": false,
           "notNull": false
         },
+        "takeover_at": {
+          "name": "takeover_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "access_hash": {
+          "name": "access_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "email_verified_at": {
+          "name": "email_verified_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "email_check_asked_at": {
+          "name": "email_check_asked_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "email_code_hash": {
+          "name": "email_code_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "email_code_expires_at": {
+          "name": "email_code_expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "email_code_sent_at": {
+          "name": "email_code_sent_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "email_code_sends": {
+          "name": "email_code_sends",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "email_code_tries": {
+          "name": "email_code_tries",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
         "resolved_by": {
           "name": "resolved_by",
           "type": "text",
@@ -7795,6 +7922,12 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true
+        },
+        "card": {
+          "name": "card",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
         },
         "created_at": {
           "name": "created_at",

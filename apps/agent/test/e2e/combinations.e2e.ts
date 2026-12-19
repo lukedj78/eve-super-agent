@@ -1,0 +1,575 @@
+import { createHmac } from "node:crypto"
+import { createServer, type Server } from "node:http"
+import type { AddressInfo } from "node:net"
+import {
+  addDataRole,
+  addDocument,
+  createPage,
+  getDrive,
+  getPage,
+  holdDrive,
+  indexDocument,
+  listProposals,
+  listTasks,
+  saveDrive,
+  saveTenantSettings,
+  schema,
+  setAccess,
+  uploadToDrive,
+} from "@eve-super-agent/db"
+import { eq } from "drizzle-orm"
+import { Client } from "eve/client"
+import { afterAll, beforeAll, describe, expect, it } from "vitest"
+
+import { APP_URL, createPeople, type Person, SECRET } from "./harness.ts"
+import { startAgent, startDatabase } from "./stack.ts"
+
+// The combinations of the super template (M-12, PRD "Combinations that must work"): each one on a channel that is not
+// Slack, with the real agent (channels, auth, memory, tools) and a scripted model, so nothing is spent. A stand-in for
+// Twilio's API records the texts Eve sends. Each test checks the combination's own rule, not only that it answers.
+
+const TWILIO_TOKEN = "combinations-eval-twilio-token"
+const ALPHA_NUMBER = "+15550201"
+const BETA_NUMBER = "+15550202"
+const ALICE_PHONE = "+15550110" // proved for Alice's number
+const DAVE_PHONE = "+15550111" // proved for Dave's number, Alpha too
+const BOB_PHONE = "+15550112" // proved for Bob's number, Beta
+const DAVE_NUMBER = "+15550203"
+
+let database: Awaited<ReturnType<typeof startDatabase>>
+let agent: Awaited<ReturnType<typeof startAgent>>
+let twilio: ReturnType<typeof fakeTwilio>
+let alice: Person // owner of Alpha
+let dave: Person // member of Alpha
+let bob: Person // owner of Beta
+let alpha: string
+let beta: string
+let sent = 0
+const mark = new Map<string, number>()
+
+/** A stand-in for Twilio's Messages API: keeps every text Eve sends. */
+function fakeTwilio() {
+  const texts: { to: string; body: string }[] = []
+  const server: Server = createServer((request, response) => {
+    let raw = ""
+    request.on("data", (chunk) => (raw += chunk))
+    request.on("end", () => {
+      if (/\/Messages\.json$/.test(request.url ?? "")) {
+        const form = new URLSearchParams(raw)
+        texts.push({ to: form.get("To") ?? "", body: form.get("Body") ?? "" })
+      }
+      response.setHeader("content-type", "application/json")
+      response.end(
+        JSON.stringify({ sid: `SM${texts.length}`, status: "queued" })
+      )
+    })
+  })
+  return {
+    texts,
+    async start() {
+      await new Promise<void>((resolve) =>
+        server.listen(0, "127.0.0.1", resolve)
+      )
+      return `http://127.0.0.1:${(server.address() as AddressInfo).port}`
+    },
+    stop: () => new Promise((resolve) => server.close(resolve)),
+  }
+}
+
+/** A text to `to` from `from`, signed as Twilio signs it. */
+async function text(from: string, to: string, body: string) {
+  sent += 1
+  // What Eve sends back is looked for from here on, not in the answers to earlier texts.
+  mark.set(from, textsTo(from).length)
+  const params = {
+    AccountSid: "AC0test",
+    Body: body,
+    From: from,
+    MessageSid: `SMin${sent}`,
+    NumMedia: "0",
+    To: to,
+  }
+  const url = `${agent.base}/eve/v1/twilio/messages`
+  const signed =
+    url +
+    Object.keys(params)
+      .sort()
+      .map((key) => key + params[key as keyof typeof params])
+      .join("")
+  const response = await fetch(url, {
+    method: "POST",
+    headers: {
+      "content-type": "application/x-www-form-urlencoded",
+      "x-twilio-signature": createHmac("sha1", TWILIO_TOKEN)
+        .update(signed)
+        .digest("base64"),
+    },
+    body: new URLSearchParams(params).toString(),
+  })
+  expect(response.status, await response.clone().text()).toBeLessThan(300)
+}
+
+const textsTo = (phone: string) =>
+  twilio.texts.filter((t) => t.to === phone).map((t) => t.body)
+
+/** Waits for a text to `phone` that matches; returns it. */
+async function texted(phone: string, needle: string | RegExp) {
+  const deadline = Date.now() + 30_000
+  for (;;) {
+    const found = textsTo(phone)
+      .slice(mark.get(phone) ?? 0)
+      .find((body) =>
+        typeof needle === "string" ? body.includes(needle) : needle.test(body)
+      )
+    if (found) return found
+    if (Date.now() > deadline)
+      throw new Error(
+        `no text with ${String(needle)} to ${phone}:\n${textsTo(phone)
+          .slice(mark.get(phone) ?? 0)
+          .join("\n")}\n${agent.log().slice(-3000)}`
+      )
+    await new Promise((resolve) => setTimeout(resolve, 200))
+  }
+}
+
+/** One message on the web chat as this person; the session's record once the turn settles. */
+async function web(person: Person, message: string) {
+  const client = new Client({
+    baseUrl: agent.base,
+    headers: { cookie: person.cookie },
+  })
+  const { session, delivery } = await client.sessions.create({ message })
+  const result = await delivery.result()
+  return { result, text: JSON.stringify(await session.snapshot()) }
+}
+
+/** The approval a text pointed to, answered on the web as `person`; the session's record after. */
+async function answerOnWeb(
+  link: string,
+  person: Person,
+  optionId: "approve" | "deny"
+) {
+  const sessionId = decodeURIComponent(/\/s\/(\S+)/.exec(link)![1]!)
+  const session = new Client({
+    baseUrl: agent.base,
+    headers: { cookie: person.cookie },
+  }).sessions.attach(sessionId)
+  const snapshot = JSON.stringify(await session.snapshot())
+  // A text thread is one session: the approval is the last one it opened.
+  const interactionId = [...snapshot.matchAll(/"interactionId":"([^"]+)"/g)].at(
+    -1
+  )![1]!
+  const resumed = await session.respond([{ interactionId, optionId }])
+  await resumed.result()
+  return JSON.stringify(await session.snapshot())
+}
+
+const call = (name: string, input: unknown) =>
+  `CALL ${JSON.stringify({ name, input })}`
+
+beforeAll(async () => {
+  twilio = fakeTwilio()
+  const twilioBase = await twilio.start()
+  database = await startDatabase()
+  const people = createPeople(database.db)
+  alice = await people.signIn("alice@alpha.test")
+  dave = await people.signIn("dave@alpha.test")
+  bob = await people.signIn("bob@beta.test")
+  alpha = await people.createWorkspace(alice, "Alpha")
+  beta = await people.createWorkspace(bob, "Beta")
+  await people.addMember(alpha, dave)
+  dave = await people.signIn("dave@alpha.test")
+  // Each person has their own agent number with texts on, and a phone they proved with the page's code (G6, T6).
+  await database.db.insert(schema.agentNumber).values([
+    {
+      organizationId: alpha,
+      userId: alice.userId,
+      number: ALPHA_NUMBER,
+      texts: true,
+      verifiedPhone: ALICE_PHONE,
+    },
+    {
+      organizationId: alpha,
+      userId: dave.userId,
+      number: DAVE_NUMBER,
+      texts: true,
+      verifiedPhone: DAVE_PHONE,
+    },
+    {
+      organizationId: beta,
+      userId: bob.userId,
+      number: BETA_NUMBER,
+      texts: true,
+      verifiedPhone: BOB_PHONE,
+    },
+  ])
+  await database.db.insert(schema.agentContext).values([
+    { organizationId: alpha, userId: alice.userId, phone: ALICE_PHONE },
+    { organizationId: alpha, userId: dave.userId, phone: DAVE_PHONE },
+    { organizationId: beta, userId: bob.userId, phone: BOB_PHONE },
+  ])
+  agent = await startAgent({
+    name: "combinations-eval",
+    fixture: new URL("./combinations-agent.ts", import.meta.url),
+    databaseUrl: database.url,
+    secret: SECRET,
+    appUrl: APP_URL,
+    env: {
+      TWILIO_ACCOUNT_SID: "AC0test",
+      TWILIO_AUTH_TOKEN: TWILIO_TOKEN,
+      TWILIO_API_BASE_URL: twilioBase,
+    },
+  })
+}, 180_000)
+
+afterAll(async () => {
+  await agent?.stop()
+  await database?.stop()
+  await twilio?.stop()
+})
+
+describe("C-2 and C-9: one memory for the web and the person's texts", () => {
+  it("remembers on the web what the person said, and recalls it in their texts, from their proved phone only", async () => {
+    const saved = await web(
+      alice,
+      call("memory__remember", {
+        text: "Alice flies to Lisbon on PELICAN-FRIDAY",
+        category: "work",
+      })
+    )
+    expect(saved.result.interactions).toEqual([])
+    // The same person, by text from the phone she proved: the fact is in what Eve was given before the turn.
+    await text(ALICE_PHONE, ALPHA_NUMBER, "RECALL PELICAN-FRIDAY")
+    expect(await texted(ALICE_PHONE, /^remembered:/)).toContain(
+      "Alice flies to Lisbon"
+    )
+    // A colleague in the same workspace, by text: it is Alice's fact, not the team's.
+    await text(DAVE_PHONE, DAVE_NUMBER, "RECALL PELICAN-FRIDAY")
+    expect(await texted(DAVE_PHONE, /^remembered:/)).toBe("remembered: nothing")
+    // Another workspace's owner: nothing either.
+    await text(BOB_PHONE, BETA_NUMBER, "RECALL PELICAN-FRIDAY")
+    expect(await texted(BOB_PHONE, /^remembered:/)).toBe("remembered: nothing")
+    // A phone nobody proved, even to Alice's number: no answer at all (scope only from a verified identity).
+    await text("+15550999", ALPHA_NUMBER, "RECALL PELICAN-FRIDAY")
+    await new Promise((resolve) => setTimeout(resolve, 3_000))
+    expect(textsTo("+15550999")).toEqual([])
+  }, 90_000)
+
+  it("remembers by text, and the web chat recalls it", async () => {
+    await text(
+      ALICE_PHONE,
+      ALPHA_NUMBER,
+      call("memory__remember", {
+        text: "Alice prefers OTTER-AISLE seats",
+        category: "preferences",
+      })
+    )
+    await texted(ALICE_PHONE, /^results:/)
+    const recalled = await web(alice, "RECALL OTTER-AISLE")
+    expect(recalled.text).toContain("Alice prefers OTTER-AISLE seats")
+    const other = await web(bob, "RECALL OTTER-AISLE")
+    expect(other.text).toContain("remembered: nothing")
+  }, 90_000)
+})
+
+describe("C-13: knowledge answers with citations in every channel, filtered by who asks", () => {
+  beforeAll(async () => {
+    // Dave reads the workspace's documents (H12), except the one restricted to Alice.
+    await addDataRole(database.db, alpha, alice.userId, {
+      kind: "person",
+      subject: dave.userId,
+      role: "Knowledge reader",
+      access: { documents: "read", wiki: "read" },
+    })
+    const owner = { organizationId: alpha, userId: alice.userId, role: "owner" }
+    const open = await addDocument(database.db, owner, {
+      title: "Travel policy",
+      kind: "text",
+      content: "HERON-POLICY: book trains under four hours.",
+    })
+    const restricted = await addDocument(database.db, owner, {
+      title: "Board pay",
+      kind: "text",
+      content: "HERON-SECRET: the board is paid quarterly.",
+      visibility: "restricted",
+    })
+    await setAccess(
+      database.db,
+      owner,
+      { documentId: restricted.id },
+      { visibility: "restricted", userIds: [alice.userId] }
+    )
+    const other = await addDocument(
+      database.db,
+      { organizationId: beta, userId: bob.userId, role: "owner" },
+      {
+        title: "Beta handbook",
+        kind: "text",
+        content: "HERON-BETA: Beta works remote.",
+      }
+    )
+    for (const [org, id] of [
+      [alpha, open.id],
+      [alpha, restricted.id],
+      [beta, other.id],
+    ] as const)
+      expect(await indexDocument(database.db, org, id, null)).toMatchObject({
+        ok: true,
+      })
+  }, 60_000)
+
+  const ask = call("search_knowledge", { question: "heron" })
+
+  it("cites the same documents by text as on the web, for the person who asks", async () => {
+    const onWeb = await web(alice, ask)
+    expect(onWeb.text).toContain("HERON-POLICY")
+    expect(onWeb.text).toContain("HERON-SECRET")
+    expect(onWeb.text).toContain("/knowledge/documents/")
+    expect(onWeb.text).not.toContain("HERON-BETA")
+    await text(ALICE_PHONE, ALPHA_NUMBER, ask)
+    // By text the passages come numbered, each with its document and version, as the reply cites them.
+    const byText = await texted(ALICE_PHONE, /^results:.*HERON/)
+    expect(byText).toMatch(/\[\d\] Travel policy, version 1/)
+    expect(byText).toContain("HERON-POLICY")
+    expect(byText).toContain("HERON-SECRET")
+    expect(byText).not.toContain("HERON-BETA")
+  }, 90_000)
+
+  it("leaves out by text what the asker may not open", async () => {
+    await text(DAVE_PHONE, DAVE_NUMBER, ask)
+    const byText = await texted(DAVE_PHONE, /^results:.*HERON/)
+    expect(byText).toContain("HERON-POLICY")
+    expect(byText).not.toContain("HERON-SECRET")
+    expect(byText).not.toContain("HERON-BETA")
+    await text(BOB_PHONE, BETA_NUMBER, ask)
+    const asBob = await texted(BOB_PHONE, /^results:.*HERON/)
+    expect(asBob).toContain("HERON-BETA")
+    expect(asBob).not.toContain("HERON-POLICY")
+  }, 90_000)
+})
+
+describe("C-10: each workspace's own tools on every channel", () => {
+  it("offers by text only the tools the workspace keeps on, and the other workspace keeps its own", async () => {
+    await saveTenantSettings(database.db, beta, bob.userId, {
+      disabledTools: ["search_knowledge"],
+    })
+    await text(BOB_PHONE, BETA_NUMBER, "TOOLS")
+    const betaTools = await texted(BOB_PHONE, /^tools:/)
+    expect(betaTools.split(/[:,]/).map((s) => s.trim())).not.toContain(
+      "search_knowledge"
+    )
+    await text(ALICE_PHONE, ALPHA_NUMBER, "TOOLS")
+    const alphaTools = await texted(ALICE_PHONE, /^tools:/)
+    expect(alphaTools.split(/[:,]/).map((s) => s.trim())).toContain(
+      "search_knowledge"
+    )
+    // The web chat follows the same setting for the same workspace.
+    const onWeb = await web(bob, "TOOLS")
+    expect(onWeb.text).not.toContain("search_knowledge")
+  }, 90_000)
+})
+
+describe("C-15 and C-16: the wiki read by text, its edits only after a yes on the web", () => {
+  const owner = () => ({
+    organizationId: alpha,
+    userId: alice.userId,
+    role: "owner",
+  })
+  let runbook: string
+
+  beforeAll(async () => {
+    runbook = (
+      await createPage(database.db, owner(), {
+        title: "Payments down",
+        body: "KESTREL-RUNBOOK: restart the payments queue, then check the dashboard.",
+      })
+    ).id
+  }, 60_000)
+
+  it("reads a runbook by text, and asks on the web before proposing a change to it", async () => {
+    await text(
+      ALICE_PHONE,
+      ALPHA_NUMBER,
+      call("read_wiki_page", { page: "Payments down" })
+    )
+    expect(await texted(ALICE_PHONE, /^results:.*KESTREL/)).toContain(
+      "restart the payments queue"
+    )
+    // An edit is a proposal for the reviewers, and even that waits for Alice's yes, which a text cannot give: the
+    // approval goes to the web, signed in as her.
+    await text(
+      ALICE_PHONE,
+      ALPHA_NUMBER,
+      call("propose_wiki_page", {
+        title: "Payments down",
+        page: "Payments down",
+        body: "KESTREL-RUNBOOK v2: restart the queue, page the on-call.",
+      })
+    )
+    const link = await texted(ALICE_PHONE, `${APP_URL}/s/`)
+    expect(link).toContain("Opens in Eve on the web, signed in as you")
+    expect(await listProposals(database.db, owner())).toEqual([])
+    const sessionId = decodeURIComponent(/\/s\/(\S+)/.exec(link)![1]!)
+    const session = new Client({
+      baseUrl: agent.base,
+      headers: { cookie: alice.cookie },
+    }).sessions.attach(sessionId)
+    const snapshot = JSON.stringify(await session.snapshot())
+    const interactionId = [
+      ...snapshot.matchAll(/"interactionId":"([^"]+)"/g),
+    ].at(-1)![1]!
+    // Someone else's cookie cannot answer it.
+    const asBob = new Client({
+      baseUrl: agent.base,
+      headers: { cookie: bob.cookie },
+    }).sessions.attach(sessionId)
+    await expect(
+      asBob.respond([{ interactionId, optionId: "approve" }])
+    ).rejects.toThrow()
+    expect(await listProposals(database.db, owner())).toEqual([])
+    const resumed = await session.respond([
+      { interactionId, optionId: "approve" },
+    ])
+    await resumed.result()
+    const proposals = await listProposals(database.db, owner())
+    expect(proposals.map((p) => [p.kind, p.title])).toEqual([
+      ["edit", "Payments down"],
+    ])
+    // The page itself is unchanged until a reviewer accepts the proposal.
+    expect((await getPage(database.db, owner(), runbook))?.body).toContain(
+      "restart the payments queue, then check the dashboard"
+    )
+  }, 90_000)
+})
+
+describe("C-5: answers drawn only with the catalogue's cards", () => {
+  const statistics = {
+    ui: "statistics",
+    title: "Tickets this week",
+    period: "8 to 14 December",
+    figures: [
+      {
+        label: "Open",
+        value: "18",
+        delta: "-4",
+        note: "since Monday",
+        trend: "down",
+        tone: "positive",
+      },
+    ],
+  }
+
+  it("draws a catalogue card on the web and by text, and refuses any other kind on both", async () => {
+    const onWeb = await web(alice, call("show_card", { card: statistics }))
+    expect(onWeb.text).toContain('\\"isError\\":false')
+    expect(onWeb.text).toContain("Tickets this week")
+    await text(
+      ALICE_PHONE,
+      ALPHA_NUMBER,
+      call("show_card", { card: statistics })
+    )
+    expect(await texted(ALICE_PHONE, /^results:.*show_card/)).toContain(
+      '"isError":false'
+    )
+    const html = { ui: "html", title: "Tickets", markup: "<script>x</script>" }
+    const refused = await web(alice, call("show_card", { card: html }))
+    expect(refused.text).toContain('\\"isError\\":true')
+    expect(refused.text).toContain("Invalid discriminator value")
+    await text(ALICE_PHONE, ALPHA_NUMBER, call("show_card", { card: html }))
+    expect(
+      await texted(ALICE_PHONE, /^results:.*"isError":true,"name":"show_card"/)
+    ).toBeTruthy()
+  }, 90_000)
+})
+
+describe("C-8: the tasks Eve adds are the ones the tasks page and its API read", () => {
+  it("adds a task by text after a yes on the web, and the web chat and the workspace's list both have it", async () => {
+    await text(
+      ALICE_PHONE,
+      ALPHA_NUMBER,
+      call("add_task", { title: "Renew the PUFFIN-DOMAIN", due: "2027-01-15" })
+    )
+    const link = await texted(ALICE_PHONE, `${APP_URL}/s/`)
+    expect(
+      (await listTasks(database.db, alpha)).map((task) => task.title)
+    ).not.toContain("Renew the PUFFIN-DOMAIN")
+    await answerOnWeb(link, alice, "approve")
+    await texted(ALICE_PHONE, /^results:.*"added":true/)
+    // What /api/tasks and the Tasks page list (listTasks), and what the agent's own list_tasks reads on the web.
+    const listed = await listTasks(database.db, alpha)
+    expect(listed.map((task) => task.title)).toContain(
+      "Renew the PUFFIN-DOMAIN"
+    )
+    const onWeb = await web(alice, call("list_tasks", { status: "open" }))
+    expect(onWeb.text).toContain("PUFFIN-DOMAIN")
+    expect(
+      (await listTasks(database.db, beta)).map((task) => task.title)
+    ).not.toContain("Renew the PUFFIN-DOMAIN")
+  }, 90_000)
+})
+
+describe("C-3: the company drive read by text, with one writer", () => {
+  const original = async (fileId: string) => {
+    const [blob] = await database.db
+      .select({ bytes: schema.driveBlob.bytes })
+      .from(schema.driveBlob)
+      .where(eq(schema.driveBlob.fileId, fileId))
+    return new TextDecoder().decode(blob!.bytes)
+  }
+
+  it("reads the drive by text, writes only Eve's copy, and a person's save is the only way into the drive", async () => {
+    await uploadToDrive(database.db, alpha, alice.userId, {
+      name: "handbook.md",
+      mimeType: "text/markdown",
+      bytes: new TextEncoder().encode("Expenses are filed by GANNET-FRIDAY"),
+    })
+    const fileId = (await getDrive(database.db, alpha)).files.find(
+      (f) => f.name === "handbook.md"
+    )!.id
+    // Any member reads it by text.
+    await text(
+      DAVE_PHONE,
+      DAVE_NUMBER,
+      call("drive_files", { action: "read", name: "handbook.md" })
+    )
+    expect(await texted(DAVE_PHONE, /^results:/)).toContain("GANNET-FRIDAY")
+    // Eve's change lands in its copy: Eve reads it back, the drive's own file is the snapshot, unchanged.
+    await text(
+      ALICE_PHONE,
+      ALPHA_NUMBER,
+      call("drive_files", {
+        action: "write",
+        name: "handbook.md",
+        content: "Expenses are filed by GANNET-MONDAY",
+        mimeType: "text/markdown",
+      })
+    )
+    expect(await texted(ALICE_PHONE, /^results:/)).toContain('"written":true')
+    expect(await original(fileId)).toBe("Expenses are filed by GANNET-FRIDAY")
+    expect(
+      (await getDrive(database.db, alpha)).files.find(
+        (f) => f.name === "handbook.md"
+      )?.state
+    ).toBe("changed")
+    // One writer: while a save holds the drive, another save changes nothing.
+    await holdDrive(database.db, alpha, new Date())
+    expect(await saveDrive(database.db, alpha)).toEqual({ state: "busy" })
+    expect(await original(fileId)).toBe("Expenses are filed by GANNET-FRIDAY")
+    await holdDrive(database.db, alpha, null)
+    // A person saves from the Files page: now the drive has Eve's version.
+    expect(await saveDrive(database.db, alpha)).toEqual({
+      state: "saved",
+      files: 1,
+    })
+    expect(await original(fileId)).toBe("Expenses are filed by GANNET-MONDAY")
+    // Another workspace's owner, by text: no such file.
+    await text(
+      BOB_PHONE,
+      BETA_NUMBER,
+      call("drive_files", { action: "read", name: "handbook.md" })
+    )
+    expect(await texted(BOB_PHONE, /^results:/)).toContain(
+      "No file in the drive has that name"
+    )
+  }, 90_000)
+})

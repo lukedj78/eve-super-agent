@@ -28,6 +28,7 @@
     "@vercel/sandbox": "5.4.1",
     "ai": "7.1.4",
     "eve": "1.18.0",
+    "pg": "8.23.1",
     "playwright-core": "1.66.0",
     "zod": "4.6.7"
   },
@@ -37,6 +38,7 @@
     "@eve-super-agent/eslint-config": "workspace:*",
     "@eve-super-agent/typescript-config": "workspace:*",
     "@types/node": "24.x",
+    "@types/pg": "8.23.1",
     "drizzle-orm": "0.45.4",
     "eslint": "^10",
     "vitest": "5.1.2"

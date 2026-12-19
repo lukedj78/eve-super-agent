@@ -417,6 +417,31 @@ export async function reviseContentDraft(
   return row?.version ?? null
 }
 
+/** A draft went out to the CMS (E9): where it lives there and which version. False when it is not in the workspace. */
+export async function markDraftPublished(
+  db: Db,
+  organizationId: string,
+  id: string,
+  input: { ref: string; version: number },
+  now: Date = new Date()
+): Promise<boolean> {
+  const rows = await db
+    .update(contentDraft)
+    .set({
+      publishedRef: input.ref.slice(0, 300),
+      publishedVersion: input.version,
+      publishedAt: now,
+    })
+    .where(
+      and(
+        eq(contentDraft.organizationId, organizationId),
+        eq(contentDraft.id, String(id))
+      )
+    )
+    .returning({ id: contentDraft.id })
+  return rows.length > 0
+}
+
 /** The words of a piece, counted as a reader would: every run of letters or digits. */
 export function wordCount(body: readonly ContentBlockRecord[]): number {
   return body.reduce(

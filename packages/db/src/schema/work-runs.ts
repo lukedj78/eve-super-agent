@@ -182,6 +182,10 @@ export const contentDraft = pgTable(
     verdict: jsonb("verdict").$type<ContentVerdictRecord | null>(),
     /** The reviewer could not run on this version. */
     reviewFailed: boolean("review_failed").default(false).notNull(),
+    /** Where the CMS keeps it once Eve published it (E9): its id there, and the version that went out. */
+    publishedRef: text("published_ref"),
+    publishedVersion: integer("published_version"),
+    publishedAt: timestamp("published_at", { withTimezone: true }),
     editedAt: timestamp("edited_at", { withTimezone: true })
       .defaultNow()
       .notNull(),

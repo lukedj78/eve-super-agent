@@ -289,12 +289,26 @@ export async function decideAnswer(
  */
 export function askFor<TInput = Record<string, unknown>>(
   action: ApprovalActionId,
-  prompt?: ApprovalPrompt<TInput>
+  prompt?: ApprovalPrompt<TInput>,
+  options?: {
+    /**
+     * A call that is only a read after all (a query cheap enough on tables Eve may read freely, E7): it falls under the
+     * rule for reading instead. Any error keeps the action's own rule.
+     */
+    readsOnly?: (input: TInput) => Promise<boolean>
+  }
 ): ApprovalConfiguration<TInput> {
   const sentence: ApprovalPrompt<TInput> =
     prompt ?? (() => ACTION_PROMPTS[action])
   return {
-    request: (ctx) => {
+    request: async (ctx) => {
+      if (options?.readsOnly && ctx.toolInput !== undefined) {
+        const reads = await options
+          .readsOnly(ctx.toolInput as TInput)
+          .catch(() => false)
+        if (reads)
+          return decideAction("read", ctx as ApprovalContext, ACTION_PROMPTS.read)
+      }
       let shown = ACTION_PROMPTS[action]
       try {
         if (ctx.toolInput !== undefined)

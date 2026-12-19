@@ -1142,6 +1142,12 @@ for (const colorScheme of ["light", "dark"] as const) {
       page,
     }) => {
       await signUp(page)
+      // The browser is a module, off until the workspace turns it on (H2).
+      await page.goto("/en/admin/capabilities")
+      await page.getByRole("switch", { name: H2.modules.browser.name }).click()
+      await expect(
+        page.getByRole("switch", { name: H2.modules.browser.name })
+      ).toBeChecked()
       // Eve opens the page once the person approves (D1); here on the local Chromium, at the app's own home page.
       await page.goto("/en/chat")
       await send(page, `BROWSE ${baseURL}/en`)

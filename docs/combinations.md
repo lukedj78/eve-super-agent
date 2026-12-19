@@ -1,0 +1,27 @@
+# Combinations: where each one is tested (M-12)
+
+The PRD lists sixteen combinations that must work (C-1 to C-16), each on a channel that is not Slack. This page says
+which integration test proves each one, and what is still missing where a combination needs a module that is not
+built yet. The tests run the real agent (channels, auth, memory, tools) with a scripted model, so nothing is spent.
+Texts stand in for Telegram, iMessage and WhatsApp: they are the non-Slack chat channel the agent has.
+
+| # | Combination | Status | Test |
+|---|---|---|---|
+| C-1 | Web chat with voice | Partly: a call's turns reach Eve as chat messages and its approvals are answered by word or tap; memory shared between a call and the chat is not tested yet | `apps/web/e2e/screens.e2e.ts` «the voice call page» |
+| C-2 | One memory for web and texts | Tested | `combinations.e2e.ts` C-2 and C-9 |
+| C-3 | Drive snapshot and cited answers | Tested: drive by text, Eve writes only its copy, one save at a time; citations by text in C-13 | `combinations.e2e.ts` C-3, C-13 |
+| C-4 | Incident, coding run, factory PR | Missing: the factory's pages and records exist, but Eve does not start a coding run from an investigation yet (M-5). The webhook alert and the investigation exist | `webhooks.e2e.ts` (H9), `tools.e2e.ts` (E6) for the parts that exist |
+| C-5 | Answers as catalogue cards | Tested | `combinations.e2e.ts` C-5 |
+| C-6 | Marketing team, CMS and email, approvals on every send | Partly: brand proposals and email send with approval exist; no lead that routes to specialists and no CMS publish yet (M-9) | `context.e2e.ts` (F8), `apps.e2e.ts` (email after a yes) |
+| C-7 | Commerce watches, browser handoff, spend approval | Tested: a watch set by text, its alert texted once from the person's agent number to their proved phone; the handoff and the purchase checked against the approved total on the web | `combinations.e2e.ts` C-7, `browser.e2e.ts` (D1, D2, E13) |
+| C-8 | Tasks page and render_ui on the same data | Tested | `combinations.e2e.ts` C-8 |
+| C-9 | One memory behind one interface, every channel | Tested | `combinations.e2e.ts` C-2 and C-9 |
+| C-10 | Per-workspace tools on every channel | Tested | `combinations.e2e.ts` C-10 |
+| C-11 | Support with memory, approvals and a handoff to a person | Tested: rules in code, email proof, handoff and takeover; the customer remembered from an earlier conversation, only once both emails are proved | `channels.e2e.ts` Customer chat (I9, T27, C-11) |
+| C-12 | Browser with vault and handoff | Tested on the web: the saved login fills the form after a yes and the password never reaches the conversation | `browser.e2e.ts` (D1, D2, E13) |
+| C-13 | Citations in every channel, filtered by who asks | Tested | `combinations.e2e.ts` C-13 |
+| C-14 | Support answers from the knowledge base and cites it | Tested: answers only from the help articles chosen on K3 and names them; nothing found, or none chosen, goes to a person | `channels.e2e.ts` Customer chat (C-14) |
+| C-15 | Marketing draws on wiki pages, publishing needs approval | Tested | `combinations.e2e.ts` C-15 and C-16 |
+| C-16 | Incident reads runbooks from the wiki | Tested | `combinations.e2e.ts` C-15 and C-16 |
+
+Paths are under `apps/agent/test/e2e/` unless they say otherwise.

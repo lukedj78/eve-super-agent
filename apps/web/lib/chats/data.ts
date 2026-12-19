@@ -2,6 +2,8 @@ import "server-only"
 
 import {
   chatTotals,
+  chosenChatDevice,
+  getEnabledModules,
   getChat,
   getDb,
   getModelProviderStatus,
@@ -24,9 +26,29 @@ import type {
   ConversationTotals,
 } from "@/components/screens/chat/b17-all-conversations"
 import type { SharedCopy } from "@/components/screens/chat/b14-shared-copy"
+import type { DeviceChoice } from "@/components/screens/chat/b1-device-picker"
 
 // The pages around conversations: every conversation with its usage (B17), a colleague's session opened from its link
 // (B4) and a shared read-only copy (B14). Owners and admins see the workspace's conversations, everyone else their own.
+
+/**
+ * The composer's device choice (B1): null while the workspace has no browser module, or for a saved chat that never
+ * offered it; a new chat starts on auto, a saved one shows what it chose, fixed.
+ */
+export async function getChatDevice(id?: string): Promise<DeviceChoice | null> {
+  const tenant = await tenantOrThrow()
+  const db = getDb()
+  const modules = await getEnabledModules(db, tenant.organizationId)
+  if (!modules.includes("browser")) return null
+  if (!id) return { value: "auto", fixed: false }
+  const value = await chosenChatDevice(
+    db,
+    tenant.organizationId,
+    tenant.userId,
+    id
+  )
+  return value ? { value, fixed: true } : null
+}
 
 async function tenantOrThrow() {
   const tenant = await getSessionTenant()

@@ -4,7 +4,7 @@ import { call } from "eve/events"
 
 import { approvalOf } from "../lib/channels/contract"
 import { clock } from "../lib/clock"
-import { phoneProof, textsAuth } from "../lib/channels/people"
+import { phoneProof, textSignIn, textsAuth } from "../lib/channels/people"
 import { wordsFor } from "../lib/channels/words"
 
 // Text messages (I4). Each person has their own agent number (G6), from the numbers the deployment's Twilio account
@@ -59,6 +59,19 @@ export default twilioChannel({
     ? { api: { apiBaseUrl: process.env.TWILIO_API_BASE_URL } }
     : {}),
   async onText(ctx, message) {
+    // A sign-in for the web (A4) is answered here and starts no turn: the text carries a code, not a request.
+    const signIn = await textSignIn(message.to, message.from, message.body)
+    if (signIn) {
+      const words = wordsFor("en")
+      await ctx.twilio.sendMessage(
+        signIn.status === "approved"
+          ? words.signInApproved(clock(signIn.timezone))
+          : signIn.status === "blocked"
+            ? words.signInBlocked
+            : words.signInUnknown
+      )
+      return null
+    }
     const auth = await textsAuth(message.to, message.from)
     if (auth) return { auth }
     // Not proved yet: the text may be the code from the agent number page (T6 defect). Only the phone being proved

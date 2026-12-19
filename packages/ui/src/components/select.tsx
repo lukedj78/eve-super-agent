@@ -50,10 +50,16 @@ function SelectTrigger({
   size = 'default',
   borderless = false,
   appearance = 'default',
+  chevron = 'always',
   children,
   ...props
 }: Styled<Omit<ComponentProps<typeof SelectTriggerPrimitive>, 'children'>> & {
   size?: SelectSize
+  /**
+   * `wide`: the chevron hides under 640px, for a trigger that keeps only its icon in a one-line field on a phone (the
+   * chat composer's device, B1).
+   */
+  chevron?: 'always' | 'wide'
   /** `tinted` takes the accent for its edge, fill and words; `ghost` has no edge or fill until the pointer is over it. */
   appearance?: 'default' | 'tinted' | 'ghost'
   /** No edge of its own, for a trigger inside a frame that draws it. */
@@ -91,6 +97,7 @@ function SelectTrigger({
           'c-select-chevron size-4! flex-none text-muted-foreground transition-[rotate,color] ease-glide',
           'duration-[calc(260ms*var(--motion-speed))] motion-reduce:transition-none',
           'group-data-open/trigger:rotate-180 group-data-open/trigger:text-(--icon)',
+          chevron === 'wide' && 'max-sm:hidden',
         )}
       />
     </SelectTriggerPrimitive>

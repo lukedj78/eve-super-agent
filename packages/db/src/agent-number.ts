@@ -226,6 +226,51 @@ export async function findTextsMember(
   }
 }
 
+/**
+ * Where Eve may text a person on her own (C-7, a watch's alert): from their agent number, with texts on, to the phone
+ * they proved, and only while it is still the phone saved in their context. Null otherwise: Eve never texts a phone
+ * nobody proved.
+ */
+export async function textsLineOf(
+  db: Db,
+  organizationId: string,
+  userId: string
+): Promise<{ from: string; to: string } | null> {
+  const [row] = await db
+    .select({
+      number: agentNumber.number,
+      phone: agentContext.phone,
+      verifiedPhone: agentNumber.verifiedPhone,
+    })
+    .from(agentNumber)
+    .innerJoin(
+      member,
+      and(
+        eq(member.organizationId, agentNumber.organizationId),
+        eq(member.userId, agentNumber.userId)
+      )
+    )
+    .innerJoin(
+      agentContext,
+      and(
+        eq(agentContext.organizationId, agentNumber.organizationId),
+        eq(agentContext.userId, agentNumber.userId)
+      )
+    )
+    .where(
+      and(
+        eq(agentNumber.organizationId, organizationId),
+        eq(agentNumber.userId, userId),
+        eq(agentNumber.texts, true)
+      )
+    )
+    .limit(1)
+  const from = parseNumberPool(row?.number ?? undefined)[0]
+  const to = parseNumberPool(row?.phone ?? undefined)[0]
+  if (!row || !from || !to || row.verifiedPhone !== to) return null
+  return { from, to }
+}
+
 // Proving a phone (T6 defect, M-14). T6 recognised a person on iMessage by the phone typed on their profile, with no
 // code, so anyone could type someone else's phone and have Eve text that stranger their conversations. Here the person
 // asks for a code on the agent number page (G6) and texts it from the phone to their own agent number: the text proves

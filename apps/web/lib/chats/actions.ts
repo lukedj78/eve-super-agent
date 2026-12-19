@@ -2,6 +2,7 @@
 
 import {
   getDb,
+  isChatDevice,
   isChatShared,
   recordChat,
   shareChat,
@@ -13,17 +14,22 @@ import { getSessionTenant } from "@/lib/session"
 // The chat's writes to the workspace's records: a web chat recorded as it starts and as the person writes (B17), and a
 // read-only copy shared with the workspace or no longer (B14). The conversation itself stays with the agent.
 
-/** Records the person's chat; `sent` when they just sent a message. Quiet on failure: the chat goes on regardless. */
+/**
+ * Records the person's chat; `sent` when they just sent a message, `device` where Eve works in it (B1, kept from the
+ * first time). Quiet on failure: the chat goes on regardless.
+ */
 export async function noteChat(
   id: string,
   title: string,
-  sent: boolean
+  sent: boolean,
+  device?: string
 ): Promise<void> {
   const tenant = await getSessionTenant()
   if (!tenant || typeof id !== "string" || !id) return
   await recordChat(getDb(), tenant.organizationId, tenant.userId, id, {
     title: String(title ?? ""),
     sent: sent === true,
+    ...(isChatDevice(device) ? { device } : {}),
   }).catch(() => false)
 }
 

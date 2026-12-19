@@ -1,12 +1,15 @@
 import { createHash } from "node:crypto"
 
 import {
+  textsLineOf,
   type Db,
   type PageWatchDue,
   type ReadPage,
   readLink,
   recordWatchCheck,
 } from "@eve-super-agent/db"
+
+import { sendText, textsReady } from "./texts"
 
 // Checking a watch (E10): Eve reads the watched page with the knowledge base's reader (public addresses only, size and
 // time limits; no browser and no model, so a check costs nothing) and decides from the page's words. A price watch
@@ -59,7 +62,8 @@ export function firstPrice(
   return null
 }
 
-const BELOW = /\b(under|below|less than|cheaper than|sotto|meno di|inferiore)\b|</i
+const BELOW =
+  /\b(under|below|less than|cheaper than|sotto|meno di|inferiore)\b|</i
 const ABOVE = /\b(over|above|more than|sopra|più di|oltre|superiore)\b|>/i
 const OUT_OF_STOCK =
   /\b(out of stock|sold out|unavailable|currently unavailable|esaurit[oa]|non disponibile)\b/i
@@ -123,7 +127,8 @@ export function judgeWatch(
       alert: `The page now says "${condition}"`,
     }
   }
-  const changed = watch.fingerprint !== null && watch.fingerprint !== fingerprint
+  const changed =
+    watch.fingerprint !== null && watch.fingerprint !== fingerprint
   return {
     last: changed ? "Changed" : "No change",
     met: changed,
@@ -131,6 +136,8 @@ export function judgeWatch(
     alert: page.title ? `${page.title} changed` : "The page changed",
   }
 }
+
+const FAILED_TWICE = "The page did not answer twice in a row"
 
 /** Checks one watch and records what Eve saw. */
 export async function checkWatch(
@@ -146,25 +153,25 @@ export async function checkWatch(
     page = await read(address)
   } catch {
     // Once is a blip; twice in a row the person hears of it.
-    await recordWatchCheck(
+    const failing = watch.state === "failing"
+    const recorded = await recordWatchCheck(
       db,
       watch.organizationId,
       watch.id,
       {
         last: "No answer",
         failed: true,
-        ...(watch.state === "failing"
-          ? { alert: "The page did not answer twice in a row" }
-          : {}),
+        ...(failing ? { alert: FAILED_TWICE } : {}),
       },
       now
     )
+    if (recorded && failing) await textAlert(db, watch, FAILED_TWICE)
     return { failed: true }
   }
   const verdict = judgeWatch(watch, page)
   // A change is news once: the watch that already fired keeps quiet until the condition stops holding.
   const news = verdict.met && watch.state !== "triggered"
-  await recordWatchCheck(
+  const recorded = await recordWatchCheck(
     db,
     watch.organizationId,
     watch.id,
@@ -176,5 +183,35 @@ export async function checkWatch(
     },
     now
   )
+  if (recorded && news && verdict.alert)
+    await textAlert(db, watch, verdict.alert)
   return verdict
+}
+
+/**
+ * The alert by text too (C-7), when the person has an agent number with texts on and a proved phone: what is watched,
+ * what happened, and where to see it. A text that does not go never costs the check: the alert is on the page anyway.
+ */
+export async function textAlert(
+  db: Db,
+  watch: Pick<PageWatchDue, "organizationId" | "userId" | "what">,
+  alert: string
+): Promise<boolean> {
+  if (!textsReady()) return false
+  try {
+    const line = await textsLineOf(db, watch.organizationId, watch.userId)
+    if (!line) return false
+    const app = (process.env.BETTER_AUTH_URL ?? "").replace(/\/+$/, "")
+    return await sendText({
+      ...line,
+      body: [
+        `Watch: ${watch.what}`,
+        alert,
+        ...(app ? [`${app}/watches`] : []),
+      ].join("\n"),
+    })
+  } catch (error) {
+    console.error("[watches] alert not texted", error)
+    return false
+  }
 }

@@ -18,6 +18,13 @@ const agent = await startAgent({
   secret,
   appUrl: baseURL,
   port: agentPort,
+  // The emails the agent sends itself (a customer's code, I9) are printed instead of sent, like the app's: no provider.
+  env: {
+    NODE_ENV: "test",
+    RESEND_API_KEY: "",
+    EMAIL_REDIRECT_TO: "",
+    RESEND_DEV_TO: "",
+  },
 })
 
 const log = createWriteStream(appLog)

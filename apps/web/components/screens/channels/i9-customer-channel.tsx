@@ -15,6 +15,7 @@ import {
   ThreadText,
   type Speaker,
 } from "./channel-parts"
+import { EmailCheckCard } from "./email-check"
 import { OrderCard } from "./order-card"
 
 // I9 · Customer channel: order update and specialist reply (channel: the customer's own chat). What the customer of a
@@ -85,6 +86,59 @@ export function CustomerChannelView({
       <ThreadMessage from={channel.specialist} time={reply.time}>
         <ThreadText text={reply.text} />
       </ThreadMessage>
+    </ChannelMock>
+  )
+}
+
+/** T27 on the board: the customer asks about an order, Eve needs the email proved, and the code is on its way. */
+export type CustomerEmailCheck = {
+  business: string
+  assistant: Speaker
+  email: string
+  question: { time: string; text: string }
+  answer: { time: string; text: string }
+  code: string
+  resendIn: number
+}
+
+export function CustomerEmailCheckView({
+  place,
+  check,
+}: {
+  place: string
+  check: CustomerEmailCheck
+}) {
+  const t = useTranslations("Screens.I9")
+  return (
+    <ChannelMock
+      icon="shopping-bag"
+      channel={t("channel")}
+      place={place}
+      narrow
+    >
+      <Message align="end">
+        <MessageContent>
+          <Bubble align="end" variant="muted">
+            <BubbleContent>{check.question.text}</BubbleContent>
+          </Bubble>
+          <MessageFooter>{check.question.time}</MessageFooter>
+        </MessageContent>
+      </Message>
+      <ThreadMessage from={check.assistant} time={check.answer.time}>
+        <ThreadText text={check.answer.text} />
+      </ThreadMessage>
+      <EmailCheckCard
+        business={check.business}
+        email={check.email}
+        sent
+        code={check.code}
+        problem={null}
+        busy={null}
+        resendIn={check.resendIn}
+        onCodeChange={() => {}}
+        onSend={() => {}}
+        onConfirm={() => {}}
+      />
     </ChannelMock>
   )
 }

@@ -281,6 +281,13 @@
       "when": 1797633068860,
       "tag": "0039_agent_number_phone_check",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1797637082357,
+      "tag": "0040_customer_email_check",
+      "breakpoints": true
     }
   ]
 }

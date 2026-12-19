@@ -1,6 +1,17 @@
-import { createHash, randomBytes, randomUUID } from "node:crypto"
+import { createHash, randomBytes, randomInt, randomUUID } from "node:crypto"
 
-import { and, asc, count, eq, gte, inArray, isNotNull, ne } from "drizzle-orm"
+import {
+  and,
+  asc,
+  count,
+  eq,
+  gte,
+  inArray,
+  isNotNull,
+  isNull,
+  ne,
+  sql,
+} from "drizzle-orm"
 
 import type { Db } from "./client.ts"
 import { getEnabledModules } from "./modules.ts"
@@ -22,8 +33,8 @@ import {
 // (the workspace's address), says who they are and writes; the conversation is a support case (K1) on the web channel,
 // and only the browser that started it can read or write it, by a secret it keeps (stored here as its hash). Eve speaks
 // for the business in it until a person of the workspace takes it over; their replies, word for word, show up for the
-// customer. A customer reads an order only when the email they gave is the order's: an order number alone opens
-// nothing.
+// customer. A customer reads an order only when the email they gave is the order's and they proved it with a code sent
+// to it: an order number, or an order number and someone else's email, opens nothing.
 
 /** How many conversations a workspace's public chat opens in an hour, and how many messages one takes in ten minutes. */
 export const CUSTOMER_CHAT_LIMITS = { casesPerHour: 60, messagesPer10Min: 20 }
@@ -141,14 +152,80 @@ export type CustomerChat = {
   customerEmail: string
   status: "eve" | "escalated" | "specialist" | "resolved"
   takeoverAt: Date | null
+  email: CustomerEmailCheck
   messages: CustomerChatMessage[]
+}
+
+/**
+ * Where the proof of the customer's email stands: "none" until Eve needs it, "asked" once she does (the page offers a
+ * code), "sent" while a code works, "verified" for good. `resendAt`: when another code may be asked for.
+ */
+export type CustomerEmailCheck = {
+  state: "none" | "asked" | "sent" | "verified"
+  expiresAt: Date | null
+  resendAt: Date | null
+}
+
+/** A code works ten minutes and five wrong tries; another may be asked for after 45 seconds, five a conversation. */
+export const CUSTOMER_EMAIL_CHECK = {
+  minutes: 10,
+  tries: 5,
+  resendSeconds: 45,
+  sends: 5,
+}
+
+type EmailCheckRow = {
+  emailVerifiedAt: Date | null
+  emailCheckAskedAt: Date | null
+  emailCodeHash: string | null
+  emailCodeExpiresAt: Date | null
+  emailCodeSentAt: Date | null
+  emailCodeSends: number
+  emailCodeTries: number
+}
+
+const emailCheckColumns = {
+  emailVerifiedAt: supportCase.emailVerifiedAt,
+  emailCheckAskedAt: supportCase.emailCheckAskedAt,
+  emailCodeHash: supportCase.emailCodeHash,
+  emailCodeExpiresAt: supportCase.emailCodeExpiresAt,
+  emailCodeSentAt: supportCase.emailCodeSentAt,
+  emailCodeSends: supportCase.emailCodeSends,
+  emailCodeTries: supportCase.emailCodeTries,
+}
+
+function emailCheckOf(row: EmailCheckRow, now: Date): CustomerEmailCheck {
+  if (row.emailVerifiedAt)
+    return { state: "verified", expiresAt: null, resendAt: null }
+  const resendAt =
+    row.emailCodeSends >= CUSTOMER_EMAIL_CHECK.sends
+      ? null
+      : row.emailCodeSentAt
+        ? new Date(
+            row.emailCodeSentAt.getTime() +
+              CUSTOMER_EMAIL_CHECK.resendSeconds * 1000
+          )
+        : now
+  const working =
+    row.emailCodeHash &&
+    row.emailCodeExpiresAt &&
+    row.emailCodeExpiresAt > now &&
+    row.emailCodeTries < CUSTOMER_EMAIL_CHECK.tries
+  if (working)
+    return { state: "sent", expiresAt: row.emailCodeExpiresAt, resendAt }
+  return {
+    state: row.emailCheckAskedAt || row.emailCodeSentAt ? "asked" : "none",
+    expiresAt: null,
+    resendAt,
+  }
 }
 
 /** The conversation, for the browser holding its secret; null for anyone else. */
 export async function readCustomerChat(
   db: Db,
   caseId: string,
-  secret: string
+  secret: string,
+  now: Date = new Date()
 ): Promise<CustomerChat | null> {
   if (!caseId || !secret) return null
   const [found] = await db
@@ -161,6 +238,7 @@ export async function readCustomerChat(
       status: supportCase.status,
       takeoverAt: supportCase.takeoverAt,
       accessHash: supportCase.accessHash,
+      ...emailCheckColumns,
     })
     .from(supportCase)
     .innerJoin(organization, eq(organization.id, supportCase.organizationId))
@@ -180,8 +258,17 @@ export async function readCustomerChat(
     .from(supportMessage)
     .where(eq(supportMessage.caseId, found.caseId))
     .orderBy(asc(supportMessage.createdAt))
-  const { accessHash: _, ...chat } = found
-  return { ...chat, messages }
+  return {
+    caseId: found.caseId,
+    organizationId: found.organizationId,
+    business: found.business,
+    customerName: found.customerName,
+    customerEmail: found.customerEmail,
+    status: found.status,
+    takeoverAt: found.takeoverAt,
+    email: emailCheckOf(found, now),
+    messages,
+  }
 }
 
 /**
@@ -260,6 +347,8 @@ export async function customerCaseFacts(
   customerName: string
   customerEmail: string
   status: CustomerChat["status"]
+  /** The customer proved their email with a code: only then are their orders read. */
+  emailVerified: boolean
 } | null> {
   const [found] = await db
     .select({
@@ -268,12 +357,126 @@ export async function customerCaseFacts(
       customerName: supportCase.customerName,
       customerEmail: supportCase.customerEmail,
       status: supportCase.status,
+      emailVerifiedAt: supportCase.emailVerifiedAt,
     })
     .from(supportCase)
     .innerJoin(organization, eq(organization.id, supportCase.organizationId))
     .where(eq(supportCase.id, caseId))
     .limit(1)
-  return found ?? null
+  if (!found) return null
+  const { emailVerifiedAt, ...facts } = found
+  return { ...facts, emailVerified: emailVerifiedAt !== null }
+}
+
+/** Eve needs the customer's email proved before she reads an order: from now on their page offers the code. */
+export async function askCustomerEmailCheck(
+  db: Db,
+  caseId: string,
+  now: Date = new Date()
+): Promise<void> {
+  await db
+    .update(supportCase)
+    .set({ emailCheckAskedAt: now })
+    .where(
+      and(eq(supportCase.id, caseId), isNull(supportCase.emailCheckAskedAt))
+    )
+}
+
+export type CustomerEmailCode =
+  | { status: "started"; code: string; email: string; expiresAt: Date }
+  | { status: "verified" }
+  | { status: "wait"; resendAt: Date }
+  | { status: "limit" }
+
+/**
+ * A new code for the customer's email, which the caller sends: six digits, kept as their SHA-256, working ten minutes
+ * and five wrong tries. A new code replaces the last one; "wait" before 45 seconds, "limit" after five in a conversation.
+ */
+export async function startCustomerEmailCheck(
+  db: Db,
+  chat: Pick<CustomerChat, "caseId" | "customerEmail">,
+  now: Date = new Date()
+): Promise<CustomerEmailCode> {
+  const [row] = await db
+    .select(emailCheckColumns)
+    .from(supportCase)
+    .where(eq(supportCase.id, chat.caseId))
+    .limit(1)
+  if (!row) return { status: "limit" }
+  const check = emailCheckOf(row, now)
+  if (check.state === "verified") return { status: "verified" }
+  if (!check.resendAt) return { status: "limit" }
+  if (check.resendAt > now) return { status: "wait", resendAt: check.resendAt }
+  const code = String(randomInt(0, 1_000_000)).padStart(6, "0")
+  const expiresAt = new Date(
+    now.getTime() + CUSTOMER_EMAIL_CHECK.minutes * 60_000
+  )
+  // Only the row as read is updated: two requests at once send one code.
+  const updated = await db
+    .update(supportCase)
+    .set({
+      emailCheckAskedAt: row.emailCheckAskedAt ?? now,
+      emailCodeHash: hash(code),
+      emailCodeExpiresAt: expiresAt,
+      emailCodeSentAt: now,
+      emailCodeSends: row.emailCodeSends + 1,
+      emailCodeTries: 0,
+    })
+    .where(
+      and(
+        eq(supportCase.id, chat.caseId),
+        eq(supportCase.emailCodeSends, row.emailCodeSends),
+        isNull(supportCase.emailVerifiedAt)
+      )
+    )
+    .returning({ id: supportCase.id })
+  if (updated.length === 0) return { status: "wait", resendAt: now }
+  return { status: "started", code, email: chat.customerEmail, expiresAt }
+}
+
+export type CustomerEmailConfirmation =
+  "verified" | "wrong" | "expired" | "locked" | "none"
+
+/** The code the customer typed. "verified" proves the email for good; a wrong one counts against the five tries. */
+export async function confirmCustomerEmail(
+  db: Db,
+  caseId: string,
+  code: string,
+  now: Date = new Date()
+): Promise<CustomerEmailConfirmation> {
+  const [row] = await db
+    .select(emailCheckColumns)
+    .from(supportCase)
+    .where(eq(supportCase.id, caseId))
+    .limit(1)
+  if (!row) return "none"
+  if (row.emailVerifiedAt) return "verified"
+  if (!row.emailCodeHash || !row.emailCodeExpiresAt) return "none"
+  if (row.emailCodeTries >= CUSTOMER_EMAIL_CHECK.tries) return "locked"
+  if (row.emailCodeExpiresAt <= now) return "expired"
+  const typed = String(code ?? "")
+    .replace(/\D/g, "")
+    .slice(0, 6)
+  if (typed.length === 6 && hash(typed) === row.emailCodeHash) {
+    await db
+      .update(supportCase)
+      .set({
+        emailVerifiedAt: now,
+        emailCodeHash: null,
+        emailCodeExpiresAt: null,
+      })
+      .where(eq(supportCase.id, caseId))
+    return "verified"
+  }
+  const [counted] = await db
+    .update(supportCase)
+    .set({ emailCodeTries: sql`${supportCase.emailCodeTries} + 1` })
+    .where(eq(supportCase.id, caseId))
+    .returning({ tries: supportCase.emailCodeTries })
+  return (counted?.tries ?? CUSTOMER_EMAIL_CHECK.tries) >=
+    CUSTOMER_EMAIL_CHECK.tries
+    ? "locked"
+    : "wrong"
 }
 
 /** The order a conversation is about, once the customer proved it is theirs: its updates come to this conversation. */

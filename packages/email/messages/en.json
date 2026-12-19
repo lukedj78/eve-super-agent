@@ -17,6 +17,15 @@
       "ignore": "If you did not ask to sign in, ignore this email: without the code nobody gets into your account.",
       "footer": "You received this email because an Eve sign-in code was requested for {email}."
     },
+    "customerCode": {
+      "subject": "{code} is your code for {business}",
+      "preview": "Confirm your email in the chat with {business}. It works for 10 minutes.",
+      "heading": "Confirm your email",
+      "intro": "Type it in your chat with {business}, so its assistant can show you your orders. It works once.",
+      "validity": "Works for 10 minutes",
+      "ignore": "If you did not start a chat with {business}, ignore this email: without the code nobody sees your orders.",
+      "footer": "You received this email because a chat with {business} asked to confirm {email}."
+    },
     "welcome": {
       "subject": "Welcome to Eve",
       "preview": "Your workspace is ready.",

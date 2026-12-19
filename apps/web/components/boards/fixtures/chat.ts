@@ -11,6 +11,7 @@ import type {
 import type { SetupBlocker } from "@/components/screens/chat/b11-setup-blocker"
 import type { MemoryAsk } from "@/components/screens/chat/b12-save-memory"
 import type { UsageLimitAsk } from "@/components/screens/chat/b2-usage-limit"
+import type { ChatActivity } from "@/components/screens/chat/b2-activity"
 import type { FailedTurn } from "@/components/screens/chat/b13-error-toast"
 import type { SharedCopy } from "@/components/screens/chat/b14-shared-copy"
 import type { ResultSet } from "@/components/screens/chat/b15-result-cards"
@@ -268,6 +269,22 @@ export const USAGE_LIMIT: UsageLimitAsk = {
     "I've read 1,820 of the 4,300 tickets so far. Billing and delivery are the two largest topics.",
   ],
   usage: { input: 3_120_000, output: 41_500, costUsd: 5.18 },
+}
+
+/** B2's activity panel on the board: the long read that reached the limit, with two helpers and its steps. */
+export const ACTIVITY: ChatActivity = {
+  usage: USAGE_LIMIT.usage,
+  subtasks: [
+    { id: "t1", name: "Read tickets 1 to 2,000", kind: "agent", state: "done", seconds: 312 },
+    { id: "t2", name: "Read tickets 2,001 to 4,300", kind: "agent", state: "running" },
+    { id: "t3", name: "Export the topics to a sheet", kind: "tool", state: "failed", seconds: 4.2 },
+  ],
+  steps: [
+    { id: "s1", label: "Search support tickets", state: "done", seconds: 1.4 },
+    { id: "s2", label: "Read ticket batch", state: "done", seconds: 48 },
+    { id: "s3", label: "Export to Google Sheets", state: "failed" },
+    { id: "s4", label: "Group tickets by topic", state: "running" },
+  ],
 }
 
 export const MEMORY: MemoryAsk = {

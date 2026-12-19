@@ -1269,6 +1269,40 @@ for (const colorScheme of ["light", "dark"] as const) {
       ).toBeVisible()
     })
 
+    test("the chat's activity panel (B2)", async ({ page }) => {
+      await signUp(page)
+      await page.goto("/en/chat")
+      const activity = B2.activity
+      // A new chat has nothing to show: no Activity until the first message.
+      await expect(
+        page.getByRole("button", { name: activity.title })
+      ).toBeHidden()
+      await send(page, "Hello")
+      await expect(page.getByText("You asked: Hello")).toBeVisible()
+      await page.getByRole("button", { name: activity.title }).click()
+      const sheet = page.getByRole("dialog", { name: activity.title })
+      await expect(sheet.getByText(activity.noSubtasks)).toBeVisible()
+      await expect(sheet.getByText(activity.noSteps)).toBeVisible()
+      await check(page, "the activity panel, nothing done yet")
+      await page.keyboard.press("Escape")
+      // A tool that worked and one that failed: two steps, the failed one says so.
+      await send(page, "SHOW chart")
+      await expect(page.getByText("Here it is.")).toBeVisible()
+      await send(page, "CHECK linen sets")
+      await expect(
+        page.getByText("· The stock service did not answer")
+      ).toBeVisible()
+      await page.getByRole("button", { name: activity.title }).click()
+      await expect(
+        sheet.getByRole("heading", { name: "2 steps" })
+      ).toBeVisible()
+      await expect(
+        sheet.getByText(activity.state.failed, { exact: true })
+      ).toBeVisible()
+      await expect(sheet.getByText(B2.notReported)).toBeVisible()
+      await check(page, "the activity panel with two steps")
+    })
+
     test("Eve's browser from the chat, its screen and the handoff", async ({
       page,
     }) => {

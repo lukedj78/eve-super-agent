@@ -111,6 +111,7 @@
     "composer": {
       "label": "Messaggio",
       "placeholder": "Chiedi qualcosa a Eve",
+      "steerPlaceholder": "Di' altro a Eve…",
       "send": "Invia",
       "stop": "Ferma",
       "attach": "Allega file",
@@ -263,7 +264,9 @@
       "emailPlaceholder": "maya@example.com",
       "sendCode": "Inviami un codice",
       "noAccount": "Non hai ancora un account?",
-      "signUp": "Registrati"
+      "signUp": "Registrati",
+      "phone": "Usa il telefono",
+      "descriptionPhone": "Usa una passkey, oppure ricevi un codice monouso via email o via messaggio."
     },
     "signUp": {
       "title": "Crea il tuo spazio di lavoro",
@@ -372,6 +375,26 @@
       },
       "reference": "Riferimento",
       "time": "Ora",
+      "back": "Torna all'accesso"
+    },
+    "phone": {
+      "title": "Accedi con il telefono",
+      "description": "Manda questo messaggio al tuo numero di Eve dal tuo telefono. La pagina ti fa entrare appena arriva.",
+      "message": "Messaggio da mandare",
+      "copy": "Copia",
+      "copied": "Copiato",
+      "expires": "Il codice vale ancora {time}.",
+      "open": "Apri Messaggi",
+      "waiting": "Aspetto il tuo messaggio…",
+      "signing": "Ti faccio entrare…",
+      "provedOnly": "Vale solo dal telefono che hai provato nella pagina Numero dell'agente. Non l'hai ancora provato? Usa una passkey o un codice via email.",
+      "other": "Un altro modo?",
+      "otherAction": "Torna all'accesso",
+      "expired": "Il codice è scaduto. Prendine uno nuovo e mandalo di nuovo.",
+      "newCode": "Nuovo codice",
+      "failed": "Non riusciamo ad avviare l'accesso via messaggio. Riprova tra un minuto.",
+      "retry": "Riprova",
+      "off": "L'accesso via messaggio non è attivo su questo server. Usa una passkey o un codice via email.",
       "back": "Torna all'accesso"
     }
   },

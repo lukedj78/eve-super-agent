@@ -18,7 +18,8 @@ import { codeFor, en, expect, newEmail, send, signUp, test } from "./people.ts"
 const C1 = voice.C1
 const C2 = voice.C2
 const { D1, D2 } = browserScreens
-const { B4, B5, B6, B7, B8, B9, B10, B11, B12, B13, B14, B15, B16, B17 } = chat
+const { B2, B4, B5, B6, B7, B8, B9, B10, B11, B12, B13, B14, B15, B16, B17 } =
+  chat
 const { K1, K2, K3 } = support
 const { I9 } = channels
 const { E1, E2, E3, E10, E12, E13, E15, E16 } = work
@@ -46,6 +47,8 @@ const PUBLIC = [
   // A11 and A6: a lost passkey, and a sign-in that failed on its way back.
   "/en/sign-in/recover",
   "/en/auth/error?error=invalid_token",
+  // A4: signing in by text, waiting for the message.
+  "/en/sign-in/phone",
 ]
 
 /** A badge that says exactly these words, on screen (a list draws a table on a computer and rows on a phone). */
@@ -693,8 +696,11 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expect(
         page.getByRole("heading", { name: H10.title, exact: true })
       ).toBeVisible()
-      // A new workspace has no Slack: the page says so and stays usable.
-      await expect(page.getByText(H10.blocked.slack.title)).toBeVisible()
+      // A new workspace has no Slack: the page says so and stays usable. Read in the page's main region: while Next streams
+      // the page in, its HTML waits in a hidden copy outside it for a moment, and a page-wide match finds both.
+      await expect(
+        page.getByRole("main").getByText(H10.blocked.slack.title)
+      ).toBeVisible()
       await expect(page.getByText(H10.emptyTitle).first()).toBeVisible()
       await check(page, "watched channels, empty")
       await page.getByRole("button", { name: H10.watch }).first().click()
@@ -1138,6 +1144,67 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expect(page.getByRole("button", { name: B7.skip })).toHaveCount(0)
     })
 
+    test("the chat's usage limit and a message that steers a reply (B2)", async ({
+      page,
+    }) => {
+      await signUp(page)
+      await page.goto("/en/chat")
+      const conversation = page.getByLabel(en.Chat.conversation)
+      // A reply that read four million new tokens: the next model call pauses and asks (eve's budget prompt).
+      await send(page, "SPEND")
+      await expect(
+        conversation.getByText("That took a lot of reading.")
+      ).toBeVisible()
+      await send(page, "Sort them by topic")
+      await expect(page.getByRole("heading", { name: B2.title })).toBeVisible()
+      await expect(page.getByText(B2.notReported)).toBeVisible()
+      await check(page, "the usage limit in the chat")
+      await page.getByRole("button", { name: B2.continue }).click()
+      await expect(
+        page.getByRole("heading", { name: B2.continuedTitle })
+      ).toBeVisible()
+      await expect(
+        conversation.getByText("You asked: Sort them by topic")
+      ).toBeVisible()
+      // Stop: the turn ends with no reply, and the card says so.
+      await send(page, "SPEND")
+      await expect(
+        conversation.getByText("That took a lot of reading.").nth(1)
+      ).toBeVisible()
+      await send(page, "And by month")
+      await page.getByRole("button", { name: B2.stop }).click()
+      await expect(
+        page.getByRole("heading", { name: B2.stoppedTitle })
+      ).toBeVisible()
+      await expect(
+        conversation.getByText("You asked: And by month")
+      ).toBeHidden()
+
+      // Steering: while a turn waits, words in the field turn Stop into Send, and the message joins the turn.
+      await page.goto("/en/chat")
+      await send(page, "SEND Launch update")
+      await expect(
+        page.getByRole("heading", { name: "Approval needed" })
+      ).toBeVisible()
+      const field = page.getByRole("textbox", { name: en.Chat.composer.label })
+      await expect(
+        page.getByRole("button", { name: en.Chat.composer.stop })
+      ).toBeVisible()
+      await expect(field).toHaveAttribute(
+        "placeholder",
+        en.Chat.composer.steerPlaceholder
+      )
+      await field.fill("Make it shorter")
+      await expect(
+        page.getByRole("button", { name: en.Chat.composer.stop })
+      ).toBeHidden()
+      await check(page, "steering a reply")
+      await field.press("Enter")
+      await expect(
+        conversation.getByText("You asked: Make it shorter")
+      ).toBeVisible()
+    })
+
     test("Eve's browser from the chat, its screen and the handoff", async ({
       page,
     }) => {
@@ -1264,7 +1331,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       await send(page, "PROVIDERS none")
       await expect(page.getByText('Done: {"provider":"none"}')).toBeVisible()
       await page.goto("/en/chat")
-      await expect(page.getByText(B11.title)).toBeVisible()
+      await expect(page.getByRole("main").getByText(B11.title)).toBeVisible()
       const field = page.getByRole("textbox", { name: en.Chat.composer.label })
       await expect(field).toBeDisabled()
       await expect(field).toHaveAttribute("placeholder", B11.placeholder)
@@ -1274,15 +1341,13 @@ for (const colorScheme of ["light", "dark"] as const) {
       await check(page, "the chat's provider blocker")
       await page.goto(chatAddress)
       await send(page, "PROVIDERS gateway")
-      await expect(
-        page.getByText('Done: {"provider":"gateway"}')
-      ).toBeVisible()
+      await expect(page.getByText('Done: {"provider":"gateway"}')).toBeVisible()
       // The agent does not answer its health check (B11): the new chat says so and the field is off.
       await page.route("**/eve/v1/health", (route) =>
         route.fulfill({ status: 503, body: "down" })
       )
       await page.goto("/en/chat")
-      await expect(page.getByText(B11.title)).toBeVisible()
+      await expect(page.getByRole("main").getByText(B11.title)).toBeVisible()
       await expect(
         page.getByRole("textbox", { name: en.Chat.composer.label })
       ).toBeDisabled()
@@ -2673,7 +2738,9 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expect(
         page.getByRole("heading", { name: F6.title, exact: true })
       ).toBeVisible()
-      await expect(page.getByText(F6.emptyTitle)).toBeVisible()
+      await expect(
+        page.getByRole("main").getByText(F6.emptyTitle)
+      ).toBeVisible()
       await check(page, "sources with no source")
       await page.getByRole("button", { name: F6.add }).first().click()
       const dialog = page.getByRole("dialog")

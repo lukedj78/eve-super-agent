@@ -65,7 +65,7 @@ export default defineAgent({
     )
     const customer = confirmed
       ? "ORDERQ"
-      : /\b(ORDERQ|ADDRESS)\b/.exec(lastUserMessage ?? "")?.[1]
+      : /\b(ORDERQ|ADDRESS|AGAIN)\b/.exec(lastUserMessage ?? "")?.[1]
     if (customer) {
       // A customer's conversation is one session over many turns: only this turn's tool results count.
       const lastUser = messages
@@ -75,11 +75,21 @@ export default defineAgent({
         .slice(lastUser + 1)
         .filter((message) => message.role === "tool").length
       const results = turnTools ? toolResults.slice(-turnTools) : []
+      // C-11: AGAIN says what Eve was told of the customer's earlier conversations, if anything.
+      if (customer === "AGAIN") {
+        const history = messages
+          .map((message) => message.text ?? "")
+          .find((text) => text.includes("<customer-history"))
+        const first = /\d{4}-\d{2}-\d{2} · .+/.exec(history ?? "")?.[0]
+        return first ? `Welcome back. Last time: ${first}` : "First time here."
+      }
       const asked = confirmed
         ? messages
             .filter((message) => message.role === "user")
             .map((message) => message.text)
             .reverse()
+            // What Eve is told of earlier conversations quotes them: not what the customer asks now.
+            .filter((text) => !text?.includes("<customer-history"))
             .find((text) => /\bORDERQ\b/.test(text ?? ""))
         : lastUserMessage
       const order = /\b(\d{4})\b/.exec(asked ?? "")?.[1] ?? "0000"

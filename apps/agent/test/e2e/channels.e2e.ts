@@ -7,7 +7,9 @@ import {
   saveWorkspaceChannel,
   schema,
   setSupportTakeover,
+  readTextSignIn,
   startPhoneCheck,
+  startTextSignIn,
 } from "@eve-super-agent/db"
 import { Client } from "eve/client"
 import { eq } from "drizzle-orm"
@@ -1050,6 +1052,27 @@ describe("Text messages", () => {
     ).toEqual([])
   }, 90_000)
 
+  it("signs Alice in on the web when she texts the page's code from her proved phone, and starts no turn (A4)", async () => {
+    const before = texts(ALICE_PHONE).length
+    const started = await startTextSignIn(database.db)
+    // From any other phone the words reach nothing: that phone is not proved for this number.
+    await text("+15550999", AGENT_NUMBER, `SIGN IN ${started.code}`)
+    await new Promise((resolve) => setTimeout(resolve, 2_000))
+    expect(texts("+15550999")).toEqual([])
+    expect((await readTextSignIn(database.db, started.id, started.secret)).state).toBe("waiting")
+    // A code no browser is waiting with says so.
+    const other = started.code === "000000" ? "111111" : "000000"
+    await text(ALICE_PHONE, AGENT_NUMBER, `sign in ${other}`)
+    await texted(ALICE_PHONE, /^No sign-in is waiting with that code/)
+    // The page's code from her proved phone signs that browser in, and Eve says when.
+    await text(ALICE_PHONE, AGENT_NUMBER, `SIGN IN ${started.code.slice(0, 3)} ${started.code.slice(3)}`)
+    await texted(ALICE_PHONE, /^Signed in on the web at \d\d:\d\d/)
+    expect((await readTextSignIn(database.db, started.id, started.secret)).state).toBe("approved")
+    // Neither text started a turn: nothing else came back.
+    await new Promise((resolve) => setTimeout(resolve, 2_000))
+    expect(texts(ALICE_PHONE).slice(before)).toHaveLength(2)
+  }, 60_000)
+
   it("does not answer a text from any other phone, even to Alice's number (I4)", async () => {
     await text("+15550999", AGENT_NUMBER, "hello from elsewhere")
     await new Promise((resolve) => setTimeout(resolve, 4_000))
@@ -1468,6 +1491,45 @@ describe("Customer chat", () => {
     expect((await typeCode(chat, secret, code)).status).toBe(400)
     expect((await read(chat, secret)).body.email.state).toBe("asked")
   }, 60_000)
+
+  it("remembers the customer from an earlier conversation, only once they prove their email (C-11)", async () => {
+    // Someone types Lena's email: her earlier conversation is not theirs to hear about.
+    const started = await fetch(`${base()}/chats`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        name: "Lena Weber",
+        email: "lena@customer.test",
+        text: "AGAIN hello",
+      }),
+    })
+    const { chat, secret } = (await started.json()) as {
+      chat: string
+      secret: string
+    }
+    await waitFor(chat, secret, (v) =>
+      v.messages.some((m) => m.text === "First time here.")
+    )
+    // She proves it with the code from her inbox: now Eve knows the conversation about 4471 and how it ended.
+    expect((await say(chat, secret, "ORDERQ and 4471?")).status).toBe(202)
+    await waitFor(chat, secret, (v) => v.email.state === "asked")
+    expect((await askCode(chat, secret)).status).toBe(201)
+    expect(
+      (await typeCode(chat, secret, codeIn("lena@customer.test"))).status
+    ).toBe(200)
+    await waitFor(chat, secret, (v) =>
+      v.messages.some((m) => m.text === "Your order 4471 is shipped.")
+    )
+    expect((await say(chat, secret, "AGAIN thanks")).status).toBe(202)
+    const view = await waitFor(chat, secret, (v) =>
+      v.messages.some((m) => m.text.startsWith("Welcome back."))
+    )
+    expect(view.messages.at(-1)?.text).toMatch(
+      /^Welcome back\. Last time: \d{4}-\d{2}-\d{2} · .* · order 4471 · specialist \(handed to a person: Wants a new address after shipping\.\)$/
+    )
+    // What Eve was told is never shown in the chat.
+    expect(JSON.stringify(view)).not.toContain("customer-history")
+  }, 90_000)
 
   it("is closed where support or its web chat is off", async () => {
     expect(

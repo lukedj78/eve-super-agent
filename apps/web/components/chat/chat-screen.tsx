@@ -9,7 +9,7 @@ import {
   useSyncExternalStore,
 } from "react"
 import { useLocale, useTranslations } from "next-intl"
-import { activeTurn } from "eve/events"
+import { activeTurn, usage as usageOf } from "eve/events"
 import { useEveAgent } from "eve/react"
 import { Marker, MarkerContent } from "@eve-super-agent/ui/components/marker"
 import { Button } from "@eve-super-agent/ui/components/button"
@@ -222,6 +222,13 @@ export function ChatScreen({
   }, [apps.off])
   const entry = id ? chats?.find((chat) => chat.id === id) : undefined
   const turn = activeTurn(agent.view)
+  // What the chat has spent, for the usage-limit card (B2): new input (cache reads are replayed history), output, cost.
+  const spent = usageOf(agent.view).total
+  const usage = {
+    input: spent.inputTokens - spent.cacheReadTokens,
+    output: spent.outputTokens,
+    ...(spent.costUsd === undefined ? {} : { costUsd: spent.costUsd }),
+  }
   const busy = agent.status === "busy"
   const resuming = agent.status === "resuming"
   // A saved chat that, once caught up, has no messages: eve has no session at this address.
@@ -389,6 +396,7 @@ export function ChatScreen({
                         onAnswer={answer}
                         onSay={(text) => void send(text)}
                         answering={resuming}
+                        usage={usage}
                         latest={index === agent.messages.length - 1}
                         inspection={
                           message.metadata?.turnId &&

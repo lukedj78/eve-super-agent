@@ -7,11 +7,25 @@ import { mockModel } from "eve/evals"
 // holds that word, and the line it is on; TOOLS lists the tools Eve was offered this turn. Anything else is echoed.
 export default defineAgent({
   model: mockModel(({ lastUserMessage, messages, tools, toolResults }) => {
-    const text = lastUserMessage ?? ""
-    // A text thread is one session over many turns: only this turn's tool results count.
-    const lastUser = messages.map((message) => message.role).lastIndexOf("user")
+    // The person's last scripted line, and only this turn's tool results: a text thread is one session over many turns,
+    // and an answer given on the web to an approval comes in as a message of its own after the call.
+    const scripted = /^(CALL|RECALL|TOOLS)\b/m
+    const lastAsk = messages
+      .map((message) => message.role === "user" && scripted.test(message.text))
+      .lastIndexOf(true)
+    const asked = lastAsk >= 0 ? messages[lastAsk]!.text : ""
+    const text =
+      lastAsk >= 0 &&
+      !messages
+        .slice(lastAsk + 1)
+        .some(
+          (message) =>
+            message.role === "assistant" && !/^\s*$/.test(message.text)
+        )
+        ? asked
+        : (lastUserMessage ?? "")
     const turnTools = messages
-      .slice(lastUser + 1)
+      .slice(Math.max(lastAsk, 0) + 1)
       .filter((message) => message.role === "tool").length
     const results = turnTools ? toolResults.slice(-turnTools) : []
     const call = /^CALL (\{.*\})$/m.exec(text)

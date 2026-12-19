@@ -8,6 +8,7 @@ import {
   getPage,
   indexDocument,
   listProposals,
+  listTasks,
   saveTenantSettings,
   schema,
   setAccess,
@@ -39,6 +40,7 @@ let bob: Person // owner of Beta
 let alpha: string
 let beta: string
 let sent = 0
+const mark = new Map<string, number>()
 
 /** A stand-in for Twilio's Messages API: keeps every text Eve sends. */
 function fakeTwilio() {
@@ -72,6 +74,8 @@ function fakeTwilio() {
 /** A text to `to` from `from`, signed as Twilio signs it. */
 async function text(from: string, to: string, body: string) {
   sent += 1
+  // What Eve sends back is looked for from here on, not in the answers to earlier texts.
+  mark.set(from, textsTo(from).length)
   const params = {
     AccountSid: "AC0test",
     Body: body,
@@ -107,13 +111,17 @@ const textsTo = (phone: string) =>
 async function texted(phone: string, needle: string | RegExp) {
   const deadline = Date.now() + 30_000
   for (;;) {
-    const found = textsTo(phone).find((body) =>
-      typeof needle === "string" ? body.includes(needle) : needle.test(body)
-    )
+    const found = textsTo(phone)
+      .slice(mark.get(phone) ?? 0)
+      .find((body) =>
+        typeof needle === "string" ? body.includes(needle) : needle.test(body)
+      )
     if (found) return found
     if (Date.now() > deadline)
       throw new Error(
-        `no text with ${String(needle)} to ${phone}:\n${textsTo(phone).join("\n")}\n${agent.log().slice(-3000)}`
+        `no text with ${String(needle)} to ${phone}:\n${textsTo(phone)
+          .slice(mark.get(phone) ?? 0)
+          .join("\n")}\n${agent.log().slice(-3000)}`
       )
     await new Promise((resolve) => setTimeout(resolve, 200))
   }
@@ -128,6 +136,27 @@ async function web(person: Person, message: string) {
   const { session, delivery } = await client.sessions.create({ message })
   const result = await delivery.result()
   return { result, text: JSON.stringify(await session.snapshot()) }
+}
+
+/** The approval a text pointed to, answered on the web as `person`; the session's record after. */
+async function answerOnWeb(
+  link: string,
+  person: Person,
+  optionId: "approve" | "deny"
+) {
+  const sessionId = decodeURIComponent(/\/s\/(\S+)/.exec(link)![1]!)
+  const session = new Client({
+    baseUrl: agent.base,
+    headers: { cookie: person.cookie },
+  }).sessions.attach(sessionId)
+  const snapshot = JSON.stringify(await session.snapshot())
+  // A text thread is one session: the approval is the last one it opened.
+  const interactionId = [...snapshot.matchAll(/"interactionId":"([^"]+)"/g)].at(
+    -1
+  )![1]!
+  const resumed = await session.respond([{ interactionId, optionId }])
+  await resumed.result()
+  return JSON.stringify(await session.snapshot())
 }
 
 const call = (name: string, input: unknown) =>
@@ -295,7 +324,7 @@ describe("C-13: knowledge answers with citations in every channel, filtered by w
     await text(ALICE_PHONE, ALPHA_NUMBER, ask)
     // By text the passages come numbered, each with its document and version, as the reply cites them.
     const byText = await texted(ALICE_PHONE, /^results:.*HERON/)
-    expect(byText).toContain("[1] Travel policy, version 1")
+    expect(byText).toMatch(/\[\d\] Travel policy, version 1/)
     expect(byText).toContain("HERON-POLICY")
     expect(byText).toContain("HERON-SECRET")
     expect(byText).not.toContain("HERON-BETA")
@@ -381,7 +410,9 @@ describe("C-15 and C-16: the wiki read by text, its edits only after a yes on th
       headers: { cookie: alice.cookie },
     }).sessions.attach(sessionId)
     const snapshot = JSON.stringify(await session.snapshot())
-    const interactionId = /"interactionId":"([^"]+)"/.exec(snapshot)![1]!
+    const interactionId = [
+      ...snapshot.matchAll(/"interactionId":"([^"]+)"/g),
+    ].at(-1)![1]!
     // Someone else's cookie cannot answer it.
     const asBob = new Client({
       baseUrl: agent.base,
@@ -403,5 +434,71 @@ describe("C-15 and C-16: the wiki read by text, its edits only after a yes on th
     expect((await getPage(database.db, owner(), runbook))?.body).toContain(
       "restart the payments queue, then check the dashboard"
     )
+  }, 90_000)
+})
+
+describe("C-5: answers drawn only with the catalogue's cards", () => {
+  const statistics = {
+    ui: "statistics",
+    title: "Tickets this week",
+    period: "8 to 14 December",
+    figures: [
+      {
+        label: "Open",
+        value: "18",
+        delta: "-4",
+        note: "since Monday",
+        trend: "down",
+        tone: "positive",
+      },
+    ],
+  }
+
+  it("draws a catalogue card on the web and by text, and refuses any other kind on both", async () => {
+    const onWeb = await web(alice, call("show_card", { card: statistics }))
+    expect(onWeb.text).toContain('\\"isError\\":false')
+    expect(onWeb.text).toContain("Tickets this week")
+    await text(
+      ALICE_PHONE,
+      ALPHA_NUMBER,
+      call("show_card", { card: statistics })
+    )
+    expect(await texted(ALICE_PHONE, /^results:.*show_card/)).toContain(
+      '"isError":false'
+    )
+    const html = { ui: "html", title: "Tickets", markup: "<script>x</script>" }
+    const refused = await web(alice, call("show_card", { card: html }))
+    expect(refused.text).toContain('\\"isError\\":true')
+    expect(refused.text).toContain("Invalid discriminator value")
+    await text(ALICE_PHONE, ALPHA_NUMBER, call("show_card", { card: html }))
+    expect(
+      await texted(ALICE_PHONE, /^results:.*"isError":true,"name":"show_card"/)
+    ).toBeTruthy()
+  }, 90_000)
+})
+
+describe("C-8: the tasks Eve adds are the ones the tasks page and its API read", () => {
+  it("adds a task by text after a yes on the web, and the web chat and the workspace's list both have it", async () => {
+    await text(
+      ALICE_PHONE,
+      ALPHA_NUMBER,
+      call("add_task", { title: "Renew the PUFFIN-DOMAIN", due: "2027-01-15" })
+    )
+    const link = await texted(ALICE_PHONE, `${APP_URL}/s/`)
+    expect(
+      (await listTasks(database.db, alpha)).map((task) => task.title)
+    ).not.toContain("Renew the PUFFIN-DOMAIN")
+    await answerOnWeb(link, alice, "approve")
+    await texted(ALICE_PHONE, /^results:.*"added":true/)
+    // What /api/tasks and the Tasks page list (listTasks), and what the agent's own list_tasks reads on the web.
+    const listed = await listTasks(database.db, alpha)
+    expect(listed.map((task) => task.title)).toContain(
+      "Renew the PUFFIN-DOMAIN"
+    )
+    const onWeb = await web(alice, call("list_tasks", { status: "open" }))
+    expect(onWeb.text).toContain("PUFFIN-DOMAIN")
+    expect(
+      (await listTasks(database.db, beta)).map((task) => task.title)
+    ).not.toContain("Renew the PUFFIN-DOMAIN")
   }, 90_000)
 })

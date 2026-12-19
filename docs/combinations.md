@@ -13,14 +13,14 @@ Texts stand in for Telegram, iMessage and WhatsApp: they are the non-Slack chat 
 | C-4 | Incident, coding run, factory PR | Missing: the factory's pages and records exist, but Eve does not start a coding run from an investigation yet (M-5). The webhook alert and the investigation exist | `webhooks.e2e.ts` (H9), `tools.e2e.ts` (E6) for the parts that exist |
 | C-5 | Answers as catalogue cards | Tested | `combinations.e2e.ts` C-5 |
 | C-6 | Marketing team, CMS and email, approvals on every send | Partly: a marketing lead routes to five specialists (product, content, social, SEO, email), which read the brand and hand drafts on by id; the lead writes nothing and each specialist has only its tools; an email the email specialist sends waits for the person's yes on the web, which no one else can give, and lands in the audit trail. CMS publish comes with the CMS connection (E9) | `combinations.e2e.ts` C-6 by text and web; `context.e2e.ts` (F8) |
-| C-7 | Commerce watches, browser handoff, spend approval | Partly: watches, handoff and the purchase checked against the approved total exist on the web; a watch cannot be set from a chat and its alert is not sent on a channel yet (M-10) | `watches.e2e.ts`, `browser.e2e.ts` |
+| C-7 | Commerce watches, browser handoff, spend approval | Tested: a watch set by text, its alert texted once from the person's agent number to their proved phone; the handoff and the purchase checked against the approved total on the web | `combinations.e2e.ts` C-7, `browser.e2e.ts` (D1, D2, E13) |
 | C-8 | Tasks page and render_ui on the same data | Tested | `combinations.e2e.ts` C-8 |
 | C-9 | One memory behind one interface, every channel | Tested | `combinations.e2e.ts` C-2 and C-9 |
 | C-10 | Per-workspace tools on every channel | Tested | `combinations.e2e.ts` C-10 |
-| C-11 | Support with approvals and a handoff to a person | Partly: rules in code, email proof, handoff and takeover are tested; the customer is not remembered from one conversation to the next yet | `channels.e2e.ts` Customer chat (I9, T27) |
+| C-11 | Support with memory, approvals and a handoff to a person | Tested: rules in code, email proof, handoff and takeover; the customer remembered from an earlier conversation, only once both emails are proved | `channels.e2e.ts` Customer chat (I9, T27, C-11) |
 | C-12 | Browser with vault and handoff | Tested on the web: the saved login fills the form after a yes and the password never reaches the conversation | `browser.e2e.ts` (D1, D2, E13) |
 | C-13 | Citations in every channel, filtered by who asks | Tested | `combinations.e2e.ts` C-13 |
-| C-14 | Support answers from the knowledge base and cites it | Missing: the customer chat cannot read the knowledge base yet; it needs a rule for which documents customers may read | none |
+| C-14 | Support answers from the knowledge base and cites it | Tested: answers only from the help articles chosen on K3 and names them; nothing found, or none chosen, goes to a person | `channels.e2e.ts` Customer chat (C-14) |
 | C-15 | Marketing draws on wiki pages, publishing needs approval | Tested | `combinations.e2e.ts` C-15 and C-16 |
 | C-16 | Incident reads runbooks from the wiki | Tested | `combinations.e2e.ts` C-15 and C-16 |
 

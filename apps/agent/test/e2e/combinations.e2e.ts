@@ -9,6 +9,8 @@ import {
   getPage,
   holdDrive,
   indexDocument,
+  listPageWatches,
+  listPageWatchAlerts,
   listProposals,
   listAudit,
   listTasks,
@@ -18,12 +20,15 @@ import {
   saveTenantSettings,
   schema,
   setAccess,
+  setModule,
   uploadToDrive,
+  watchesDue,
 } from "@eve-super-agent/db"
 import { eq } from "drizzle-orm"
 import { Client } from "eve/client"
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
 
+import { checkWatch } from "../../agent/lib/page-watch-check.ts"
 import { APP_URL, createPeople, type Person, SECRET } from "./harness.ts"
 import { startAgent, startDatabase } from "./stack.ts"
 
@@ -42,6 +47,7 @@ const DAVE_NUMBER = "+15550203"
 let database: Awaited<ReturnType<typeof startDatabase>>
 let agent: Awaited<ReturnType<typeof startAgent>>
 let twilio: ReturnType<typeof fakeTwilio>
+let twilioBase = ""
 let gmail: ReturnType<typeof fakeGmail>
 let alice: Person // owner of Alpha
 let dave: Person // member of Alpha
@@ -205,7 +211,7 @@ const call = (name: string, input: unknown) =>
 
 beforeAll(async () => {
   twilio = fakeTwilio()
-  const twilioBase = await twilio.start()
+  twilioBase = await twilio.start()
   gmail = fakeGmail()
   const gmailBase = await gmail.start()
   database = await startDatabase()
@@ -796,4 +802,67 @@ describe("C-6: a marketing lead routes to its specialists, and every send waits 
       "HERON follow-up"
     )
   }, 120_000)
+})
+
+describe("C-7: a watch set by text, its alert sent by text", () => {
+  it("adds the watch the person asks for by text, and texts the alert once when the price drops", async () => {
+    await setModule(database.db, alpha, alice.userId, "watches", true)
+    const chair = "https://shop.example.test/chair-c7"
+    await text(
+      ALICE_PHONE,
+      ALPHA_NUMBER,
+      call("watch_page", {
+        address: chair,
+        condition: "under €120",
+        every: "hour",
+      })
+    )
+    expect(await texted(ALICE_PHONE, /^results:/)).toContain('"added":true')
+    expect(
+      (await listPageWatches(database.db, alpha, alice.userId)).find(
+        (watch) => watch.what === chair
+      )
+    ).toMatchObject({ condition: "under €120", state: "active" })
+    // The schedule's check, with the deployment's Twilio account (the stand-in) in this process.
+    Object.assign(process.env, {
+      TWILIO_ACCOUNT_SID: "AC0test",
+      TWILIO_AUTH_TOKEN: TWILIO_TOKEN,
+      TWILIO_API_BASE_URL: twilioBase,
+    })
+    let page = "Office chair €135"
+    const read = async () => ({
+      title: "Chair",
+      text: page,
+      url: chair,
+      bytes: page.length,
+      links: [],
+    })
+    const check = async (at: Date) => {
+      for (const watch of await watchesDue(database.db, at))
+        if (watch.what === chair) await checkWatch(database.db, watch, read, at)
+    }
+    mark.set(ALICE_PHONE, textsTo(ALICE_PHONE).length)
+    const start = new Date(Date.now() + 2 * 3_600_000)
+    await check(start)
+    expect(textsTo(ALICE_PHONE).slice(mark.get(ALICE_PHONE))).toEqual([])
+    page = "Office chair €112"
+    await check(new Date(start.getTime() + 61 * 60_000))
+    const alert = await texted(ALICE_PHONE, `Watch: ${chair}`)
+    expect(alert).toContain("€112, under €120")
+    expect(
+      (await listPageWatchAlerts(database.db, alpha, alice.userId)).map(
+        (found) => found.detail
+      )
+    ).toContain("€112, under €120")
+    // Still under the hour after: no second text.
+    await check(new Date(start.getTime() + 122 * 60_000))
+    expect(
+      textsTo(ALICE_PHONE)
+        .slice(mark.get(ALICE_PHONE))
+        .filter((body) => body.startsWith("Watch:"))
+    ).toHaveLength(1)
+    // Nobody else was texted about it.
+    expect(textsTo(DAVE_PHONE).some((body) => body.includes(chair))).toBe(false)
+    expect(textsTo(BOB_PHONE).some((body) => body.includes(chair))).toBe(false)
+  }, 90_000)
 })

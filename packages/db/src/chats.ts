@@ -24,6 +24,13 @@ export const isChatChannel = (value: unknown): value is ChatChannel =>
   typeof value === "string" &&
   (CHAT_CHANNELS as readonly string[]).includes(value)
 
+/** Where Eve works in a chat (B1): auto lets Eve choose; the agent's browser reads it with `chatDevice`. */
+export const CHAT_DEVICES = ["auto", "browser", "desktop"] as const
+export type ChatDevice = (typeof CHAT_DEVICES)[number]
+export const isChatDevice = (value: unknown): value is ChatDevice =>
+  typeof value === "string" &&
+  (CHAT_DEVICES as readonly string[]).includes(value)
+
 const clean = (text: unknown, max: number) =>
   String(text ?? "")
     .replace(/\s+/g, " ")
@@ -32,18 +39,25 @@ const clean = (text: unknown, max: number) =>
 
 /**
  * Records the person's web chat: added the first time, its title kept from its first message, the count of what they
- * sent raised by one when `sent`. False when the id belongs to someone else, or another workspace.
+ * sent raised by one when `sent`. Its device is kept from the first time one is given (B1: fixed after the first
+ * message). False when the id belongs to someone else, or another workspace.
  */
 export async function recordChat(
   db: Db,
   organizationId: string,
   userId: string,
   id: string,
-  change: { title?: string; sent?: boolean; channel?: ChatChannel },
+  change: {
+    title?: string
+    sent?: boolean
+    channel?: ChatChannel
+    device?: ChatDevice
+  },
   now: Date = new Date()
 ): Promise<boolean> {
   const title = clean(change.title, CHAT_TITLE_LENGTH)
   const sent = change.sent ? 1 : 0
+  const device = isChatDevice(change.device) ? change.device : null
   const written = await db
     .insert(chatConversation)
     .values({
@@ -52,6 +66,7 @@ export async function recordChat(
       userId,
       title,
       ...(change.channel ? { channel: change.channel } : {}),
+      ...(device ? { device } : {}),
       messages: sent,
       createdAt: now,
       updatedAt: now,
@@ -61,6 +76,7 @@ export async function recordChat(
       set: {
         title: sql`case when ${chatConversation.title} = '' then ${title} else ${chatConversation.title} end`,
         messages: sql`${chatConversation.messages} + ${sent}`,
+        device: sql`coalesce(${chatConversation.device}, ${device})`,
         updatedAt: sent ? now : sql`${chatConversation.updatedAt}`,
       },
       setWhere: and(
@@ -70,6 +86,40 @@ export async function recordChat(
     })
     .returning({ id: chatConversation.id })
   return written.length > 0
+}
+
+/**
+ * Where Eve works in the person's chat (B1), for the agent's browser as it starts a session from that chat. Auto when
+ * the chat never chose, is someone else's or is not recorded yet.
+ */
+export async function chatDevice(
+  db: Db,
+  organizationId: string,
+  userId: string,
+  id: string
+): Promise<ChatDevice> {
+  return (await chosenChatDevice(db, organizationId, userId, id)) ?? "auto"
+}
+
+/** The device the person's chat chose, or null when it never offered the choice (for the composer, B1). */
+export async function chosenChatDevice(
+  db: Db,
+  organizationId: string,
+  userId: string,
+  id: string
+): Promise<ChatDevice | null> {
+  const [row] = await db
+    .select({ device: chatConversation.device })
+    .from(chatConversation)
+    .where(
+      and(
+        eq(chatConversation.organizationId, organizationId),
+        eq(chatConversation.userId, userId),
+        eq(chatConversation.id, id)
+      )
+    )
+    .limit(1)
+  return row?.device ?? null
 }
 
 export type ChatRecord = {

@@ -37,6 +37,8 @@ type Props = {
   placeholder?: string | undefined
   /** Beside the attach button: the connections menu (B10). */
   tools?: ReactNode
+  /** Before Send: where Eve works in this chat (B1). */
+  device?: ReactNode
   onSend: (text: string, files: File[]) => void | Promise<void>
   onStop: () => void
   /** Text to start from, typed by nothing yet (setup's first task): the person reads it and sends it themselves. */
@@ -55,6 +57,7 @@ export function Composer({
   draft,
   placeholder,
   tools,
+  device,
 }: Props) {
   const t = useTranslations("Chat.composer")
   const locale = useLocale()
@@ -186,6 +189,7 @@ export function Composer({
             {tools}
           </InputGroupAddon>
           <InputGroupAddon align="inline-end">
+            {device}
             {stop ? (
               <InputGroupButton
                 type="button"

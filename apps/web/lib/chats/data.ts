@@ -4,8 +4,11 @@ import {
   chatTotals,
   getChat,
   getDb,
+  getModelProviderStatus,
+  getModelRouting,
   getSharedChat,
   listChats,
+  listProviderKeys,
   type ChatChannel,
   type ChatRecord,
   type ChatScope,
@@ -40,18 +43,36 @@ export async function chatScope(): Promise<ChatScope & { me: string }> {
   }
 }
 
+/** B11: no provider can carry the workspace's chat, by the workspace's keys and the agent's last check. */
+async function providerMissing(organizationId: string): Promise<boolean> {
+  const db = getDb()
+  const [routing, keys, deployment] = await Promise.all([
+    getModelRouting(db, organizationId),
+    listProviderKeys(db, organizationId),
+    getModelProviderStatus(db),
+  ])
+  const own =
+    routing.chat === "anthropic" &&
+    keys.some((key) => key.provider === "anthropic" && key.status === "working")
+  return !own && deployment !== null && deployment.provider === null
+}
+
 /**
  * What the chat needs to tell the caller who can fix a workspace that cannot chat (B11): whether they can open the
- * setup themselves, and otherwise the name of an owner or admin to ask: the owner ("owner" sorts after "admin").
+ * setup themselves, and otherwise the name of an owner or admin to ask: the owner ("owner" sorts after "admin"). And
+ * whether the workspace has no AI provider: its own Anthropic key does not carry the chat, and the agent found none of
+ * the deployment's providers able to answer (its last check, every quarter of an hour and on each turn). Before the
+ * agent's first check nothing is known, and the chat stays open.
  */
 export async function getChatSetup(): Promise<{
   manager: boolean
   admin: string
   workspace: string
+  noProvider: boolean
 }> {
   const tenant = await tenantOrThrow()
   const db = getDb()
-  const [[workspace], [admin]] = await Promise.all([
+  const [[workspace], [admin], noProvider] = await Promise.all([
     db
       .select({ name: schema.organization.name })
       .from(schema.organization)
@@ -69,8 +90,10 @@ export async function getChatSetup(): Promise<{
       )
       .orderBy(desc(schema.member.role), asc(schema.member.createdAt))
       .limit(1),
+    providerMissing(tenant.organizationId),
   ])
   return {
+    noProvider,
     manager: isManager(tenant),
     admin: admin?.name ?? "",
     workspace: workspace?.name ?? "",

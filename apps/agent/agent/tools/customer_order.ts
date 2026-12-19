@@ -5,8 +5,8 @@ import { askFor } from "../lib/approval-policy"
 import { customerCaseOf } from "../lib/channels/customer"
 
 // I9: an order of the customer Eve is talking to, with what it may do for it under the workspace's rules (K3). Only in
-// a customer's conversation, and only for an order whose email is the one the customer gave: an order of anyone else
-// answers exactly like one that does not exist.
+// a customer's conversation, only once the customer proved their email with a code (T27), and only for an order whose
+// email is that one: an order of anyone else answers exactly like one that does not exist.
 export default defineDynamic((ctx) => {
   const place = customerCaseOf(ctx)
   if (!place) return null
@@ -26,6 +26,15 @@ export default defineDynamic((ctx) => {
       const db = await import("@eve-super-agent/db")
       const facts = await db.customerCaseFacts(db.getDb(), place.caseId)
       if (!facts) return { found: false }
+      // T27: an email anyone can type opens nothing. The customer proves it with a code first; their page offers it.
+      if (!facts.emailVerified) {
+        await db.askCustomerEmailCheck(db.getDb(), place.caseId)
+        return {
+          found: false,
+          verify: true,
+          note: "The customer has not confirmed their email yet. Tell them the chat now shows a box to get a code by email, and that you will look the order up once they type it there. Never ask for the code in the conversation.",
+        }
+      }
       const found = await db.customerOrder(
         db.getDb(),
         place.organizationId,

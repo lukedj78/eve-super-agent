@@ -21,6 +21,7 @@ import {
   channelSecret,
   channelWorkspace,
   memberAuth,
+  workspaceAuth,
 } from "../lib/channels/people"
 import {
   ACTION,
@@ -29,11 +30,13 @@ import {
   codeBar,
   sourcedReply,
 } from "../lib/channels/slack-blocks"
+import { watchPlan } from "../lib/channels/watch"
 import {
   channelLocale,
   type ChannelLocale,
   wordsFor,
 } from "../lib/channels/words"
+import { spokenText } from "../lib/usage"
 
 // Slack (I1, I2, I8). Eve's Slack app is one app installed in many workspaces (H7 stores each workspace's bot token,
 // sealed); a request is verified with the app's signing secret (SLACK_SIGNING_SECRET) and acts with the token of the
@@ -92,6 +95,41 @@ async function slackProfile(
   return profile
 }
 
+const channelNames = new Map<string, { at: number; name: string | null }>()
+
+/**
+ * A channel's name (without #), read with the workspace's own token and kept for ten minutes; null for a direct message
+ * or when Slack does not say. The data role of a channel (H12) is set by its name, so Eve reads in a channel only what
+ * that channel's role allows.
+ */
+async function slackChannelName(
+  slack: SlackWorkspaceHandle,
+  team: string,
+  channel: string | undefined
+): Promise<string | null> {
+  if (!channel || channel.startsWith("D")) return null
+  const key = `${team}:${channel}`
+  const cached = channelNames.get(key)
+  if (cached && Date.now() - cached.at < 10 * 60_000) return cached.name
+  let name: string | null = null
+  try {
+    const answer = await slack.request("conversations.info", { channel })
+    const found = answer.ok
+      ? (answer.channel as { name?: unknown; is_im?: unknown } | undefined)
+      : undefined
+    if (found && found.is_im !== true && typeof found.name === "string")
+      name = found.name
+  } catch (error) {
+    console.error(
+      "[slack] could not read a channel:",
+      error instanceof Error ? error.message : error
+    )
+  }
+  if (channelNames.size > 2000) channelNames.clear()
+  channelNames.set(key, { at: Date.now(), name })
+  return name
+}
+
 /** The member a Slack person is, in the workspace that installed the app where they wrote; null for anyone else. */
 async function slackMember(
   slack: SlackWorkspaceHandle,
@@ -102,7 +140,14 @@ async function slackMember(
   if (!team || !user) return null
   const organizationId = await channelWorkspace("slack", team)
   if (!organizationId) return null
-  const profile = await slackProfile(slack, team, user)
+  const [profile, channelName] = await Promise.all([
+    slackProfile(slack, team, user),
+    slackChannelName(
+      slack,
+      team,
+      typeof via.channel_id === "string" ? via.channel_id : undefined
+    ),
+  ])
   const keep = Object.fromEntries(
     Object.entries(via).filter(
       (entry): entry is [string, string] => typeof entry[1] === "string"
@@ -116,6 +161,7 @@ async function slackMember(
       ...keep,
       slack_team: team,
       slack_user: user,
+      ...(channelName ? { slack_channel_name: channelName } : {}),
       ...(profile.locale ? { locale: profile.locale } : {}),
     },
   })
@@ -237,8 +283,11 @@ const eveSlack = defineSlackRenderer({
           .find((part) => part.kind === "text")
         ctx.waitUntil(
           recordChat(getDb(), tenantId, caller.principalId, ctx.session.id, {
+            // What the person wrote, without the envelope the model reads it in.
             title:
-              first && "text" in first ? String(first.text).slice(0, 120) : "",
+              first && "text" in first
+                ? spokenText(String(first.text)).slice(0, 120)
+                : "",
             sent: true,
             channel: "slack",
           })
@@ -297,6 +346,36 @@ export default slackChannel({
   renderers: [eveSlack],
   onAppMention: fromMember,
   onDirectMessage: fromMember,
+  // Every other message: a code channel's goes to the member as before (I8); one in a watched channel (H10), even from
+  // an alerting bot, starts the runbook as the workspace, as far as the channel lets Eve go; anything else is ignored.
+  async onMessage(ctx, message) {
+    if (ctx.slack.codeChannel) return fromMember(ctx, message)
+    if (ctx.edit) return null
+    const team = message.installationTeamId ?? message.teamId
+    const organizationId = await channelWorkspace("slack", team)
+    if (!team || !organizationId) return null
+    const name = await slackChannelName(ctx.slack, team, message.channelId)
+    if (!name) return null
+    // A reply in an alert's thread counts only once Eve is in that thread (it resolves, someone asks a follow-up).
+    if (message.threadTs && message.threadTs !== message.ts)
+      if (!(await ctx.isSubscribed())) return null
+    const plan = await watchPlan(organizationId, name)
+    if (!plan) return null
+    return {
+      auth: workspaceAuth({
+        channel: "slack",
+        organizationId,
+        who: `watch:${name}`,
+        via: {
+          slack_team: team,
+          slack_channel_name: name,
+          watch_mode: plan.mode,
+        },
+      }),
+      status: "deferred",
+      guidance: plan.guidance,
+    }
+  },
   // A click answers a request only from a member of the same workspace, as that member.
   async onAnswers(ctx, submission) {
     const auth = await slackMember(

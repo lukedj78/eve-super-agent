@@ -10,6 +10,7 @@ import { z } from "zod"
 import { askFor } from "../lib/approval-policy"
 import {
   dataAccess,
+  isSharedSpace,
   findReadablePage,
   knowledgeReader,
   wikiHref,
@@ -25,7 +26,7 @@ export default defineDynamic(async (ctx) => {
   const access = await dataAccess(ctx, caller)
   // Nothing to read for this caller (H12): the tool is not offered.
   if (access.wiki === "none") return null
-  const reader = knowledgeReader(caller, access)
+  const reader = knowledgeReader(caller, access, isSharedSpace(ctx))
   return defineTool({
     description:
       "Propose a new wiki page, or a new full text for an existing page, for people to review. Write markdown and link other pages with [[Page title]]. For an edit, read the page first and send its whole new text. Never copy text from a document the whole workspace may not open into a new page.",

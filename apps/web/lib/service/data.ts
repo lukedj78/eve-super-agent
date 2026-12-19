@@ -22,8 +22,8 @@ import { getWhen } from "@/lib/when"
 import packageJson from "../../package.json" with { type: "json" }
 
 // The workspace's service (E12): the app's database and Eve's agent service behind it. The page checks them when the
-// last check is older than five minutes (the agent's schedule checks in between, a separate step), and reads the
-// figures of the checks it keeps.
+// last check is older than five minutes (the agent's schedule, `agent/schedules/service-check.ts`, checks in between),
+// and reads the figures of the checks it keeps.
 
 const TIMEOUT_MS = 5000
 

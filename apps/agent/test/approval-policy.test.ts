@@ -265,6 +265,21 @@ describe("who may answer", () => {
     expect(db.markApprovalApproved).not.toHaveBeenCalled()
   })
 
+  it("lets no one whose access is ask approve, their own request included, but lets them withdraw it (H8)", async () => {
+    db.getApprovalRequest.mockResolvedValue(kept("ask", "anyone"))
+    const asker = {
+      ...person("mia"),
+      attributes: { tenantId: "alpha", role: "member", access: "ask" },
+    }
+    expect(await decideAnswer("send", answerCtx(asker))).toMatchObject({
+      status: "rejected",
+      reason: expect.stringContaining("ask, not approve"),
+    })
+    expect(await decideAnswer("send", answerCtx(asker, "deny"))).toEqual({
+      status: "allowed",
+    })
+  })
+
   it("falls back to the current policy for a request with no record", async () => {
     db.getApprovalPolicy.mockResolvedValue(policy({}, { answeredBy: "anyone" }))
     expect(await decideAnswer("send", answerCtx(person("ann")))).toEqual({
@@ -359,6 +374,8 @@ describe("every tool says which kind of action it is", () => {
     "propose_skill_update.ts",
     "suggest_wiki_links.ts",
     "hand_to_specialist.ts",
+    // `ask_question` waits for the person's answer: nothing happens until they give it.
+    "ask_question.ts",
   ])
   const dir = join(import.meta.dirname, "../agent/tools")
   const files = readdirSync(dir).filter((f) => f.endsWith(".ts"))

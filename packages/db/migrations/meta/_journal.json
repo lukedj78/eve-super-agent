@@ -285,8 +285,29 @@
     {
       "idx": 40,
       "version": "7",
-      "when": 1797645764013,
-      "tag": "0040_chat_device",
+      "when": 1797637164792,
+      "tag": "0040_model_provider_status",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1797641024695,
+      "tag": "0041_customer_email_check",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1797643838116,
+      "tag": "0042_agent_wiring",
+      "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1797648682015,
+      "tag": "0043_chat_device",
       "breakpoints": true
     }
   ]

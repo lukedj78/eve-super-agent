@@ -397,3 +397,61 @@ export async function getSharedChat(
     stopped: row.revokedAt !== null,
   }
 }
+
+/**
+ * The agent's record of a conversation (B17, B4): its usage so far (tokens and estimated cost, totals for the whole
+ * conversation) and, for a channel's conversation the web never saw, the row itself with its channel and title. Never
+ * moves a conversation to another person or workspace: an id that is someone else's is left as it is (false).
+ */
+export async function recordChatUsage(
+  db: Db,
+  organizationId: string,
+  userId: string,
+  id: string,
+  usage: {
+    channel: ChatChannel
+    title?: string
+    tokens: number
+    costMicros: number | null
+    /** The messages the person sent so far, when no one else counts them (the web and Slack do). */
+    messages?: number
+  },
+  now: Date = new Date()
+): Promise<boolean> {
+  const title = clean(usage.title, CHAT_TITLE_LENGTH)
+  const tokens = Math.max(0, Math.round(usage.tokens))
+  const cost =
+    usage.costMicros === null ? null : Math.max(0, Math.round(usage.costMicros))
+  const sent = Math.max(0, Math.round(usage.messages ?? 0))
+  const written = await db
+    .insert(chatConversation)
+    .values({
+      id: clean(id, 200),
+      organizationId,
+      userId,
+      title,
+      channel: usage.channel,
+      messages: sent,
+      tokens,
+      costMicros: cost,
+      createdAt: now,
+      updatedAt: now,
+    })
+    .onConflictDoUpdate({
+      target: chatConversation.id,
+      set: {
+        title: sql`case when ${chatConversation.title} = '' then ${title} else ${chatConversation.title} end`,
+        tokens,
+        costMicros: cost,
+        // The web and Slack count their own messages as they arrive; for another channel the agent gives the count.
+        ...(usage.messages === undefined ? {} : { messages: sent }),
+        updatedAt: now,
+      },
+      setWhere: and(
+        eq(chatConversation.organizationId, organizationId),
+        eq(chatConversation.userId, userId)
+      ),
+    })
+    .returning({ id: chatConversation.id })
+  return written.length > 0
+}

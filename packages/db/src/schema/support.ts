@@ -131,6 +131,22 @@ export const supportCase = pgTable(
      * browser reads and writes it. Null for conversations of other channels.
      */
     accessHash: text("access_hash"),
+    /**
+     * The customer proved the email they gave with a code sent to it (I9): only then does Eve read their orders. Until
+     * then an order number and an email typed by anyone open nothing (the T27 defect). Only the code's SHA-256 is kept.
+     */
+    emailVerifiedAt: timestamp("email_verified_at", { withTimezone: true }),
+    /** When Eve needed the email proved: the customer's page offers the code from then on. */
+    emailCheckAskedAt: timestamp("email_check_asked_at", {
+      withTimezone: true,
+    }),
+    emailCodeHash: text("email_code_hash"),
+    emailCodeExpiresAt: timestamp("email_code_expires_at", {
+      withTimezone: true,
+    }),
+    emailCodeSentAt: timestamp("email_code_sent_at", { withTimezone: true }),
+    emailCodeSends: integer("email_code_sends").default(0).notNull(),
+    emailCodeTries: integer("email_code_tries").default(0).notNull(),
     resolvedBy: text("resolved_by").references(() => user.id, {
       onDelete: "set null",
     }),

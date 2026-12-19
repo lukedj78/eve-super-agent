@@ -7,20 +7,25 @@
 # stdin; the Resend key is read without echo. They reach Production, Preview and Development (sensitive where Vercel
 # allows it) and apps/web/.env.local (git-ignored, read by `next dev`).
 #
-# Steps (each can be skipped): the auth secret, the email sender, the Resend key, the local pull, the migrations.
+# Steps (each can be skipped): the auth secret, the email sender, the Resend key, the model keys, the local pull, the
+# migrations. Model keys: Anthropic's and OpenCode Go's, each optional; on Vercel the AI Gateway needs no key (the
+# project's own OIDC token), so a deployment with neither still answers through the Gateway (apps/agent/agent/lib/models.ts).
 # Options: --from ADDRESS  the email sender (default: Resend's test sender, which delivers to the account owner only)
 #          --no-resend     do not ask for a Resend key (sign-in codes are then printed to the server console)
+#          --no-models     do not ask for model keys
 #          --no-migrate    do not apply the migrations
 set -euo pipefail
 
 FROM="Eve <onboarding@resend.dev>"
 TARGETS=(production preview development)
 do_resend=1
+do_models=1
 do_migrate=1
 while [ $# -gt 0 ]; do
   case "$1" in
     --from) FROM="${2:?--from wants an address}"; shift ;;
     --no-resend) do_resend=0 ;;
+    --no-models) do_models=0 ;;
     --no-migrate) do_migrate=0 ;;
     *) echo "Unknown option: $1" >&2; exit 2 ;;
   esac
@@ -62,6 +67,27 @@ if [ "$do_resend" = 1 ]; then
     echo "No key: sign-in codes will be printed to the server console, outside production."
   fi
   unset KEY
+fi
+
+# Model keys: read without echo, sent on stdin, sensitive. One already on Vercel is kept unless replaced here.
+if [ "$do_models" = 1 ]; then
+  for name in ANTHROPIC_API_KEY OPENCODE_API_KEY; do
+    if has "$name"; then
+      printf '%s is already on Vercel. Paste a new one to replace it (hidden), or press Enter to keep it: ' "$name"
+    else
+      printf 'Paste %s (hidden), or press Enter to skip: ' "$name"
+    fi
+    IFS= read -rs KEY
+    echo
+    KEY="${KEY//[[:space:]]/}"
+    if [ -n "$KEY" ]; then
+      for t in "${TARGETS[@]}"; do
+        printf '%s' "$KEY" | vercel env add "$name" "$t" --sensitive --force >/dev/null
+      done
+      echo "$name set (Production, Preview, Development)."
+    fi
+    unset KEY
+  done
 fi
 
 vercel env pull apps/web/.env.local --yes >/dev/null

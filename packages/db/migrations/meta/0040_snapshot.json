@@ -1,5 +1,5 @@
 {
-  "id": "a195db6f-fc69-48c8-9eb6-184dea79f63c",
+  "id": "79ce4bd9-5b8f-4baf-88e6-aa988cfee5fa",
   "prevId": "60777663-a48d-41cc-8070-9f89eeca5e57",
   "version": "7",
   "dialect": "postgresql",
@@ -4498,6 +4498,46 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.model_provider_status": {
+      "name": "model_provider_status",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "'deployment'"
+        },
+        "provider": {
+          "name": "provider",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "skipped": {
+          "name": "skipped",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'[]'::jsonb"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.provider_key": {
       "name": "provider_key",
       "schema": "",
@@ -8137,12 +8177,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": 0
-        },
-        "device": {
-          "name": "device",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
         },
         "tokens": {
           "name": "tokens",

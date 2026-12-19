@@ -178,7 +178,13 @@ export function ChatScreen({
   const chosen = useRef<Device | undefined>(
     initialDevice ? initialDevice.value : undefined
   )
+  // The apps turned off in this chat go with each message, so Eve offers none of their tools (B10).
+  const appsOff = useRef<readonly string[]>([])
   const agent = useEveAgent({
+    prepareSend: (turn) =>
+      turn.message !== undefined && appsOff.current.length > 0
+        ? { ...turn, clientContext: { appsOff: [...appsOff.current] } }
+        : turn,
     ...(sessionId
       ? { initialSession: { sessionId, streamIndex: 0 }, resume: true }
       : {}),
@@ -222,6 +228,9 @@ export function ChatScreen({
   }, [agent.messages])
   const id = agent.session?.sessionId ?? sessionId
   const apps = useChatApps(id)
+  useEffect(() => {
+    appsOff.current = apps.off
+  }, [apps.off])
   const entry = id ? chats?.find((chat) => chat.id === id) : undefined
   const turn = activeTurn(agent.view)
   // What the chat has spent, for the usage-limit card (B2): new input (cache reads are replayed history), output, cost.
@@ -387,7 +396,7 @@ export function ChatScreen({
             <MessageScrollerViewport aria-label={t("conversation")}>
               <div className={`${COLUMN} py-6`}>
                 <MessageScrollerContent>
-                  {agent.messages.map((message) => (
+                  {agent.messages.map((message, index) => (
                     <MessageScrollerItem
                       key={message.id}
                       messageId={message.id}
@@ -399,6 +408,7 @@ export function ChatScreen({
                         onSay={(text) => void send(text)}
                         answering={resuming}
                         usage={usage}
+                        latest={index === agent.messages.length - 1}
                         inspection={
                           message.metadata?.turnId &&
                           lastOfTurn.get(message.metadata.turnId) === message.id

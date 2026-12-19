@@ -17,6 +17,7 @@ import type {
   ApprovalStatus,
 } from "eve/tools/approval"
 
+import { mayApprove as accessLetsApprove } from "./access"
 import { tenantCaller } from "./tenant"
 
 // The approval policy (US-3, T-15): before one of Eve's actions runs, the workspace's rules (H4) decide whether it runs
@@ -204,6 +205,17 @@ export async function decideAnswer(
       reason: "Only someone in this workspace can answer this request.",
     }
   const isRequester = responder.principalId === requester.principalId
+  // H8: someone whose access to Eve is "ask" uses Eve but approves nothing, their own requests included. They can still
+  // withdraw what they asked for.
+  if (
+    ctx.response.decision !== "deny" &&
+    !accessLetsApprove(responder.attributes)
+  )
+    return {
+      status: "rejected",
+      reason:
+        "Your access to Eve in this workspace lets you ask, not approve. Someone who may approve has to answer.",
+    }
   const isOwner = responder.attributes.role === "owner"
   let record: Awaited<
     ReturnType<typeof import("@eve-super-agent/db").getApprovalRequest>

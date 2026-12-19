@@ -32,28 +32,41 @@ export type DataAccess = Record<DataSourceId, DataAccessLevel>
 /**
  * What Eve may read for this caller (H12, checked before every query): the person's data role, or their own records
  * without one. Where other people read the reply (a channel), nothing until the channel has a role; channels get their
- * roles when Eve answers on the workspace's channels (H7).
+ * roles by name: a Slack channel's comes from its name, read when the message arrives (channels/slack.ts).
  */
 export async function dataAccess(
   ctx: DynamicCtx,
   caller: TenantCaller
 ): Promise<DataAccess> {
-  if (isSharedSpace(ctx)) return defaultDataAccess("channel")
+  if (isSharedSpace(ctx)) {
+    // A channel's role is set by its name (H12); a channel Eve cannot name gets nothing.
+    const name = ctx.session.auth.current?.attributes.slack_channel_name
+    if (typeof name !== "string" || !name) return defaultDataAccess("channel")
+    return ctx.memo(
+      ["data-access", caller.tenantId, "channel", name, ctx.turn?.id ?? null],
+      () => dataAccessFor(getDb(), caller.tenantId, "channel", name)
+    )
+  }
   return ctx.memo(
     ["data-access", caller.tenantId, caller.userId, ctx.turn?.id ?? null],
     () => dataAccessFor(getDb(), caller.tenantId, "person", caller.userId)
   )
 }
 
-/** The person reading, with their role and grants, narrowed by their data role. */
+/**
+ * The person reading, with their role and grants, narrowed by their data role. In a channel (`shared`) the reply is
+ * read by everyone there, so Eve reads as a member with no grants of their own: only what the whole workspace may open,
+ * narrowed by the channel's data role, and never what only the asker may open.
+ */
 export function knowledgeReader(
   caller: TenantCaller,
-  access: Pick<DataAccess, "documents" | "wiki">
+  access: Pick<DataAccess, "documents" | "wiki">,
+  shared = false
 ): KnowledgeReader {
   return {
     organizationId: caller.tenantId,
-    userId: caller.userId,
-    role: caller.role,
+    userId: shared ? "channel" : caller.userId,
+    role: shared ? "member" : caller.role,
     dataRole: { documents: access.documents, wiki: access.wiki },
   }
 }

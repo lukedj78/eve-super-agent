@@ -5,14 +5,15 @@ import {
   timingSafeEqual,
 } from "node:crypto"
 
-import { and, desc, eq } from "drizzle-orm"
+import { and, asc, desc, eq, gt, isNull, lt } from "drizzle-orm"
 
 import type { Db } from "./client.ts"
 import { webhookDelivery, webhookEndpoint } from "./schema/webhooks.ts"
 
 // Webhook intake (H9): endpoints per workspace, each with its own token. Only the token's SHA-256 and its last four
 // characters are kept: the whole token is returned once, when it is made. A call is recorded whatever happens; a call
-// with the right token to an active endpoint keeps its body for the agent, which starts the work (a separate step).
+// with the right token to an active endpoint keeps its body for the agent, which takes each one up once (`claimDelivery`)
+// and records its session and the reply it ended on.
 
 export const WEBHOOK_NAME_MAX = 80
 export const WEBHOOK_STARTS_MAX = 500
@@ -226,7 +227,7 @@ export function deliveryNote(payload: unknown): string {
 }
 
 export type IntakeResult =
-  | { status: 202; result: "delivered" }
+  | { status: 202; result: "delivered"; deliveryId: string }
   | { status: 200; result: "ignored" }
   | { status: 401; result: "rejected" }
   | { status: 404 }
@@ -273,7 +274,7 @@ export async function receiveWebhook(
       .where(eq(webhookEndpoint.id, endpoint.id))
     return paused
       ? { status: 200, result: "ignored" }
-      : { status: 202, result: "delivered" }
+      : { status: 202, result: "delivered", deliveryId: base.id }
   } catch (error) {
     // Deleted between the read and the write: the endpoint no longer exists.
     if (isForeignKeyViolation(error)) return { status: 404 }
@@ -289,4 +290,110 @@ function isForeignKeyViolation(error: unknown): boolean {
   )
     if ((e as { code?: unknown }).code === "23503") return true
   return false
+}
+
+/** A received call the agent takes up: what its endpoint starts, and the body it sent. */
+export type ClaimedDelivery = {
+  id: string
+  organizationId: string
+  endpointId: string
+  endpoint: string
+  starts: string
+  payload: unknown
+  receivedAt: Date
+}
+
+/** How long a received call waits for the agent before it is left alone: a day. */
+export const DELIVERY_PICKUP_MS = 24 * 60 * 60 * 1000
+
+/**
+ * Takes up a received call, once: marks it started and returns it with its endpoint's instruction. Null when it was
+ * already taken up, was not received (refused or ignored), is older than a day, or its endpoint is now paused.
+ */
+export async function claimDelivery(
+  db: Db,
+  id: string,
+  now: Date = new Date()
+): Promise<ClaimedDelivery | null> {
+  const [found] = await db
+    .select({ delivery: webhookDelivery, endpoint: webhookEndpoint })
+    .from(webhookDelivery)
+    .innerJoin(
+      webhookEndpoint,
+      eq(webhookEndpoint.id, webhookDelivery.endpointId)
+    )
+    .where(eq(webhookDelivery.id, String(id)))
+    .limit(1)
+  if (
+    !found ||
+    found.delivery.result !== "delivered" ||
+    found.delivery.startedAt ||
+    found.endpoint.state !== "active" ||
+    now.getTime() - found.delivery.receivedAt.getTime() > DELIVERY_PICKUP_MS
+  )
+    return null
+  // The update is the claim: of two callers racing for the same call, only one finds it still unstarted.
+  const [claimed] = await db
+    .update(webhookDelivery)
+    .set({ startedAt: now })
+    .where(
+      and(
+        eq(webhookDelivery.id, found.delivery.id),
+        isNull(webhookDelivery.startedAt)
+      )
+    )
+    .returning({ id: webhookDelivery.id })
+  if (!claimed) return null
+  return {
+    id: found.delivery.id,
+    organizationId: found.delivery.organizationId,
+    endpointId: found.endpoint.id,
+    endpoint: found.endpoint.name,
+    starts: found.endpoint.starts,
+    payload: found.delivery.payload,
+    receivedAt: found.delivery.receivedAt,
+  }
+}
+
+/** Received calls no one has taken up yet, oldest first, received at least `settleMs` ago and within the last day. */
+export async function pendingDeliveryIds(
+  db: Db,
+  { now = new Date(), settleMs = 60_000, limit = 20 } = {}
+): Promise<string[]> {
+  const rows = await db
+    .select({ id: webhookDelivery.id })
+    .from(webhookDelivery)
+    .where(
+      and(
+        eq(webhookDelivery.result, "delivered"),
+        isNull(webhookDelivery.startedAt),
+        gt(
+          webhookDelivery.receivedAt,
+          new Date(now.getTime() - DELIVERY_PICKUP_MS)
+        ),
+        lt(webhookDelivery.receivedAt, new Date(now.getTime() - settleMs))
+      )
+    )
+    .orderBy(asc(webhookDelivery.receivedAt))
+    .limit(limit)
+  return rows.map((row) => row.id)
+}
+
+/** The session the agent started for a call, and later the reply it ended on (cut to 4,000 characters). */
+export async function recordDeliveryWork(
+  db: Db,
+  id: string,
+  work: { sessionId?: string; reply?: string; now?: Date }
+): Promise<void> {
+  const set: Partial<typeof webhookDelivery.$inferInsert> = {}
+  if (work.sessionId) set.sessionId = work.sessionId
+  if (work.reply !== undefined) {
+    set.reply = work.reply.slice(0, 4000)
+    set.finishedAt = work.now ?? new Date()
+  }
+  if (Object.keys(set).length === 0) return
+  await db
+    .update(webhookDelivery)
+    .set(set)
+    .where(eq(webhookDelivery.id, String(id)))
 }

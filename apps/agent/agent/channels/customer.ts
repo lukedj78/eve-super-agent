@@ -30,12 +30,23 @@ async function readBody(request: Request): Promise<Record<string, unknown>> {
   }
 }
 
+/** What Eve is told once the customer proved their email: the chat never shows it. */
+const EMAIL_CONFIRMED =
+  "(Note from the chat, not from the customer: they just confirmed their email with the code. Look up the order they asked about and answer them.)"
+
 /** The conversation as the customer's page reads it: what was said, by whom, and whether a person joined. */
 function view(chat: CustomerChat) {
   const firstSpecialist = chat.messages.find((m) => m.from === "specialist")
   return {
     business: chat.business,
     status: chat.status,
+    // The email the customer gave, and whether they proved it: the page offers the code once Eve needs it (T27).
+    email: {
+      address: chat.customerEmail,
+      state: chat.email.state,
+      expiresAt: chat.email.expiresAt?.toISOString() ?? null,
+      resendAt: chat.email.resendAt?.toISOString() ?? null,
+    },
     joined:
       firstSpecialist && chat.takeoverAt
         ? { name: firstSpecialist.author, at: chat.takeoverAt.toISOString() }
@@ -137,6 +148,88 @@ export default defineChannel({
               )
           )
         return json({ ok: true }, 202)
+      }
+    ),
+    // T27: a code to the email the customer gave, which they type on the page. Only Eve's need opens it, and only for
+    // this browser; the email is the customer's own, in their language.
+    POST(
+      "/eve/v1/customer/:slug/chats/:chat/email-code",
+      async (request, { params }) => {
+        const db = await import("@eve-super-agent/db")
+        const chat = await db.readCustomerChat(
+          db.getDb(),
+          params.chat,
+          secretOf(request)
+        )
+        if (!chat) return json({ error: "not-found" }, 404)
+        if (chat.status === "resolved") return json({ error: "closed" }, 400)
+        if (chat.email.state === "none")
+          return json({ error: "not-asked" }, 400)
+        const started = await db.startCustomerEmailCheck(db.getDb(), chat)
+        if (started.status === "verified") return json({ ok: true }, 200)
+        if (started.status === "limit") return json({ error: "limit" }, 429)
+        if (started.status === "wait")
+          return json(
+            { error: "wait", resendAt: started.resendAt.toISOString() },
+            429
+          )
+        const { renderCustomerCodeEmail } =
+          await import("@eve-super-agent/email")
+        const { createEmailSender } =
+          await import("@eve-super-agent/email/send")
+        const locale =
+          String((await readBody(request)).locale ?? "") === "it" ? "it" : "en"
+        try {
+          await createEmailSender()(
+            await renderCustomerCodeEmail(
+              locale,
+              { email: started.email, name: null },
+              started.code,
+              chat.business
+            )
+          )
+        } catch (error) {
+          console.error("[customer] could not send the code", error)
+          return json({ error: "not-sent" }, 502)
+        }
+        return json(
+          { ok: true, expiresAt: started.expiresAt.toISOString() },
+          201
+        )
+      }
+    ),
+    POST(
+      "/eve/v1/customer/:slug/chats/:chat/email-code/check",
+      async (request, { params, from, waitUntil }) => {
+        const db = await import("@eve-super-agent/db")
+        const chat = await db.readCustomerChat(
+          db.getDb(),
+          params.chat,
+          secretOf(request)
+        )
+        if (!chat) return json({ error: "not-found" }, 404)
+        if (chat.email.state === "verified") return json({ ok: true })
+        const result = await db.confirmCustomerEmail(
+          db.getDb(),
+          chat.caseId,
+          String((await readBody(request)).code ?? "")
+        )
+        if (result !== "verified") return json({ error: result }, 400)
+        // Eve carries on with what the customer asked: a note to her, never shown in the conversation.
+        if (chat.status === "eve")
+          waitUntil(
+            from(chat.caseId)
+              .send(EMAIL_CONFIRMED, {
+                auth: customerAuth({
+                  organizationId: chat.organizationId,
+                  caseId: chat.caseId,
+                }),
+              })
+              .catch((error: unknown) =>
+                console.error("[customer] could not carry on", error)
+              )
+          )
+        return json({ ok: true })
       }
     ),
   ],

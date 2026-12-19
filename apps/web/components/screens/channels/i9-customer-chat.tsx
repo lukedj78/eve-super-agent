@@ -9,7 +9,7 @@ import {
   useSyncExternalStore,
   type FormEvent,
 } from "react"
-import { useFormatter, useTranslations } from "next-intl"
+import { useFormatter, useLocale, useTranslations } from "next-intl"
 import {
   Alert,
   AlertDescription,
@@ -56,6 +56,7 @@ import {
   ThreadText,
   type Speaker,
 } from "./channel-parts"
+import { EmailCheckCard, type EmailCheckProblem } from "./email-check"
 import { OrderCard } from "./order-card"
 
 // I9 · the customer's chat, for real: the public page of a business (/help/<workspace>), where its customers talk to
@@ -83,6 +84,13 @@ type ChatMessage = {
 type ChatView = {
   business: string
   status: "eve" | "escalated" | "specialist" | "resolved"
+  /** The email the customer gave, and the proof of it Eve needs before she reads an order (T27). */
+  email: {
+    address: string
+    state: "none" | "asked" | "sent" | "verified"
+    expiresAt: string | null
+    resendAt: string | null
+  }
   joined: { name: string; at: string } | null
   messages: ChatMessage[]
 }
@@ -562,6 +570,17 @@ function Conversation({
           )}
         </Fragment>
       ))}
+      {!closed &&
+        (view.email.state === "asked" || view.email.state === "sent") && (
+          <EmailCheck
+            slug={slug}
+            access={access}
+            business={view.business}
+            email={view.email}
+            onChange={onChange}
+            onLost={onLost}
+          />
+        )}
       {writing && (
         <Marker role="status">
           <MarkerIcon>
@@ -605,6 +624,105 @@ function Conversation({
         )}
       </div>
     </>
+  )
+}
+
+/** The customer proves their email (T27): a code to it, typed here; then Eve carries on with what they asked. */
+function EmailCheck({
+  slug,
+  access,
+  business,
+  email,
+  onChange,
+  onLost,
+}: {
+  slug: string
+  access: Access
+  business: string
+  email: ChatView["email"]
+  onChange: () => void
+  onLost: () => void
+}) {
+  const locale = useLocale()
+  const [code, setCode] = useState("")
+  const [problem, setProblem] = useState<EmailCheckProblem | null>(null)
+  const [busy, setBusy] = useState<"send" | "confirm" | null>(null)
+  const [now, setNow] = useState(() => Date.now())
+  const resendAt = email.resendAt ? new Date(email.resendAt).getTime() : null
+  const resendIn =
+    resendAt === null ? null : Math.max(0, Math.ceil((resendAt - now) / 1000))
+
+  useEffect(() => {
+    if (!resendIn) return
+    const timer = window.setTimeout(() => setNow(Date.now()), 1000)
+    return () => window.clearTimeout(timer)
+  }, [resendIn, now])
+
+  const post = (path: string, body: object) =>
+    fetch(`${base(slug)}/chats/${encodeURIComponent(access.chat)}/${path}`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-chat-secret": access.secret,
+      },
+      body: JSON.stringify(body),
+    })
+
+  const send = async () => {
+    setBusy("send")
+    setProblem(null)
+    try {
+      const response = await post("email-code", { locale })
+      if (response.status === 404) return onLost()
+      if (!response.ok) {
+        const { error } = (await response.json()) as { error?: string }
+        setProblem(error === "limit" ? "limit" : "notSent")
+      } else setCode("")
+    } catch {
+      setProblem("notSent")
+    } finally {
+      setBusy(null)
+      setNow(Date.now())
+      onChange()
+    }
+  }
+
+  const confirm = async () => {
+    if (code.length !== 6) return setProblem("incomplete")
+    setBusy("confirm")
+    setProblem(null)
+    try {
+      const response = await post("email-code/check", { code })
+      if (response.status === 404) return onLost()
+      if (!response.ok) {
+        const { error } = (await response.json()) as { error?: string }
+        setCode("")
+        setProblem(error === "expired" || error === "locked" ? error : "wrong")
+      }
+    } catch {
+      setProblem("notSent")
+    } finally {
+      setBusy(null)
+      onChange()
+    }
+  }
+
+  return (
+    <EmailCheckCard
+      business={business}
+      email={email.address}
+      sent={email.state === "sent"}
+      code={code}
+      problem={problem}
+      busy={busy}
+      resendIn={resendIn}
+      onCodeChange={(value) => {
+        setCode(value)
+        if (problem) setProblem(null)
+      }}
+      onSend={() => void send()}
+      onConfirm={() => void confirm()}
+    />
   )
 }
 

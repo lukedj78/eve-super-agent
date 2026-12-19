@@ -4,6 +4,7 @@ import {
   and,
   asc,
   count,
+  desc,
   eq,
   gte,
   inArray,
@@ -366,6 +367,80 @@ export async function customerCaseFacts(
   if (!found) return null
   const { emailVerifiedAt, ...facts } = found
   return { ...facts, emailVerified: emailVerifiedAt !== null }
+}
+
+/** One earlier conversation of the same customer, as Eve is told of it (C-11). */
+export type CustomerPastCase = {
+  at: Date
+  topic: string
+  order: string | null
+  status: CustomerChat["status"]
+  /** Why Eve handed it to a person, when she did. */
+  escalation: string | null
+  /** The last few lines, oldest first, each cut to a sentence or two. */
+  lines: { from: "customer" | "eve" | "specialist"; text: string }[]
+}
+
+/**
+ * What the business already knows of this customer (C-11): their earlier conversations in the same workspace, newest
+ * first, but only once this conversation's email is proved, and only conversations where that email was proved too.
+ * Anyone can type an email, so an unproved conversation never reads, and is never read as, this customer's history.
+ */
+export async function customerHistory(
+  db: Db,
+  caseId: string,
+  limit = 3
+): Promise<CustomerPastCase[]> {
+  const [current] = await db
+    .select({
+      organizationId: supportCase.organizationId,
+      customerEmail: supportCase.customerEmail,
+      emailVerifiedAt: supportCase.emailVerifiedAt,
+    })
+    .from(supportCase)
+    .where(eq(supportCase.id, caseId))
+    .limit(1)
+  if (!current?.emailVerifiedAt) return []
+  const earlier = await db
+    .select({
+      id: supportCase.id,
+      at: supportCase.createdAt,
+      topic: supportCase.topic,
+      order: supportCase.orderNumber,
+      status: supportCase.status,
+      escalation: supportCase.escalation,
+    })
+    .from(supportCase)
+    .where(
+      and(
+        eq(supportCase.organizationId, current.organizationId),
+        eq(supportCase.customerEmail, current.customerEmail),
+        isNotNull(supportCase.emailVerifiedAt),
+        ne(supportCase.id, caseId)
+      )
+    )
+    .orderBy(desc(supportCase.createdAt))
+    .limit(Math.max(1, Math.min(limit, 10)))
+  const past: CustomerPastCase[] = []
+  for (const found of earlier) {
+    const lines = await db
+      .select({ from: supportMessage.from, text: supportMessage.text })
+      .from(supportMessage)
+      .where(eq(supportMessage.caseId, found.id))
+      .orderBy(desc(supportMessage.createdAt))
+      .limit(4)
+    past.push({
+      at: found.at,
+      topic: found.topic,
+      order: found.order,
+      status: found.status,
+      escalation: found.escalation,
+      lines: lines
+        .reverse()
+        .map((line) => ({ from: line.from, text: line.text.slice(0, 280) })),
+    })
+  }
+  return past
 }
 
 /** Eve needs the customer's email proved before she reads an order: from now on their page offers the code. */

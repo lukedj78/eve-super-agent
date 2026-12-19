@@ -1492,6 +1492,45 @@ describe("Customer chat", () => {
     expect((await read(chat, secret)).body.email.state).toBe("asked")
   }, 60_000)
 
+  it("remembers the customer from an earlier conversation, only once they prove their email (C-11)", async () => {
+    // Someone types Lena's email: her earlier conversation is not theirs to hear about.
+    const started = await fetch(`${base()}/chats`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        name: "Lena Weber",
+        email: "lena@customer.test",
+        text: "AGAIN hello",
+      }),
+    })
+    const { chat, secret } = (await started.json()) as {
+      chat: string
+      secret: string
+    }
+    await waitFor(chat, secret, (v) =>
+      v.messages.some((m) => m.text === "First time here.")
+    )
+    // She proves it with the code from her inbox: now Eve knows the conversation about 4471 and how it ended.
+    expect((await say(chat, secret, "ORDERQ and 4471?")).status).toBe(202)
+    await waitFor(chat, secret, (v) => v.email.state === "asked")
+    expect((await askCode(chat, secret)).status).toBe(201)
+    expect(
+      (await typeCode(chat, secret, codeIn("lena@customer.test"))).status
+    ).toBe(200)
+    await waitFor(chat, secret, (v) =>
+      v.messages.some((m) => m.text === "Your order 4471 is shipped.")
+    )
+    expect((await say(chat, secret, "AGAIN thanks")).status).toBe(202)
+    const view = await waitFor(chat, secret, (v) =>
+      v.messages.some((m) => m.text.startsWith("Welcome back."))
+    )
+    expect(view.messages.at(-1)?.text).toMatch(
+      /^Welcome back\. Last time: \d{4}-\d{2}-\d{2} · .* · order 4471 · specialist \(handed to a person: Wants a new address after shipping\.\)$/
+    )
+    // What Eve was told is never shown in the chat.
+    expect(JSON.stringify(view)).not.toContain("customer-history")
+  }, 90_000)
+
   it("is closed where support or its web chat is off", async () => {
     expect(
       (await fetch(`${agent.base}/eve/v1/customer/no-such-place`)).status

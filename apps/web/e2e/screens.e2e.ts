@@ -1262,6 +1262,26 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expect(
         page.getByText(/result +check_stock failed/).last()
       ).toBeVisible()
+      // No AI provider can answer (B11, the board's case): the agent's check found none, and the new chat says so
+      // before any message, with the way to the Model providers page.
+      const chatAddress = page.url()
+      await page.goto(chatAddress)
+      await send(page, "PROVIDERS none")
+      await expect(page.getByText('Done: {"provider":"none"}')).toBeVisible()
+      await page.goto("/en/chat")
+      await expect(page.getByText(B11.title)).toBeVisible()
+      const field = page.getByRole("textbox", { name: en.Chat.composer.label })
+      await expect(field).toBeDisabled()
+      await expect(field).toHaveAttribute("placeholder", B11.placeholder)
+      await expect(
+        page.getByRole("link", { name: B11.openSetup })
+      ).toHaveAttribute("href", "/en/admin/providers")
+      await check(page, "the chat's provider blocker")
+      await page.goto(chatAddress)
+      await send(page, "PROVIDERS gateway")
+      await expect(
+        page.getByText('Done: {"provider":"gateway"}')
+      ).toBeVisible()
       // The agent does not answer its health check (B11): the new chat says so and the field is off.
       await page.route("**/eve/v1/health", (route) =>
         route.fulfill({ status: 503, body: "down" })

@@ -1,0 +1,61 @@
+name: Evals
+
+# The agent's evals (apps/agent/evals) on the real model, recorded for the Evals page (H11) by the agent's reporter
+# (evals/record.ts). They call the model, which is billed on the Gateway key, so they run only when asked (Run workflow)
+# and once a week, and only once the repository has both secrets: AI_GATEWAY_API_KEY for the model and DATABASE_URL
+# for the database the Evals page reads. Without them the job says so and stops, green, without calling anything.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * 1" # Mondays, 06:00 UTC
+
+permissions:
+  contents: read
+
+env:
+  NEXT_TELEMETRY_DISABLED: 1
+  TURBO_TELEMETRY_DISABLED: 1
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      AI_GATEWAY_API_KEY: ${{ secrets.AI_GATEWAY_API_KEY }}
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - name: Check the secrets
+        id: ready
+        run: |
+          if [ -n "$AI_GATEWAY_API_KEY" ] && [ -n "$DATABASE_URL" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Evals not run: set AI_GATEWAY_API_KEY and DATABASE_URL in the repository's Actions secrets."
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.ready.outputs.ready == 'true'
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        if: steps.ready.outputs.ready == 'true'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.ready.outputs.ready == 'true'
+        with:
+          node-version: 24
+          cache: pnpm
+      - if: steps.ready.outputs.ready == 'true'
+        run: pnpm install --frozen-lockfile
+      # Each run opens a row on the Evals page, each eval's verdict lands as it completes, and the run closes at the end.
+      - name: Run the evals
+        if: steps.ready.outputs.ready == 'true'
+        working-directory: apps/agent
+        run: pnpm eval --strict
+      - name: Keep what a failed eval did
+        if: ${{ failure() && steps.ready.outputs.ready == 'true' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: eve-evals
+          path: apps/agent/.eve/evals/
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 7

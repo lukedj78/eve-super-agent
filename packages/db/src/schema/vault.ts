@@ -104,6 +104,8 @@ export const loginRequest = pgTable(
       .notNull(),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
     decidedAt: timestamp("decided_at", { withTimezone: true }),
+    /** When Eve's browser signed in with the approval: an approval is good for one sign-in. */
+    usedAt: timestamp("used_at", { withTimezone: true }),
   },
   (table) => [
     index("login_request_owner_idx").on(table.organizationId, table.userId),

@@ -19,11 +19,16 @@ const agent = await startAgent({
   appUrl: baseURL,
   port: agentPort,
   // The emails the agent sends itself (a customer's code, I9) are printed instead of sent, like the app's: no provider.
+  // Eve's browser on the Chromium the tests drive (D1, D2): nothing is spent.
   env: {
     NODE_ENV: "test",
     RESEND_API_KEY: "",
     EMAIL_REDIRECT_TO: "",
     RESEND_DEV_TO: "",
+    EVE_BROWSER: "local",
+    ...(process.env.EVE_BROWSER_EXECUTABLE
+      ? { EVE_BROWSER_EXECUTABLE: process.env.EVE_BROWSER_EXECUTABLE }
+      : {}),
   },
 })
 
@@ -72,6 +77,8 @@ const app = spawn(
         (_, i) => `+120255501${String(i + 50)}`
       ).join(","),
       EVE_AGENT_EMAIL: "",
+      // Calls (C1, C2) hear through the browser, which costs nothing; the tests type instead of speaking.
+      EVE_VOICE: "browser",
       // The agent is already up: any value keeps `next start` from starting apps/agent itself.
       EVE_NEXT_PRODUCTION_ORIGIN: `http://127.0.0.1:${agentPort}`,
     },

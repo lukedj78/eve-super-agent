@@ -24,11 +24,16 @@ import {
 
 import { StreamInspectorCard } from "@/components/screens/chat/b16-stream-inspector"
 import type { TurnInspection } from "@/lib/chat/inspect"
-import { connectOfferOf, sourcesOf } from "@/lib/chat/answer-parts"
+import {
+  browserCardOf,
+  connectOfferOf,
+  sourcesOf,
+} from "@/lib/chat/answer-parts"
 import { resultOf } from "@/lib/chat/results"
 import { workAskOf, workOutcomeOf } from "@/lib/chat/work-cards"
 
 import { AppConnectCard } from "./app-connect-card"
+import { BrowserCard } from "./browser-card"
 import { Attachments } from "./attachments"
 import { EvidenceCard } from "./evidence-card"
 import { InteractionCard, type Answer } from "./interaction-card"
@@ -306,6 +311,16 @@ export function MessageView({
                       latest={latest}
                       disabled={answering}
                       onSay={onSay}
+                    />
+                  )
+                const browser =
+                  part.state === "completed" ? browserCardOf(part.output) : null
+                if (browser)
+                  return (
+                    <BrowserCard
+                      key={part.callId}
+                      card={browser}
+                      latest={latest}
                     />
                   )
                 if (part.name === RENDER_UI && RUNNING.has(part.state))

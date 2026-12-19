@@ -1,6 +1,6 @@
 {
-  "id": "c18c82f5-b2ca-48b1-9a1f-11623ff4ab21",
-  "prevId": "d3592878-8e3d-4ac6-8575-777ba1ae40d6",
+  "id": "a178cbff-7c14-4cf0-90e6-52f4438b7737",
+  "prevId": "05a916a3-e279-4e90-89f5-c0efb1a1f5f2",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -8419,6 +8419,12 @@
           "notNull": true,
           "default": 0
         },
+        "device": {
+          "name": "device",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
         "tokens": {
           "name": "tokens",
           "type": "integer",
@@ -10249,6 +10255,24 @@
           "primaryKey": false,
           "notNull": true,
           "default": false
+        },
+        "published_ref": {
+          "name": "published_ref",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "published_version": {
+          "name": "published_version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "published_at": {
+          "name": "published_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
         },
         "edited_at": {
           "name": "edited_at",

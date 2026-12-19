@@ -2,6 +2,7 @@ import {
   addBrowserShot,
   addRunEvent,
   browserSessionOfChat,
+  chatDevice,
   createBrowserSession,
   getDb,
   hostOf,
@@ -48,10 +49,19 @@ export async function startTask(
   const db = getDb()
   let task = await openTaskOf(caller, chatSessionId)
   if (!task) {
+    // Where the person's chat asked Eve to work (B1): the session keeps it. Desktop has no engine yet, so the work
+    // itself runs in the browser either way.
+    const devicePreference = await chatDevice(
+      db,
+      caller.tenantId,
+      caller.userId,
+      chatSessionId
+    )
     const id = await createBrowserSession(db, caller.tenantId, caller.userId, {
       title: input.title,
       chatSessionId,
       status: "working",
+      devicePreference,
     })
     await recordRun(db, caller.tenantId, {
       title: input.title,

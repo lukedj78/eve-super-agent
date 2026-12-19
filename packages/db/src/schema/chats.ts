@@ -42,6 +42,11 @@ export const chatConversation = pgTable(
       .notNull(),
     /** The messages the person sent. */
     messages: integer("messages").default(0).notNull(),
+    /**
+     * Where Eve works when this chat needs a screen (B1): picked in the composer before the first message and fixed
+     * from then on. Null for a chat that never offered the choice; the agent's browser reads it as auto.
+     */
+    device: text("device", { enum: ["auto", "browser", "desktop"] }),
     tokens: integer("tokens"),
     /** Estimated cost in millionths of a dollar. */
     costMicros: bigint("cost_micros", { mode: "number" }),

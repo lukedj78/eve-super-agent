@@ -17,9 +17,9 @@ function caller(ctx: ToolContext) {
   return { tenantId, userId: current.principalId }
 }
 
-// Records the work Eve does from a chat, for the browser tests (E4, E6, E8): a coding task with its diff and a draft
-// pull request, an investigation where one source did not answer, and a draft the reviewer asks to revise. The agent
-// records its work the same way (a separate step). The ids come back, so a test opens each page.
+// Records the work Eve does from a chat, for the browser tests (E4, E6, E8): an investigation where one source did not
+// answer, the coding task started from it (C-4) with its diff and a draft pull request, and a draft the reviewer asks
+// to revise. The agent records its work the same way. The ids come back, so a test opens each page.
 const ago = (minutes: number) => new Date(Date.now() - minutes * 60_000)
 
 export default defineTool({
@@ -29,6 +29,28 @@ export default defineTool({
   async execute(_input, ctx) {
     const { tenantId, userId } = caller(ctx)
     const db = getDb()
+    const investigation = await recordInvestigation(db, tenantId, {
+      askedBy: userId,
+      question: "Why were checkout totals off by a few cents?",
+      place: "slack",
+      status: "done",
+      askedAt: ago(14),
+      conclusion: {
+        text: "The pricing code rounds to whole dollars before the cents are added, since the Dec 9 deploy.",
+        confidence: "high",
+        next: "Round once, in cents, at the end of the checkout total.",
+      },
+      evidence: [
+        { source: "Checkout service logs", kind: "logs", finding: "1,204 totals ended in .00 since Dec 9", at: ago(12).toISOString(), state: "supports" },
+        { source: "Deploy history", kind: "deploys", finding: "src/pricing/round.ts changed on Dec 9", at: ago(10).toISOString(), state: "supports" },
+        { source: "Product analytics", kind: "analytics", finding: "Did not answer within 60 s", at: ago(10).toISOString(), state: "no-answer" },
+      ],
+      steps: [
+        { title: "Read the checkout logs", detail: "Dec 8 to 12", status: "done" },
+        { title: "Checked the deploys", status: "done" },
+        { title: "Asked product analytics", detail: "No answer", status: "error" },
+      ],
+    })
     const code = await recordCodeRun(db, tenantId, {
       startedBy: userId,
       title: "Round prices in cents at checkout",
@@ -36,6 +58,8 @@ export default defineTool({
       branch: "eve/round-prices-in-cents",
       model: "Claude Sonnet",
       status: "running",
+      // C-4: started from the investigation, whose page lists it.
+      investigationId: investigation,
       startedAt: ago(6),
       steps: [
         { title: "Read the issue and the checkout code", detail: "4 files", status: "done" },
@@ -62,28 +86,6 @@ export default defineTool({
         { name: "Lint", detail: "No problems", state: "passed" },
         { name: "Unit tests", detail: "42 of 42 passed", state: "passed" },
         { name: "Build", detail: "Started 1 min ago", state: "running" },
-      ],
-    })
-    const investigation = await recordInvestigation(db, tenantId, {
-      askedBy: userId,
-      question: "Why did signups drop on December 9?",
-      place: "slack",
-      status: "done",
-      askedAt: ago(4),
-      conclusion: {
-        text: "The mail provider bounced verification emails from Dec 9 to Dec 11, so new accounts could not confirm.",
-        confidence: "high",
-        next: "Resend the 312 verification emails that bounced.",
-      },
-      evidence: [
-        { source: "Sign-up service logs", kind: "logs", finding: "312 bounced verification emails, Dec 9 to 11", at: ago(3).toISOString(), state: "supports" },
-        { source: "Deploy history", kind: "deploys", finding: "No change to the sign-up flow since Dec 2", at: ago(2).toISOString(), state: "rules-out" },
-        { source: "Product analytics", kind: "analytics", finding: "Did not answer within 60 s", at: ago(2).toISOString(), state: "no-answer" },
-      ],
-      steps: [
-        { title: "Read the sign-up logs", detail: "Dec 8 to 12", status: "done" },
-        { title: "Checked the deploys", status: "done" },
-        { title: "Asked product analytics", detail: "No answer", status: "error" },
       ],
     })
     const draft = await recordContentDraft(db, tenantId, {

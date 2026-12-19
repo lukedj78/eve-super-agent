@@ -2,6 +2,8 @@ import { createSign } from "node:crypto"
 
 import { getDb, workspaceChannelExternalId } from "@eve-super-agent/db"
 
+import { isMergeRequest, MERGE_REFUSAL } from "./no-merge"
+
 // Eve's GitHub App, for the coding work (E4): the installation a workspace made from H7 (channels) gives Eve a token for
 // its repositories. Each token is asked for one repository and the permissions the work needs, lasts an hour, and is
 // cached until a few minutes before it expires. The keys are the same as the GitHub channel's (GITHUB_APP_ID,
@@ -108,6 +110,8 @@ export async function github<T>(
   path: string,
   body?: Record<string, unknown>
 ): Promise<T> {
+  // C-4: no call of Eve's merges a pull request; a person merges after review.
+  if (isMergeRequest(method, path)) throw new GitHubError(403, MERGE_REFUSAL)
   const response = await fetch(`${API()}${path}`, {
     method,
     headers: {

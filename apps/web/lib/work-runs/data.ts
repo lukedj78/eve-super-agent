@@ -6,6 +6,7 @@ import {
   getDb,
   getInvestigation,
   isChatChannel,
+  listInvestigationCodeRuns,
   wordCount,
 } from "@eve-super-agent/db"
 import { getFormatter, getTranslations } from "next-intl/server"
@@ -32,6 +33,8 @@ export type CodeRunPage = {
   pullRequestUrl?: string
   /** The chat it was started from. */
   chatHref: string
+  /** The investigation it was started from (C-4). */
+  investigationHref?: string
 }
 
 export async function getCodeRunPage(id: string): Promise<CodeRunPage | null> {
@@ -42,6 +45,13 @@ export async function getCodeRunPage(id: string): Promise<CodeRunPage | null> {
     getTranslations("Screens.E4"),
   ])
   if (!record) return null
+  const investigation = record.investigationId
+    ? await getInvestigation(
+        getDb(),
+        caller.organizationId,
+        record.investigationId
+      )
+    : null
   return {
     run: {
       title: record.title,
@@ -59,12 +69,16 @@ export async function getCodeRunPage(id: string): Promise<CodeRunPage | null> {
         record.failureCode === "stopped"
           ? t("stopped")
           : (record.failure ?? undefined),
+      investigation: investigation?.question,
     },
     canChange: isManager(caller) || record.startedBy === caller.userId,
     pullRequestUrl: record.pullRequest
       ? `https://github.com/${record.repo}/pull/${record.pullRequest.number}`
       : undefined,
     chatHref: record.sessionId ? `/s/${record.sessionId}` : "/chat",
+    investigationHref: investigation
+      ? `/investigate/${investigation.id}`
+      : undefined,
   }
 }
 
@@ -72,11 +86,12 @@ export async function getInvestigationPage(
   id: string
 ): Promise<Investigation | null> {
   const caller = await tenant()
-  const [record, format, t, channels] = await Promise.all([
+  const [record, format, t, channels, fixes] = await Promise.all([
     getInvestigation(getDb(), caller.organizationId, id),
     getFormatter(),
     getTranslations("Screens.E6"),
     getTranslations("Screens.B17.channel"),
+    listInvestigationCodeRuns(getDb(), caller.organizationId, id),
   ])
   if (!record) return null
   const now = new Date()
@@ -104,6 +119,15 @@ export async function getInvestigationPage(
       record.status === "running" && record.planned
         ? { done: answered, total: Math.max(record.planned, answered) }
         : undefined,
+    fixes: fixes.map((run) => ({
+      id: run.id,
+      title: run.title,
+      repo: run.repo,
+      status: run.status,
+      pullRequest: run.pullRequest
+        ? { number: run.pullRequest.number, state: run.pullRequest.state }
+        : undefined,
+    })),
   }
 }
 

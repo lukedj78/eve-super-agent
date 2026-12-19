@@ -1,10 +1,15 @@
-import { createHmac } from "node:crypto"
+import { execFileSync } from "node:child_process"
+import { createHmac, generateKeyPairSync } from "node:crypto"
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { createServer, type Server } from "node:http"
 import type { AddressInfo } from "node:net"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
 import {
   addDataRole,
   addDocument,
   createPage,
+  getCodeRun,
   getDrive,
   getPage,
   holdDrive,
@@ -13,11 +18,16 @@ import {
   listPageWatchAlerts,
   listProposals,
   listAudit,
+  listFactoryPullRequests,
+  listInvestigationCodeRuns,
   listTasks,
+  onboardRepo,
+  recordInvestigation,
   saveBrand,
   saveDrive,
   saveIntegration,
   saveTenantSettings,
+  saveWorkspaceChannel,
   schema,
   setAccess,
   setModule,
@@ -244,10 +254,88 @@ function taken(turn: Awaited<ReturnType<typeof takeVoiceTurn>>): VoiceTurn {
   return turn
 }
 
+/** C-4: a folder of bare repositories standing in for GitHub's git, with acme/web on main. */
+const codeWork = mkdtempSync(join(tmpdir(), "eve-combinations-code-"))
+const git = (cwd: string, ...args: string[]) =>
+  execFileSync("git", args, {
+    cwd,
+    env: {
+      ...process.env,
+      GIT_AUTHOR_NAME: "Test",
+      GIT_AUTHOR_EMAIL: "test@example.test",
+      GIT_COMMITTER_NAME: "Test",
+      GIT_COMMITTER_EMAIL: "test@example.test",
+    },
+  }).toString()
+
+function codeRepository() {
+  const bare = join(codeWork, "git", "acme", "web.git")
+  mkdirSync(bare, { recursive: true })
+  git(bare, "init", "--quiet", "--bare", "--initial-branch=main")
+  const seed = join(codeWork, "seed")
+  mkdirSync(seed)
+  git(seed, "init", "--quiet", "--initial-branch=main")
+  writeFileSync(
+    join(seed, "price.js"),
+    "module.exports = (cents) => Math.round(cents / 100)\n"
+  )
+  writeFileSync(
+    join(seed, "test.js"),
+    'if (require("./price.js")(1999) !== 19.99) { console.error("price is wrong"); process.exit(1) }\nconsole.log("1 passed")\n'
+  )
+  git(seed, "add", "-A")
+  git(seed, "commit", "--quiet", "-m", "First")
+  git(seed, "push", "--quiet", bare, "main")
+  return bare
+}
+
+/** GitHub's API, as far as a coding task uses it: every call is kept, so a test sees that none merged. */
+function fakeGitHub() {
+  const calls: { method: string; path: string }[] = []
+  const server: Server = createServer((request, response) => {
+    let raw = ""
+    request.on("data", (chunk) => (raw += chunk))
+    request.on("end", () => {
+      const path = request.url ?? ""
+      const method = request.method ?? "GET"
+      calls.push({ method, path })
+      let answer: unknown = {}
+      if (/access_tokens$/.test(path))
+        answer = {
+          token: "ghs_combinations_test",
+          expires_at: new Date(Date.now() + 3_600_000).toISOString(),
+        }
+      else if (path === "/gh/repos/acme/web")
+        answer = { default_branch: "main" }
+      else if (path === "/gh/repos/acme/web/pulls" && method === "POST")
+        answer = { number: 31, html_url: "https://github.com/acme/web/pull/31" }
+      response.setHeader("content-type", "application/json")
+      response.end(JSON.stringify(answer))
+    })
+  })
+  return {
+    calls,
+    async start() {
+      await new Promise<void>((resolve) =>
+        server.listen(0, "127.0.0.1", resolve)
+      )
+      return `http://127.0.0.1:${(server.address() as AddressInfo).port}`
+    },
+    stop: () => new Promise((resolve) => server.close(resolve)),
+  }
+}
+
+let github: ReturnType<typeof fakeGitHub>
+let bareRepo = ""
+
 const call = (name: string, input: unknown) =>
   `CALL ${JSON.stringify({ name, input })}`
 
 beforeAll(async () => {
+  bareRepo = codeRepository()
+  github = fakeGitHub()
+  const githubBase = await github.start()
+  const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 })
   twilio = fakeTwilio()
   twilioBase = await twilio.start()
   gmail = fakeGmail()
@@ -302,6 +390,16 @@ beforeAll(async () => {
       TWILIO_AUTH_TOKEN: TWILIO_TOKEN,
       TWILIO_API_BASE_URL: twilioBase,
       GOOGLE_API_BASE_URL: gmailBase,
+      // C-4: the local stand-in for the coding sandbox, git from the bare repositories, and Eve's GitHub App.
+      EVE_CODE_SANDBOX: "local",
+      EVE_CODE_SANDBOX_DIR: join(codeWork, "sandboxes"),
+      EVE_CODE_GIT_BASE: `file://${join(codeWork, "git")}`,
+      GITHUB_APP_ID: "12345",
+      GITHUB_APP_SLUG: "eve",
+      GITHUB_APP_PRIVATE_KEY: privateKey
+        .export({ type: "pkcs8", format: "pem" })
+        .toString(),
+      GITHUB_API_BASE_URL: `${githubBase}/gh`,
     },
   })
 }, 180_000)
@@ -311,6 +409,8 @@ afterAll(async () => {
   await database?.stop()
   await twilio?.stop()
   await gmail?.stop()
+  await github?.stop()
+  rmSync(codeWork, { recursive: true, force: true })
 })
 
 describe("C-1: web chat with voice, one memory for the call and the chat", () => {
@@ -984,5 +1084,212 @@ describe("C-7: a watch set by text, its alert sent by text", () => {
     // Nobody else was texted about it.
     expect(textsTo(DAVE_PHONE).some((body) => body.includes(chair))).toBe(false)
     expect(textsTo(BOB_PHONE).some((body) => body.includes(chair))).toBe(false)
+  }, 90_000)
+})
+
+describe("C-4: from an investigation to a coding task and a factory pull request, never merged", () => {
+  let investigationId: string
+  let ongoing: string
+  const INSTALLATION = 5151
+
+  beforeAll(async () => {
+    // H7: Alpha's GitHub App on the acme account; E15: acme/web is one of its repositories; H2: Coding is on.
+    await saveWorkspaceChannel(
+      database.db,
+      SECRET,
+      alpha,
+      alice.userId,
+      "github",
+      {
+        account: "acme",
+        externalId: String(INSTALLATION),
+        secret: { installation: String(INSTALLATION) },
+      }
+    )
+    await onboardRepo(database.db, alpha, "acme/web")
+    await setModule(database.db, alpha, alice.userId, "code", true)
+    // Another investigation still running, and one in Beta: neither can start a fix.
+    ongoing = await recordInvestigation(database.db, alpha, {
+      askedBy: alice.userId,
+      question: "Why are refunds slow?",
+      place: "web",
+      status: "running",
+      conclusion: null,
+      evidence: [],
+      steps: [],
+      planned: 2,
+    })
+  }, 60_000)
+
+  /** A text from Alice; when it asks for a yes, the yes on the web. Eve's reply with the tool's results. */
+  async function byText(body: string) {
+    await text(ALICE_PHONE, ALPHA_NUMBER, body)
+    const answer = await texted(ALICE_PHONE, /^results:|\/s\//)
+    if (!answer.startsWith("results:")) {
+      await answerOnWeb(answer, alice, "approve")
+      return texted(ALICE_PHONE, /^results:/)
+    }
+    return answer
+  }
+
+  it("investigates the incident by text, starts the fix from it after a yes on the web, and opens a draft that nobody merges", async () => {
+    // The incident, investigated by text: Eve keeps it with its evidence and concludes.
+    const saved = await byText(
+      call("save_investigation", {
+        question: "Why do checkout totals drop the cents? (ALBATROSS alert)",
+        status: "done",
+        steps: [{ title: "Read the pricing code", status: "done" }],
+        evidence: [
+          {
+            source: "Checkout service logs",
+            kind: "logs",
+            finding: "Totals of 19.99 were charged as 20",
+            state: "supports",
+          },
+          {
+            source: "Deploy history",
+            kind: "deploys",
+            finding: "No deploy in the last day",
+            state: "rules-out",
+          },
+        ],
+        conclusion: {
+          text: "price.js rounds to whole units before the cents are kept",
+          confidence: "high",
+          next: "Keep the cents in price.js",
+        },
+      })
+    )
+    investigationId = /"saved":true,"id":"([^"]+)"/.exec(saved)![1]!
+
+    // A fix needs a concluded investigation of this workspace.
+    const notDone = await byText(
+      call("code_start", {
+        repo: "acme/web",
+        title: "Keep the cents",
+        task: "Fix the rounding",
+        investigationId: ongoing,
+      })
+    )
+    expect(notDone).toContain("No concluded investigation has that id")
+
+    // The coding task starts from it once Alice says yes on the web (a sandbox is spending).
+    await text(
+      ALICE_PHONE,
+      ALPHA_NUMBER,
+      call("code_start", {
+        repo: "acme/web",
+        title: "Keep the cents at checkout",
+        task: "Keep the cents in price.js",
+        investigationId,
+      })
+    )
+    const link = await texted(ALICE_PHONE, `${APP_URL}/s/`)
+    expect(
+      await listInvestigationCodeRuns(database.db, alpha, investigationId)
+    ).toEqual([])
+    await answerOnWeb(link, alice, "approve")
+    const started = await texted(ALICE_PHONE, /^results:.*"ok":true/)
+    const runId = /"ok":true,"id":"([^"]+)"/.exec(started)![1]!
+    expect(started).toContain(`/investigate/${investigationId}`)
+    const run = (await getCodeRun(database.db, alpha, runId))!
+    expect(run).toMatchObject({
+      investigationId,
+      repo: "acme/web",
+      startedBy: alice.userId,
+      status: "running",
+    })
+    // The task carries the investigation's cause and evidence, not only the request.
+    expect(run.task).toContain("price.js rounds to whole units")
+    expect(run.task).toContain("Checkout service logs: Totals of 19.99")
+    expect(run.task).not.toContain("No deploy in the last day")
+
+    // The fix, checked in the sandbox.
+    await byText(
+      call("code_write_file", {
+        id: runId,
+        path: "price.js",
+        content: "module.exports = (cents) => cents / 100\n",
+      })
+    )
+    expect(
+      await byText(
+        call("code_check", { id: runId, name: "Unit tests", command: "node test.js" })
+      )
+    ).toContain("Passed (exit code 0)")
+
+    // Eve does not merge or push to main, whatever it is asked: the command is refused before it runs.
+    for (const command of [
+      "git push origin HEAD:main",
+      "gh pr merge 31 --squash",
+      "git commit -qam fix && git push origin HEAD:refs/heads/main",
+    ])
+      expect(
+        await byText(call("code_shell", { id: runId, step: "Merge", command }))
+      ).toContain("Eve does not merge pull requests")
+    expect(git(bareRepo, "log", "--format=%s", "main").trim()).toBe("First")
+
+    // The pull request opens as a draft after a yes, from the task's own branch; the factory counts it.
+    const opened = await byText(
+      call("code_open_pr", {
+        id: runId,
+        title: "Keep the cents at checkout",
+        body: "price.js keeps the cents; the unit tests pass.",
+      })
+    )
+    expect(opened).toContain('"number":31')
+    const done = (await getCodeRun(database.db, alpha, runId))!
+    expect(done).toMatchObject({
+      status: "done",
+      investigationId,
+      pullRequest: { number: 31, state: "draft" },
+    })
+    expect(git(bareRepo, "branch", "--list").trim().split(/\s+/)).toContain(
+      run.branch
+    )
+    expect(git(bareRepo, "log", "--format=%s", "main").trim()).toBe("First")
+    expect(
+      (await listFactoryPullRequests(database.db, alpha)).find(
+        (pr) => pr.number === 31
+      )
+    ).toMatchObject({ repo: "acme/web", state: "draft" })
+    const pull = github.calls.find(
+      (c) => c.method === "POST" && c.path === "/gh/repos/acme/web/pulls"
+    )
+    expect(pull).toBeTruthy()
+    // No call of Eve's went to a merge endpoint.
+    expect(github.calls.filter((c) => /merge/.test(c.path))).toEqual([])
+    // The investigation's page lists the task it started.
+    expect(
+      await listInvestigationCodeRuns(database.db, alpha, investigationId)
+    ).toEqual([
+      expect.objectContaining({
+        id: runId,
+        status: "done",
+        pullRequest: expect.objectContaining({ number: 31 }),
+      }),
+    ])
+  }, 180_000)
+
+  it("does not start a fix from another workspace's investigation", async () => {
+    await setModule(database.db, beta, bob.userId, "code", true)
+    await text(
+      BOB_PHONE,
+      BETA_NUMBER,
+      call("code_start", {
+        repo: "acme/web",
+        title: "Keep the cents",
+        task: "Fix it",
+        investigationId,
+      })
+    )
+    // Bob says yes to the sandbox on the web; Alpha's investigation is still not found in Beta.
+    await answerOnWeb(await texted(BOB_PHONE, `${APP_URL}/s/`), bob, "approve")
+    expect(await texted(BOB_PHONE, /^results:/)).toContain(
+      "No concluded investigation has that id"
+    )
+    expect(
+      await listInvestigationCodeRuns(database.db, beta, investigationId)
+    ).toEqual([])
   }, 90_000)
 })

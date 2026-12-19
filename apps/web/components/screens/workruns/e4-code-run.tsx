@@ -37,6 +37,8 @@ import {
 } from "@eve-super-agent/ui/components/item"
 import { Skeleton } from "@eve-super-agent/ui/components/skeleton"
 
+import { Link } from "@/i18n/navigation"
+
 import {
   ScreenEmpty,
   ScreenErrorAlert,
@@ -85,6 +87,8 @@ export type CodeRun = {
   checks: readonly RunCheck[]
   /** Why the run stopped, in the person's words. */
   failure?: string
+  /** The investigation it was started from (C-4): its question. */
+  investigation?: string
 }
 
 export function CodeRunView({
@@ -96,6 +100,7 @@ export function CodeRunView({
   onOpenPullRequest,
   onMarkReady,
   onOpenChat,
+  investigationHref,
   canChange = true,
 }: {
   run: CodeRun
@@ -108,6 +113,8 @@ export function CodeRunView({
   onOpenPullRequest?: () => void
   onMarkReady?: () => void
   onOpenChat?: () => void
+  /** The investigation's page, when it was started from one (C-4). */
+  investigationHref?: string
 }) {
   const t = useTranslations("Screens.E4")
   const failed = run.status === "failed"
@@ -179,6 +186,24 @@ export function CodeRunView({
                 onOpenPullRequest={onOpenPullRequest}
                 onMarkReady={onMarkReady}
               />
+              {run.investigation && investigationHref && (
+                <Card size="sm">
+                  <CardHeader>
+                    <CardTitle>{t("investigation")}</CardTitle>
+                    <CardDescription>{run.investigation}</CardDescription>
+                  </CardHeader>
+                  <CardFooter>
+                    <Button
+                      variant="outline"
+                      className="max-md:flex-1"
+                      render={<Link href={investigationHref ?? "/chat"} />}
+                    >
+                      <Icon name="search" />
+                      {t("openInvestigation")}
+                    </Button>
+                  </CardFooter>
+                </Card>
+              )}
             </div>
             <div className="grid min-w-0 gap-6 md:col-start-1 md:row-start-1">
               <Card size="sm">

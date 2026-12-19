@@ -13,7 +13,8 @@ export const RUN_LOAD_ERROR = { digest: "c41b7e02" }
 // ---------- E4 · Code run ----------
 
 export const CODE_RUN: CodeRun = {
-  title: "Fix price rounding in checkout totals for orders paid in several currencies",
+  title:
+    "Fix price rounding in checkout totals for orders paid in several currencies",
   repo: "acme/web",
   branch: "fix/pricing-rounding",
   model: "Claude Sonnet",
@@ -34,17 +35,36 @@ export const CODE_RUN: CodeRun = {
       added: 6,
       removed: 2,
       lines: [
-        { kind: "context", text: "export function formatPrice(input: Money) {", old: 10, new: 10 },
-        { kind: "context", text: "  const cents = toCents(input)", old: 11, new: 11 },
+        {
+          kind: "context",
+          text: "export function formatPrice(input: Money) {",
+          old: 10,
+          new: 10,
+        },
+        {
+          kind: "context",
+          text: "  const cents = toCents(input)",
+          old: 11,
+          new: 11,
+        },
         { kind: "removed", text: "  return Math.round(cents / 100)", old: 12 },
         { kind: "removed", text: "}", old: 13 },
         { kind: "added", text: "  return Math.round(cents) / 100", new: 12 },
         { kind: "added", text: "}", new: 13 },
         { kind: "added", text: "", new: 14 },
-        { kind: "added", text: "/** No order is charged less than one unit of its currency. */", new: 15 },
+        {
+          kind: "added",
+          text: "/** No order is charged less than one unit of its currency. */",
+          new: 15,
+        },
         { kind: "added", text: "export const MIN_PRICE_CENTS = 100", new: 16 },
         { kind: "added", text: "", new: 17 },
-        { kind: "context", text: "export function toCents(input: Money) {", old: 14, new: 18 },
+        {
+          kind: "context",
+          text: "export function toCents(input: Money) {",
+          old: 14,
+          new: 18,
+        },
       ],
     },
     {
@@ -52,10 +72,27 @@ export const CODE_RUN: CodeRun = {
       added: 3,
       removed: 1,
       lines: [
-        { kind: "context", text: "  const subtotal = sum(lines.map(lineTotal))", old: 41, new: 41 },
-        { kind: "removed", text: "  return formatPrice(subtotal + shipping)", old: 42 },
-        { kind: "added", text: "  const total = Math.max(subtotal + shipping, MIN_PRICE_CENTS)", new: 42 },
-        { kind: "added", text: "  // Round once, at the end, in cents.", new: 43 },
+        {
+          kind: "context",
+          text: "  const subtotal = sum(lines.map(lineTotal))",
+          old: 41,
+          new: 41,
+        },
+        {
+          kind: "removed",
+          text: "  return formatPrice(subtotal + shipping)",
+          old: 42,
+        },
+        {
+          kind: "added",
+          text: "  const total = Math.max(subtotal + shipping, MIN_PRICE_CENTS)",
+          new: 42,
+        },
+        {
+          kind: "added",
+          text: "  // Round once, at the end, in cents.",
+          new: 43,
+        },
         { kind: "added", text: "  return formatPrice(total)", new: 44 },
         { kind: "context", text: "}", old: 43, new: 45 },
       ],
@@ -94,7 +131,11 @@ export const CODE_RUN_FAILED: CodeRun = {
   ],
   checks: [
     { name: "Lint", detail: "No problems", state: "passed" },
-    { name: "Unit tests", detail: "41 of 42 passed: price.spec.ts", state: "failed" },
+    {
+      name: "Unit tests",
+      detail: "41 of 42 passed: price.spec.ts",
+      state: "failed",
+    },
     { name: "Build", detail: "Not started", state: "pending" },
   ],
   failure:
@@ -111,8 +152,16 @@ export const FACTORY_RUN: FactoryRun = {
   status: "running",
   stations: [
     { key: "classifier", state: "done", result: "Bug in pricing, medium" },
-    { key: "researcher", state: "done", result: "3 files and 2 past fixes found" },
-    { key: "analyst", state: "done", result: "Root cause: rounding before summing" },
+    {
+      key: "researcher",
+      state: "done",
+      result: "3 files and 2 past fixes found",
+    },
+    {
+      key: "analyst",
+      state: "done",
+      result: "Root cause: rounding before summing",
+    },
     { key: "implementer", state: "done", result: "Patch with 2 new tests" },
     { key: "reviewer", state: "running", result: "Reading the diff" },
   ],
@@ -137,7 +186,8 @@ export const FACTORY_RUN: FactoryRun = {
   clarification: {
     station: "analyst",
     question: "Should prices below $1.00 be allowed?",
-    answer: "No. The lowest price is $1.00; anything below shows an error at checkout.",
+    answer:
+      "No. The lowest price is $1.00; anything below shows an error at checkout.",
     answeredBy: "Maya Rossi",
   },
 }
@@ -148,15 +198,26 @@ export const FACTORY_RUN_ASKING: FactoryRun = {
   status: "paused",
   stations: [
     { key: "classifier", state: "done", result: "Bug in pricing, medium" },
-    { key: "researcher", state: "done", result: "3 files and 2 past fixes found" },
-    { key: "analyst", state: "asking", result: "Needs a rule for small prices" },
+    {
+      key: "researcher",
+      state: "done",
+      result: "3 files and 2 past fixes found",
+    },
+    {
+      key: "analyst",
+      state: "asking",
+      result: "Needs a rule for small prices",
+    },
     { key: "implementer", state: "waiting" },
     { key: "reviewer", state: "waiting" },
   ],
   current: {
     station: "analyst",
     steps: [
-      { title: "Compared checkout totals with the order history", detail: "1,204 orders" },
+      {
+        title: "Compared checkout totals with the order history",
+        detail: "1,204 orders",
+      },
       { title: "Found 37 orders rounded down by one cent" },
       { title: "Found 3 orders priced below $1.00" },
       { title: "Waiting for your answer", status: "running" },
@@ -165,7 +226,8 @@ export const FACTORY_RUN_ASKING: FactoryRun = {
   pullRequest: undefined,
   clarification: {
     station: "analyst",
-    question: "Should prices below $1.00 be allowed? Three past orders had them.",
+    question:
+      "Should prices below $1.00 be allowed? Three past orders had them.",
   },
 }
 
@@ -175,8 +237,16 @@ export const FACTORY_RUN_FAILED: FactoryRun = {
   status: "failed",
   stations: [
     { key: "classifier", state: "done", result: "Bug in pricing, medium" },
-    { key: "researcher", state: "done", result: "3 files and 2 past fixes found" },
-    { key: "analyst", state: "done", result: "Root cause: rounding before summing" },
+    {
+      key: "researcher",
+      state: "done",
+      result: "3 files and 2 past fixes found",
+    },
+    {
+      key: "analyst",
+      state: "done",
+      result: "Root cause: rounding before summing",
+    },
     { key: "implementer", state: "failed", result: "Tests failed twice" },
     { key: "reviewer", state: "waiting" },
   ],
@@ -186,7 +256,11 @@ export const FACTORY_RUN_FAILED: FactoryRun = {
       { title: "Edited src/pricing/round.ts", detail: "+6 −2" },
       { title: "Ran the test suite", detail: "2 failed", status: "error" },
       { title: "Edited src/checkout/totals.ts", detail: "+3 −1" },
-      { title: "Ran the test suite again", detail: "1 failed", status: "error" },
+      {
+        title: "Ran the test suite again",
+        detail: "1 failed",
+        status: "error",
+      },
     ],
   },
   pullRequest: undefined,
@@ -208,10 +282,34 @@ export const INVESTIGATION: Investigation = {
     next: "Resend the verification email to the 312 people who did not get it, and add the backup mail service for that provider.",
   },
   evidence: [
-    { source: "Sign-up service logs", kind: "logs", finding: "312 bounced verification emails, Dec 9 to 11", when: "checked 3 min ago", state: "supports" },
-    { source: "Mail provider status page", kind: "status", finding: "Delivery incident open Dec 9, 08:40 to Dec 11, 17:10", when: "checked 3 min ago", state: "supports" },
-    { source: "Growth dashboard", kind: "dashboard", finding: "142 signups a day against 173 the week before", when: "checked 2 min ago", state: "supports" },
-    { source: "Deploy history", kind: "deploys", finding: "No change to the sign-up flow since Dec 2", when: "checked 2 min ago", state: "rules-out" },
+    {
+      source: "Sign-up service logs",
+      kind: "logs",
+      finding: "312 bounced verification emails, Dec 9 to 11",
+      when: "checked 3 min ago",
+      state: "supports",
+    },
+    {
+      source: "Mail provider status page",
+      kind: "status",
+      finding: "Delivery incident open Dec 9, 08:40 to Dec 11, 17:10",
+      when: "checked 3 min ago",
+      state: "supports",
+    },
+    {
+      source: "Growth dashboard",
+      kind: "dashboard",
+      finding: "142 signups a day against 173 the week before",
+      when: "checked 2 min ago",
+      state: "supports",
+    },
+    {
+      source: "Deploy history",
+      kind: "deploys",
+      finding: "No change to the sign-up flow since Dec 2",
+      when: "checked 2 min ago",
+      state: "rules-out",
+    },
   ],
   steps: [
     { title: "Read the growth dashboard", detail: "30 days" },
@@ -227,11 +325,21 @@ export const INVESTIGATION_PARTIAL: Investigation = {
   conclusion: { ...INVESTIGATION.conclusion!, confidence: "medium" },
   evidence: [
     ...INVESTIGATION.evidence,
-    { source: "Product analytics", kind: "analytics", finding: "Did not answer within 60 s", when: "tried 2 min ago", state: "no-answer" },
+    {
+      source: "Product analytics",
+      kind: "analytics",
+      finding: "Did not answer within 60 s",
+      when: "tried 2 min ago",
+      state: "no-answer",
+    },
   ],
   steps: [
     ...INVESTIGATION.steps,
-    { title: "Queried product analytics", detail: "no answer", status: "error" },
+    {
+      title: "Queried product analytics",
+      detail: "no answer",
+      status: "error",
+    },
   ],
 }
 
@@ -253,7 +361,8 @@ export const INVESTIGATION_RUNNING: Investigation = {
 // ---------- E7 · Analyst answer ----------
 
 export const ANALYST_ANSWER: AnalystAnswer = {
-  question: "Show monthly revenue for the last seven months, with the number of orders.",
+  question:
+    "Show monthly revenue for the last seven months, with the number of orders.",
   askedBy: "Maya Rossi",
   steps: [
     { title: "Found the orders model in the data catalogue" },
@@ -295,7 +404,12 @@ where paid_at >= date '2026-06-01'
   and status = 'paid'
 group by 1
 order by 1;`,
-  cost: { estimate: "$0.42", rows: "1.2M rows", time: "about 20 s", charged: "$0.41" },
+  cost: {
+    estimate: "$0.42",
+    rows: "1.2M rows",
+    time: "about 20 s",
+    charged: "$0.41",
+  },
 }
 
 // ---------- E8 · Content draft ----------
@@ -308,23 +422,55 @@ export const CONTENT_DRAFT: ContentDraft = {
   words: 480,
   edited: "10 min ago",
   body: [
-    { kind: "paragraph", text: "Today we are releasing Acme Studio 2.0: a faster editor, shared libraries and a simpler pricing plan. Teams can now work on a single canvas without leaving the browser." },
+    {
+      kind: "paragraph",
+      text: "Today we are releasing Acme Studio 2.0: a faster editor, shared libraries and a simpler pricing plan. Teams can now work on a single canvas without leaving the browser.",
+    },
     { kind: "heading", text: "Twice as fast, from the first click" },
-    { kind: "paragraph", text: "The editor opens large files in under a second and keeps up while ten people draw at once. Undo now works across the whole team's changes, not only your own." },
+    {
+      kind: "paragraph",
+      text: "The editor opens large files in under a second and keeps up while ten people draw at once. Undo now works across the whole team's changes, not only your own.",
+    },
     { kind: "heading", text: "One library for every project" },
-    { kind: "paragraph", text: "Colours, type and components live in one shared library. Change a colour once and every file that uses it follows, with a note to whoever owns the file." },
+    {
+      kind: "paragraph",
+      text: "Colours, type and components live in one shared library. Change a colour once and every file that uses it follows, with a note to whoever owns the file.",
+    },
     { kind: "heading", text: "Simpler pricing" },
-    { kind: "paragraph", text: "There are now two plans instead of four. Everyone on a paid plan gets shared libraries and unlimited viewers at no extra cost." },
+    {
+      kind: "paragraph",
+      text: "There are now two plans instead of four. Everyone on a paid plan gets shared libraries and unlimited viewers at no extra cost.",
+    },
   ],
   verdict: {
     outcome: "revise",
-    summary: "Three findings to fix before it goes out; the rest follows the brand context.",
+    summary:
+      "Three findings to fix before it goes out; the rest follows the brand context.",
     findings: [
-      { rule: "Claims need a source", quote: "Twice as fast, from the first click", fix: "Cite the benchmark from the release notes, or say “faster”.", severity: "high" },
-      { rule: "No promises on price", quote: "at no extra cost", fix: "Say what is included in each plan and link to the pricing page.", severity: "medium" },
-      { rule: "Say who it is for", quote: "Teams can now work on a single canvas", fix: "Name the audience once: design teams of any size.", severity: "low" },
+      {
+        rule: "Claims need a source",
+        quote: "Twice as fast, from the first click",
+        fix: "Cite the benchmark from the release notes, or say “faster”.",
+        severity: "high",
+      },
+      {
+        rule: "No promises on price",
+        quote: "at no extra cost",
+        fix: "Say what is included in each plan and link to the pricing page.",
+        severity: "medium",
+      },
+      {
+        rule: "Say who it is for",
+        quote: "Teams can now work on a single canvas",
+        fix: "Name the audience once: design teams of any size.",
+        severity: "low",
+      },
     ],
-    passed: ["Tone matches the brand context", "Title is under 60 characters", "Reading level fits the audience"],
+    passed: [
+      "Tone matches the brand context",
+      "Title is under 60 characters",
+      "Reading level fits the audience",
+    ],
   },
 }
 
@@ -334,7 +480,8 @@ export const CONTENT_DRAFT_READY: ContentDraft = {
   edited: "just now",
   verdict: {
     outcome: "ready",
-    summary: "Ready to send for approval. Every rule of the brand context passes.",
+    summary:
+      "Ready to send for approval. Every rule of the brand context passes.",
     findings: [],
     passed: [
       "Claims have a source",
@@ -352,14 +499,42 @@ export const PUBLICATION: Publication = {
   request: "Publish the launch post and the December newsletter.",
   destination: "blog.acme.example",
   steps: [
-    { title: "Collected the entries and their linked assets", detail: "4 items" },
+    {
+      title: "Collected the entries and their linked assets",
+      detail: "4 items",
+    },
     { title: "Froze the versions to publish" },
   ],
   items: [
-    { title: "Introducing Acme Studio 2.0", kind: "entry", icon: "file-text", detail: "Blog post · version 4 · reviewed today", change: "new" },
-    { title: "December newsletter: what shipped this year and what comes next in the spring", kind: "entry", icon: "mail", detail: "Newsletter · version 2", change: "changed" },
-    { title: "studio-2-hero.png", kind: "asset", icon: "image", detail: "Image · 420 KB", change: "new" },
-    { title: "studio-2-demo.mp4", kind: "asset", icon: "film", detail: "Video · 3.1 MB", change: "new" },
+    {
+      title: "Introducing Acme Studio 2.0",
+      kind: "entry",
+      icon: "file-text",
+      detail: "Blog post · version 4 · reviewed today",
+      change: "new",
+    },
+    {
+      title:
+        "December newsletter: what shipped this year and what comes next in the spring",
+      kind: "entry",
+      icon: "mail",
+      detail: "Newsletter · version 2",
+      change: "changed",
+    },
+    {
+      title: "studio-2-hero.png",
+      kind: "asset",
+      icon: "image",
+      detail: "Image · 420 KB",
+      change: "new",
+    },
+    {
+      title: "studio-2-demo.mp4",
+      kind: "asset",
+      icon: "film",
+      detail: "Video · 3.1 MB",
+      change: "new",
+    },
   ],
   decided: { by: "Maya Rossi", at: "10:42" },
   failure:
@@ -395,7 +570,60 @@ export const PURCHASE: Purchase = {
   ],
   total: "$375.40",
   card: "Visa •••• 4242",
-  checks: ["Under your $400 limit", "The seller's total matches the cart", "Returns accepted for 30 days"],
+  checks: [
+    "Under your $400 limit",
+    "The seller's total matches the cart",
+    "Returns accepted for 30 days",
+  ],
   decided: { by: "Maya Rossi", at: "10:42", order: "order 88120" },
   changed: { total: "$412.00", limit: "$400" },
+}
+
+/** C-4: an incident's investigation, concluded, and the coding task Eve started from it. */
+export const INVESTIGATION_FIXED: Investigation = {
+  question: "Why were checkout totals off by a few cents?",
+  askedBy: "Maya Rossi",
+  place: "Texts",
+  asked: "14 min ago",
+  status: "done",
+  conclusion: {
+    text: "The pricing code rounds to whole dollars before the cents are added, since the December 9 deploy.",
+    confidence: "high",
+    next: "Round once, in cents, at the end of the checkout total.",
+  },
+  evidence: [
+    {
+      source: "Checkout service logs",
+      kind: "logs",
+      finding: "1,204 totals ended in .00 since Dec 9",
+      when: "checked 12 min ago",
+      state: "supports",
+    },
+    {
+      source: "Deploy history",
+      kind: "deploys",
+      finding: "src/pricing/round.ts changed on Dec 9",
+      when: "checked 10 min ago",
+      state: "supports",
+    },
+  ],
+  steps: [
+    { title: "Read the checkout logs", detail: "Dec 8 to 12" },
+    { title: "Checked the deploys", detail: "3 deploys" },
+    { title: "Started a coding task", detail: "acme/web" },
+  ],
+  fixes: [
+    {
+      id: "c4",
+      title: "Round prices in cents at checkout",
+      repo: "acme/web",
+      status: "done",
+      pullRequest: { number: 483, state: "draft" },
+    },
+  ],
+}
+
+export const CODE_RUN_FROM_INVESTIGATION: CodeRun = {
+  ...CODE_RUN,
+  investigation: INVESTIGATION_FIXED.question,
 }

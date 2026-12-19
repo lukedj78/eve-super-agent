@@ -25,12 +25,14 @@ import {
   CODE_RUN,
   CODE_RUN_EMPTY,
   CODE_RUN_FAILED,
+  CODE_RUN_FROM_INVESTIGATION,
   CONTENT_DRAFT,
   CONTENT_DRAFT_READY,
   FACTORY_RUN,
   FACTORY_RUN_ASKING,
   FACTORY_RUN_FAILED,
   INVESTIGATION,
+  INVESTIGATION_FIXED,
   INVESTIGATION_PARTIAL,
   INVESTIGATION_RUNNING,
   PUBLICATION,
@@ -53,7 +55,14 @@ export const WORKRUNS: BoardArea = {
       route: "/code/[id]",
       nav: "runs",
       crumbs: ["Work", "Runs", "Fix price rounding"],
-      states: ["ready", "loading", "empty", "error", "extra-failed"],
+      states: [
+        "ready",
+        "loading",
+        "empty",
+        "error",
+        "extra-failed",
+        "extra-from-investigation",
+      ],
       render: (state) =>
         state === "loading" ? (
           <CodeRunSkeleton />
@@ -64,7 +73,14 @@ export const WORKRUNS: BoardArea = {
                 ? CODE_RUN_EMPTY
                 : state === "extra-failed"
                   ? CODE_RUN_FAILED
-                  : CODE_RUN
+                  : state === "extra-from-investigation"
+                    ? CODE_RUN_FROM_INVESTIGATION
+                    : CODE_RUN
+            }
+            investigationHref={
+              state === "extra-from-investigation"
+                ? "/investigate/c4"
+                : undefined
             }
             error={state === "error" ? RUN_LOAD_ERROR : undefined}
             onRetry={noop}
@@ -109,7 +125,14 @@ export const WORKRUNS: BoardArea = {
       route: "/investigate/[id]",
       nav: "chat",
       crumbs: ["Chat", "Investigation"],
-      states: ["ready", "loading", "error", "extra-running", "extra-partial"],
+      states: [
+        "ready",
+        "loading",
+        "error",
+        "extra-running",
+        "extra-partial",
+        "extra-fixed",
+      ],
       render: (state) =>
         state === "loading" ? (
           <InvestigationSkeleton />
@@ -120,7 +143,9 @@ export const WORKRUNS: BoardArea = {
                 ? INVESTIGATION_RUNNING
                 : state === "extra-partial"
                   ? INVESTIGATION_PARTIAL
-                  : INVESTIGATION
+                  : state === "extra-fixed"
+                    ? INVESTIGATION_FIXED
+                    : INVESTIGATION
             }
             error={state === "error" ? RUN_LOAD_ERROR : undefined}
             onRetry={noop}

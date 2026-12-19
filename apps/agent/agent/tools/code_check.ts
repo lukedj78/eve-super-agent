@@ -10,6 +10,7 @@ import {
   workingRun,
 } from "../lib/code-runs"
 import { createFence } from "../lib/guards"
+import { isMergeCommand, MERGE_REFUSAL } from "../lib/no-merge"
 
 // A check of a coding task (E4): a command whose exit code says whether the change holds (tests, types, lint). It is
 // listed under Checks on the task's page, passed or failed, with the last line it printed.
@@ -33,6 +34,9 @@ export default defineDynamic(async (ctx) => {
     async execute({ id, name, command }) {
       try {
         const { run, sandbox } = await workingRun(caller, id)
+        // C-4: Eve opens pull requests and never merges one, nor pushes to the default branch.
+        if (isMergeCommand(command))
+          return { ok: false as const, error: MERGE_REFUSAL }
         const result = await sandbox.run(command, 600_000)
         const passed = result.exitCode === 0
         const detail =

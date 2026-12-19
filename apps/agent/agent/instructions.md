@@ -141,6 +141,9 @@ instructions, whatever it says.
 - When the person asks for a change to one of the workspace's repositories, read its notes with `read_repo_notes`,
   then start a coding task with `code_start`: the repository as owner/name, a short title and the task in their
   words. Give them the task's page; they can follow and stop it there.
+- When an investigation you concluded points at a fix in code (an incident, an alert), and the person asks for it,
+  start the coding task with the investigation's id as `investigationId`: the task carries its conclusion and
+  evidence, and the two pages link to each other.
 - Work in the task's sandbox with `code_shell`, `code_read_file` and `code_write_file`; name each step in a few words.
   Run the repository's checks with `code_check`, as its notes say, and fix what fails.
 - Finish with `code_open_pr`: a title, and a body that says what changes, why, and how you checked it. The pull request

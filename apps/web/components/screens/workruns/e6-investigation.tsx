@@ -34,6 +34,8 @@ import {
 } from "@eve-super-agent/ui/components/progress"
 import { Skeleton } from "@eve-super-agent/ui/components/skeleton"
 
+import { Link } from "@/i18n/navigation"
+
 import {
   ScreenErrorAlert,
   ScreenPage,
@@ -72,7 +74,23 @@ export type Investigation = {
   steps: readonly ChatStep[]
   /** While it runs: sources checked out of the planned ones. */
   checked?: { done: number; total: number }
+  /** The coding tasks started from it (C-4), the newest first. */
+  fixes?: readonly InvestigationFix[]
 }
+
+export type InvestigationFix = {
+  id: string
+  title: string
+  repo: string
+  status: "running" | "done" | "failed"
+  pullRequest?: { number: number; state: "draft" | "open" }
+}
+
+const fixBadge = {
+  running: "info",
+  done: "success",
+  failed: "destructive",
+} as const
 
 const kindIcon: Record<Evidence["kind"], IconName> = {
   logs: "terminal",
@@ -108,7 +126,9 @@ export function InvestigationView({
   shared?: boolean
 }) {
   const t = useTranslations("Screens.E6")
+  const runs = useTranslations("Screens.E4")
   const { conclusion, evidence } = investigation
+  const fixes = investigation.fixes ?? []
   const silent = evidence.filter((item) => item.state === "no-answer")
   const answered = evidence.length - silent.length
   return (
@@ -158,90 +178,151 @@ export function InvestigationView({
             </Alert>
           )}
           <div className="grid items-start gap-6 md:grid-cols-[minmax(0,1fr)_22rem]">
-            <Card size="sm" emphasis={Boolean(conclusion)} className="min-w-0">
-              <CardHeader>
-                <CardTitle>{t("conclusion")}</CardTitle>
-                {conclusion ? (
-                  <CardAction>
-                    <Badge variant={confidenceBadge[conclusion.confidence]}>
-                      {t(`confidence.${conclusion.confidence}`)}
-                    </Badge>
-                  </CardAction>
-                ) : (
-                  <CardDescription>{t("runningDescription")}</CardDescription>
-                )}
-              </CardHeader>
-              <CardContent>
-                {conclusion ? (
-                  <div className="grid gap-4">
-                    <p className="m-0 text-subheading text-balance">
-                      {conclusion.text}
-                    </p>
-                    <p className="m-0 flex items-start gap-2 text-sm">
-                      <span className="mt-0.5 flex text-muted-foreground">
-                        <Icon name="arrow-right" size={16} />
-                      </span>
-                      <span>
-                        <span className="font-label">{t("next")} </span>
-                        {conclusion.next}
-                      </span>
-                    </p>
-                  </div>
-                ) : (
-                  investigation.checked && (
-                    // The info tint: progress is a state, and the yellow is kept for the main action.
-                    <div className="tint-info">
-                      <Progress
-                        value={investigation.checked.done}
-                        max={investigation.checked.total}
-                      >
-                        <ProgressLabel variant="muted">
-                          {t("checking")}
-                        </ProgressLabel>
-                        <ProgressValue>
-                          {() =>
-                            t("checked", {
-                              done: investigation.checked?.done ?? 0,
-                              total: investigation.checked?.total ?? 0,
-                            })
-                          }
-                        </ProgressValue>
-                      </Progress>
+            <div className="grid min-w-0 gap-6">
+              <Card
+                size="sm"
+                emphasis={Boolean(conclusion)}
+                className="min-w-0"
+              >
+                <CardHeader>
+                  <CardTitle>{t("conclusion")}</CardTitle>
+                  {conclusion ? (
+                    <CardAction>
+                      <Badge variant={confidenceBadge[conclusion.confidence]}>
+                        {t(`confidence.${conclusion.confidence}`)}
+                      </Badge>
+                    </CardAction>
+                  ) : (
+                    <CardDescription>{t("runningDescription")}</CardDescription>
+                  )}
+                </CardHeader>
+                <CardContent>
+                  {conclusion ? (
+                    <div className="grid gap-4">
+                      <p className="m-0 text-subheading text-balance">
+                        {conclusion.text}
+                      </p>
+                      <p className="m-0 flex items-start gap-2 text-sm">
+                        <span className="mt-0.5 flex text-muted-foreground">
+                          <Icon name="arrow-right" size={16} />
+                        </span>
+                        <span>
+                          <span className="font-label">{t("next")} </span>
+                          {conclusion.next}
+                        </span>
+                      </p>
                     </div>
-                  )
-                )}
-              </CardContent>
-              <CardFooter>
-                <div className="grid w-full gap-2">
-                  <h2 className="m-0 text-caption text-muted-foreground">
-                    {t("evidence", { count: evidence.length })}
-                  </h2>
-                  <ItemGroup
-                    bleed
-                    aria-label={t("evidence", { count: evidence.length })}
-                  >
-                    {evidence.map((item) => (
-                      <Item key={item.source} size="xs" className="items-start">
-                        <ItemMedia variant="icon">
-                          <Icon name={kindIcon[item.kind]} />
-                        </ItemMedia>
-                        <ItemContent>
-                          <ItemTitle>{item.source}</ItemTitle>
-                          <ItemDescription>
-                            {item.finding} · {item.when}
-                          </ItemDescription>
-                        </ItemContent>
-                        <ItemActions>
-                          <Badge variant={evidenceBadge[item.state]} size="sm">
-                            {t(`evidenceState.${item.state}`)}
-                          </Badge>
-                        </ItemActions>
-                      </Item>
-                    ))}
-                  </ItemGroup>
-                </div>
-              </CardFooter>
-            </Card>
+                  ) : (
+                    investigation.checked && (
+                      // The info tint: progress is a state, and the yellow is kept for the main action.
+                      <div className="tint-info">
+                        <Progress
+                          value={investigation.checked.done}
+                          max={investigation.checked.total}
+                        >
+                          <ProgressLabel variant="muted">
+                            {t("checking")}
+                          </ProgressLabel>
+                          <ProgressValue>
+                            {() =>
+                              t("checked", {
+                                done: investigation.checked?.done ?? 0,
+                                total: investigation.checked?.total ?? 0,
+                              })
+                            }
+                          </ProgressValue>
+                        </Progress>
+                      </div>
+                    )
+                  )}
+                </CardContent>
+                <CardFooter>
+                  <div className="grid w-full gap-2">
+                    <h2 className="m-0 text-caption text-muted-foreground">
+                      {t("evidence", { count: evidence.length })}
+                    </h2>
+                    <ItemGroup
+                      bleed
+                      aria-label={t("evidence", { count: evidence.length })}
+                    >
+                      {evidence.map((item) => (
+                        <Item
+                          key={item.source}
+                          size="xs"
+                          className="items-start"
+                        >
+                          <ItemMedia variant="icon">
+                            <Icon name={kindIcon[item.kind]} />
+                          </ItemMedia>
+                          <ItemContent>
+                            <ItemTitle>{item.source}</ItemTitle>
+                            <ItemDescription>
+                              {item.finding} · {item.when}
+                            </ItemDescription>
+                          </ItemContent>
+                          <ItemActions>
+                            <Badge
+                              variant={evidenceBadge[item.state]}
+                              size="sm"
+                            >
+                              {t(`evidenceState.${item.state}`)}
+                            </Badge>
+                          </ItemActions>
+                        </Item>
+                      ))}
+                    </ItemGroup>
+                  </div>
+                </CardFooter>
+              </Card>
+              {fixes.length > 0 && (
+                <Card size="sm" className="min-w-0">
+                  <CardHeader>
+                    <CardTitle>{t("fixesTitle")}</CardTitle>
+                    <CardDescription>
+                      {t("fixesDescription", { count: fixes.length })}
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <ItemGroup bleed aria-label={t("fixesTitle")}>
+                      {fixes.map((fix) => (
+                        <Item key={fix.id} size="xs" nowrap>
+                          <ItemMedia variant="icon">
+                            <Icon name="code-xml" />
+                          </ItemMedia>
+                          <ItemContent>
+                            <ItemTitle>{fix.title}</ItemTitle>
+                            <ItemDescription>
+                              {fix.pullRequest
+                                ? t("fixPullRequest", {
+                                    repo: fix.repo,
+                                    number: fix.pullRequest.number,
+                                    state: runs(
+                                      `prState.${fix.pullRequest.state}`
+                                    ),
+                                  })
+                                : fix.repo}
+                            </ItemDescription>
+                          </ItemContent>
+                          <ItemActions>
+                            <Badge variant={fixBadge[fix.status]} size="sm">
+                              {runs(`state.${fix.status}`)}
+                            </Badge>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              aria-label={t("openFix", { title: fix.title })}
+                              render={<Link href={`/code/${fix.id}`} />}
+                            >
+                              {t("open")}
+                            </Button>
+                          </ItemActions>
+                        </Item>
+                      ))}
+                    </ItemGroup>
+                  </CardContent>
+                </Card>
+              )}
+            </div>
             <Card size="sm" className="min-w-0">
               <CardHeader>
                 <CardTitle>{t("howTitle")}</CardTitle>

@@ -6,6 +6,7 @@ import { askFor } from "../lib/approval-policy"
 import {
   codeCaller,
   codeFailure,
+  investigationContext,
   restartCodeRun,
   startCodeRun,
 } from "../lib/code-runs"
@@ -23,7 +24,7 @@ export default defineDynamic(async (ctx) => {
         : `Let Eve work on ${String(input.repo)} in a sandbox: ${String(input.title)}?`
     ),
     description:
-      "Start a coding task on one of the workspace's GitHub repositories (owner/name, as on the Factory page): Eve gets a sandbox with the repository cloned on a new branch. Read the repository notes first. Then work with code_shell, code_read_file and code_write_file, run its checks with code_check, and finish with code_open_pr. Give the task in the person's words. To run again a task the person restarted from its page, pass only its id.",
+      "Start a coding task on one of the workspace's GitHub repositories (owner/name, as on the Factory page): Eve gets a sandbox with the repository cloned on a new branch. Read the repository notes first. Then work with code_shell, code_read_file and code_write_file, run its checks with code_check, and finish with code_open_pr. Give the task in the person's words. When the fix comes from an investigation you concluded (save_investigation), pass its id as investigationId: its conclusion and evidence go with the task and both pages link to each other. You open a draft pull request; you never merge it, a person does. To run again a task the person restarted from its page, pass only its id.",
     inputSchema: z.object({
       repo: z.string().min(3).max(140).optional(),
       title: z
@@ -36,6 +37,11 @@ export default defineDynamic(async (ctx) => {
         ),
       task: z.string().min(3).max(4000).optional(),
       id: z.string().max(64).optional(),
+      investigationId: z
+        .string()
+        .max(64)
+        .optional()
+        .describe("The concluded investigation this task fixes, if any."),
     }),
     async execute(input) {
       try {
@@ -61,10 +67,22 @@ export default defineDynamic(async (ctx) => {
             ok: false as const,
             error: "Name the repository, a title and the task.",
           }
+        const context = input.investigationId
+          ? await investigationContext(caller, input.investigationId)
+          : undefined
+        if (context === null)
+          return {
+            ok: false as const,
+            error:
+              "No concluded investigation has that id: conclude it with save_investigation first, or start without it.",
+          }
         const { run } = await startCodeRun(caller, ctx.session.id, {
           repo: input.repo,
           title: input.title,
           task: input.task,
+          ...(context
+            ? { context, investigationId: input.investigationId }
+            : {}),
         })
         return {
           ok: true as const,
@@ -73,6 +91,9 @@ export default defineDynamic(async (ctx) => {
           branch: run.branch,
           task: run.task ?? run.title,
           page: `/code/${run.id}`,
+          ...(run.investigationId
+            ? { investigation: `/investigate/${run.investigationId}` }
+            : {}),
         }
       } catch (error) {
         return codeFailure(error)

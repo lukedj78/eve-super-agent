@@ -10,14 +10,16 @@ import {
   stopFactoryRun,
 } from "@eve-super-agent/db"
 import { revalidatePath } from "next/cache"
+import { after } from "next/server"
 
 import { isManager } from "@/lib/admin/audit"
+import { askAgent } from "@/lib/agent-ping"
 import { getSessionTenant } from "@/lib/session"
 import type { ActionResult } from "@/lib/settings/actions"
 
 // The software factory's writes (E15, E16, E5), in the workspace the session is active in. The answer names a message
-// key (errors under each screen's words), never a technical message. Sending a reply on to GitHub or Slack, and setting
-// a repo up, is the agent's factory (a separate step): these record what the person asked for.
+// key (errors under each screen's words), never a technical message. These record what the person asked for, then ask
+// the agent to carry it: set the repo up, send the reply on to GitHub or Slack, take the run up again.
 
 /** Asks Eve to onboard a repo: for the workspace's admins. */
 export async function onboardFactoryRepo(repo: string): Promise<ActionResult> {
@@ -25,7 +27,13 @@ export async function onboardFactoryRepo(repo: string): Promise<ActionResult> {
   if (!tenant) return { ok: false, error: "signedOut" }
   if (!isManager(tenant)) return { ok: false, error: "admins" }
   try {
-    await onboardRepo(getDb(), tenant.organizationId, String(repo ?? ""))
+    await onboardRepo(
+      getDb(),
+      tenant.organizationId,
+      String(repo ?? ""),
+      new Date(),
+      tenant.userId
+    )
   } catch (error) {
     if (error instanceof FactoryInputError)
       return { ok: false, error: error.code }
@@ -33,6 +41,7 @@ export async function onboardFactoryRepo(repo: string): Promise<ActionResult> {
     return { ok: false, error: "generic" }
   }
   revalidatePath("/factory", "page")
+  after(() => askAgent("factory-work/setups"))
   return { ok: true }
 }
 
@@ -59,12 +68,16 @@ export async function replyInThread(
     return { ok: false, error: "generic" }
   }
   revalidatePath("/board", "page")
+  after(() =>
+    askAgent(`factory-work/threads/${encodeURIComponent(String(id))}`)
+  )
   return { ok: true }
 }
 
 async function onRun(
   id: string,
-  change: (organizationId: string, userId: string) => Promise<boolean>
+  change: (organizationId: string, userId: string) => Promise<boolean>,
+  resumes = true
 ): Promise<ActionResult> {
   const tenant = await getSessionTenant()
   if (!tenant) return { ok: false, error: "signedOut" }
@@ -78,12 +91,18 @@ async function onRun(
     return { ok: false, error: "generic" }
   }
   revalidatePath(`/factory/${id}`, "page")
+  if (resumes)
+    after(() => askAgent(`factory-work/runs/${encodeURIComponent(id)}`))
   return { ok: true }
 }
 
 /** Stops a run that is running or waits for an answer. */
 export async function stopRunOfFactory(id: string): Promise<ActionResult> {
-  return onRun(String(id), (org) => stopFactoryRun(getDb(), org, String(id)))
+  return onRun(
+    String(id),
+    (org) => stopFactoryRun(getDb(), org, String(id)),
+    false
+  )
 }
 
 /** Answers the question a station asked: the run goes on. */

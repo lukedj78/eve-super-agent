@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto"
 
-import { and, eq, sql } from "drizzle-orm"
+import { and, asc, eq, isNotNull, sql } from "drizzle-orm"
 
 import type { Db } from "./client.ts"
 import { user } from "./schema/auth.ts"
@@ -46,6 +46,7 @@ export async function recordCodeRun(
     startedBy?: string | null
     sessionId?: string | null
     title: string
+    task?: string | null
     repo: string
     branch: string
     model: string
@@ -65,6 +66,7 @@ export async function recordCodeRun(
     startedBy: input.startedBy ?? null,
     sessionId: input.sessionId ?? null,
     title: input.title.slice(0, 300),
+    task: input.task?.slice(0, 8000) ?? null,
     repo: input.repo.slice(0, 140),
     branch: input.branch.slice(0, 200),
     model: input.model.slice(0, 80),
@@ -126,9 +128,96 @@ export async function restartCodeRun(
       steps: [],
       checks: [],
       startedAt: new Date(),
+      restartRequestedAt: new Date(),
     })
     .where(eq(codeRun.id, run.id))
   return true
+}
+
+/**
+ * The agent writes a coding task as it works (P-8): its steps, the files it changed, the checks, the pull request, how
+ * it ended. Only a task of this workspace, and only while it runs, unless `ending` says the agent is closing it.
+ */
+export async function updateCodeRun(
+  db: Db,
+  organizationId: string,
+  id: string,
+  change: {
+    steps?: WorkStepRecord[]
+    files?: DiffFileRecord[]
+    checks?: CodeCheckRecord[]
+    pullRequest?: CodeRunRecord["pullRequest"]
+    status?: CodeRunRecord["status"]
+    failure?: string | null
+  }
+): Promise<boolean> {
+  const updated = await db
+    .update(codeRun)
+    .set({
+      ...(change.steps ? { steps: change.steps.slice(-60) } : {}),
+      ...(change.files ? { files: change.files } : {}),
+      ...(change.checks ? { checks: change.checks.slice(0, 20) } : {}),
+      ...(change.pullRequest !== undefined
+        ? { pullRequest: change.pullRequest }
+        : {}),
+      ...(change.status ? { status: change.status } : {}),
+      ...(change.failure !== undefined
+        ? { failure: change.failure?.slice(0, 1000) ?? null }
+        : {}),
+    })
+    .where(
+      and(
+        eq(codeRun.organizationId, organizationId),
+        eq(codeRun.id, String(id)),
+        eq(codeRun.status, "running")
+      )
+    )
+    .returning({ id: codeRun.id })
+  return updated.length > 0
+}
+
+/** A coding task by its id alone, for the agent carrying a change made on its page (the id comes from the app). */
+export async function findCodeRun(
+  db: Db,
+  id: string
+): Promise<CodeRunRecord | null> {
+  const [row] = await db
+    .select({ organizationId: codeRun.organizationId })
+    .from(codeRun)
+    .where(eq(codeRun.id, String(id)))
+  return row ? getCodeRun(db, row.organizationId, String(id)) : null
+}
+
+/** The coding tasks asked to run again and not yet taken up, oldest first (the agent's sweep). */
+export async function pendingCodeRestarts(db: Db): Promise<string[]> {
+  const rows = await db
+    .select({ id: codeRun.id })
+    .from(codeRun)
+    .where(
+      and(isNotNull(codeRun.restartRequestedAt), eq(codeRun.status, "running"))
+    )
+    .orderBy(asc(codeRun.restartRequestedAt))
+    .limit(20)
+  return rows.map((row) => row.id)
+}
+
+/** Takes up a restart once: the task, when it was waiting to run again and nobody took it up before. */
+export async function takeUpCodeRestart(
+  db: Db,
+  id: string
+): Promise<CodeRunRecord | null> {
+  const [row] = await db
+    .update(codeRun)
+    .set({ restartRequestedAt: null })
+    .where(
+      and(
+        eq(codeRun.id, String(id)),
+        isNotNull(codeRun.restartRequestedAt),
+        eq(codeRun.status, "running")
+      )
+    )
+    .returning({ organizationId: codeRun.organizationId })
+  return row ? getCodeRun(db, row.organizationId, String(id)) : null
 }
 
 /** Marks the task's draft pull request ready for review; the agent does it on GitHub (a separate step). */
@@ -326,6 +415,31 @@ export async function reviseContentDraft(
     )
     .returning({ version: contentDraft.version })
   return row?.version ?? null
+}
+
+/** A draft went out to the CMS (E9): where it lives there and which version. False when it is not in the workspace. */
+export async function markDraftPublished(
+  db: Db,
+  organizationId: string,
+  id: string,
+  input: { ref: string; version: number },
+  now: Date = new Date()
+): Promise<boolean> {
+  const rows = await db
+    .update(contentDraft)
+    .set({
+      publishedRef: input.ref.slice(0, 300),
+      publishedVersion: input.version,
+      publishedAt: now,
+    })
+    .where(
+      and(
+        eq(contentDraft.organizationId, organizationId),
+        eq(contentDraft.id, String(id))
+      )
+    )
+    .returning({ id: contentDraft.id })
+  return rows.length > 0
 }
 
 /** The words of a piece, counted as a reader would: every run of letters or digits. */

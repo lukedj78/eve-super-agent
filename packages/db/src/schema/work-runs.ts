@@ -56,6 +56,8 @@ export const codeRun = pgTable(
     /** The chat it was started from (the agent's session id), to go back to it. */
     sessionId: text("session_id"),
     title: text("title").notNull(),
+    /** What the person asked for, in their words: a run again starts from it. */
+    task: text("task"),
     repo: text("repo").notNull(),
     branch: text("branch").notNull(),
     model: text("model").notNull(),
@@ -75,6 +77,10 @@ export const codeRun = pgTable(
     failure: text("failure"),
     /** A stop the app wrote, named so each reader sees it in their own language. */
     failureCode: text("failure_code").$type<"stopped">(),
+    /** A run again asked from the page, until the agent takes it up in a new session of its own. */
+    restartRequestedAt: timestamp("restart_requested_at", {
+      withTimezone: true,
+    }),
     startedAt: timestamp("started_at", { withTimezone: true })
       .defaultNow()
       .notNull(),
@@ -176,6 +182,10 @@ export const contentDraft = pgTable(
     verdict: jsonb("verdict").$type<ContentVerdictRecord | null>(),
     /** The reviewer could not run on this version. */
     reviewFailed: boolean("review_failed").default(false).notNull(),
+    /** Where the CMS keeps it once Eve published it (E9): its id there, and the version that went out. */
+    publishedRef: text("published_ref"),
+    publishedVersion: integer("published_version"),
+    publishedAt: timestamp("published_at", { withTimezone: true }),
     editedAt: timestamp("edited_at", { withTimezone: true })
       .defaultNow()
       .notNull(),

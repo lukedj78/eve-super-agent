@@ -31,6 +31,7 @@ import {
   sourcedReply,
 } from "../lib/channels/slack-blocks"
 import { watchPlan } from "../lib/channels/watch"
+import { noteAnswer, noteInbound } from "../lib/factory-board"
 import {
   channelLocale,
   type ChannelLocale,
@@ -183,8 +184,37 @@ async function fromMember(
     base?.attributes
   )
   if (auth) {
-    remember(message.ts, auth)
-    return { auth }
+    // E16: a conversation in a channel (not a direct message) is on the factory's board, with Eve's answer once given.
+    const noted =
+      team && !message.channelId.startsWith("D")
+        ? await noteInbound(
+            auth,
+            {
+              ref: `slack:${team}:${message.channelId}:${message.threadTs}`,
+              title: message.text
+                .replace(/<@[\w]+>/g, "")
+                .trim()
+                .split("\n")[0]!
+                .slice(0, 120),
+              place: `#${(await slackChannelName(ctx.slack, team, message.channelId)) ?? message.channelId}`,
+              target: {
+                kind: "slack",
+                team,
+                channel: message.channelId,
+                threadTs: message.threadTs,
+              },
+            },
+            {
+              author:
+                message.author.fullName ??
+                message.author.userName ??
+                message.author.userId,
+              text: message.text,
+            }
+          )
+        : auth
+    remember(message.ts, noted)
+    return { auth: noted }
   }
   // Said once, to the person alone, so a guest of a shared channel knows why nothing comes back.
   if (!ctx.edit && team && (await channelWorkspace("slack", team))) {
@@ -270,6 +300,8 @@ const eveSlack = defineSlackRenderer({
               error instanceof Error ? error.message : error
             )
           )
+      // E16: Eve's answer in the conversation on the factory's board.
+      ctx.waitUntil(noteAnswer(ctx.session.auth.current, value))
       // B17: the conversation joins the person's chats, marked as Slack.
       const caller = ctx.session.auth.current
       const tenantId = caller?.attributes.tenantId

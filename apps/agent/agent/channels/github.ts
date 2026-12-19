@@ -13,6 +13,8 @@ import {
   memberAuth,
   workspaceAuth,
 } from "../lib/channels/people"
+import { noteAnswer, noteInbound } from "../lib/factory-board"
+import { codeReady, runBrief } from "../lib/factory-work"
 
 // GitHub (I5, I10). Eve's GitHub App is installed on a workspace's account from H7, which keeps the installation id the
 // channel finds the workspace by. When a pull request opens (or leaves draft), Eve comments its summary: what changes,
@@ -35,6 +37,9 @@ const ANSWER = [
   "Answer the question with the line of code that proves it: name the file and the lines,",
   "and quote them in a fenced code block.",
 ].join(" ")
+
+/** The label that hands an issue to the factory (E5). */
+const FACTORY_LABEL = "eve"
 
 const botName = () => process.env.GITHUB_APP_SLUG?.trim() || "eve"
 const mentions = (body: string) =>
@@ -78,8 +83,50 @@ function parts(body: string, size = 60_000): string[] {
   return rest ? [...out, rest] : out
 }
 
+/** A conversation's title from the comment that started it: its first line, without the mention. */
+const firstLine = (body: string) =>
+  body
+    .replace(/@[\w-]+(\[bot\])?/g, "")
+    .trim()
+    .split("\n")[0]!
+    .slice(0, 120)
+
 const last = <T>(items: readonly (T | null)[]): T | null =>
   items.filter((item): item is T => item !== null).at(-1) ?? null
+
+/**
+ * A pull request closed on a repository of the factory (E15): the factory counts it merged or closed, and when it was
+ * Eve's setup pull request, the repository becomes active (merged) or its setup failed (closed without merging).
+ */
+async function pullRequestClosed(
+  ctx: GitHubInboundContext,
+  number: number,
+  raw: { merged?: unknown }
+) {
+  if (!process.env.DATABASE_URL) return
+  const organizationId = await channelWorkspace(
+    "github",
+    ctx.github.installationId === undefined
+      ? undefined
+      : String(ctx.github.installationId)
+  )
+  if (!organizationId) return
+  const { closeFactoryPullRequest, getDb, getFactoryRepo, recordRepoSetup } =
+    await import("@eve-super-agent/db")
+  const db = getDb()
+  const repo = await getFactoryRepo(db, organizationId, ctx.repository.fullName)
+  if (!repo) return
+  const merged = raw.merged === true
+  await closeFactoryPullRequest(db, organizationId, {
+    repo: repo.name,
+    number,
+    merged,
+  })
+  if (repo.state === "onboarding" && repo.setupPullRequest === number)
+    await recordRepoSetup(db, organizationId, repo.name, {
+      state: merged ? "active" : "failed",
+    })
+}
 
 export default githubChannel({
   botName: () => botName(),
@@ -91,9 +138,84 @@ export default githubChannel({
     if (!author || author.type === "Bot" || !mentions(comment.body)) return null
     if (!TRUSTED.has(String(comment.raw.author_association ?? ""))) return null
     const auth = await githubCaller(ctx, author.login)
-    return auth ? { auth, context: [ANSWER] } : null
+    if (!auth) return null
+    // E16: the conversation on the factory's board, with this comment and, once the turn ends, Eve's answer.
+    const number =
+      ctx.conversation.issueNumber ?? ctx.conversation.pullRequestNumber
+    const repo = ctx.repository.fullName
+    const noted = number
+      ? await noteInbound(
+          auth,
+          {
+            ref: `github:${repo}#${number}`,
+            title: firstLine(comment.body),
+            place: `${repo}#${number}`,
+            target: { kind: "github", repo, number },
+          },
+          { author: author.login, text: comment.body }
+        )
+      : auth
+    return { auth: noted, context: [ANSWER] }
+  },
+  // E5: an issue labelled "eve" by a member of the workspace, on a repository active in the factory, starts a run that
+  // goes through the five stations as that member. The run's turns answer on the issue too.
+  async onIssue(ctx, issue) {
+    if (issue.action !== "labeled" && issue.action !== "opened") return null
+    const labels = Array.isArray(issue.raw.labels) ? issue.raw.labels : []
+    const labelled = labels.some(
+      (label) =>
+        typeof label === "object" &&
+        label !== null &&
+        !Array.isArray(label) &&
+        String(label.name ?? "").toLowerCase() === FACTORY_LABEL
+    )
+    if (!labelled || ctx.sender.type === "Bot" || !process.env.DATABASE_URL)
+      return null
+    const organizationId = await channelWorkspace(
+      "github",
+      ctx.github.installationId === undefined
+        ? undefined
+        : String(ctx.github.installationId)
+    )
+    if (!organizationId || !(await codeReady(organizationId))) return null
+    const auth = await memberAuth({
+      channel: "github",
+      organizationId,
+      account: { service: "github", name: ctx.sender.login },
+      via: {
+        github_login: ctx.sender.login,
+        repository: ctx.repository.fullName,
+      },
+    })
+    if (!auth) return null
+    const { getDb, getFactoryRepo, startFactoryRun } =
+      await import("@eve-super-agent/db")
+    const db = getDb()
+    const repo = await getFactoryRepo(db, organizationId, ctx.repository.fullName)
+    if (repo?.state !== "active") return null
+    const title = String(issue.raw.title ?? "").slice(0, 300) || "Untitled"
+    const id = await startFactoryRun(db, organizationId, {
+      repo: repo.name,
+      number: issue.issueNumber,
+      title,
+      source: "GitHub",
+      startedBy: auth.principalId,
+    })
+    if (!id) return null
+    return {
+      auth,
+      context: [
+        runBrief({ id, repo: repo.name, number: issue.issueNumber, title }),
+        "Start with the classifier. Reply on the issue in one short line about what you are doing.",
+      ],
+      title: `#${issue.issueNumber} ${title}`,
+    }
   },
   async onPullRequest(ctx, pullRequest) {
+    if (pullRequest.action === "closed") {
+      await pullRequestClosed(ctx, pullRequest.pullRequestNumber, pullRequest.raw)
+      return null
+    }
     if (
       pullRequest.action !== "opened" &&
       pullRequest.action !== "ready_for_review"
@@ -136,6 +258,7 @@ export default githubChannel({
         .filter(Boolean)
         .join("\n\n")
       for (const part of parts(body)) await ctx.channel.thread.post(part)
+      await noteAnswer(ctx.session.auth.current, body)
     },
   },
 })

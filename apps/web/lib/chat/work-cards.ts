@@ -8,8 +8,8 @@ import { isNumber, isRecord, isText, listOf, oneOf, textsOf } from "./results"
 // input says `ui: "query-cost"`, `"publication"` or `"purchase"` (with every field that card needs) is approved on that
 // card; its output then says how it went (`"analyst-answer"`, `"publication-result"`, `"purchase-result"` or
 // `"purchase-changed"`). A query cheap enough to run without asking returns its answer alone. The agent's own tools
-// adopt these shapes with its wiring (roadmap P-8); the browser tests' tools already do. Every field is checked, since
-// an input or an output is whatever the tool sent.
+// send these shapes (run_query, cms_publish, browser_purchase), and so do the browser tests' tools. Every field is
+// checked, since an input or an output is whatever the tool sent.
 
 export type WorkAsk =
   | { ui: "query-cost"; result: AnalystResult; description?: string }

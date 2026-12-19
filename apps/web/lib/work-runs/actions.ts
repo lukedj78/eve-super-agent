@@ -7,13 +7,16 @@ import {
   stopCodeRun,
 } from "@eve-super-agent/db"
 import { revalidatePath } from "next/cache"
+import { after } from "next/server"
 
 import { isManager } from "@/lib/admin/audit"
+import { askAgent } from "@/lib/agent-ping"
 import { getSessionTenant } from "@/lib/session"
 
 // What the person who started a coding task, or an admin, does with it (E4): stop it, run it again, mark its pull
-// request ready. Each answers false when the task is not theirs to change or has moved on; the agent carries the change
-// to the sandbox and to GitHub (a separate step).
+// request ready. Each answers false when the task is not theirs to change or has moved on. The agent carries the change
+// to the sandbox and to GitHub: the page asks it at once with the task's id (it reads the rest from the database), and
+// its schedule starts a restart the ask missed.
 
 type Change = typeof stopCodeRun
 
@@ -26,7 +29,10 @@ async function change(id: string, apply: Change): Promise<{ ok: boolean }> {
     { userId: tenant.userId, manager: isManager(tenant) },
     String(id)
   )
-  if (ok) revalidatePath(`/code/${id}`, "page")
+  if (ok) {
+    revalidatePath(`/code/${id}`, "page")
+    after(() => askAgent(`code-work/${encodeURIComponent(String(id))}`))
+  }
   return { ok }
 }
 

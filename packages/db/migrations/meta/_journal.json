@@ -306,8 +306,15 @@
     {
       "idx": 43,
       "version": "7",
-      "when": 1797648682015,
-      "tag": "0043_chat_device",
+      "when": 1797644014330,
+      "tag": "0043_browser_and_voice",
+      "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1797654057188,
+      "tag": "0044_chat_device",
       "breakpoints": true
     }
   ]

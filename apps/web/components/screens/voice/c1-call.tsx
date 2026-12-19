@@ -77,6 +77,8 @@ export type CallViewProps = {
   error?: ScreenError
   /** Drawn at the end of the transcript: an approval Eve waits on (C2). */
   prompt?: ReactNode
+  /** How many lines come before the prompt; all of them when left out. */
+  promptAt?: number
   onStart?: () => void
   onEnd?: () => void
   onMutedChange?: (muted: boolean) => void
@@ -101,6 +103,7 @@ export function CallView({
   notConfiguredAction,
   error,
   prompt,
+  promptAt,
   onStart,
   onEnd,
   onMutedChange,
@@ -199,7 +202,7 @@ export function CallView({
             </p>
           </div>
         ) : (
-          <Transcript lines={lines} prompt={prompt} />
+          <Transcript lines={lines} prompt={prompt} promptAt={promptAt} />
         )}
       </div>
       <div className="grid gap-3">
@@ -336,11 +339,33 @@ function CallHead({
 function Transcript({
   lines,
   prompt,
+  promptAt = lines.length,
 }: {
   lines: readonly CallLine[]
   prompt?: ReactNode
+  promptAt?: number
 }) {
   const t = useTranslations("Screens.C1")
+  const lineView = (line: CallLine) =>
+    line.speaker === "you" ? (
+      <Message key={line.id} align="end">
+        <MessageContent>
+          <MessageHeader>{t("you")}</MessageHeader>
+          <Bubble align="end" variant="muted">
+            <BubbleContent>{line.text}</BubbleContent>
+          </Bubble>
+        </MessageContent>
+      </Message>
+    ) : (
+      <Message key={line.id}>
+        <MessageContent>
+          <MessageHeader>{t("eve")}</MessageHeader>
+          <Bubble variant="ghost">
+            <BubbleContent>{line.text}</BubbleContent>
+          </Bubble>
+        </MessageContent>
+      </Message>
+    )
   return (
     // Reversed, so the column opens on the latest lines, as a live transcript does.
     <section
@@ -348,28 +373,9 @@ function Transcript({
       className="flex min-h-0 flex-1 flex-col-reverse overflow-y-auto pb-2"
     >
       <div className="flex flex-col gap-4">
-        {lines.map((line) =>
-          line.speaker === "you" ? (
-            <Message key={line.id} align="end">
-              <MessageContent>
-                <MessageHeader>{t("you")}</MessageHeader>
-                <Bubble align="end" variant="muted">
-                  <BubbleContent>{line.text}</BubbleContent>
-                </Bubble>
-              </MessageContent>
-            </Message>
-          ) : (
-            <Message key={line.id}>
-              <MessageContent>
-                <MessageHeader>{t("eve")}</MessageHeader>
-                <Bubble variant="ghost">
-                  <BubbleContent>{line.text}</BubbleContent>
-                </Bubble>
-              </MessageContent>
-            </Message>
-          )
-        )}
+        {lines.slice(0, promptAt).map(lineView)}
         {prompt}
+        {lines.slice(promptAt).map(lineView)}
       </div>
     </section>
   )

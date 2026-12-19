@@ -233,6 +233,26 @@ export async function recordRun(
   return id
 }
 
+/** The run of a browser task (D1), newest first: the one the agent's browser adds its events to. */
+export async function runOfBrowserSession(
+  db: Db,
+  organizationId: string,
+  sessionId: string
+): Promise<{ id: string; outcome: RunOutcomeId } | null> {
+  const [row] = await db
+    .select({ id: agentRun.id, outcome: agentRun.outcome })
+    .from(agentRun)
+    .where(
+      and(
+        eq(agentRun.organizationId, organizationId),
+        eq(agentRun.sessionId, sessionId)
+      )
+    )
+    .orderBy(desc(agentRun.startedAt))
+    .limit(1)
+  return row ?? null
+}
+
 /** The hosts of the pages a run opened, once each, in order. */
 function sitesOf(events: RunEventRecord[]): string[] {
   const sites: string[] = []

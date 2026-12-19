@@ -61,10 +61,10 @@
     "rejected": "Rejected",
     "listening": "Say \"approve\" or \"reject\", or tap a button.",
     "unclear": "Eve heard \"{heard}\". Say \"approve\" or \"reject\", or tap a button.",
-    "approvedByVoice": "You said \"approve\". Eve sent the message.",
-    "approvedByTap": "You tapped Approve. Eve sent the message.",
-    "rejectedByVoice": "You said \"reject\". Nothing was sent.",
-    "rejectedByTap": "You tapped Reject. Nothing was sent.",
+    "approvedByVoice": "You said \"approve\". Eve carries on.",
+    "approvedByTap": "You tapped Approve. Eve carries on.",
+    "rejectedByVoice": "You said \"reject\". Eve won't do it.",
+    "rejectedByTap": "You tapped Reject. Eve won't do it.",
     "approve": "Approve",
     "reject": "Reject"
   }

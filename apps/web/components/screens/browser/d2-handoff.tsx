@@ -51,6 +51,9 @@ export type Handoff = {
   device: CaptureDevice
   location: string
   steps: readonly string[]
+  /** The live view of Eve's browser, to drive once taken over; else its last screenshot. */
+  live?: string
+  shot?: string
 }
 
 export function HandoffView({
@@ -123,6 +126,17 @@ export function HandoffView({
             <CaptureScreen
               device={handoff.device}
               label={t("screen", { location: handoff.location })}
+              picture={
+                handoff.live && stage !== "handed-back"
+                  ? {
+                      kind: "live",
+                      src: handoff.live,
+                      interactive: stage === "in-control",
+                    }
+                  : handoff.shot
+                    ? { kind: "image", src: handoff.shot }
+                    : undefined
+              }
             />
             {stage === "in-control" && (
               <p className="flex items-center gap-2 text-sm text-muted-foreground">

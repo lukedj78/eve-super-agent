@@ -1,6 +1,16 @@
 import { randomUUID } from "node:crypto"
 
-import { and, desc, eq, inArray } from "drizzle-orm"
+import {
+  and,
+  desc,
+  eq,
+  inArray,
+  isNotNull,
+  isNull,
+  lt,
+  or,
+  sql,
+} from "drizzle-orm"
 
 import type { Db } from "./client.ts"
 import { hostOf } from "./runs.ts"
@@ -171,7 +181,13 @@ export async function recordWatchCheck(
   db: Db,
   organizationId: string,
   id: string,
-  check: { last: string; met?: boolean; failed?: boolean; alert?: string },
+  check: {
+    last: string
+    met?: boolean
+    failed?: boolean
+    alert?: string
+    fingerprint?: string
+  },
   now: Date = new Date()
 ): Promise<boolean> {
   const state: PageWatchState = check.failed
@@ -181,7 +197,14 @@ export async function recordWatchCheck(
       : "active"
   const updated = await db
     .update(pageWatch)
-    .set({ last: clean(check.last).slice(0, 200), checkedAt: now, state })
+    .set({
+      last: clean(check.last).slice(0, 200),
+      checkedAt: now,
+      state,
+      ...(check.fingerprint !== undefined
+        ? { fingerprint: check.fingerprint.slice(0, 128) }
+        : {}),
+    })
     .where(
       and(
         eq(pageWatch.organizationId, organizationId),
@@ -199,4 +222,69 @@ export async function recordWatchCheck(
       at: now,
     })
   return true
+}
+
+/** How long a watch waits between checks. */
+export const WATCH_EVERY_MS: Record<WatchEvery, number> = {
+  hour: 60 * 60_000,
+  "6h": 6 * 60 * 60_000,
+  day: 24 * 60 * 60_000,
+}
+
+export type PageWatchDue = {
+  id: string
+  organizationId: string
+  userId: string
+  what: string
+  kind: PageWatchKind
+  condition: string
+  state: PageWatchState
+  last: string | null
+  fingerprint: string | null
+}
+
+/**
+ * The watches of every workspace whose time has come (the agent's schedule, E10): on a page (`site` set), not paused,
+ * never checked or checked longer ago than their interval; the oldest first, at most `limit`.
+ */
+export async function watchesDue(
+  db: Db,
+  now: Date = new Date(),
+  limit = 50
+): Promise<PageWatchDue[]> {
+  const rows = await db
+    .select({
+      id: pageWatch.id,
+      organizationId: pageWatch.organizationId,
+      userId: pageWatch.userId,
+      what: pageWatch.what,
+      kind: pageWatch.kind,
+      condition: pageWatch.condition,
+      state: pageWatch.state,
+      last: pageWatch.last,
+      fingerprint: pageWatch.fingerprint,
+      every: pageWatch.every,
+      checkedAt: pageWatch.checkedAt,
+    })
+    .from(pageWatch)
+    .where(
+      and(
+        isNotNull(pageWatch.site),
+        inArray(pageWatch.state, ["active", "triggered", "failing"]),
+        or(
+          isNull(pageWatch.checkedAt),
+          lt(pageWatch.checkedAt, new Date(now.getTime() - WATCH_EVERY_MS.hour))
+        )
+      )
+    )
+    .orderBy(sql`${pageWatch.checkedAt} asc nulls first`)
+    .limit(limit * 4)
+  return rows
+    .filter(
+      (row) =>
+        !row.checkedAt ||
+        now.getTime() - row.checkedAt.getTime() >= WATCH_EVERY_MS[row.every]
+    )
+    .slice(0, limit)
+    .map(({ every: _every, checkedAt: _checkedAt, ...row }) => row)
 }

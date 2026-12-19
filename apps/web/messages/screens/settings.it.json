@@ -291,7 +291,9 @@
     "tryAgain": "Riprova",
     "fromEveVault": "Il tuo vault in Eve",
     "minutes": "{count, plural, one {# minuto} other {# minuti}}",
-    "failed": "Non è stato possibile salvare la risposta. Riprova: il link funziona finché non scade."
+    "failed": "Non è stato possibile salvare la risposta. Riprova: il link funziona finché non scade.",
+    "approvedSay": "Ho approvato l'accesso a {site}. Vai avanti.",
+    "deniedSay": "Ho negato l'accesso a {site}. Vai avanti senza, o chiedimi come."
   },
   "G8": {
     "title": "Browser",

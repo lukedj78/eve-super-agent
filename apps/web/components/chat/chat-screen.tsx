@@ -67,7 +67,13 @@ import { MessageView, type Answer } from "./message-view"
 
 const suggestions = ["summary", "reply", "plan"] as const
 
-export type ChatSetup = { manager: boolean; admin: string; workspace: string }
+export type ChatSetup = {
+  manager: boolean
+  admin: string
+  workspace: string
+  /** No AI provider can carry the workspace's chat (B11, the board's case). */
+  noProvider?: boolean
+}
 
 /**
  * B11: whether eve's agent service fails its health check (not deployed, not running, or failing). Asked once, on a
@@ -191,7 +197,9 @@ export function ChatScreen({
     },
   })
   const chats = useChats()
-  const blocked = useAgentDown(!sessionId && Boolean(setup))
+  const noProvider = !sessionId && Boolean(setup?.noProvider)
+  const agentDown = useAgentDown(!sessionId && Boolean(setup) && !noProvider)
+  const blocked = noProvider || agentDown
   const tBlocker = useTranslations("Screens.B11")
   const none = t("message.none")
   const inspections = useMemo(
@@ -352,8 +360,8 @@ export function ChatScreen({
               <SetupBlockerAlert
                 blocker={setup}
                 role={setup.manager ? "admin" : "member"}
-                reason="agent"
-                setupHref="/admin/setup"
+                reason={noProvider ? "provider" : "agent"}
+                setupHref={noProvider ? "/admin/providers" : "/admin/setup"}
               />
             ) : (
               <div className="flex flex-wrap gap-2">
@@ -424,7 +432,13 @@ export function ChatScreen({
         <Composer
           busy={busy || turn !== undefined}
           disabled={resuming || missing || blocked}
-          placeholder={blocked ? tBlocker("agentPlaceholder") : undefined}
+          placeholder={
+            noProvider
+              ? tBlocker("placeholder")
+              : blocked
+                ? tBlocker("agentPlaceholder")
+                : undefined
+          }
           onSend={send}
           onStop={() => void agent.cancel()}
           draft={draft}

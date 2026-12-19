@@ -18,6 +18,7 @@ vi.mock("@eve-super-agent/db", async (importOriginal) => ({
 
 const {
   anthropicModelId,
+  checkProviders,
   hasCredentials,
   keyCheck,
   modelFor,
@@ -230,5 +231,36 @@ describe("modelFor", () => {
     // The same status is not written again on the next call.
     await modelFor(ctxFor("alpha"), "chat", "anthropic/claude-sonnet-5.5")
     expect(db.saveModelProviderStatus).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe("the check before the first chat (B11)", () => {
+  it("keeps that no provider can answer, so the new chat says so", async () => {
+    vi.stubEnv("DATABASE_URL", "postgres://test")
+    expect(await checkProviders()).toEqual({
+      provider: null,
+      skipped: expect.any(Array),
+    })
+    expect(db.saveModelProviderStatus).toHaveBeenCalledWith(
+      {},
+      {
+        provider: null,
+        skipped: [
+          { provider: "anthropic", reason: "missing" },
+          { provider: "gateway", reason: "missing" },
+          { provider: "opencode-go", reason: "missing" },
+        ],
+      }
+    )
+  })
+
+  it("keeps the provider that answers once a key is set", async () => {
+    vi.stubEnv("DATABASE_URL", "postgres://test")
+    vi.stubEnv("AI_GATEWAY_API_KEY", "g")
+    expect((await checkProviders()).provider).toBe("gateway")
+    expect(db.saveModelProviderStatus).toHaveBeenCalledWith(
+      {},
+      expect.objectContaining({ provider: "gateway" })
+    )
   })
 })

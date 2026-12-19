@@ -5,6 +5,21 @@ import { deliveries, runs } from "eve/events"
 // gives one; otherwise an estimate from the model's list price per million tokens (cache reads at a tenth of the input
 // price, cache writes at one and a quarter). A model not in the list has no estimate, and its cost stays unknown.
 
+/** The conversation's channel as All conversations names it, from the channel that verified the caller. */
+const CHAT_CHANNEL: Record<string, "slack" | "email" | "phone" | "voice"> = {
+  slack: "slack",
+  email: "email",
+  texts: "phone",
+  voice: "voice",
+}
+
+/** The web for a chat without a channel; null for a channel that has no conversations of its own (a webhook). */
+export function chatChannelOf(
+  from: unknown
+): "web" | "slack" | "email" | "phone" | "voice" | null {
+  return typeof from === "string" ? (CHAT_CHANNEL[from] ?? null) : "web"
+}
+
 type Price = { input: number; output: number }
 
 /** List prices in dollars per million tokens, longest name first so "opus-5-5" wins over "opus-5". */

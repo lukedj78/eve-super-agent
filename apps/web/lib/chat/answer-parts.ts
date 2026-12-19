@@ -80,3 +80,66 @@ export function connectOfferOf(output: unknown): ConnectOffer | null {
   if (!service || !isText(output.reason)) return null
   return { service, reason: output.reason }
 }
+
+export type BrowserCard =
+  | { kind: "task"; id: string; title: string }
+  | { kind: "handoff"; id: string; need: string; path: string; expiresAt: Date }
+  | {
+      kind: "sign-in"
+      id: string
+      site: string
+      account: string
+      path: string
+      expiresAt: Date
+    }
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/**
+ * The browser card under the step that asked for it: the task Eve opened (`browser_open`, followed on D1) or the
+ * step it hands to the person (`browser_handoff`, the D2 link). The link is opened on this app only, by its path.
+ */
+export function browserCardOf(output: unknown): BrowserCard | null {
+  if (!isRecord(output) || !isText(output.id) || !UUID.test(output.id))
+    return null
+  if (output.ui === "browser-task" && isText(output.title))
+    return { kind: "task", id: output.id, title: output.title }
+  if (output.ui === "sign-in") {
+    const token = /\/approve\/([A-Za-z0-9_-]{16,128})$/.exec(
+      isText(output.link) ? output.link : ""
+    )?.[1]
+    const expiresAt = new Date(isText(output.expiresAt) ? output.expiresAt : "")
+    if (
+      !token ||
+      !isText(output.site) ||
+      !isText(output.account) ||
+      Number.isNaN(expiresAt.getTime())
+    )
+      return null
+    return {
+      kind: "sign-in",
+      id: output.id,
+      site: output.site,
+      account: output.account,
+      path: `/approve/${token}`,
+      expiresAt,
+    }
+  }
+  if (
+    output.ui !== "browser-handoff" ||
+    !isText(output.need) ||
+    !isText(output.link) ||
+    !isText(output.expiresAt)
+  )
+    return null
+  const token = /\/handoff\/([A-Za-z0-9_-]{16,128})$/.exec(output.link)?.[1]
+  const expiresAt = new Date(output.expiresAt)
+  if (!token || Number.isNaN(expiresAt.getTime())) return null
+  return {
+    kind: "handoff",
+    id: output.id,
+    need: output.need,
+    path: `/handoff/${token}`,
+    expiresAt,
+  }
+}

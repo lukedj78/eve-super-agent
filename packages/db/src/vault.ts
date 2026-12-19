@@ -1,6 +1,6 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto"
 
-import { and, asc, desc, eq, ne, sql } from "drizzle-orm"
+import { and, asc, desc, eq, gt, isNull, ne, sql } from "drizzle-orm"
 
 import type { Db } from "./client.ts"
 import {
@@ -821,4 +821,109 @@ export async function deleteWorkspaceBrowserIdentities(
     .where(eq(browserIdentity.organizationId, organizationId))
     .returning({ id: browserIdentity.id })
   return rows.length
+}
+
+// --- Eve's browser signing in (G7, G8) ------------------------------------------------------------------------------
+
+/** Whether a saved login is for this host: the same site, or a site the host belongs to (login.example.com). */
+export function loginFitsHost(site: string, host: string): boolean {
+  const want = siteOf(site)
+  const here = siteOf(host)
+  return Boolean(want) && (here === want || here.endsWith(`.${want}`))
+}
+
+/** The person's saved logins for the host Eve's browser is on, most recently used first; no password. */
+export async function vaultLoginsFor(
+  db: Db,
+  organizationId: string,
+  userId: string,
+  host: string
+): Promise<VaultLoginRecord[]> {
+  const { logins } = await listVault(db, organizationId, userId)
+  return logins.filter((login) => loginFitsHost(login.site, host))
+}
+
+/**
+ * Uses the person's approval of a sign-in: true once for a request they approved for this site and account in the
+ * last ten minutes, then never again (an approval is good for one sign-in).
+ */
+export async function useApprovedSignIn(
+  db: Db,
+  organizationId: string,
+  userId: string,
+  site: string,
+  account: string,
+  now: Date = new Date()
+): Promise<boolean> {
+  const used = await db
+    .update(loginRequest)
+    .set({ usedAt: now })
+    .where(
+      and(
+        mine(loginRequest, organizationId, userId),
+        eq(loginRequest.site, siteOf(site)),
+        eq(loginRequest.account, account),
+        eq(loginRequest.status, "approved"),
+        isNull(loginRequest.usedAt),
+        gt(
+          loginRequest.decidedAt,
+          new Date(now.getTime() - LOGIN_REQUEST_MINUTES * 60_000)
+        )
+      )
+    )
+    .returning({ id: loginRequest.id })
+  return used.length > 0
+}
+
+/**
+ * Eve's browser signed in (or failed to): the identity for the site and login shows it on Browser (G8), added the
+ * first time; the vault login is marked as used.
+ */
+export async function recordBrowserSignIn(
+  db: Db,
+  organizationId: string,
+  userId: string,
+  input: { site: string; login: string; loginId?: string; ok: boolean },
+  now: Date = new Date()
+): Promise<void> {
+  const site = siteOf(input.site)
+  const status = input.ok ? ("signed-in" as const) : ("failed" as const)
+  const [found] = await db
+    .select({ id: browserIdentity.id })
+    .from(browserIdentity)
+    .where(
+      and(
+        mine(browserIdentity, organizationId, userId),
+        eq(browserIdentity.site, site),
+        eq(browserIdentity.login, input.login)
+      )
+    )
+    .limit(1)
+  if (found)
+    await db
+      .update(browserIdentity)
+      .set({ status, lastUsedAt: now })
+      .where(eq(browserIdentity.id, found.id))
+  else
+    await db.insert(browserIdentity).values({
+      id: randomUUID(),
+      organizationId,
+      userId,
+      name: site,
+      site,
+      login: clean(input.login, "login"),
+      source: "vault",
+      status,
+      lastUsedAt: now,
+    })
+  if (input.ok && input.loginId)
+    await db
+      .update(vaultItem)
+      .set({ lastUsedAt: now })
+      .where(
+        and(
+          mine(vaultItem, organizationId, userId),
+          eq(vaultItem.id, input.loginId)
+        )
+      )
 }

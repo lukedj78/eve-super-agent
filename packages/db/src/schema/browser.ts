@@ -1,4 +1,12 @@
-import { index, jsonb, pgTable, text, timestamp } from "drizzle-orm/pg-core"
+import {
+  boolean,
+  customType,
+  index,
+  jsonb,
+  pgTable,
+  text,
+  timestamp,
+} from "drizzle-orm/pg-core"
 
 import { organization, user } from "./auth.ts"
 
@@ -34,10 +42,14 @@ export type BrowserPromptRecord =
       optional?: boolean
     }
 
+const bytea = customType<{ data: Uint8Array; driverData: Uint8Array }>({
+  dataType: () => "bytea",
+})
+
 /**
  * A task Eve does in a browser or on a desktop for one person (D1): its conversation, where Eve is, and a question it
- * may be waiting on. The agent's browser (a separate step) creates sessions and adds Eve's turns and screenshots; the
- * person writes, stops Eve, answers and takes over.
+ * may be waiting on. The agent's browser creates sessions from a chat and adds Eve's turns and screenshots; the person
+ * writes, stops Eve, answers and takes over.
  */
 export const browserSession = pgTable(
   "browser_session",
@@ -67,6 +79,14 @@ export const browserSession = pgTable(
     prompt: jsonb("prompt").$type<BrowserPromptRecord | null>(),
     /** The answer to the last prompt: its text, or empty when skipped. */
     answer: text("answer"),
+    /** The chat the task came from: what the person writes here goes on in it. */
+    chatSessionId: text("chat_session_id"),
+    /** The browser the agent drives (its id at the browser service, or the local stand-in's). */
+    remoteId: text("remote_id"),
+    /** Where the live screen can be watched and taken over, while the browser runs. */
+    liveUrl: text("live_url"),
+    /** The person let Eve use the browser for this task: its steps no longer ask one by one. */
+    approved: boolean("approved").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true })
       .defaultNow()
       .notNull(),
@@ -79,7 +99,7 @@ export const browserSession = pgTable(
   ]
 )
 
-/** A screenshot taken during a session: when, and what was on screen. The image is the agent's to store. */
+/** A screenshot taken during a session: when, what was on screen, and the picture. */
 export const browserShot = pgTable(
   "browser_shot",
   {
@@ -91,6 +111,8 @@ export const browserShot = pgTable(
       .notNull()
       .references(() => browserSession.id, { onDelete: "cascade" }),
     label: text("label").notNull(),
+    /** The picture, a JPEG under 600 KB; null for a shot recorded without one. */
+    image: bytea("image"),
     takenAt: timestamp("taken_at", { withTimezone: true })
       .defaultNow()
       .notNull(),

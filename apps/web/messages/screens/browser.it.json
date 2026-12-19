@@ -68,7 +68,8 @@
     "askedNeed": "Hai chiesto di prendere lo schermo. Fai quello che serve in questa pagina, poi ridallo a Eve.",
     "stepTake": "Prendi lo schermo",
     "stepDo": "Fai quello che Eve non può fare",
-    "stepBack": "Ridai lo schermo a Eve"
+    "stepBack": "Ridai lo schermo a Eve",
+    "handBackSay": "Ho fatto il passo sullo schermo. Guarda di nuovo la pagina e vai avanti."
   },
   "D3": {
     "asks": "Eve chiede",

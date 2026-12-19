@@ -29,7 +29,7 @@ export const MAX_TOTAL_BYTES = 3 * 1024 * 1024
 const ACCEPT = ["image/*", "application/pdf", "text/*", "application/json"]
 
 type Props = {
-  /** A turn is running: Send becomes Stop. */
+  /** A turn is running: with the field empty Send becomes Stop; with words, Send adds them to the running turn (B2). */
   busy: boolean
   /** Catching up on a saved session: show the conversation but accept nothing yet. */
   disabled?: boolean
@@ -73,11 +73,10 @@ export function Composer({
     else setProblem("type")
   }
 
-  const ready =
-    (text.trim().length > 0 || files.length > 0) &&
-    !busy &&
-    !disabled &&
-    !sending
+  const written = text.trim().length > 0 || files.length > 0
+  const ready = written && !disabled && !sending
+  // While Eve answers, words in the field steer the running turn: eve's web channel joins them to it.
+  const stop = busy && !written
   const submit = async (event?: FormEvent) => {
     event?.preventDefault()
     if (!ready) return
@@ -159,7 +158,9 @@ export function Composer({
             ref={field}
             inline
             aria-label={t("label")}
-            placeholder={placeholder ?? t("placeholder")}
+            placeholder={
+              placeholder ?? (busy ? t("steerPlaceholder") : t("placeholder"))
+            }
             value={text}
             disabled={disabled}
             onValueChange={setText}
@@ -185,7 +186,7 @@ export function Composer({
             {tools}
           </InputGroupAddon>
           <InputGroupAddon align="inline-end">
-            {busy ? (
+            {stop ? (
               <InputGroupButton
                 type="button"
                 size="sm"

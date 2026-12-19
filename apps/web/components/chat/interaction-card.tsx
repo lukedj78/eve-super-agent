@@ -12,6 +12,10 @@ import {
   TraceTitle,
 } from "@eve-super-agent/ui/components/trace"
 
+import {
+  type ChatUsage,
+  UsageLimitCard,
+} from "@/components/screens/chat/b2-usage-limit"
 import { ApprovalStageCard } from "@/components/screens/chat/b6-approval-card"
 import {
   ConnectCard,
@@ -33,6 +37,8 @@ type Props = {
   /** Sends the answer; the card stays until eve settles the interaction, so a refusal can be retried. */
   onAnswer: (answer: Answer) => void
   disabled?: boolean
+  /** What the chat has spent so far, shown on a usage-limit card (B2). */
+  usage?: ChatUsage | undefined
 }
 
 /** The tool that saves a fact about the person (F1): its approval is the save-memory card (B12). */
@@ -78,10 +84,24 @@ function detailsOf(input: unknown) {
 
 /**
  * What the turn waits on (US-3), drawn with the boards' cards: an approval (B6), a fact to remember (B12), a sign-in
- * to an app (B7) or a question (B8). Each keeps its outcome in the conversation once eve settles it.
+ * to an app (B7), a question (B8) or going on past the usage limit (B2). Each keeps its outcome in the conversation once eve settles it.
  */
-export function InteractionCard({ interaction, onAnswer, disabled }: Props) {
+export function InteractionCard({
+  interaction,
+  onAnswer,
+  disabled,
+  usage,
+}: Props) {
   const { request } = interaction
+  if (request.kind === "budget")
+    return (
+      <BudgetCard
+        interaction={interaction}
+        onAnswer={onAnswer}
+        disabled={disabled}
+        usage={usage}
+      />
+    )
   if (request.kind === "sign-in")
     return (
       <SignInCard
@@ -163,6 +183,46 @@ function ApproveCard({ interaction, onAnswer, disabled }: Props) {
         })
       }}
       onBack={() => setRejecting(false)}
+    />
+  )
+}
+
+/** eve's budget prompt: Continue starts a new usage window and resumes the turn, Stop cancels it. */
+function BudgetCard({ interaction, onAnswer, disabled, usage }: Props) {
+  const { request, interactionId } = interaction
+  const options = request.options ?? []
+  const go = options.find(isPrimary) ?? options[0]
+  const stop = refusalOf(options)
+  // Stop cancels the turn, and eve settles the prompt as withdrawn or interrupted rather than declined (the answer is
+  // not kept): a budget prompt ends that way only when the person stopped the turn, here or with the composer's Stop.
+  const stopped =
+    interaction.outcome === "declined" ||
+    interaction.outcome === "withdrawn" ||
+    interaction.outcome === "interrupted" ||
+    (stop !== undefined && interaction.answer?.optionId === stop.id)
+  const stage =
+    interaction.status === "open"
+      ? "waiting"
+      : stopped
+        ? "stopped"
+        : interaction.outcome === "accepted"
+          ? "continued"
+          : "ended"
+  return (
+    <UsageLimitCard
+      // The figures are the chat's as it is now: they belong to the open prompt, not to one decided long ago.
+      usage={stage === "waiting" ? usage : undefined}
+      stage={stage}
+      onContinue={
+        go && !disabled
+          ? () => onAnswer({ interactionId, optionId: go.id })
+          : undefined
+      }
+      onStop={
+        stop && !disabled
+          ? () => onAnswer({ interactionId, optionId: stop.id })
+          : undefined
+      }
     />
   )
 }

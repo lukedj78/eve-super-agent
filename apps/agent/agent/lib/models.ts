@@ -257,6 +257,17 @@ async function report(resolution: Resolution) {
 let lastReported = ""
 
 /**
+ * Checks the deployment's providers outside a turn and keeps the result (B11): the new chat warns that no AI provider
+ * is set up before anyone sends a message into a chat that cannot answer. Only free key checks, never a model call.
+ */
+export async function checkProviders(): Promise<Resolution> {
+  const resolution = await resolveProvider()
+  lastReported = JSON.stringify(resolution)
+  await report(resolution)
+  return resolution
+}
+
+/**
  * The model for one job of this turn: the workspace's own Anthropic key when the job is routed to it, else the
  * deployment's first provider that can answer. Read once per turn (`ctx.memo`); the key itself never enters the memo.
  */

@@ -23,6 +23,12 @@ export type ChannelWords = {
   phoneProved: string
   /** A text from the phone being proved that is not its code, or a code that ran out. */
   phoneCodeWrong: string
+  /** A sign-in texted from the proved phone (A4): the browser that showed the code is signed in. */
+  signInApproved: (time: string) => string
+  /** A sign-in code that no browser is waiting with, or one that ran out. */
+  signInUnknown: string
+  /** Too many sign-in codes that matched nothing: this phone's sign-in texts pause. */
+  signInBlocked: string
   declinedOnWeb: (time: string) => string
 }
 
@@ -53,6 +59,12 @@ const WORDS: Record<ChannelLocale, ChannelWords> = {
       "Your phone is proved. From now on Eve answers your texts to this number.",
     phoneCodeWrong:
       "That is not the code, or it ran out. Get a new code on the Agent number page and text it again.",
+    signInApproved: (time: string) =>
+      `Signed in on the web at ${time}. If that was not you, sign out of every device in Settings, Account.`,
+    signInUnknown:
+      "No sign-in is waiting with that code, or it ran out. Open the sign-in page again for a new one.",
+    signInBlocked:
+      "Too many sign-in codes that did not match. Try again in ten minutes.",
     declinedOnWeb: (time: string) => `Declined on the web at ${time}`,
   },
   it: {
@@ -83,6 +95,11 @@ const WORDS: Record<ChannelLocale, ChannelWords> = {
       "Il tuo telefono è provato. Da ora Eve risponde ai tuoi messaggi a questo numero.",
     phoneCodeWrong:
       "Non è il codice, oppure è scaduto. Chiedi un nuovo codice nella pagina Numero dell'agente e mandalo di nuovo.",
+    signInApproved: (time: string) =>
+      `Accesso al web fatto alle ${time}. Se non sei stato tu, esci da tutti i dispositivi in Impostazioni, Account.`,
+    signInUnknown:
+      "Nessun accesso aspetta questo codice, oppure è scaduto. Apri di nuovo la pagina di accesso per averne uno nuovo.",
+    signInBlocked: "Troppi codici di accesso sbagliati. Riprova tra dieci minuti.",
     declinedOnWeb: (time: string) => `Rifiutato sul web alle ${time}`,
   },
 }

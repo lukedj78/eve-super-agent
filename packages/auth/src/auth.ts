@@ -20,6 +20,7 @@ import {
   welcomeEmail,
   workspaceInviteEmail,
 } from "./emails.ts"
+import { textSignIn } from "./text-sign-in.ts"
 
 export type CreateAuthOptions = {
   /** The application database (DATABASE_URL). The auth tables have no row-level security: see db/schema/auth.ts. */
@@ -352,6 +353,8 @@ export function createAuth({
         },
       }),
       passkey({ rpName: "Eve" }),
+      // A4: sign in by texting the code the page shows to one's own agent number, from the proved phone.
+      textSignIn(db),
       organization({
         allowUserToCreateOrganization: true,
         creatorRole: "owner",

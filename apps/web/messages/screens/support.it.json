@@ -162,6 +162,9 @@
     "returnsDetail": "Eve apre un reso entro il periodo per il rimborso",
     "address": "Cambio d'indirizzo dopo la spedizione",
     "addressDetail": "Spento: Eve propone un punto di ritiro",
+    "help": "Articoli di aiuto",
+    "helpDetail": "Eve risponde sulle vostre regole da questa cartella e cita l'articolo",
+    "helpNone": "Nessuna: risponde una persona",
     "channels": "Canali",
     "channelsDescription": "Dove i clienti possono parlare con Eve.",
     "tickets": "Sistema di ticket",
@@ -213,7 +216,8 @@
       "overLimit": "Scegli chi decide un rimborso più alto.",
       "ticketTarget": "Scrivi l'indirizzo della casella dell'assistenza, o un indirizzo dell'help desk che inizi con https://.",
       "notAllowed": "Solo owner e admin possono cambiare le impostazioni dell'assistenza.",
-      "generic": "Riprova tra poco."
+      "generic": "Riprova tra poco.",
+      "helpFolder": "Scegli una cartella che tutto il workspace può aprire, oppure Nessuna."
     }
   }
 }

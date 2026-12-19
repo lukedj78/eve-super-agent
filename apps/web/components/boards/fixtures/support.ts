@@ -4,6 +4,7 @@ import type {
 } from "@/components/screens/support/k1-support-console"
 import type { CustomerRecord } from "@/components/screens/support/k2-customer-record"
 import type {
+  HelpFolder,
   SupportChannel,
   SupportPolicy,
   TicketSystem,
@@ -217,7 +218,13 @@ export const POLICY: SupportPolicy = {
   returns: true,
   addressAfterShipping: false,
   overLimit: "escalate",
+  helpFolder: "help-centre",
 }
+
+export const HELP_FOLDERS: readonly HelpFolder[] = [
+  { id: "help-centre", name: "Help centre" },
+  { id: "policies", name: "Shop policies" },
+]
 
 export const CHANNELS: readonly SupportChannel[] = [
   { id: "web", name: "Web chat", detail: "On your shop's pages", on: true },

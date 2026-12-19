@@ -40,6 +40,8 @@ export type SearchOptions = {
    * about something the documents do not hold still has a nearest passage.
    */
   minSimilarity?: number
+  /** Only the documents filed in this folder (the customer chat's help articles, C-14). */
+  folderId?: string
 }
 
 const RRF_K = 60
@@ -80,7 +82,8 @@ export async function searchKnowledge(
         and ${knowledgeDocument.organizationId} = ${reader.organizationId}
         and c.version = ${knowledgeDocument.currentVersion}
         and ${knowledgeDocument.status} = 'ready'
-        and ${documentReadable(reader)}`
+        and ${documentReadable(reader)}
+        ${options.folderId ? sql`and ${knowledgeDocument.folderId} = ${options.folderId}` : sql``}`
 
   const rankings: { name: "keyword" | "meaning"; rows: Ranked[] }[] = []
 

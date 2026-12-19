@@ -162,6 +162,9 @@
     "returnsDetail": "Eve opens a return within the refund window",
     "address": "Change the address after shipping",
     "addressDetail": "Off: Eve offers a pickup point instead",
+    "help": "Help articles",
+    "helpDetail": "Eve answers questions on your rules from this folder, citing the article",
+    "helpNone": "None: a person answers",
     "channels": "Channels",
     "channelsDescription": "Where customers can talk to Eve.",
     "tickets": "Ticket system",
@@ -213,7 +216,8 @@
       "overLimit": "Choose who decides a larger refund.",
       "ticketTarget": "Write a support inbox address, or a help desk address that starts with https://.",
       "notAllowed": "Only owners and admins can change support settings.",
-      "generic": "Try again in a moment."
+      "generic": "Try again in a moment.",
+      "helpFolder": "Choose a folder everyone in the workspace can open, or None."
     }
   }
 }

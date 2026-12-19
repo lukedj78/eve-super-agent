@@ -41,6 +41,7 @@ export function SupportSettingsScreen(page: SupportSettingsPage) {
   return (
     <SupportSettingsView
       policy={policy}
+      helpFolders={page.helpFolders}
       channels={channels}
       tickets={tickets}
       saved={saved}
@@ -79,8 +80,10 @@ export function SupportSettingsScreen(page: SupportSettingsPage) {
       onSave={() => {
         edited()
         startTransition(async () => {
+          const { helpFolder, ...rules } = policy
           const result = await saveSupport({
-            ...policy,
+            ...rules,
+            helpFolderId: helpFolder === "none" ? "" : helpFolder,
             channels: Object.fromEntries(channels.map((c) => [c.id, c.on])),
             ticketSystem: tickets.system,
             ticketTarget: tickets.target ?? "",

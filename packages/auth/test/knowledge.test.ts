@@ -20,6 +20,9 @@ import {
   listProposals,
   localEmbeddings,
   propose,
+  saveSupportSettings,
+  searchCustomerHelp,
+  SupportInputError,
   publishPage,
   queueDocument,
   restoreDocumentVersion,
@@ -807,5 +810,108 @@ describe("what Eve reads under a data role (H12)", () => {
       { visibility: "restricted", userIds: [] }
     )
     expect((await found(as(miaInAlpha, "read"))).has(aliceDoc.id)).toBe(false)
+  })
+})
+
+describe("help articles for customers (C-14)", () => {
+  const draft = {
+    refundDays: "30",
+    refundLimit: "100",
+    currency: "€",
+    cancelBeforeShipping: true,
+    returns: true,
+    addressAfterShipping: false,
+    overLimit: "escalate",
+    channels: { web: true },
+    ticketSystem: "built-in",
+    ticketTarget: "",
+  }
+
+  it("reads only the chosen folder's documents every member may open, and nothing without a folder", async () => {
+    const help = await createFolder(ctx.db, alice, { name: "Help centre" })
+    const inside = await addReady(alice, {
+      title: "Returns.md",
+      kind: "text",
+      folderId: help.id,
+      content: "PLOVER returns are free within 30 days of delivery.",
+    })
+    await addReady(alice, {
+      title: "Returns for staff.md",
+      kind: "text",
+      content: "PLOVER staff returns go through the internal desk.",
+    })
+    const secret = await addReady(alice, {
+      title: "Returns exceptions.md",
+      kind: "text",
+      folderId: help.id,
+      content: "PLOVER exceptions approved by the board.",
+    })
+    await setAccess(
+      ctx.db,
+      alice,
+      { documentId: secret.id },
+      { visibility: "restricted", userIds: [] }
+    )
+    const hidden = await createFolder(ctx.db, alice, {
+      name: "Board",
+      visibility: "restricted",
+    })
+    // Nothing chosen yet: no search at all.
+    expect(
+      await searchCustomerHelp(
+        ctx.db,
+        alice.organizationId,
+        "PLOVER returns",
+        embeddings
+      )
+    ).toBeNull()
+    // A folder of another workspace, or one not every member opens, is refused.
+    const beta = await createFolder(ctx.db, bob, { name: "Beta help" })
+    await expect(
+      saveSupportSettings(ctx.db, alice.organizationId, {
+        ...draft,
+        helpFolderId: beta.id,
+      })
+    ).rejects.toBeInstanceOf(SupportInputError)
+    await expect(
+      saveSupportSettings(ctx.db, alice.organizationId, {
+        ...draft,
+        helpFolderId: hidden.id,
+      })
+    ).rejects.toMatchObject({ field: "helpFolder" })
+    const saved = await saveSupportSettings(ctx.db, alice.organizationId, {
+      ...draft,
+      helpFolderId: help.id,
+    })
+    expect(saved.helpFolderId).toBe(help.id)
+    const found = await searchCustomerHelp(
+      ctx.db,
+      alice.organizationId,
+      "PLOVER returns",
+      embeddings
+    )
+    expect(found?.map((p) => p.documentId)).toEqual([inside.id])
+    // Another workspace with no folder: nothing, and never Alpha's articles.
+    expect(
+      await searchCustomerHelp(
+        ctx.db,
+        bob.organizationId,
+        "PLOVER returns",
+        embeddings
+      )
+    ).toBeNull()
+    // A save that leaves the folder out keeps it; "" takes it away.
+    expect(
+      (await saveSupportSettings(ctx.db, alice.organizationId, draft))
+        .helpFolderId
+    ).toBe(help.id)
+    expect(
+      (
+        await saveSupportSettings(ctx.db, alice.organizationId, {
+          ...draft,
+          helpFolderId: "",
+        })
+      ).helpFolderId
+    ).toBeNull()
   })
 })

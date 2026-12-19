@@ -18,6 +18,7 @@ import {
   CHANNELS,
   CONVERSATION,
   CUSTOMER,
+  HELP_FOLDERS,
   LOAD_ERROR,
   POLICY,
   SUPPORT_ERROR,
@@ -100,6 +101,7 @@ export const SUPPORT: BoardArea = {
         ) : (
           <SupportSettingsView
             policy={POLICY}
+            helpFolders={HELP_FOLDERS}
             channels={CHANNELS}
             tickets={
               state === "extra-test-failed"

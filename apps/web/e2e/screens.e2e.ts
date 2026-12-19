@@ -1766,6 +1766,40 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expect(
         page.getByText(/^Working · tested at/).filter({ visible: true })
       ).toBeVisible()
+      // Help articles (C-14): a folder of the knowledge base everyone in the workspace opens.
+      await page.goto("/en/knowledge")
+      await page.getByRole("button", { name: N1.upload }).click()
+      const upload = page.getByRole("dialog")
+      await upload.getByRole("tab", { name: N2.text }).click()
+      await upload.getByLabel(N2.textTitle).fill("Returns")
+      await upload
+        .getByLabel(N2.textBody, { exact: true })
+        .fill("Returns are free within 30 days of delivery.")
+      await upload.getByRole("button", { name: N2.addText }).click()
+      await expect(upload).toBeHidden()
+      await page
+        .getByRole("button", { name: N1.newFolder })
+        .filter({ visible: true })
+        .first()
+        .click()
+      const folder = page.getByRole("dialog")
+      await folder.getByLabel(N1.folderName).fill("Help centre")
+      await folder.getByRole("button", { name: N1.create }).click()
+      await expect(folder).toBeHidden()
+      await page.goto("/en/admin/support")
+      const help = page.getByRole("combobox", { name: K3.help })
+      await expect(help).toContainText(K3.helpNone)
+      await help.click()
+      await page.getByRole("option", { name: "Help centre" }).click()
+      await page.getByRole("button", { name: K3.save }).click()
+      await expect(
+        page.getByText(K3.savedTitle, { exact: true }).filter({ visible: true })
+      ).toBeVisible()
+      await page.reload()
+      await expect(page.getByRole("combobox", { name: K3.help })).toContainText(
+        "Help centre"
+      )
+      await check(page, "the support settings with help articles")
     })
 
     test("the capabilities page and the audit trail", async ({ page }) => {

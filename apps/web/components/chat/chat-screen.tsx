@@ -54,6 +54,8 @@ import {
   stopSharing,
 } from "@/lib/chats/actions"
 import { inspectTurns } from "@/lib/chat/inspect"
+import { stepsOf, subtasksOf } from "@/lib/chat/activity"
+import { ActivitySheet } from "@/components/screens/chat/b2-activity"
 import { SetupBlockerAlert } from "@/components/screens/chat/b11-setup-blocker"
 import {
   ConnectionsMenu,
@@ -319,11 +321,20 @@ export function ChatScreen({
         ]}
         actions={
           id && agent.messages.length > 0 ? (
-            <ShareMenu
-              id={id}
-              title={entry?.title || userText || ""}
-              turns={() => turnsOf(agent.messages)}
-            />
+            <>
+              <ActivitySheet
+                activity={{
+                  usage,
+                  steps: stepsOf(agent.view),
+                  subtasks: subtasksOf(agent.view),
+                }}
+              />
+              <ShareMenu
+                id={id}
+                title={entry?.title || userText || ""}
+                turns={() => turnsOf(agent.messages)}
+              />
+            </>
           ) : undefined
         }
       />

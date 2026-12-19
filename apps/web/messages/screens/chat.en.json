@@ -177,7 +177,29 @@
     "tokens": "{count} tokens",
     "continue": "Continue",
     "stop": "Stop here",
-    "confirm": "Let Eve go on past the usage limit?"
+    "confirm": "Let Eve go on past the usage limit?",
+    "activity": {
+      "title": "Activity",
+      "description": "What Eve did in this chat: what it used, the work it handed off and every step it took.",
+      "running": "Eve is working",
+      "usage": "Used in this chat",
+      "subtasks": "Subtasks",
+      "noSubtasks": "No subtasks",
+      "noSubtasksDescription": "When Eve hands part of the work to a helper or a long tool, it shows here.",
+      "helper": "Helper agent",
+      "longTool": "Long-running tool",
+      "steps": "{count, plural, =0 {Steps} one {1 step} other {# steps}}",
+      "noSteps": "No steps yet",
+      "noStepsDescription": "Each tool Eve uses in this chat shows here, with how long it took.",
+      "state": {
+        "running": "Running",
+        "waiting": "Waiting for you",
+        "done": "Done",
+        "failed": "Failed",
+        "stopped": "Stopped"
+      },
+      "underSecond": "Under 1s"
+    }
   },
   "B12": {
     "title": "Save this to memory?",

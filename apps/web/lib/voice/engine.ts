@@ -6,9 +6,8 @@
 
 import type { VoicePending } from "@eve-super-agent/db"
 
-import type { VoiceTurn } from "@/app/api/voice/[id]/turn/route"
-
 import type { VoiceEngineKind } from "./engine-kind"
+import type { VoiceTurn } from "./turn"
 
 export type { VoiceEngineKind }
 

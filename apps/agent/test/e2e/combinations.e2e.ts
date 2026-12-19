@@ -18,6 +18,7 @@ import {
   schema,
   setAccess,
   setModule,
+  startVoiceCall,
   uploadToDrive,
   watchesDue,
 } from "@eve-super-agent/db"
@@ -25,6 +26,11 @@ import { eq } from "drizzle-orm"
 import { Client } from "eve/client"
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
 
+import {
+  takeVoiceTurn,
+  type VoiceSaid,
+  type VoiceTurn,
+} from "../../../web/lib/voice/turn.ts"
 import { checkWatch } from "../../agent/lib/page-watch-check.ts"
 import { APP_URL, createPeople, type Person, SECRET } from "./harness.ts"
 import { startAgent, startDatabase } from "./stack.ts"
@@ -170,6 +176,38 @@ async function answerOnWeb(
   return JSON.stringify(await session.snapshot())
 }
 
+/** A voice call started by `person` in `workspace` (C1), as the call screen starts one. */
+async function startCall(person: Person, workspace: string) {
+  const tenant = { organizationId: workspace, userId: person.userId }
+  const id = await startVoiceCall(
+    database.db,
+    tenant.organizationId,
+    tenant.userId
+  )
+  const client = new Client({
+    baseUrl: agent.base,
+    headers: { cookie: person.cookie },
+  })
+  return {
+    id,
+    /** One thing said on the call, through the same turn the call's route takes; the turn, or why it was refused. */
+    say: (said: string | VoiceSaid) =>
+      takeVoiceTurn(
+        database.db,
+        tenant,
+        id,
+        typeof said === "string" ? { text: said } : said,
+        client
+      ),
+  }
+}
+
+/** A turn that was taken: what the call heard and Eve answered. */
+function taken(turn: Awaited<ReturnType<typeof takeVoiceTurn>>): VoiceTurn {
+  if ("error" in turn) throw new Error(`the turn was refused: ${turn.error}`)
+  return turn
+}
+
 const call = (name: string, input: unknown) =>
   `CALL ${JSON.stringify({ name, input })}`
 
@@ -232,6 +270,88 @@ afterAll(async () => {
   await agent?.stop()
   await database?.stop()
   await twilio?.stop()
+})
+
+describe("C-1: web chat with voice, one memory for the call and the chat", () => {
+  it("remembers what the person says on a call, and the web chat recalls it, for them only", async () => {
+    const voice = await startCall(alice, alpha)
+    const saved = taken(
+      await voice.say(
+        call("memory__remember", {
+          text: "Alice's sister is called WREN-MARGOT",
+          category: "people",
+        })
+      )
+    )
+    expect(saved.reply).toMatch(/^results:.*"saved":true/)
+    expect(saved.pending).toBeNull()
+    // A new web chat, after the call: the fact is in what Eve was given before the turn.
+    const recalled = await web(alice, "RECALL WREN-MARGOT")
+    expect(recalled.text).toContain("Alice's sister is called WREN-MARGOT")
+    // Her colleague and another workspace's owner: nothing.
+    expect((await web(dave, "RECALL WREN-MARGOT")).text).toContain(
+      "remembered: nothing"
+    )
+    expect((await web(bob, "RECALL WREN-MARGOT")).text).toContain(
+      "remembered: nothing"
+    )
+    const [row] = await database.db
+      .select({ transcript: schema.voiceCall.transcript })
+      .from(schema.voiceCall)
+      .where(eq(schema.voiceCall.id, voice.id))
+    expect(row!.transcript.map((line) => line.speaker)).toEqual(["you", "eve"])
+  }, 90_000)
+
+  it("remembers in the web chat, and a call recalls it, for them only", async () => {
+    await web(
+      alice,
+      call("memory__remember", {
+        text: "Alice parks at KESTREL-GATE",
+        category: "work",
+      })
+    )
+    const voice = await startCall(alice, alpha)
+    const heard = taken(await voice.say("RECALL KESTREL-GATE"))
+    expect(heard.reply).toContain("Alice parks at KESTREL-GATE")
+    // A second thing said on the same call stays in the same chat, with the same memory.
+    const again = taken(await voice.say("RECALL KESTREL-GATE"))
+    expect(again.chat).toBe(heard.chat)
+    expect(again.reply).toContain("Alice parks at KESTREL-GATE")
+    const daves = await startCall(dave, alpha)
+    expect(taken(await daves.say("RECALL KESTREL-GATE")).reply).toBe(
+      "remembered: nothing"
+    )
+    const bobs = await startCall(bob, beta)
+    expect(taken(await bobs.say("RECALL KESTREL-GATE")).reply).toBe(
+      "remembered: nothing"
+    )
+  }, 90_000)
+
+  it("keeps a call's turns in the person's own chat, which nobody else can open or talk into", async () => {
+    const voice = await startCall(alice, alpha)
+    const turn = taken(await voice.say("What is on today, OSPREY-CALL?"))
+    expect(turn.reply).toContain("OSPREY-CALL")
+    // The call's chat is a web chat of hers: she reads it there, with what was said on the call.
+    const own = new Client({
+      baseUrl: agent.base,
+      headers: { cookie: alice.cookie },
+    }).sessions.attach(turn.chat!)
+    expect(JSON.stringify(await own.snapshot())).toContain("OSPREY-CALL")
+    // A colleague cannot read it, and cannot take a turn on her call by its id.
+    const theirs = new Client({
+      baseUrl: agent.base,
+      headers: { cookie: dave.cookie },
+    }).sessions.attach(turn.chat!)
+    await expect(theirs.snapshot()).rejects.toThrow()
+    const daveOnAlices = await takeVoiceTurn(
+      database.db,
+      { organizationId: alpha, userId: dave.userId },
+      voice.id,
+      { text: "RECALL WREN-MARGOT" },
+      new Client({ baseUrl: agent.base, headers: { cookie: dave.cookie } })
+    )
+    expect(daveOnAlices).toEqual({ error: "ended" })
+  }, 90_000)
 })
 
 describe("C-2 and C-9: one memory for the web and the person's texts", () => {

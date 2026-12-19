@@ -8,6 +8,7 @@ import {
   getEnabledModules,
   getSupportCase,
   getSupportSettings,
+  helpFolderChoices,
   listSupportCases,
   orderVerdicts,
   schema,
@@ -25,6 +26,7 @@ import type {
 } from "@/components/screens/support/k1-support-console"
 import type { CustomerRecord } from "@/components/screens/support/k2-customer-record"
 import type {
+  HelpFolder,
   SupportChannel,
   SupportPolicy,
   TicketSystem,
@@ -224,6 +226,7 @@ export async function getCustomerRecordPage(
 
 export type SupportSettingsPage = {
   policy: SupportPolicy
+  helpFolders: HelpFolder[]
   channels: SupportChannel[]
   tickets: TicketSystem
 }
@@ -232,8 +235,9 @@ export type SupportSettingsPage = {
 export async function getSupportSettingsPage(): Promise<SupportSettingsPage | null> {
   const tenant = await getSessionTenant()
   if (!tenant || !isManager(tenant)) return null
-  const [settings, t, format, workspace] = await Promise.all([
+  const [settings, helpFolders, t, format, workspace] = await Promise.all([
     getSupportSettings(getDb(), tenant.organizationId),
+    helpFolderChoices(getDb(), tenant.organizationId),
     getTranslations("Screens.K3"),
     getFormatter(),
     getSessionWorkspace(),
@@ -247,7 +251,9 @@ export async function getSupportSettingsPage(): Promise<SupportSettingsPage | nu
       returns: settings.returns,
       addressAfterShipping: settings.addressAfterShipping,
       overLimit: settings.overLimit,
+      helpFolder: settings.helpFolderId ?? "none",
     },
+    helpFolders,
     channels: SUPPORT_CHANNEL_IDS.map((id) => ({
       id,
       name: t(`channel.${id}.name`),

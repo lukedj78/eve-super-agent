@@ -858,7 +858,12 @@ describe("help articles for customers (C-14)", () => {
     })
     // Nothing chosen yet: no search at all.
     expect(
-      await searchCustomerHelp(ctx.db, alice.organizationId, "PLOVER returns", embeddings)
+      await searchCustomerHelp(
+        ctx.db,
+        alice.organizationId,
+        "PLOVER returns",
+        embeddings
+      )
     ).toBeNull()
     // A folder of another workspace, or one not every member opens, is refused.
     const beta = await createFolder(ctx.db, bob, { name: "Beta help" })
@@ -888,7 +893,12 @@ describe("help articles for customers (C-14)", () => {
     expect(found?.map((p) => p.documentId)).toEqual([inside.id])
     // Another workspace with no folder: nothing, and never Alpha's articles.
     expect(
-      await searchCustomerHelp(ctx.db, bob.organizationId, "PLOVER returns", embeddings)
+      await searchCustomerHelp(
+        ctx.db,
+        bob.organizationId,
+        "PLOVER returns",
+        embeddings
+      )
     ).toBeNull()
     // A save that leaves the folder out keeps it; "" takes it away.
     expect(

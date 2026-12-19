@@ -11,10 +11,13 @@ import { fenceKnowledge } from "../lib/knowledge"
 export default defineDynamic(async (ctx) => {
   const place = customerCaseOf(ctx)
   if (!place || !process.env.DATABASE_URL) return null
-  const offered = await ctx.memo(["customer-help", place.organizationId], async () => {
-    const db = await import("@eve-super-agent/db")
-    return db.hasCustomerHelp(db.getDb(), place.organizationId)
-  })
+  const offered = await ctx.memo(
+    ["customer-help", place.organizationId],
+    async () => {
+      const db = await import("@eve-super-agent/db")
+      return db.hasCustomerHelp(db.getDb(), place.organizationId)
+    }
+  )
   if (!offered) return null
   return defineTool({
     description:

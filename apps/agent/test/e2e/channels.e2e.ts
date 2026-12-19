@@ -1532,10 +1532,11 @@ describe("Customer chat", () => {
     expect(
       (await say(chat, secret, "POLICY lifetime warranty on mugs")).status
     ).toBe(202)
-    view = await waitFor(chat, secret, (v) => v.status === "escalated")
-    await waitFor(chat, secret, (v) =>
+    await waitFor(chat, secret, (v) => v.status === "escalated")
+    view = await waitFor(chat, secret, (v) =>
       v.messages.some((m) => m.text.startsWith("I don't have an answer"))
     )
+    expect(JSON.stringify(view)).not.toMatch(/lifetime warranty (is|for)/i)
   }, 60_000)
 
   it("is closed where support or its web chat is off", async () => {

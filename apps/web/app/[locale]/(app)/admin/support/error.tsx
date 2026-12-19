@@ -29,6 +29,7 @@ export default function SupportSettingsError({
           returns: false,
           addressAfterShipping: false,
           overLimit: "escalate",
+          helpFolder: "none",
         }}
         channels={[]}
         tickets={{ system: "built-in" }}

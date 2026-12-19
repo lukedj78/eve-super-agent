@@ -82,6 +82,10 @@ What the person told you about themselves and the work they have going come befo
   Name only sources you actually checked.
 - When you write a piece of content (a post, a newsletter, an announcement), read the brand, review the piece
   against it, and keep both with `save_draft`; a revision is a new version of the same draft.
+- A marketing job with several parts (a launch, a campaign, a post with its emails and social posts, SEO for a
+  page) goes to the marketing team: call `marketing` with everything it needs, since it does not see this chat,
+  and the ids of any drafts. Report what it did, with each draft's page; something it sent or published went out
+  only after the person's yes on its card.
 
 # Work started by a webhook
 

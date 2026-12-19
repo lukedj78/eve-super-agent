@@ -13,7 +13,7 @@ import {
 import { Icon } from "@eve-super-agent/ui/components/icon"
 import { Input } from "@eve-super-agent/ui/components/input"
 
-import { useRouter } from "@/i18n/navigation"
+import { Link, useRouter } from "@/i18n/navigation"
 import { authClient, passkeysSupported, sendCode } from "@/lib/auth-client"
 
 import { errorKey } from "./auth-errors"
@@ -26,7 +26,7 @@ const EMAIL_ERRORS = new Set(["emptyEmail", "invalidEmail"])
 
 // A1: a passkey first, an email code as the other way. A code request answers the same for every address, so this page
 // never says who has an account; a new address goes on to the code page like any other and the account is made there.
-export function SignInForm() {
+export function SignInForm({ phone = false }: Readonly<{ phone?: boolean }>) {
   const t = useTranslations("Auth")
   const locale = useLocale()
   const router = useRouter()
@@ -68,7 +68,10 @@ export function SignInForm() {
   const emailError = error !== null && EMAIL_ERRORS.has(error)
 
   return (
-    <AuthCard title={t("signIn.title")} description={t("signIn.description")}>
+    <AuthCard
+      title={t("signIn.title")}
+      description={t(phone ? "signIn.descriptionPhone" : "signIn.description")}
+    >
       <form
         noValidate
         onSubmit={(event) => {
@@ -126,6 +129,17 @@ export function SignInForm() {
             <Icon name="mail" />
             {t("signIn.sendCode")}
           </Button>
+          {phone && (
+            <Button
+              size="lg"
+              variant="outline"
+              disabled={busy !== null}
+              render={<Link href="/sign-in/phone" />}
+            >
+              <Icon name="smartphone" />
+              {t("signIn.phone")}
+            </Button>
+          )}
           <AuthSwitch
             question={t("signIn.noAccount")}
             action={t("signIn.signUp")}

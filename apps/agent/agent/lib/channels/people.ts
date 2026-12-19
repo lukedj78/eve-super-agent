@@ -1,4 +1,5 @@
 import {
+  approveTextSignIn,
   type ChannelKindInstalled,
   confirmPhoneByText,
   type PhoneConfirmation,
@@ -9,6 +10,7 @@ import {
   findTextsMember,
   getDb,
   readWorkspaceChannelSecret,
+  type TextSignInApproval,
 } from "@eve-super-agent/db"
 import type { SessionAuthContext } from "eve/context"
 
@@ -135,6 +137,19 @@ export async function phoneProof(
 ): Promise<PhoneConfirmation | null> {
   if (!to || !ready()) return null
   return confirmPhoneByText(getDb(), to, from, body)
+}
+
+/**
+ * A text that may sign the sender in on the web (A4): "SIGN IN 482913" from the proved phone to their own number, with
+ * the code a browser is showing. Null for any other text, which goes on to Eve as usual.
+ */
+export async function textSignIn(
+  to: string | undefined,
+  from: string,
+  body: string
+): Promise<TextSignInApproval | null> {
+  if (!to || !ready()) return null
+  return approveTextSignIn(getDb(), to, from, body)
 }
 
 /**

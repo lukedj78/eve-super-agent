@@ -22,3 +22,4 @@ export {
   tenantOf,
   type TenantCaller,
 } from "./tenant-caller.ts"
+export { textSignInReady } from "./text-sign-in.ts"

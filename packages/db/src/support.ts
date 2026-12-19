@@ -3,6 +3,10 @@ import { randomUUID } from "node:crypto"
 import { and, asc, desc, eq, inArray, ne, sql } from "drizzle-orm"
 
 import type { Db } from "./client.ts"
+import type { KnowledgeReader } from "./knowledge/access.ts"
+import type { EmbeddingProvider } from "./knowledge/embeddings.ts"
+import { type Passage, searchKnowledge } from "./knowledge/search.ts"
+import { knowledgeFolder } from "./schema/knowledge.ts"
 import {
   supportCase,
   supportMessage,
@@ -35,6 +39,8 @@ export type SupportSettingsRecord = {
   ticketTarget: string
   /** The last test, only when it was about the system and target saved now. */
   ticketTest: { ok: boolean; at: Date } | null
+  /** The knowledge folder Eve answers customers' questions from (C-14); null: none. */
+  helpFolderId: string | null
 }
 
 const DEFAULTS: SupportSettingsRecord = {
@@ -49,6 +55,7 @@ const DEFAULTS: SupportSettingsRecord = {
   ticketSystem: "built-in",
   ticketTarget: "",
   ticketTest: null,
+  helpFolderId: null,
 }
 
 const testedFor = (system: TicketSystemKind, target: string) =>
@@ -80,11 +87,17 @@ export async function getSupportSettings(
       row.ticketTestedFor === testedFor(row.ticketSystem, row.ticketTarget)
         ? { ok: row.ticketTest === "ok", at: row.ticketTestedAt }
         : null,
+    helpFolderId: row.helpFolderId,
   }
 }
 
 type SupportField =
-  "refundDays" | "refundLimit" | "currency" | "ticketTarget" | "overLimit"
+  | "refundDays"
+  | "refundLimit"
+  | "currency"
+  | "ticketTarget"
+  | "overLimit"
+  | "helpFolder"
 
 /** A field of the support settings that was not accepted, named for the page's message. */
 export class SupportInputError extends Error {
@@ -107,6 +120,8 @@ export type SupportSettingsDraft = {
   channels: Partial<Record<string, boolean>>
   ticketSystem: string
   ticketTarget: string
+  /** The folder's id, or "" for none. Left out: unchanged. */
+  helpFolderId?: string
 }
 
 /** An amount typed with a point or a comma, at most two decimals, in cents; null when it is not one. */
@@ -175,6 +190,10 @@ export async function saveSupportSettings(
   const channels = Object.fromEntries(
     SUPPORT_CHANNEL_IDS.map((id) => [id, draft.channels?.[id] === true])
   ) as SupportChannels
+  const helpFolderId =
+    draft.helpFolderId === undefined
+      ? undefined
+      : await helpFolderFor(db, organizationId, draft.helpFolderId)
   const values = {
     refundDays: Number(days),
     refundLimitCents: limit,
@@ -186,6 +205,7 @@ export async function saveSupportSettings(
     channels,
     ticketSystem: system,
     ticketTarget: target,
+    ...(helpFolderId === undefined ? {} : { helpFolderId }),
     updatedAt: new Date(),
   }
   await db
@@ -193,6 +213,82 @@ export async function saveSupportSettings(
     .values({ organizationId, ...values })
     .onConflictDoUpdate({ target: supportSettings.organizationId, set: values })
   return getSupportSettings(db, organizationId)
+}
+
+/**
+ * The help folder as it will be kept: null for none, the folder's id when it is this workspace's and every member may
+ * open it. A restricted folder is refused: what customers read must be what the whole team can see.
+ */
+async function helpFolderFor(
+  db: Db,
+  organizationId: string,
+  raw: string
+): Promise<string | null> {
+  const id = String(raw ?? "").trim()
+  if (!id) return null
+  const [folder] = await db
+    .select({ visibility: knowledgeFolder.visibility })
+    .from(knowledgeFolder)
+    .where(
+      and(
+        eq(knowledgeFolder.id, id),
+        eq(knowledgeFolder.organizationId, organizationId)
+      )
+    )
+  if (folder?.visibility !== "workspace")
+    throw new SupportInputError("helpFolder")
+  return id
+}
+
+/** The folders an admin may choose as help articles: the workspace's own, open to every member, by name. */
+export async function helpFolderChoices(
+  db: Db,
+  organizationId: string
+): Promise<{ id: string; name: string }[]> {
+  return db
+    .select({ id: knowledgeFolder.id, name: knowledgeFolder.name })
+    .from(knowledgeFolder)
+    .where(
+      and(
+        eq(knowledgeFolder.organizationId, organizationId),
+        eq(knowledgeFolder.visibility, "workspace")
+      )
+    )
+    .orderBy(asc(knowledgeFolder.name))
+}
+
+/**
+ * Passages from the workspace's help articles that answer a customer's question (C-14): only documents in the folder
+ * the admin chose, and only those every member may open (a customer is never granted anything). Null when the
+ * workspace chose no folder, so Eve is not offered the search at all.
+ */
+export async function searchCustomerHelp(
+  db: Db,
+  organizationId: string,
+  question: string,
+  embeddings: EmbeddingProvider | null
+): Promise<Passage[] | null> {
+  const { helpFolderId } = await getSupportSettings(db, organizationId)
+  if (!helpFolderId) return null
+  // A reader with no role and no grants: what is open to the whole workspace, and nothing restricted.
+  const customer: KnowledgeReader = {
+    organizationId,
+    userId: "customer",
+    role: "customer",
+    dataRole: { documents: "read", wiki: "none" },
+  }
+  return searchKnowledge(db, customer, question, embeddings, {
+    limit: 4,
+    folderId: helpFolderId,
+  })
+}
+
+/** Whether the workspace chose help articles for its customers. */
+export async function hasCustomerHelp(
+  db: Db,
+  organizationId: string
+): Promise<boolean> {
+  return (await getSupportSettings(db, organizationId)).helpFolderId !== null
 }
 
 /** Keeps the result of a connection test, with the system and target it was about. */

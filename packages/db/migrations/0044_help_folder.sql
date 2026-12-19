@@ -1,0 +1,2 @@
+ALTER TABLE "support_settings" ADD COLUMN "help_folder_id" text;--> statement-breakpoint
+ALTER TABLE "support_settings" ADD CONSTRAINT "support_settings_help_folder_id_knowledge_folder_id_fk" FOREIGN KEY ("help_folder_id") REFERENCES "public"."knowledge_folder"("id") ON DELETE set null ON UPDATE no action;

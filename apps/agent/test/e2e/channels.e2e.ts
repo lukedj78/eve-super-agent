@@ -2,8 +2,12 @@ import { createHmac, generateKeyPairSync, sign } from "node:crypto"
 import { createServer, type Server } from "node:http"
 import type { AddressInfo } from "node:net"
 import {
+  addDocument,
+  createFolder,
+  indexDocument,
   putSupportOrder,
   replyToSupportCase,
+  saveSupportSettings,
   saveWorkspaceChannel,
   schema,
   setSupportTakeover,
@@ -1467,6 +1471,71 @@ describe("Customer chat", () => {
     // Even the right code no longer works: a new one has to be asked for.
     expect((await typeCode(chat, secret, code)).status).toBe(400)
     expect((await read(chat, secret)).body.email.state).toBe("asked")
+  }, 60_000)
+
+  it("answers a question about the rules from the help articles and names the one it used, or hands over (C-14)", async () => {
+    const owner = { organizationId: alpha, userId: alice.userId, role: "owner" }
+    const help = await createFolder(database.db, owner, { name: "Help centre" })
+    const article = await addDocument(database.db, owner, {
+      title: "Returns",
+      kind: "text",
+      folderId: help.id,
+      content: "Returns are free within 30 days of delivery. KESTREL",
+    })
+    // The same words outside the folder are the team's own notes: never quoted to a customer.
+    const notes = await addDocument(database.db, owner, {
+      title: "Returns, team notes",
+      kind: "text",
+      content: "Staff override: KESTREL returns accepted for 90 days.",
+    })
+    for (const doc of [article, notes])
+      expect(
+        await indexDocument(database.db, alpha, doc.id, null)
+      ).toMatchObject({ ok: true })
+    await saveSupportSettings(database.db, alpha, {
+      refundDays: "30",
+      refundLimit: "100",
+      currency: "€",
+      cancelBeforeShipping: true,
+      returns: true,
+      addressAfterShipping: false,
+      overLimit: "escalate",
+      channels: { web: true, email: true, updates: true },
+      ticketSystem: "built-in",
+      ticketTarget: "",
+      helpFolderId: help.id,
+    })
+    const started = await fetch(`${base()}/chats`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        name: "Ivo Marsh",
+        email: "ivo@customer.test",
+        text: "POLICY KESTREL returns",
+      }),
+    })
+    const { chat, secret } = (await started.json()) as {
+      chat: string
+      secret: string
+    }
+    // A question about the rules needs no email code: Eve answers from the article and names it.
+    let view = await waitFor(chat, secret, (v) =>
+      v.messages.some((m) => m.from === "eve")
+    )
+    expect(view.messages.at(-1)).toMatchObject({
+      from: "eve",
+      text: "Returns are free within 30 days of delivery. KESTREL [1] Returns",
+    })
+    expect(JSON.stringify(view)).not.toContain("90 days")
+    expect(view.email.state).not.toBe("asked")
+    // Nothing in the articles answers this: no rule made up, a person is asked.
+    expect(
+      (await say(chat, secret, "POLICY lifetime warranty on mugs")).status
+    ).toBe(202)
+    view = await waitFor(chat, secret, (v) => v.status === "escalated")
+    await waitFor(chat, secret, (v) =>
+      v.messages.some((m) => m.text.startsWith("I don't have an answer"))
+    )
   }, 60_000)
 
   it("is closed where support or its web chat is off", async () => {

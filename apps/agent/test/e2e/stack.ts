@@ -86,6 +86,7 @@ export async function startAgent({
   name,
   fixture,
   tools,
+  teamModel,
   databaseUrl,
   secret,
   appUrl,
@@ -96,6 +97,8 @@ export async function startAgent({
   fixture: URL
   /** A folder of tools for this suite only, added to the agent's own (agent/tools). */
   tools?: URL
+  /** A model for the agent's team members (agent/lib/team-model.ts), so a suite's subagents are scripted too. */
+  teamModel?: URL
   databaseUrl: string
   secret: string
   appUrl: string
@@ -112,6 +115,8 @@ export async function startAgent({
   // to say here: with no keys it would record that no provider answers, and the chat would close mid-run. A suite that
   // needs that state sets it itself (browser-tools/set_providers.ts).
   rmSync(`${workDir}agent/schedules/providers.ts`, { force: true })
+  if (teamModel)
+    cpSync(fileURLToPath(teamModel), `${workDir}agent/lib/team-model.ts`)
   if (tools)
     cpSync(fileURLToPath(tools), `${workDir}agent/tools`, { recursive: true })
   const eve = JSON.parse(readFileSync(`${agentDir}package.json`, "utf8"))

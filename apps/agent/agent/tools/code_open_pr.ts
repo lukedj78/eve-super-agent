@@ -40,6 +40,8 @@ export default defineDynamic(async (ctx) => {
           id: run.id,
           number: pull.number,
           files: pull.files,
+          added: pull.added,
+          removed: pull.removed,
           page: `/code/${run.id}`,
           url: pull.url,
         }

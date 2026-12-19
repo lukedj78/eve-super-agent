@@ -2,9 +2,11 @@ import {
   type CodeRunRecord,
   getCodeRun,
   getDb,
+  getFactoryRepo,
   listFactoryRepos,
   recordCodeRun,
   recordFactoryPullRequest,
+  recordRepoSetup,
   updateCodeRun,
 } from "@eve-super-agent/db"
 
@@ -247,7 +249,13 @@ export async function openPullRequest(
   run: CodeRunRecord,
   sandbox: CodeSandbox,
   input: { title: string; body: string }
-): Promise<{ number: number; url: string | null; files: number }> {
+): Promise<{
+  number: number
+  url: string | null
+  files: number
+  added: number
+  removed: number
+}> {
   const token = await tokenFor(caller, run.repo)
   const repoInfo = await github<{ default_branch: string }>(
     token,
@@ -302,9 +310,19 @@ export async function openPullRequest(
     title: input.title,
     state: "draft",
   })
+  // E15: while a repository is being onboarded, Eve's first pull request there is its setup; merging it makes the
+  // repository active (the GitHub channel watches for it).
+  const repo = await getFactoryRepo(db, caller.tenantId, run.repo)
+  if (repo?.state === "onboarding" && !repo.setupPullRequest)
+    await recordRepoSetup(db, caller.tenantId, repo.name, {
+      state: "onboarding",
+      setupPullRequest: pull.number,
+    })
   return {
     number: pull.number,
     url: pull.html_url ?? null,
     files: files.length,
+    added: files.reduce((sum, file) => sum + file.added, 0),
+    removed: files.reduce((sum, file) => sum + file.removed, 0),
   }
 }

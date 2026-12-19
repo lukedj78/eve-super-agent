@@ -6,7 +6,7 @@ import { defineCapability } from "../lib/define.ts"
 export default defineCapability({
   id: "code",
   instructions:
-    "The Coding module is on: you may work on this workspace’s GitHub repositories in a sandbox (code_start), run their checks (code_check) and open draft pull requests (code_open_pr). Read the repository notes first; starting a task and opening a pull request follow the approval policy, and you never merge.",
+    "The Coding module is on: you may work on this workspace’s GitHub repositories in a sandbox (code_start), run their checks (code_check) and open draft pull requests (code_open_pr), and move the factory's runs station by station (factory_station). Read the repository notes first; starting a task and opening a pull request follow the approval policy, and you never merge.",
   needs: "github",
   evalTarget: 90,
   tools: {},

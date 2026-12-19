@@ -33,6 +33,12 @@ export const factoryRepo = pgTable(
       .default("onboarding"),
     /** The pull request that sets it up; null until Eve opens it. */
     setupPullRequest: integer("setup_pull_request"),
+    /** Who added it: Eve sets it up as them. */
+    addedBy: text("added_by").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    /** When the agent took up its setup; null until then, so it starts once. */
+    setupStartedAt: timestamp("setup_started_at", { withTimezone: true }),
     /** When it last changed state: onboarded, or its setup failed. */
     changedAt: timestamp("changed_at", { withTimezone: true })
       .defaultNow()
@@ -50,11 +56,17 @@ export const factoryRepo = pgTable(
   ]
 )
 
+export type FactoryThreadTarget =
+  | { kind: "github"; repo: string; number: number }
+  | { kind: "slack"; team: string; channel: string; threadTs: string }
+
 export type FactoryMessageRecord = {
   author: string
   agent?: boolean
-  /** A person of the workspace who wrote it here; the agent sends it on (a separate step). */
+  /** A person of the workspace who wrote it here; the agent sends it on to GitHub or Slack. */
   userId?: string
+  /** For a message written on the board: false until the agent sent it on. */
+  sent?: boolean
   at: string
   text: string
 }
@@ -70,6 +82,10 @@ export const factoryThread = pgTable(
     title: text("title").notNull(),
     /** Where it is: owner/repo#12, or #channel. */
     place: text("place").notNull(),
+    /** The conversation as the channel knows it (github:owner/repo#12, slack:team:channel:ts); null for older rows. */
+    ref: text("ref"),
+    /** Where a reply written on the board goes: the issue or pull request, or the Slack thread. */
+    target: jsonb("target").$type<FactoryThreadTarget | null>(),
     state: text("state")
       .$type<
         | "needs-reply"
@@ -99,6 +115,7 @@ export const factoryThread = pgTable(
       table.organizationId,
       table.updatedAt
     ),
+    uniqueIndex("factory_thread_ref_idx").on(table.organizationId, table.ref),
   ]
 )
 
@@ -177,6 +194,14 @@ export const factoryRun = pgTable(
       onDelete: "set null",
     }),
     failure: text("failure"),
+    /** The repository the ticket is on (`owner/name`), for a run the agent started. */
+    repo: text("repo"),
+    /** The member who handed the ticket to Eve: the run works as them. */
+    startedBy: text("started_by").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    /** Set when a person answers or restarts it on its page; cleared once the agent takes it up again. */
+    resumeRequestedAt: timestamp("resume_requested_at", { withTimezone: true }),
     startedAt: timestamp("started_at", { withTimezone: true })
       .defaultNow()
       .notNull(),
@@ -185,6 +210,11 @@ export const factoryRun = pgTable(
     index("factory_run_org_started_idx").on(
       table.organizationId,
       table.startedAt
+    ),
+    uniqueIndex("factory_run_ticket_idx").on(
+      table.organizationId,
+      table.repo,
+      table.number
     ),
   ]
 )

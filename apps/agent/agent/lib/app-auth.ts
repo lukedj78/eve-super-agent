@@ -2,6 +2,8 @@ import { createTenantReader } from "@eve-super-agent/auth"
 import { getDb } from "@eve-super-agent/db"
 import { type AuthFn, withAuthChallenges } from "eve/channels/auth"
 
+import { accessHere } from "./access"
+
 type Reader = ReturnType<typeof createTenantReader>
 
 let reader: Reader | undefined
@@ -54,13 +56,20 @@ export function appSession(
         return null
       }
       if (!caller) return null
+      // H8: someone the workspace set to "none" does not use Eve, here as on the channels.
+      const access = await accessHere(caller.organizationId, null, caller)
+      if (!access) return null
       return {
         authenticator: "app",
         issuer: "eve-super-agent",
         principalId: caller.userId,
         principalType: "user",
         subject: workspaceSubject(caller.organizationId, caller.userId),
-        attributes: { tenantId: caller.organizationId, role: caller.role },
+        attributes: {
+          tenantId: caller.organizationId,
+          role: caller.role,
+          access,
+        },
       }
     },
     [{ scheme: "Bearer" }]

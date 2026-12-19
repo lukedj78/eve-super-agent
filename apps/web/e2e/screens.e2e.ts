@@ -14,7 +14,7 @@ import workruns from "../messages/screens/workruns.en.json" with { type: "json" 
 import { codeFor, en, expect, newEmail, send, signUp, test } from "./people.ts"
 
 const C1 = voice.C1
-const { B4, B6, B8, B9, B10, B11, B12, B13, B14, B15, B16, B17 } = chat
+const { B4, B5, B6, B7, B8, B9, B10, B11, B12, B13, B14, B15, B16, B17 } = chat
 const { K1, K2, K3 } = support
 const { I9 } = channels
 const { E1, E2, E3, E10, E12, E13, E15, E16 } = work
@@ -1023,10 +1023,85 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expect(
         page.getByRole("heading", { name: B12.savedTitle })
       ).toBeVisible()
+      // Undo forgets it, and "Save after all" keeps it again.
+      await page.getByRole("button", { name: B12.undo }).click()
+      await expect(
+        page.getByRole("heading", { name: B12.skippedTitle })
+      ).toBeVisible()
+      await check(page, "a fact to remember, undone")
+      await page.getByRole("button", { name: B12.saveAnyway }).click()
+      await expect(
+        page.getByRole("heading", { name: B12.savedTitle })
+      ).toBeVisible()
       await page.goto("/en/settings/memory")
       await expect(
-        page.getByText("Prefers updates on Monday mornings").first()
+        page.getByText("Prefers updates on Monday mornings")
+      ).toHaveCount(1)
+    })
+
+    test("the evidence under a reply and an app to connect", async ({
+      page,
+      context,
+    }) => {
+      await signUp(page)
+      // The evidence (B5): numbered as the reply cites it; one opens in the app, one on its own page.
+      await page.goto("/en/chat")
+      await send(page, "CITE How do refunds work?")
+      const evidence = page.getByRole("heading", { name: B5.evidence })
+      await expect(evidence).toBeVisible()
+      await expect(page.getByText("Refunds are open for 30 days")).toBeVisible()
+      await expect(
+        page.getByRole("link", { name: "Open Refund policy" })
+      ).toHaveAttribute("href", "/en/knowledge/documents/refund-policy")
+      await expect(
+        page.getByRole("link", { name: "Open Store credit terms" })
+      ).toHaveAttribute("target", "_blank")
+      await check(page, "the evidence under a reply")
+      // Removing a source asks Eve to check the answer again without it.
+      await page
+        .getByRole("button", {
+          name: "Remove Store credit terms from the evidence",
+        })
+        .click()
+      await expect(
+        page.getByText(
+          "Leave out source 2, Store credit terms, and check your answer again."
+        )
       ).toBeVisible()
+      await expect(
+        page.getByText(
+          "You asked: Leave out source 2, Store credit terms, and check your answer again."
+        )
+      ).toBeVisible()
+      // An earlier reply's sources are read only.
+      await expect(
+        page.getByRole("button", {
+          name: "Remove Refund policy from the evidence",
+        })
+      ).toHaveCount(0)
+      // An app to connect (B7): what Eve will and will not do with it, Skip goes on without it.
+      await send(page, "OFFER notion")
+      const offer = page.getByRole("heading", { name: "Connect Notion" })
+      await expect(offer).toBeVisible()
+      await expect(page.getByText(en.Chat.connect.can.notion[0]!)).toBeVisible()
+      await expect(
+        page.getByText(en.Chat.connect.cannot.notion[0]!)
+      ).toBeVisible()
+      await check(page, "an app to connect in the chat")
+      await page.getByRole("button", { name: B7.skip }).click()
+      await expect(
+        page.getByText("You asked: Go on without Notion.")
+      ).toBeVisible()
+      // Connect opens the app's own sign-in in a tab of its own; with no app set up, Integrations says so there.
+      await send(page, "OFFER github")
+      const [signIn] = await Promise.all([
+        context.waitForEvent("page"),
+        page.getByRole("button", { name: "Connect GitHub" }).click(),
+      ])
+      await signIn.waitForURL(/\/settings\/integrations\?failed=github/)
+      await signIn.close()
+      // The card waits for the sign-in, without Skip.
+      await expect(page.getByRole("button", { name: B7.skip })).toHaveCount(0)
     })
 
     test("the chat's stream inspector, connections and setup blocker", async ({

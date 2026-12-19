@@ -14,6 +14,7 @@ import {
 } from "drizzle-orm/pg-core"
 
 import { organization, user } from "./auth.ts"
+import { knowledgeSource } from "./sources.ts"
 
 /**
  * The knowledge platform (US-22, screens N1 to N11): documents in folders, their versions, the passages (chunks) the
@@ -85,6 +86,10 @@ export const knowledgeDocument = pgTable(
     kind: text("kind").$type<"file" | "link" | "text">().notNull(),
     /** The page it was read from, for a link. */
     sourceUrl: text("source_url"),
+    /** The company source it was synced from (F6): it goes with the source, and its passages are cited as the source. */
+    sourceId: text("source_id").references(() => knowledgeSource.id, {
+      onDelete: "cascade",
+    }),
     tags: text("tags")
       .array()
       .default(sql`'{}'::text[]`)

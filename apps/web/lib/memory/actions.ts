@@ -33,7 +33,7 @@ async function run(
     userId: string
     role: string
   }) => Promise<boolean>,
-  options: { team?: boolean } = {}
+  options: { team?: boolean; refresh?: boolean } = {}
 ): Promise<ActionResult> {
   const tenant = await getSessionTenant()
   if (!tenant) return fail("signedOut")
@@ -46,10 +46,13 @@ async function run(
     console.error("[memory] write failed", error)
     return fail("generic")
   }
-  revalidatePath(
-    options.team ? "/settings/team-memory" : "/settings/memory",
-    "page"
-  )
+  // From the chat (B12) nothing on screen shows the list: the Memory page reads it fresh when it opens, and refreshing
+  // the chat would only redraw it.
+  if (options.refresh !== false)
+    revalidatePath(
+      options.team ? "/settings/team-memory" : "/settings/memory",
+      "page"
+    )
   return { ok: true }
 }
 
@@ -187,5 +190,45 @@ export async function keepSuggestion(id: string): Promise<ActionResult> {
     {
       team: true,
     }
+  )
+}
+
+/**
+ * B12: Undo on a fact Eve saved in the chat. Forgets the person's newest fact with exactly that text in the active
+ * workspace; `missing` when there is none (already changed or forgotten on the Memory page).
+ */
+export async function undoRemembered(text: string): Promise<ActionResult> {
+  const wanted = String(text ?? "").trim()
+  if (!wanted) return fail("missing")
+  return run(
+    async (t) => {
+      const found = (
+        await listPersonalMemories(getDb(), t.organizationId, t.userId, wanted)
+      ).find((fact) => fact.text === wanted)
+      return found
+        ? deletePersonalMemory(getDb(), t.organizationId, t.userId, found.id)
+        : false
+    },
+    { refresh: false }
+  )
+}
+
+/** B12: "Save after all" on a fact the person skipped in the chat: kept as a fact from a chat. */
+export async function rememberAfterAll(
+  text: string,
+  category: string
+): Promise<ActionResult> {
+  return run(
+    async (t) => {
+      await addPersonalMemories(getDb(), t.organizationId, t.userId, [
+        {
+          text,
+          category: isMemoryCategory(category) ? category : "preferences",
+          source: "chat",
+        },
+      ])
+      return true
+    },
+    { refresh: false }
   )
 }

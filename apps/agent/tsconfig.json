@@ -11,5 +11,13 @@
     "jsx": "react-jsx",
     "allowImportingTsExtensions": true
   },
-  "include": ["agent/**/*.ts", "evals/**/*.ts", "test/**/*.ts", "vitest.config.ts", "vitest.e2e.config.ts"]
+  "include": [
+    "agent/**/*.ts",
+    "evals/**/*.ts",
+    "test/**/*.ts",
+    "vitest.config.ts",
+    "vitest.e2e.config.ts"
+  ],
+  "//": "access-tools import the agent's own lib as they will sit in agent/tools once a test copies them there",
+  "exclude": ["test/e2e/access-tools"]
 }

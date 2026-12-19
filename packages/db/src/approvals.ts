@@ -253,6 +253,36 @@ export async function markApprovalApproved(
 }
 
 /**
+ * The name of whoever approved a call, for the card that says who did (E11). A call the workspace lets run on its own
+ * has no approver: then the name of the person it ran for.
+ */
+export async function approverName(
+  db: Db,
+  organizationId: string,
+  callId: string,
+  forUserId: string
+): Promise<string> {
+  const [approved] = await db
+    .select({ name: user.name })
+    .from(approvalRequest)
+    .innerJoin(user, eq(user.id, approvalRequest.approvedBy))
+    .where(
+      and(
+        eq(approvalRequest.callId, callId),
+        eq(approvalRequest.organizationId, organizationId)
+      )
+    )
+    .limit(1)
+  if (approved) return approved.name
+  const [self] = await db
+    .select({ name: user.name })
+    .from(user)
+    .where(eq(user.id, forUserId))
+    .limit(1)
+  return self?.name ?? ""
+}
+
+/**
  * One of Eve's actions that ran, in the workspace's audit trail (T-16): Eve did it on behalf of the person who asked,
  * with the kind of action, what it was, and who approved it when someone did. Only actions the policy kept a record of
  * get here, so reading never fills the trail. Answers the event's id, or null when the call has no record.

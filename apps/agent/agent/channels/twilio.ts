@@ -3,6 +3,7 @@ import { type TwilioChannelEvents, twilioChannel } from "eve/channels/twilio"
 import { call } from "eve/events"
 
 import { approvalOf } from "../lib/channels/contract"
+import { clock } from "../lib/clock"
 import { phoneProof, textsAuth } from "../lib/channels/people"
 import { wordsFor } from "../lib/channels/words"
 
@@ -15,21 +16,6 @@ import { wordsFor } from "../lib/channels/words"
 // the server (TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN).
 
 const appUrl = () => (process.env.BETTER_AUTH_URL ?? "").replace(/\/+$/, "")
-
-/** "14:05" in the person's zone from the profile, else UTC with its name. */
-function clock(timezone: unknown, at = new Date()): string {
-  const zone = typeof timezone === "string" && timezone ? timezone : undefined
-  try {
-    const time = new Intl.DateTimeFormat("en-GB", {
-      hour: "2-digit",
-      minute: "2-digit",
-      timeZone: zone ?? "UTC",
-    }).format(at)
-    return zone ? time : `${time} UTC`
-  } catch {
-    return clock(undefined, at)
-  }
-}
 
 // A request opens on the web, never as a reply in the thread: a payment or a secret is decided where the person is
 // signed in. eve's own texts list a request's options to answer by number, from the line handler (`committed`) that

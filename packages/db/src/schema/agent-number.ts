@@ -43,6 +43,11 @@ export const agentNumber = pgTable(
     checkCodeHash: text("check_code_hash"),
     checkExpiresAt: timestamp("check_expires_at", { withTimezone: true }),
     checkTries: integer("check_tries").notNull().default(0),
+    /** Sign-in codes texted from the proved phone that matched nothing (A4), counted from the first in the window. */
+    signInMisses: integer("sign_in_misses").notNull().default(0),
+    signInMissesSince: timestamp("sign_in_misses_since", {
+      withTimezone: true,
+    }),
   },
   (table) => [
     primaryKey({ columns: [table.organizationId, table.userId] }),

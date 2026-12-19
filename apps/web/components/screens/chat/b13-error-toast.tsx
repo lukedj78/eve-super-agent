@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState, type ReactNode } from "react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
 import { useTranslations } from "next-intl"
 import { Icon } from "@eve-super-agent/ui/components/icon"
 import {
@@ -81,6 +81,13 @@ export function TurnToast({
   const [toaster] = useState(() =>
     createToaster<ReactNode>({ duration: Infinity })
   )
+  // The retry is read when the person presses Try again, not as a reason to show the toast again: the chat hands a new
+  // function on most renders, and a toast tied to it was dismissed and shown anew each time (several stacked while one
+  // was leaving).
+  const retry = useRef(onRetry)
+  useEffect(() => {
+    retry.current = onRetry
+  }, [onRetry])
   useEffect(() => {
     if (!kind) return
     const id =
@@ -92,10 +99,13 @@ export function TurnToast({
         : toaster.error({
             title: t("title"),
             description: t("description"),
-            action: { label: t("tryAgain"), onAction: () => onRetry?.() },
+            action: {
+              label: t("tryAgain"),
+              onAction: () => retry.current?.(),
+            },
           })
     return () => toaster.dismiss(id)
-  }, [toaster, kind, t, onRetry])
+  }, [toaster, kind, t])
   return (
     <ToastRegion
       toaster={toaster}

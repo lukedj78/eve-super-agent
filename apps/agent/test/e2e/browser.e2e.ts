@@ -42,7 +42,7 @@ const ACCOUNT = `<!doctype html><title>Checkout</title>
 
 function site() {
   const server: Server = createServer((request, response) => {
-    response.setHeader("content-type", "text/html")
+    response.setHeader("content-type", "text/html; charset=utf-8")
     if (request.url === "/login") return response.end(LOGIN)
     if (request.url === "/account" && request.method === "POST") {
       let body = ""
@@ -60,7 +60,7 @@ function site() {
     }
     if (request.url?.startsWith("/ordered"))
       return response.end(
-        "<!doctype html><title>Ordered</title><p>Order placed</p>"
+        "<!doctype html><title>Ordered</title><p>Order placed. Order number AC-5821</p>"
       )
     if (request.url?.startsWith("/booked"))
       return response.end(
@@ -333,36 +333,43 @@ describe("Eve's browser (D1, D2, E13)", () => {
     ).toMatchObject([
       { site: "127.0.0.1", login: "alice@alpha.test", status: "signed-in" },
     ])
-    // Over the purchase limit (100 by default): refused.
+    // Over the purchase limit (100 by default): refused before anyone is asked.
+    const order = {
+      ui: "purchase",
+      item: "Office chair",
+      seller: "Supplier",
+      card: "Card on file",
+      lines: [{ label: "Office chair", value: "€90.00" }],
+      checks: ["Under your 100 limit"],
+      n: 1,
+    }
     const over = await (
       await session.send(
-        call("browser_purchase", {
-          item: "Office chair",
-          seller: "Supplier",
-          total: "€150.00",
-          n: 1,
-        })
+        call("browser_purchase", { ...order, total: "€150.00" })
       )
     ).result()
-    // The limit is in the tool's words; a payment over it that the person still approves is refused all the same.
-    const refused = await (
+    expect(over.interactions).toHaveLength(0)
+    expect(over.reply).toContain("purchase limit of 100")
+    // Under it but not the total the checkout shows: approved, then cancelled at payment, nothing clicked.
+    const other = await (
+      await session.send(
+        call("browser_purchase", { ...order, total: "€80.00" })
+      )
+    ).result()
+    expect(other.interactions).toHaveLength(1)
+    const changed = await (
       await session.respond(
-        over.interactions.map((request) => ({
+        other.interactions.map((request) => ({
           interactionId: request.interactionId,
           optionId: "approve",
         }))
       )
     ).result()
-    expect(refused.reply).toContain("over the person's purchase limit")
-    // Under it: the person approves this payment, then Eve places the order.
+    expect(changed.reply).toContain("The checkout now asks €90.00")
+    // The approved total: the person approves this payment, then Eve places the order and names it.
     const pay = await (
       await session.send(
-        call("browser_purchase", {
-          item: "Office chair",
-          seller: "Supplier",
-          total: "€90.00",
-          n: 1,
-        })
+        call("browser_purchase", { ...order, total: "€90.00" })
       )
     ).result()
     expect(pay.interactions).toHaveLength(1)
@@ -375,6 +382,9 @@ describe("Eve's browser (D1, D2, E13)", () => {
       )
     ).result()
     expect(paid.reply).toContain("Order placed")
+    const snapshot = JSON.stringify(await session.snapshot())
+    expect(snapshot).toContain('"ui":"purchase-result"')
+    expect(snapshot).toContain('"order":"AC-5821"')
   }, 120_000)
 })
 

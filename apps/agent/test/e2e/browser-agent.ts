@@ -161,6 +161,7 @@ const calls: Record<
   FILES: (rest) => ({ name: "change_files", input: { what: rest || "edit" } }),
   FACTORY: () => ({ name: "record_factory", input: {} }),
   WORK: () => ({ name: "record_work", input: {} }),
+  PROVIDERS: (rest) => ({ name: "set_providers", input: { provider: rest || "none" } }),
   QUERY: () => ({ name: "do_work", input: WORK.QUERY! }),
   PUBLISH: () => ({ name: "do_work", input: WORK.PUBLISH! }),
   BUY: () => ({ name: "do_work", input: WORK.BUY! }),

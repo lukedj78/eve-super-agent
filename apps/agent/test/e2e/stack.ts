@@ -108,6 +108,10 @@ export async function startAgent({
   mkdirSync(workDir, { recursive: true })
   cpSync(`${agentDir}agent`, `${workDir}agent`, { recursive: true })
   cpSync(fileURLToPath(fixture), `${workDir}agent/agent.ts`)
+  // The fixture's mock model is none of the deployment's providers, so their quarter-hourly check (B11) has nothing true
+  // to say here: with no keys it would record that no provider answers, and the chat would close mid-run. A suite that
+  // needs that state sets it itself (browser-tools/set_providers.ts).
+  rmSync(`${workDir}agent/schedules/providers.ts`, { force: true })
   if (tools)
     cpSync(fileURLToPath(tools), `${workDir}agent/tools`, { recursive: true })
   const eve = JSON.parse(readFileSync(`${agentDir}package.json`, "utf8"))

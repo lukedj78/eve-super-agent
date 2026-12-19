@@ -10,15 +10,19 @@
     "build": "eve build",
     "deploy": "eve deploy",
     "dev": "eve dev",
-    "eval": "eve eval",
+    "eval": "node scripts/capability-evals.mjs && EVE_DEV_MODULES=all eve eval",
     "start": "eve start",
     "typecheck": "tsc",
     "lint": "eslint",
     "test": "vitest run",
-    "test:isolation": "vitest run --config vitest.e2e.config.ts"
+    "test:isolation": "vitest run --config vitest.e2e.config.ts",
+    "eval:list": "node scripts/capability-evals.mjs && eve eval --list"
   },
   "dependencies": {
+    "@ai-sdk/anthropic": "4.0.119",
+    "@ai-sdk/openai-compatible": "3.0.104",
     "@eve-super-agent/auth": "workspace:*",
+    "@eve-super-agent/capabilities": "workspace:*",
     "@eve-super-agent/db": "workspace:*",
     "@eve-super-agent/email": "workspace:*",
     "ai": "7.1.4",

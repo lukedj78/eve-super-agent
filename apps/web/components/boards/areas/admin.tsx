@@ -110,6 +110,8 @@ export const ADMIN: BoardArea = {
         "extra-key-rejected",
         "extra-checking",
         "extra-saved",
+        "extra-fallback",
+        "extra-no-model",
       ],
       render: (state) =>
         state === "loading" ? (
@@ -126,6 +128,23 @@ export const ADMIN: BoardArea = {
                     : PROVIDERS
             }
             routing={ROUTING}
+            deployment={
+              state === "extra-fallback"
+                ? {
+                    provider: "gateway",
+                    skipped: [{ provider: "anthropic", reason: "refused" }],
+                  }
+                : state === "extra-no-model"
+                  ? {
+                      provider: null,
+                      skipped: [
+                        { provider: "anthropic", reason: "refused" },
+                        { provider: "gateway", reason: "missing" },
+                        { provider: "opencode-go", reason: "missing" },
+                      ],
+                    }
+                  : undefined
+            }
             notice={
               state === "extra-key-rejected"
                 ? {

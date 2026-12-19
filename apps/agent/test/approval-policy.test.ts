@@ -347,12 +347,14 @@ describe("the agent-wide policy", () => {
 })
 
 describe("every tool says which kind of action it is", () => {
-  // Tools eve never gates (`no_reply` ends a turn quietly), each with why. The proposal tools ask the person
-  // themselves, whatever the policy says, and change nothing until a reviewer decides on the Knowledge or Skills page.
-  // `hand_to_specialist` (I9, only in a customer's chat) is itself the hand-over to a person, and nobody in that chat
-  // could answer a request for approval.
+  // Files that are not one tool under askFor, each with why: eve never gates `no_reply` (it ends a turn quietly);
+  // capabilities.ts mounts the modules' tools, each under askFor by lib/capabilities.ts (tested in capabilities.test.ts);
+  // the proposal tools ask the person themselves, whatever the policy says, and change nothing until a reviewer
+  // decides on the Knowledge or Skills page. `hand_to_specialist` (I9, only in a customer's chat) is itself the
+  // hand-over to a person, and nobody in that chat could answer a request for approval.
   const UNGATED = new Set([
     "no_reply.ts",
+    "capabilities.ts",
     "propose_wiki_page.ts",
     "propose_skill_update.ts",
     "suggest_wiki_links.ts",

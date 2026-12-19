@@ -36,6 +36,9 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # No key, token or private key in any file, and .env.example with names only (T-22). The repository is public.
+      - name: Key-leak check
+        run: node scripts/check-secrets.mjs && node --test scripts/check-secrets.test.mjs
       # Each check runs even when an earlier one failed, so one run shows everything there is to fix.
       - name: Lint
         run: pnpm lint

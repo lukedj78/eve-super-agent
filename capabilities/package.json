@@ -1,0 +1,24 @@
+{
+  "name": "@eve-super-agent/capabilities",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The optional modules (US-5): one folder each, with its manifest, tools and evals. Off by default.",
+  "exports": {
+    ".": "./index.ts",
+    "./*": "./*"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@eve-super-agent/db": "workspace:*",
+    "eve": "1.18.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@eve-super-agent/typescript-config": "workspace:*",
+    "@types/node": "24.x",
+    "typescript": "5.9.3"
+  }
+}

@@ -120,6 +120,20 @@
       "notAllowed": "Solo i proprietari e gli amministratori possono gestire i fornitori di modelli.",
       "notWorking": "Si può scegliere solo un fornitore la cui chiave funziona.",
       "noSecret": "Le chiavi non si possono ancora salvare: il server non ha un segreto con cui cifrarle."
+    },
+    "deployment": {
+      "names": {
+        "anthropic": "Anthropic",
+        "gateway": "Vercel AI Gateway",
+        "opencode-go": "OpenCode Go"
+      },
+      "missing": "{name} non ha una chiave sul server.",
+      "refused": "{name} ha rifiutato la chiave del server.",
+      "fallbackTitle": "I modelli di Eve rispondono tramite {name}",
+      "fallbackDescription": "{why} Eve è passata al fornitore successivo, quindi i lavori sui modelli di Eve continuano. Chi gestisce l'app può sostituire la chiave dove è installata.",
+      "noneTitle": "I modelli di Eve non possono rispondere",
+      "noneDescription": "{why} I lavori sui modelli di Eve non vanno finché chi gestisce l'app non imposta una chiave funzionante dove è installata, o finché un lavoro non passa a un tuo fornitore che funziona.",
+      "noneEmpty": "Nessun fornitore è impostato dove l'app è installata. I lavori sui modelli di Eve non vanno finché chi gestisce l'app non imposta una chiave, o finché un lavoro non passa a un tuo fornitore che funziona."
     }
   },
   "H4": {

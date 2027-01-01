@@ -26,8 +26,8 @@
     "@eve-super-agent/db": "workspace:*",
     "@eve-super-agent/email": "workspace:*",
     "@vercel/sandbox": "5.4.1",
-    "ai": "7.1.4",
-    "eve": "1.18.0",
+    "ai": "7.1.20",
+    "eve": "1.34.0",
     "pg": "8.23.1",
     "playwright-core": "1.66.0",
     "zod": "4.6.7"

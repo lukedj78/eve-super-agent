@@ -380,7 +380,7 @@
       }
     ],
     "code_provenance": "own implementation; Eve templates are reference only, no code copied (owner decision 2026-12-17)",
-    "eve_version": "1.18.0",
+    "eve_version": "1.34.0",
     "agent_node_version": ">=24",
     "default_model": "anthropic/claude-sonnet-5.5",
     "agent_default_tools": "off",
